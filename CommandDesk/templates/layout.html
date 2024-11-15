@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE HTML>
+<!--
+	L-Tech 
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+
+<head>
+    <title>
+        {% block title %} L-Tech {% endblock title %}
+    </title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
+</head>
+
+<body class="homepage is-preload">
+    <div id="page-wrapper">
+        <!-- Header -->
+        <div id="header-wrapper">
+            <div class="container">
+
+                <!-- Header -->
+                <header id="header">
+                    <div class="inner">
+
+                        <!-- Logo -->
+                        <h1><a href="{% url 'index' %}" id="logo">L-Tech</a></h1>
+
+                        <!-- Nav -->
+                        <nav id="nav">
+                            <ul>
+                                <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                                <li><a href="{% url 'luso' %}">Luso</a></li>
+                                <li><a href="{% url 'smartskool' %}">Smart Skool</a></li>
+                                <li><a href="{% url 'about' %}">About</a></li>
+                            </ul>
+                        </nav>
+
+                    </div>
+                </header>
+
+                <!-- Banner -->
+                {% block banner %}
+                {% endblock banner %}
+
+            </div>
+        </div>
+
+        <!-- Main Wrapper -->
+        {% block main %}
+        {% endblock main %}
+
+        <!-- Footer Wrapper -->
+        {% include 'reusables/_footer.html'%}
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="{ % static 'assets/js/jquery.min.js' %}"></script>
+    <script src="{ % static 'assets/js/jquery.dropotron.min.js' %}"></script>
+    <script src="{ % static 'assets/js/browser.min.js' %}"></script>
+    <script src="{ % static 'assets/js/breakpoints.min.js' %}"></script>
+    <script src="{ % static 'assets/js/util.js' %}"></script>
+    <script src="{ % static 'assets/js/main.js' %}"></script>
+
+</body>
+
+</html>
