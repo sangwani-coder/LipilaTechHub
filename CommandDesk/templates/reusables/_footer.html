@@ -53,13 +53,17 @@
                 <!-- About -->
                 <section>
                     <h2><strong>L-Tech</strong> </h2>
-                    <p>Hi! This is <strong>L-Tech</strong>, a free, fully responsive HTML5 site
-                        template by <a href="http://twitter.com/ajlkn">AJ</a> for <a href="http://html5up.net/">HTML5
-                            UP</a>.
-                        It's <a href="http://html5up.net/license/">Creative Commons Attribution</a>
-                        licensed so use it for any personal or commercial project (just credit us
-                        for the design!).</p>
-                    <a href="#" class="button alt icon solid fa-arrow-circle-right">Learn More</a>
+                    <p> <strong>Lipila Technologies Limited</strong> is a Zambian technology company developing
+                        innovative platforms,
+                        including:
+                    <ul>
+                        <li><a href="{% url 'luso' %}">Luso</a>: A monetization platform for Zambian creators, enabling them to earn from their
+                            content.</li>
+                        <li><a href="{% url 'smartskool' %}">SmartSkool</a>: A management and payment solution for private schools, offering easy fee payment
+                            options and operational tools.</li>
+                    </ul>
+                    </p>
+                    <a href="{% url 'about' %}" class="button alt icon solid fa-arrow-circle-right">Learn More</a>
                 </section>
 
                 <!-- Contact -->
@@ -99,8 +103,8 @@
             <div class="col-12">
                 <div id="copyright">
                     <ul class="menu">
-                        <li>&copy; Untitled. All rights reserved</li>
-                        <li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+                        <li>&copy; 2024 Lipila Technologies Limited. All rights reserved</li>
+                        <li>Design: <a href="{% url 'index' %}">Lipila Technologies Limited</a></li>
                     </ul>
                 </div>
             </div>
