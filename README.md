@@ -78,3 +78,8 @@ For any inquiries or support, contact Lipila Technologies Ltd at:
 
     Email: 
     Website: 
+
+
+### Credits
+
+    HTMLUP (html5up.net | @ajlkn)
