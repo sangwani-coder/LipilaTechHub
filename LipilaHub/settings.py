@@ -25,12 +25,13 @@ SECRET_KEY = 'django-insecure--=yk%dwc1itpd5#1-tubrog&r!_mfrl$k!5o=hq8jbs#7v-%^z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    'CommandDesk',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
