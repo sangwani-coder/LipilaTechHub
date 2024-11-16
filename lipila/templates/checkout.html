@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lipila</title>
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="checkout-container">
+        <h1>Lipila Checkout</h1>
+        {% if provider == 'mtn' %}
+        <p>Pay with MTN</p>
+        <img class="provider-logo" src="{% static 'img/logos/mtn.png' %}" alt="MTN logo">
+        {% elif provider == 'airtel' %}
+        <p>Pay with Airtel</p>
+        <img class="provider-logo" src="{% static 'img/logos/airtel.png' %}" alt="Airtel logo">
+        {% else %}
+        <p>No Provider Selected</p>
+        {% endif %}
+        
+        <!-- Display amount and description for confirmation -->
+        <p><strong>Amount:</strong> K{{ amount }}</p>
+        <p><strong>Description:</strong> {{ description }}</p>
+        
+        <form id="paymentForm" method="post" action="{% url 'lipila:checkout' %}" onsubmit="showPopup()">
+            {% csrf_token %}
+            <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
+            <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your {{ provider|upper }} MoMo number">
+            <input type="hidden" name="amount" value="{{ amount }}">
+            <input type="hidden" name="provider" value="{{ provider }}">
+            <input type="hidden" name="api_user" value="{{ client }}">
+            <input type="hidden" name="description" value="{{ description }}">
+            {% if provider %}
+            <button type="submit">Submit Payment</button>
+            {% else %}
+            <button type="button" class="disabled" disabled>Submit Payment</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Popup Overlay -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-content">
+            <h2>Complete Your Payment</h2>
+            <p>Please enter your Mobile Money PIN on your phone to complete the transaction.</p>
+        </div>
+    </div>
+
+    <script>
+        function showPopup() {
+            // Display the popup overlay
+            const popupOverlay = document.getElementById('popupOverlay');
+            popupOverlay.style.display = 'flex';
+
+            // Allow form submission to continue
+            setTimeout(() => {
+                popupOverlay.style.display = 'none';
+            }, 3000); // Hide the popup after 3 seconds (or adjust as needed)
+        }
+    </script>
+</body>
+
+</html>

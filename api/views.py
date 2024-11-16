@@ -1,0 +1,270 @@
+from django.contrib.auth import login, logout
+from rest_framework import views, viewsets, status
+from rest_framework.response import Response
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.permissions import AllowAny
+from rest_framework.authtoken.models import Token
+import requests
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+import json
+from django.shortcuts import redirect
+
+# My modules
+from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
+from .models import PaymentRequest, DisbursementRequest
+from .momo import MtnMomo, AirtelMomo
+from .utils import generate_transaction_id
+
+
+@csrf_exempt
+def momo_callback(request):
+    """Callback view to handle asynchronous updates from MTN MoMo API."""
+    if request.method == "POST":
+        try:
+            # Parse the JSON payload
+            data = json.loads(request.body)
+            transaction_id = data.get("financialTransactionId")
+            status_update = data.get("status")
+            
+            # Determine if this is a PaymentRequest or DisbursementRequest
+            transaction = (
+                PaymentRequest.objects.filter(transaction_id=transaction_id).first() or
+                DisbursementRequest.objects.filter(transaction_id=transaction_id).first()
+            )
+
+            # If transaction is found, update its status
+            if transaction:
+                transaction.status = "SUCCESS" if status_update == "SUCCESSFUL" else "FAILED"
+                transaction.save()
+                return JsonResponse({"message": "Transaction status updated successfully."}, status=status.HTTP_200_OK)
+            else:
+                return JsonResponse({"error": "Transaction not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON payload."}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # If request method is not POST, return Method Not Allowed
+    return JsonResponse({"error": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
+    """ViewSet for handling both Payment and Disbursement Requests via MTN MoMo API."""
+
+    def get_queryset(self):
+        """Return the appropriate queryset based on the transaction type."""
+        transaction_type = self.request.query_params.get('type')
+        if transaction_type == 'disbursement':
+            return DisbursementRequest.objects.all()
+        return PaymentRequest.objects.all()
+
+    def get_serializer_class(self):
+        """Return the appropriate serializer based on the transaction type."""
+        transaction_type = self.request.query_params.get('type')
+        if transaction_type == 'disbursement':
+            return DisbursementRequestSerializer
+        return PaymentRequestSerializer
+
+    def create(self, request, *args, **kwargs):
+        """Handle the creation of a new payment or disbursement request."""
+        transaction_type = request.query_params.get('type')
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # Extract data from request
+        amount = serializer.validated_data['amount']
+        transaction_id = serializer.validated_data['transaction_id']
+        x_reference_id = generate_transaction_id()
+        serializer.save(user_reference_id=x_reference_id)
+
+        # Determine whether to handle payment or disbursement
+        if transaction_type == 'disbursement':
+            payee = serializer.validated_data['payee']
+            mtn_momo = MtnMomo(x_reference_id)
+            mtn_momo.subscription_key = settings.MTN_DISBURSEMENT_KEY
+            mtn_momo.provision_sandbox()
+            mtn_momo.create_api_token('disbursement')
+            response = mtn_momo.transfer(transaction_id, str(amount), payee)
+        else:
+            payer = serializer.validated_data['payer']
+            mtn_momo = MtnMomo(x_reference_id)
+            mtn_momo.subscription_key = settings.MTN_COLLECTIONS_KEY
+            mtn_momo.provision_sandbox()
+            mtn_momo.create_api_token('collection')
+            response = mtn_momo.request_to_pay(transaction_id, str(amount), payer)
+
+        # Check response from MTN API
+        if response.status_code == 202:
+            # Save transaction with PENDING status
+            transaction = serializer.save(status="PENDING")
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        else:
+            # Log or handle error if status check fails
+            transaction.status = "FAILED"
+            transaction.save()
+            return Response({"detail": "Failed to perform transaction"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        return Response({"detail": response.data}, status=response.status_code)
+
+    def retrieve(self, request, *args, **kwargs):
+        """Get the transaction status from MTN API using transaction_id."""
+        transaction_type = request.query_params.get('type')
+        transaction_id = request.query_params.get('transaction_id')
+
+        # Find the transaction matching the given transaction_id
+        try:
+            instance = self.queryset.get(transaction_id=transaction_id)
+        except self.queryset.model.DoesNotExist:
+            return Response({"detail": "Transaction not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # Determine whether to check payment or disbursement status
+        mtn_momo = MtnMomo(transaction_id)
+        if transaction_type == 'disbursement':
+            response = mtn_momo.get_transaction_status(transaction_id, 'transfer')
+        else:
+            response = mtn_momo.get_payment_status(transaction_id)
+
+        # Update and return transaction status if the API call is successful
+        if response.status_code == 200:
+            instance.status = response.json().get('status', 'UNKNOWN')
+            instance.save()
+            serializer = self.get_serializer(instance)
+            return Response(serializer.data)
+
+        return Response({"detail": response.data}, status=response.status_code)
+
+
+class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
+    """ViewSet for handling both Payment and Disbursement Requests via Airtel MoMo API."""
+
+    def get_queryset(self):
+        """Return the appropriate queryset based on the transaction type."""
+        transaction_type = self.request.query_params.get('type')
+        if transaction_type == 'disbursement':
+            return DisbursementRequest.objects.all()
+        return PaymentRequest.objects.all()
+
+    def get_serializer_class(self):
+        """Return the appropriate serializer based on the transaction type."""
+        transaction_type = self.request.query_params.get('type')
+        if transaction_type == 'disbursement':
+            return DisbursementRequestSerializer
+        return PaymentRequestSerializer
+
+    def create(self, request, *args, **kwargs):
+        """Handle the creation of a new payment or disbursement request."""
+        transaction_type = request.query_params.get('type')
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # Common data extraction
+        transaction_id = serializer.validated_data['transaction_id']
+        amount = serializer.validated_data['amount']
+
+        # Initialize Airtel MoMo API client
+        airtel_momo = AirtelMomo()
+        client_id = settings.AIRTEL_CLIENT_ID
+        client_secret = settings.AIRTEL_CLIENT_SECRET_KEY
+        access_token = airtel_momo.authorization(client_id, client_secret)
+
+        # Handle Payment Request
+        if transaction_type == 'disburserment':
+            payee = serializer.validated_data['payee']
+            pin = ''  # Pin should be passed in the request or configured
+            reference = ''  # Customize this as per the logic
+            transaction = {}  # Adjust the transaction details
+
+            try:
+                response = airtel_momo.disburse(pin, reference, payee, transaction=transaction)
+                if response.status_code == 202:
+                    serializer.save(status="PROCESSING")
+                    return Response(serializer.data, status=status.HTTP_201_CREATED)
+                return Response({"detail": response.data}, status=response.status_code)
+                
+            except requests.RequestException as e:
+                return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
+            
+        # Handle Disbursement Request
+        else:
+            msisdn = serializer.validated_data['payer']
+            reference = serializer.validated_data['reference']
+            
+            try:
+                response = airtel_momo.request_payment(
+                    access_token=access_token,
+                    reference=reference,
+                    subscriber={"msisdn": msisdn, "country": "ZM", "currency": "ZMW"},
+                    transaction={"amount": amount, "currency": "ZMW", "country": "ZM", "id": transaction_id}
+                )
+                if response.status_code == 200:
+                    response_json = response.json()
+                    if response_json.get('status') == 'success':
+                        transaction = self.perform_create(serializer)
+                        transaction.status = 'PROCESSING'
+                        transaction.save()
+                        return Response({'message': 'Payment request initiated successfully', 'transaction': serializer.data}, status=status.HTTP_201_CREATED)
+                    return Response({'error': response_json.get('message', 'FAILED to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': 'FAILED to initiate payment: Invalid response from Airtel Momo'}, status=status.HTTP_502_BAD_GATEWAY)
+
+            except requests.RequestException as e:
+                return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
+            
+        
+    def perform_create(self, serializer):
+        """Save the transaction."""
+        return serializer.save()
+
+
+class TransationHistoryView(views.APIView):
+    def get(self, request):
+
+        transaction_id = request.query_params.get('transaction_id')
+
+        if not transaction_id:
+            return Response({"error": "Transaction_id is missing"}, status=400)
+
+        try:
+            payment = PaymentRequest.objects.get(transaction_id=transaction_id)
+            serializer = PaymentRequestSerializer(payment)
+            return Response(serializer.data, status=200)
+        except PaymentRequest.DoesNotExist:
+            return Response({"message": "transaction not found"}, status=404)
+  
+
+
+class APILoginView(ObtainAuthToken):
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            serializer = self.serializer_class(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            user = serializer.validated_data['user']
+            token, created = Token.objects.get_or_create(user=user)
+            return Response({
+                'token': token.key,
+                'user': {
+                    'username': user.username,
+                    'user_id': user.pk
+                }
+            }, status=status.HTTP_200_OK)
+        except Exception:
+            return Response({"Error: Bad Request"}, status=400)
+
+
+class APILogoutView(views.APIView):
+    """" Logs out the current signed in user"""
+
+    def get(self, request, format=None):
+        """GET request to flash user cookies and log them out"""
+        logout(request)
+        return Response(status=status.HTTP_200_OK)
+
+
+class StatusCheckView(views.APIView):
+    """
+    View to check the status of the Lipila Momo API.
+    """
+    def get(self, request, *args, **kwargs):
+        return Response({"status": "API is up and running"}, status=status.HTTP_200_OK)
