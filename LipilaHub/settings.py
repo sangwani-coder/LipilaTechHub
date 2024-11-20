@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = ["django-env-lhub.eba-qnvkmd2s.us-west-2.elasticbeanstalk.com"]
+ALLOWED_HOSTS = ["django-env-lhub.eba-qnvkmd2s.us-west-2.elasticbeanstalk.comq"]
 
 
 # Airtel and MTN API Config
