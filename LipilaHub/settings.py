@@ -5,9 +5,6 @@ import os
 from celery import Celery
 from celery.schedules import crontab
 
-
-ENV = env('ENV')
-
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,7 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = ["django-env-lhub.eba-qnvkmd2s.us-west-2.elasticbeanstalk.comq"]
+ALLOWED_HOSTS = ["*"]
 
 
 # Airtel and MTN API Config
@@ -90,12 +87,26 @@ WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {
+if env('DB') == "sqlite3":
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+else:
+    DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': env("PSQL_NAME"),
+        'USER': env("PSQL_USER"),
+        'PASSWORD': env("PSQL_PASSWORD"),
+        'HOST': env("PSQL_HOST"),
+        'PORT': 5432,
     }
 }
+
+
 
 
 # Password validation
