@@ -6,19 +6,10 @@
 
                 <!-- Links -->
                 <section>
-                    <h2>Filler Links</h2>
+                    <h2>Products</h2>
                     <ul class="divided">
-                        <li><a href="#">Quam turpis feugiat dolor</a></li>
-                        <li><a href="#">Amet ornare in hendrerit </a></li>
-                        <li><a href="#">Semper mod quisturpis nisi</a></li>
-                        <li><a href="#">Consequat etiam phasellus</a></li>
-                        <li><a href="#">Amet turpis, feugiat et</a></li>
-                        <li><a href="#">Ornare hendrerit lectus</a></li>
-                        <li><a href="#">Semper mod quis et dolore</a></li>
-                        <li><a href="#">Amet ornare in hendrerit</a></li>
-                        <li><a href="#">Consequat lorem phasellus</a></li>
-                        <li><a href="#">Amet turpis, feugiat amet</a></li>
-                        <li><a href="#">Semper mod quisturpis</a></li>
+                        <li><a href="{% url 'luso' %}">Luso</a></li>
+                        <li><a href="{% url 'smartskool' %}">Smart Skool</a></li>
                     </ul>
                 </section>
 
@@ -27,26 +18,13 @@
 
                 <!-- Links -->
                 <section>
-                    <h2>More Filler</h2>
+                    <h2>Quick Links</h2>
                     <ul class="divided">
-                        <li><a href="#">Quam turpis feugiat dolor</a></li>
-                        <li><a href="#">Amet ornare in in lectus</a></li>
-                        <li><a href="#">Semper mod sed tempus nisi</a></li>
-                        <li><a href="#">Consequat etiam phasellus</a></li>
+                        <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                        <li><a href="{% url 'business' %}">Customized</a></li>
+                        <li><a href="{% url 'about' %}">About</a></li>
                     </ul>
                 </section>
-
-                <!-- Links -->
-                <section>
-                    <h2>Even More Filler</h2>
-                    <ul class="divided">
-                        <li><a href="#">Quam turpis feugiat dolor</a></li>
-                        <li><a href="#">Amet ornare hendrerit lectus</a></li>
-                        <li><a href="#">Semper quisturpis nisi</a></li>
-                        <li><a href="#">Consequat lorem phasellus</a></li>
-                    </ul>
-                </section>
-
             </div>
             <div class="col-6 col-12-medium imp-medium">
 
@@ -57,9 +35,11 @@
                         innovative platforms,
                         including:
                     <ul>
-                        <li><a href="{% url 'luso' %}">Luso</a>: A monetization platform for Zambian creators, enabling them to earn from their
+                        <li><a href="{% url 'luso' %}">Luso</a>: A monetization platform for Zambian creators, enabling
+                            them to earn from their
                             content.</li>
-                        <li><a href="{% url 'smartskool' %}">SmartSkool</a>: A management and payment solution for private schools, offering easy fee payment
+                        <li><a href="{% url 'smartskool' %}">SmartSkool</a>: A management and payment solution for
+                            private schools, offering easy fee payment
                             options and operational tools.</li>
                     </ul>
                     </p>
@@ -73,14 +53,12 @@
                         <div class="row">
                             <div class="col-6 col-12-small">
                                 <dl class="contact">
-                                    <dt>Twitter</dt>
-                                    <dd><a href="#">@untitled-corp</a></dd>
                                     <dt>Facebook</dt>
-                                    <dd><a href="#">facebook.com/untitled</a></dd>
+                                    <dd><a href="https://web.facebook.com/pesatechnology/about/">Facebook</a></dd>
                                     <dt>WWW</dt>
-                                    <dd><a href="#">untitled.tld</a></dd>
+                                    <dd><a href="https://lipila.tech">lipila.tech</a></dd>
                                     <dt>Email</dt>
-                                    <dd><a href="#">user@untitled.tld</a></dd>
+                                    <dd><a href="">info@lipila.tech</a></dd>
                                 </dl>
                             </div>
                             <div class="col-6 col-12-small">
@@ -92,7 +70,7 @@
                                         Zambia
                                     </dd>
                                     <dt>Phone</dt>
-                                    <dd>(260) 969620939</dd>
+                                    <dd>(+260) 969620939</dd>
                                 </dl>
                             </div>
                         </div>
