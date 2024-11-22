@@ -12,3 +12,6 @@ def luso(request):
 
 def smartskool(request):
     return render(request, "smartskool.html")
+
+def business(request):
+    return render(request, "business.html")
