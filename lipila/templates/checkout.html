@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 {% load static %}
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lipila</title>
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
 </head>
 
 <body>
     <div class="checkout-container">
+        <div id="branding">
+            <p id="branding-name">L-Tech Checkout</p>
+        </div>
         <h1>Pay {{client}}</h1>
         {% if provider == 'mtn' %}
         <p>Pay with MTN</p>
@@ -20,19 +25,20 @@
         {% else %}
         <p>No Provider Selected</p>
         {% endif %}
-        
+
         <!-- Display amount and description for confirmation -->
         <p><strong>Amount:</strong> K{{ amount }}</p>
         <p><strong>Description:</strong> {{ description }}</p>
-        
+
         <form id="paymentForm" method="post" action="{% url 'lipila:checkout' %}" onsubmit="showPopup()">
             {% csrf_token %}
             <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
-            <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your {{ provider|upper }} MoMo number">
-            <input type="" name="amount" value="{{ amount }}">
-            <input type="" name="provider" value="{{ provider }}">
+            <input type="text" id="mobile_number" name="mobile_number" required
+                placeholder="Enter your MoMo number">
+            <input type="hidden" name="amount" value="{{ amount }}">
+            <input type="hidden" name="provider" value="{{ provider }}">
             <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
-            <input type="" name="description" value="{{ description }}">
+            <input type="hidden" name="description" value="{{ description }}">
             {% if provider %}
             <button type="submit">Submit Payment</button>
             {% else %}
