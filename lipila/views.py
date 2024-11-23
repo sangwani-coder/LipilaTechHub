@@ -46,6 +46,8 @@ def checkout(request):
         else:
             return JsonResponse({'status': 'error', 'message': 'Failed to send payment request'}, status=response.status_code)
 
+
+def embedded_form(request):
     # Get amount and description from GET parameters for rendering
     amount = request.GET.get("amount")
     description = request.GET.get("description")
@@ -57,20 +59,12 @@ def checkout(request):
     except (User.DoesNotExist, TypeError, ValueError):
         client = 'no client found'
 
-    return render(request, "checkout.html", {
+    return render(request, "embedded_form.html", {
         "amount": amount,
         "description": description,
         "provider": provider,
         "client":client
     })
-
-
-def embedded_form(request):
-    # Retrieve client_id from the query parameters
-    client_id = request.GET.get('client_id', '')
-
-    # Pass it to the template context
-    return render(request, 'embedded_form.html', {'client': client_id})
 
 
 def submit_form(request):

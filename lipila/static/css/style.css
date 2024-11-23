@@ -147,3 +147,11 @@ button[type="submit"]:hover {
     font-size: 1rem;
     color: #333;
 }
+
+input:valid {
+    border-color: green;
+}
+
+input:invalid {
+    border-color: red;
+}

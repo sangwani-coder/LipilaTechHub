@@ -30,20 +30,20 @@
         <p><strong>Amount:</strong> K{{ amount }}</p>
         <p><strong>Description:</strong> {{ description }}</p>
 
-        <form id="paymentForm" method="post" action="{% url 'lipila:checkout' %}" onsubmit="showPopup()">
+        <form id="momo-form" method="post" action="{% url 'lipila:checkout' %}" onsubmit="showPopup()">
             {% csrf_token %}
             <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
-            <input type="text" id="mobile_number" name="mobile_number" required
-                placeholder="Enter your MoMo number">
-            <input type="hidden" name="amount" value="{{ amount }}">
-            <input type="hidden" name="provider" value="{{ provider }}">
-            <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
-            <input type="hidden" name="description" value="{{ description }}">
-            {% if provider %}
-            <button type="submit">Submit Payment</button>
-            {% else %}
-            <button type="button" class="disabled" disabled>Submit Payment</button>
-            {% endif %}
+            <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your MoMo number"
+                pattern="^0(7|9)\d{8}$">
+            <input type="" name="amount" value="{{ amount }}">
+            <input type="" name="provider" value="{{ provider }}">
+            <input id="client-id" type="" name="api_user" value="{{ client }}">
+            <input type="" name="description" value="{{ description }}">
+            <!-- {% if provider %} -->
+            <button id="submit-btn" type="submit" disabled>Submit Payment</button>
+            <!-- {% else %} -->
+            <!-- <button type="button" class="disabled" disabled>Submit Payment</button> -->
+            <!-- {% endif %} -->
         </form>
     </div>
 
@@ -54,6 +54,22 @@
             <p>Please enter your Mobile Money PIN on your phone to complete the transaction.</p>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileInput = document.getElementById('mobile_number');
+            const submitButton = document.getElementById('submit-btn');
+
+            mobileInput.addEventListener('input', () => {
+                const value = mobileInput.value;
+                // Check if the number is valid
+                const isValid = /^0(7|9)\d{8}$/.test(value);
+                // Enable/Disable the submit button based on validity
+                submitButton.disabled = !isValid;
+            });
+        });
+
+    </script>
 
     <script>
         function showPopup() {
