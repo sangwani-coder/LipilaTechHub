@@ -50,11 +50,11 @@ def checkout(request):
     amount = request.GET.get("amount")
     description = request.GET.get("description")
     provider = request.GET.get("provider")
-    api_user = request.GET.get('api_user')
+    api_user = request.GET.get('client_id', '')
 
     try:
         client =  User.objects.get(pk=int(api_user))
-    except (User.DoesNotExist, TypeError):
+    except (User.DoesNotExist, TypeError, ValueError):
         client = 'no client found'
 
     return render(request, "checkout.html", {
@@ -63,3 +63,21 @@ def checkout(request):
         "provider": provider,
         "client":client
     })
+
+
+def embedded_form(request):
+    # Retrieve client_id from the query parameters
+    client_id = request.GET.get('client_id', '')
+
+    # Pass it to the template context
+    return render(request, 'embedded_form.html', {'client': client_id})
+
+
+def submit_form(request):
+    if request.method == 'POST':
+        # Retrieve the client_id
+        client_id = request.POST.get('api_user')
+
+        # Process the client_id as needed
+        return JsonResponse({'status': 'success', 'client_id': client_id})
+    return JsonResponse({'status': 'error', 'message': 'Invalid request'}, status=400)

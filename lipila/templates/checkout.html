@@ -10,7 +10,7 @@
 
 <body>
     <div class="checkout-container">
-        <h1>Lipila Checkout</h1>
+        <h1>Pay {{client}}</h1>
         {% if provider == 'mtn' %}
         <p>Pay with MTN</p>
         <img class="provider-logo" src="{% static 'img/logos/mtn.png' %}" alt="MTN logo">
@@ -29,10 +29,10 @@
             {% csrf_token %}
             <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
             <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your {{ provider|upper }} MoMo number">
-            <input type="hidden" name="amount" value="{{ amount }}">
-            <input type="hidden" name="provider" value="{{ provider }}">
-            <input type="hidden" name="api_user" value="{{ client }}">
-            <input type="hidden" name="description" value="{{ description }}">
+            <input type="" name="amount" value="{{ amount }}">
+            <input type="" name="provider" value="{{ provider }}">
+            <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
+            <input type="" name="description" value="{{ description }}">
             {% if provider %}
             <button type="submit">Submit Payment</button>
             {% else %}
