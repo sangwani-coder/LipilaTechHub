@@ -33,11 +33,8 @@ MTN_COLLECTIONS_KEY=env("MTN_COLLECTIONS_KEY")
 MTN_DISBURSEMENT_KEY=env("MTN_DISBURSEMENT_KEY")
 CALLBACK_URL_MTN=env("CALLBACK_URL_MTN")
 
-MTN_API_URL = 'http://localhost:8000/v1/transactions/mtn/'
-AIRTEL_API_URL = 'http://localhost:8000/v1/transactions/airtel/'
-
-# Application definition
-# Application definition
+MTN_API_URL = env('MTN_API_URL')
+AIRTEL_API_URL = env('AIRTEL_API_URL')
 
 INSTALLED_APPS = [
     'CommandDesk',
@@ -61,7 +58,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'csp.middleware.CSPMiddleware',
+    # 'csp.middleware.CSPMiddleware',
 ]
 
 ROOT_URLCONF = 'LipilaHub.urls'
@@ -153,6 +150,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # Allow specific domains to embed your site
-CSP_FRAME_ANCESTORS = [
-    '*'
-]
+# CSP_FRAME_ANCESTORS = [
+#     '*'
+# ]

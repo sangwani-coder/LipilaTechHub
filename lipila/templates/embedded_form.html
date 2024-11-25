@@ -30,7 +30,7 @@
         <p><strong>Amount:</strong> K{{ amount }}</p>
         <p><strong>Description:</strong> {{ description }}</p>
 
-        <form id="momo-form" method="post" action="{% url 'lipila:embedded_form' %}" onsubmit="showPopup()">
+        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}" onsubmit="showPopup()">
             {% csrf_token %}
             <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
             <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your MoMo number"
