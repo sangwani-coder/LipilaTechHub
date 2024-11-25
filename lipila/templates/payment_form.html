@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lipila</title>
+    <title>Lipila Payments</title>
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
 
 </head>
@@ -17,7 +17,7 @@
         </div>
         <h1>Pay {{client}}</h1>
         <p id="provider-text">No Provider Selected</p>
-        <img id="provider-logo" class="provider-log" src="{% static 'img/logos/default.png' %}" alt="Default logo">
+        <img id="provider-logo" src="{% static 'img/logos/default.png' %}" alt="Default logo">
         <br>
 
         <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}" onsubmit="showPopup()">
@@ -62,11 +62,11 @@
                 const selectedProvider = providerSelect.value;
 
                 if (selectedProvider === 'mtn') {
-                    providerText.textContent = 'Pay with MTN';
+                    providerText.textContent = 'using MTN';
                     providerLogo.src = "{% static 'img/logos/mtn.png' %}";
                     hiddenProviderInput.value = 'mtn';
                 } else if (selectedProvider === 'airtel') {
-                    providerText.textContent = 'Pay with Airtel';
+                    providerText.textContent = 'using Airtel';
                     providerLogo.src = "{% static 'img/logos/airtel.png' %}";
                     hiddenProviderInput.value = 'airtel';
                 } else {
