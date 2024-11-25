@@ -20,6 +20,6 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('CommandDesk.urls')),
-    path('api', include(('api.urls', 'api'), namespace='api')),
+    path('api/', include(('api.urls', 'api'), namespace='api')),
     path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
 ]

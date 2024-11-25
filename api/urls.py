@@ -11,7 +11,7 @@ router.register(r'v1/transactions/airtel', views.AirtelTransactionRequestViewSet
 urlpatterns = [
     path('v1/status/', views.StatusCheckView.as_view(), name='api-status'),
     path('v1/login/', views.APILoginView.as_view(), name='api-login'),
-    path('momo/callback/', views.momo_callback, name='momo_callback'),
+    path('v1/mtn/callback/', views.mtn_callback, name='mtn_callback'),
     path('v1/transaction/history', views.TransationHistoryView.as_view(), name='history'),
 
     # Include the router's registered URLs

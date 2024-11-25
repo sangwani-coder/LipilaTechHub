@@ -19,7 +19,7 @@ from .utils import generate_transaction_id
 
 
 @csrf_exempt
-def momo_callback(request):
+def mtn_callback(request):
     """Callback view to handle asynchronous updates from MTN MoMo API."""
     if request.method == "POST":
         try:
@@ -46,7 +46,7 @@ def momo_callback(request):
             return JsonResponse({"error": "Invalid JSON payload."}, status=status.HTTP_400_BAD_REQUEST)
     
     # If request method is not POST, return Method Not Allowed
-    return JsonResponse({"error": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+    return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
 
 class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
