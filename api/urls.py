@@ -15,7 +15,7 @@ urlpatterns = [
     path('v1/transaction/history', views.TransationHistoryView.as_view(), name='history'),
 
     # Include the router's registered URLs
-    path('/', include(router.urls)),
+    path('', include(router.urls)),
     
     # include DRF's default browser view for API endpoints
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
