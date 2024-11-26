@@ -10,6 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 import json
 from django.shortcuts import redirect
+from django.core.cache import cache
 
 # My modules
 from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
@@ -51,53 +52,48 @@ def mtn_callback(request):
 
 class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via MTN MoMo API."""
+    mtn_momo = MtnMomo(cache.get('x_reference_id'))
 
     def get_queryset(self):
         """Return the appropriate queryset based on the transaction type."""
-        transaction_type = self.request.query_params.get('type')
+        transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequest.objects.all()
         return PaymentRequest.objects.all()
 
     def get_serializer_class(self):
         """Return the appropriate serializer based on the transaction type."""
-        transaction_type = self.request.query_params.get('type')
+        transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequestSerializer
         return PaymentRequestSerializer
 
     def create(self, request, *args, **kwargs):
         """Handle the creation of a new payment or disbursement request."""
-        transaction_type = request.query_params.get('type')
+        transaction_type = request.query_params.get('transaction')
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         # Extract data from request
         amount = serializer.validated_data['amount']
-        transaction_id = serializer.validated_data['transaction_id']
-        x_reference_id = generate_transaction_id()
-        serializer.save(user_reference_id=x_reference_id)
+
+        transaction_id = generate_transaction_id()
+        serializer.save(transaction_id=transaction_id)
 
         # Determine whether to handle payment or disbursement
         if transaction_type == 'disbursement':
             payee = serializer.validated_data['payee']
-            mtn_momo = MtnMomo(x_reference_id)
-            mtn_momo.subscription_key = settings.MTN_DISBURSEMENT_KEY
-            mtn_momo.provision_sandbox()
-            mtn_momo.create_api_token('disbursement')
-            response = mtn_momo.transfer(transaction_id, str(amount), payee)
+            self.mtn_momo.subscription_key = settings.MTN_DISBURSEMENT_KEY
+            response = self.mtn_momo.transfer(transaction_id, str(amount), payee)
         else:
             payer = serializer.validated_data['payer']
-            mtn_momo = MtnMomo(x_reference_id)
-            mtn_momo.subscription_key = settings.MTN_COLLECTIONS_KEY
-            mtn_momo.provision_sandbox()
-            mtn_momo.create_api_token('collection')
-            response = mtn_momo.request_to_pay(transaction_id, str(amount), payer)
+            self.mtn_momo.subscription_key = settings.MTN_COLLECTIONS_KEY
+            response = self.mtn_momo.request_to_pay(transaction_id, str(amount), payer)
 
         # Check response from MTN API
         if response.status_code == 202:
-            # Save transaction with PENDING status
-            transaction = serializer.save(status="PENDING")
+            # Save transaction with PROCESSING status
+            transaction = serializer.save(status="PROCESSING")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             # Log or handle error if status check fails
@@ -107,23 +103,28 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
 
         return Response({"detail": response.data}, status=response.status_code)
 
-    def retrieve(self, request, *args, **kwargs):
+    def list(self, request, *args, **kwargs):
         """Get the transaction status from MTN API using transaction_id."""
-        transaction_type = request.query_params.get('type')
+        transaction_type = request.query_params.get('transaction')
         transaction_id = request.query_params.get('transaction_id')
 
-        # Find the transaction matching the given transaction_id
+        if not transaction_id:
+            return Response({"detail": "Transaction ID is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Use get_queryset to dynamically fetch the correct model and then filter by transaction_id
+        queryset = self.get_queryset()
         try:
-            instance = self.queryset.get(transaction_id=transaction_id)
-        except self.queryset.model.DoesNotExist:
+            instance = queryset.get(transaction_id=transaction_id)
+        except queryset.model.DoesNotExist:
             return Response({"detail": "Transaction not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Determine whether to check payment or disbursement status
-        mtn_momo = MtnMomo(transaction_id)
         if transaction_type == 'disbursement':
-            response = mtn_momo.get_transaction_status(transaction_id, 'transfer')
+            response = self.mtn_momo.get_transaction_status(transaction_id, 'transfer')
+        elif transaction_type == 'payment':
+            response = self.mtn_momo.get_payment_status(transaction_id)
         else:
-            response = mtn_momo.get_payment_status(transaction_id)
+            return Response({"detail": "Invalid transaction type."}, status=status.HTTP_400_BAD_REQUEST)
 
         # Update and return transaction status if the API call is successful
         if response.status_code == 200:
@@ -135,31 +136,32 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
         return Response({"detail": response.data}, status=response.status_code)
 
 
+
 class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via Airtel MoMo API."""
 
     def get_queryset(self):
         """Return the appropriate queryset based on the transaction type."""
-        transaction_type = self.request.query_params.get('type')
+        transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequest.objects.all()
         return PaymentRequest.objects.all()
 
     def get_serializer_class(self):
         """Return the appropriate serializer based on the transaction type."""
-        transaction_type = self.request.query_params.get('type')
+        transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequestSerializer
         return PaymentRequestSerializer
 
     def create(self, request, *args, **kwargs):
         """Handle the creation of a new payment or disbursement request."""
-        transaction_type = request.query_params.get('type')
+        transaction_type = request.query_params.get('transaction')
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        transaction_id = generate_transaction_id()
+        serializer.save(transaction_id=transaction_id)
 
-        # Common data extraction
-        transaction_id = serializer.validated_data['transaction_id']
         amount = serializer.validated_data['amount']
 
         # Initialize Airtel MoMo API client

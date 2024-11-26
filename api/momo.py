@@ -4,7 +4,7 @@ import json
 from django.conf import settings
 from rest_framework.response import Response
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
-
+from django.core.cache import cache
 
 class AirtelMomo():
     """
@@ -199,32 +199,32 @@ class MTNBase:
     def __init__(self, x_reference_id):
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
-        self.api_key = ''
-        self.api_token = ''
         self.subscription_key = ''
-        self.x_reference_id = x_reference_id
+        cache.set('x_reference_id', x_reference_id, timeout=3600)
 
     def create_api_user(self) -> Response:
         """Creates an API user in the MTN sandbox.
         """
         url = f"{self.BASE_URL}/v1_0/apiuser"
         headers = {
-            'X-Reference-Id': self.x_reference_id,
+            'X-Reference-Id': cache.get('x_reference_id'),
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'Content-Type': self.content_type
         }
-        payload = {"providerCallbackHost": settings.CALLBACK_URL_MTN}
+        payload = {"providerCallbackHost": settings.CALLBACK_HOST}
         return make_request('POST', url, headers, payload)
 
     def create_api_key(self) -> Response:
         """Creates an API key for an API user in the sandbox environment.
         And sets the value for the api_key variable.
         """
-        url = f"{self.BASE_URL}/v1_0/apiuser/{self.x_reference_id}/apikey"
+        url = f"{self.BASE_URL}/v1_0/apiuser/{cache.get('x_reference_id')}/apikey"
         headers = {'Ocp-Apim-Subscription-Key': self.subscription_key}
         response = make_request('POST', url, headers)
         if response.status_code == 201:
-            self.api_key = response.json().get('apiKey', '')
+            api_key = response.json().get('apiKey', '')
+            expires_in = 3600
+            cache.set('api_key', api_key, timeout=expires_in)
         return response
 
     def provision_sandbox(self) -> Response:
@@ -236,29 +236,39 @@ class MTNBase:
             return self.create_api_key()
         return api_user_response
 
-    def create_api_token(self, endpoint: str) -> Response:
-        """Generates an access token for the MTN API.
-        and sets the value for the api_token variable.
+    def get_api_token(self, endpoint: str) -> str:
+        """Retrieve a valid API token from cache or generate a new one."""
+        cache_key = f"mtn_api_token_{endpoint}"  # Unique cache key for the endpoint
+        api_token = cache.get(cache_key)
 
-        Args:
-            endpoint(str): collections or disbursement.
-        """
+        if not api_token:
+            # If no token is found or expired, create a new one
+            response = self.create_api_token(endpoint)
+            if response.status_code == 200:
+                api_token = 'Bearer ' + response.json().get('access_token', '')
+                expires_in = response.json().get('expires_in', 3600)  # Default to 1 hour
+                cache.set(cache_key, api_token, timeout=expires_in)
+            else:
+                raise Exception(f"Failed to generate API token: {response.json()}")
+
+        return api_token
+
+    def create_api_token(self, endpoint: str) -> Response:
+        """Generate a new access token for the MTN API."""
         url = f"{self.BASE_URL}/{endpoint}/token/"
         headers = {
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': basic_auth(self.x_reference_id, self.api_key)
+            'Authorization': basic_auth(cache.get('x_reference_id'), cache.get('api_key')),
         }
-        response = make_request('POST', url, headers)
-        if response.status_code == 200:
-            self.api_token = 'Bearer ' + response.json().get('access_token', '')
-        return response
+        return make_request('POST', url, headers)
 
+    
     def validate_account_holder(self, subscription_key: str, account_holder_id_type: str, account_holder_id: str, endpoint: str) -> Response:
         """Validates if a user account is registered with MTN MoMo."""
         url = f"{self.BASE_URL}/{endpoint}/v1_0/accountholder/{account_holder_id_type}/{account_holder_id}/active"
         headers = {
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': self.api_token,
+            'Authorization': cache.get(f'mtn_api_token_{endpoint}'),
             'Ocp-Apim-Subscription-Key': subscription_key,
         }
         return make_request('GET', url, headers)
@@ -298,7 +308,7 @@ class MtnMomo(MTNBase):
             'X-Reference-Id': transaction_id,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': self.api_token,
+            'Authorization': cache.get('mtn_api_token_collection'),
             'Content-Type': self.content_type
         }
         return make_request('POST', url, headers, payload)
@@ -313,11 +323,11 @@ class MtnMomo(MTNBase):
             HTTP Response
 
         """
-        url = f"{self.BASE_URL}/collection/v2_0/payment/{transaction_id}"
+        url = f"{self.BASE_URL}/collection/v1_0/requesttopay/{transaction_id}"
         headers = {
             'X-Target-Environment': self.x_target_environment,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': self.api_token
+            'Authorization': cache.get('mtn_api_token_collection')
         }
         return make_request('GET', url, headers)
 
@@ -348,7 +358,7 @@ class MtnMomo(MTNBase):
             'X-Reference-Id': transaction_id,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': self.api_token,
+            'Authorization': cache.get('mtn_api_token_disbursement'),
             'Content-Type': self.content_type
         }
         return make_request('POST', url, headers, payload)
@@ -363,7 +373,7 @@ class MtnMomo(MTNBase):
         headers = {
             'X-Target-Environment': self.x_target_environment,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': self.api_token
+            'Authorization': cache.get('mtn_api_token_disbursement'),
         }
         return make_request('GET', url, headers)
 
@@ -373,6 +383,6 @@ class MtnMomo(MTNBase):
         headers = {
             'X-Target-Environment': self.x_target_environment,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': self.api_token
+            'Authorization': cache.get('mtn_api_token_disbursement'),
         }
         return make_request('GET', url, headers)

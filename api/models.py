@@ -3,7 +3,8 @@ from django.conf import settings
 
 TRANSACTION_STATUS = (
     ('PROCESSING', 'PROCESSING'),
-    ('COMPLETED', 'COMPLETED'),
+    ('PENDING', 'PENDING'),
+    ('SUCCESSFUL', 'SUCCESSFUL'),
     ('FAILED', 'FAILED'),
     ('UNKNOWN', 'UNKNOWN'),
 )
@@ -23,11 +24,11 @@ class PaymentRequest(models.Model):
         max_length=10, choices=WALLET_TYPE) # airtel  or mtn, in future visa etc
     payer = models.CharField(max_length=15)  # payer Mobile number in MSISDN format
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    reference = models.CharField(max_length=50)
+    reference = models.CharField(max_length=50, null=True, blank=True)
     user_reference_id = models.CharField(max_length=100, unique=False)
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
-        max_length=10, choices=TRANSACTION_STATUS, default='PROCESSING')
+        max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -42,10 +43,10 @@ class DisbursementRequest(models.Model):
         max_length=10, choices=WALLET_TYPE)  # airtel  or mtn, in future visa etc
     payee = models.CharField(max_length=15)  # payee Mobile number in MSISDN format
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    reference = models.CharField(max_length=50)
+    reference = models.CharField(max_length=50, null=True, blank=True)
     user_reference_id = models.CharField(max_length=100, unique=False)
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
-        max_length=20, choices=TRANSACTION_STATUS, default='PROCESSING')
+        max_length=20, choices=TRANSACTION_STATUS, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

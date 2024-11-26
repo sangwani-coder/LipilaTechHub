@@ -11,7 +11,7 @@ class PaymentRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentRequest
         fields = '__all__'
-        read_only_fields = ["status", "created_at", "updated_at", "user_reference_id"]
+        read_only_fields = ["status", "created_at", "updated_at", "transaction_id"]
 
 
 
@@ -19,7 +19,7 @@ class DisbursementRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = DisbursementRequest
         fields = '__all__'
-        read_only_fields = ["status", "created_at", "updated_at", "user_reference_id"]
+        read_only_fields = ["status", "created_at", "updated_at", "transaction_id"]
 
 
 class UserSerializer(serializers.ModelSerializer):
