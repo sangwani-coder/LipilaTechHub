@@ -59,7 +59,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    # 'csp.middleware.CSPMiddleware',
+    'csp.middleware.CSPMiddleware',
 ]
 
 ROOT_URLCONF = 'LipilaHub.urls'
@@ -148,9 +148,9 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Content Security Policy
 
+CSP_SCRIPT_SRC = ("'self'", "localhost:5000")
+CSP_INCLUDE_NONCE_IN = ['script-src']
+CSP_FRAME_ANCESTORS = ['localhost:5000']
 
-# Allow specific domains to embed your site
-# CSP_FRAME_ANCESTORS = [
-#     '*'
-# ]

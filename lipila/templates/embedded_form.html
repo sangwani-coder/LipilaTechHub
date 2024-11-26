@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lipila</title>
+    <title>Lipila Payments</title>
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
 
 </head>
@@ -16,34 +16,29 @@
             <p id="branding-name">L-Tech Checkout</p>
         </div>
         <h1>Pay {{client}}</h1>
-        {% if provider == 'mtn' %}
-        <p>Pay with MTN</p>
-        <img class="provider-logo" src="{% static 'img/logos/mtn.png' %}" alt="MTN logo">
-        {% elif provider == 'airtel' %}
-        <p>Pay with Airtel</p>
-        <img class="provider-logo" src="{% static 'img/logos/airtel.png' %}" alt="Airtel logo">
-        {% else %}
-        <p>No Provider Selected</p>
-        {% endif %}
+        <p id="provider-text">No Provider Selected</p>
+        <img id="provider-logo" src="{% static 'img/logos/default.png' %}" alt="Default logo">
+        <br>
 
-        <!-- Display amount and description for confirmation -->
-        <p><strong>Amount:</strong> K{{ amount }}</p>
-        <p><strong>Description:</strong> {{ description }}</p>
-
-        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}" onsubmit="showPopup()">
+        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}">
             {% csrf_token %}
+            <label for="cars">Choose Wallet Provider:</label>
+
+            <select name="providers" id="providers">
+                <option value="none">....</option>
+                <option value="mtn">MTN</option>
+                <option value="airtel">AIRTEL </option>
+            </select>
             <label for="mobile_number">Mobile Number: Ex: 0977112323</label>
             <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter your MoMo number"
                 pattern="^0(7|9)\d{8}$">
-            <input type="hidden" name="amount" value="{{ amount }}">
-            <input type="hidden" name="provider" value="{{ provider }}">
+            <label for="amount">Amount:</label>
+            <input type="number" name="amount" value="{{ amount }}" required>
+            <label for="descriptiond">Reference:</label>
+            <input type="text" name="description" value="{{ description }}" required>
             <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
-            <input type="hidden" name="description" value="{{ description }}">
-            <!-- {% if provider %} -->
+            <input type="hidden" id="hidden-provider" name="provider" value="none" required>
             <button id="submit-btn" type="submit" disabled>Submit Payment</button>
-            <!-- {% else %} -->
-            <!-- <button type="button" class="disabled" disabled>Submit Payment</button> -->
-            <!-- {% endif %} -->
         </form>
     </div>
 
@@ -55,11 +50,41 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{request.csp_nonce}}">
+        document.addEventListener('DOMContentLoaded', () => {
+            const providerSelect = document.getElementById('providers');
+            const providerText = document.getElementById('provider-text');
+            const providerLogo = document.getElementById('provider-logo');
+            const hiddenProviderInput = document.getElementById('hidden-provider');
+
+            // Update the logo and provider text on selection
+            providerSelect.addEventListener('change', () => {
+                const selectedProvider = providerSelect.value;
+
+                if (selectedProvider === 'mtn') {
+                    providerText.textContent = 'using MTN';
+                    providerLogo.src = "{% static 'img/logos/mtn.png' %}";
+                    hiddenProviderInput.value = 'mtn';
+                } else if (selectedProvider === 'airtel') {
+                    providerText.textContent = 'using Airtel';
+                    providerLogo.src = "{% static 'img/logos/airtel.png' %}";
+                    hiddenProviderInput.value = 'airtel';
+                } else {
+                    providerText.textContent = 'No Provider Selected';
+                    providerLogo.src = "{% static 'img/logos/default.png' %}";
+                    hiddenProviderInput.value = 'none';
+                }
+            });
+        });
+    </script>
+
+    <script type="text/javascript" nonce="{{ request.csp_nonce }}">
         document.addEventListener('DOMContentLoaded', () => {
             const mobileInput = document.getElementById('mobile_number');
             const submitButton = document.getElementById('submit-btn');
+            const popupOverlay = document.getElementById('popupOverlay');
 
+            // Validate mobile number
             mobileInput.addEventListener('input', () => {
                 const value = mobileInput.value;
                 // Check if the number is valid
@@ -67,22 +92,24 @@
                 // Enable/Disable the submit button based on validity
                 submitButton.disabled = !isValid;
             });
+
+            // Add event listener for showing popup
+            submitButton.addEventListener('click', () => {
+                showPopup();
+            });
+
+            function showPopup() {
+                // Display the popup overlay
+                popupOverlay.style.display = 'flex';
+
+                // Hide the popup after 5 seconds
+                setTimeout(() => {
+                    popupOverlay.style.display = 'none';
+                }, 5000);
+            }
         });
-
     </script>
 
-    <script>
-        function showPopup() {
-            // Display the popup overlay
-            const popupOverlay = document.getElementById('popupOverlay');
-            popupOverlay.style.display = 'flex';
-
-            // Allow form submission to continue
-            setTimeout(() => {
-                popupOverlay.style.display = 'none';
-            }, 3000); // Hide the popup after 3 seconds (or adjust as needed)
-        }
-    </script>
 </body>
 
 </html>
