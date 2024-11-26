@@ -79,11 +79,3 @@ def submit_payment_form(request):
             return render(request, 'success.html')
         else:
             return render(request, 'failed.html')
-
-
-def success(request):
-    return render(request, 'success.html')
-
-
-def failure(request):
-    return render(request, 'failed.html')

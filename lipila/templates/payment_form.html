@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
     <title>Lipila Payments</title>
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
 
@@ -20,7 +21,7 @@
         <img id="provider-logo" src="{% static 'img/logos/default.png' %}" alt="Default logo">
         <br>
 
-        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}" onsubmit="showPopup()">
+        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}">
             {% csrf_token %}
             <label for="cars">Choose Wallet Provider:</label>
 
@@ -50,7 +51,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{request.csp_nonce}}">
         document.addEventListener('DOMContentLoaded', () => {
             const providerSelect = document.getElementById('providers');
             const providerText = document.getElementById('provider-text');
@@ -78,11 +79,13 @@
         });
     </script>
 
-    <script>
+    <script type="text/javascript" nonce="{{ request.csp_nonce }}">
         document.addEventListener('DOMContentLoaded', () => {
             const mobileInput = document.getElementById('mobile_number');
             const submitButton = document.getElementById('submit-btn');
+            const popupOverlay = document.getElementById('popupOverlay');
 
+            // Validate mobile number
             mobileInput.addEventListener('input', () => {
                 const value = mobileInput.value;
                 // Check if the number is valid
@@ -90,21 +93,22 @@
                 // Enable/Disable the submit button based on validity
                 submitButton.disabled = !isValid;
             });
+
+            // Add event listener for showing popup
+            submitButton.addEventListener('click', () => {
+                showPopup();
+            });
+
+            function showPopup() {
+                // Display the popup overlay
+                popupOverlay.style.display = 'flex';
+
+                // Hide the popup after 5 seconds
+                setTimeout(() => {
+                    popupOverlay.style.display = 'none';
+                }, 5000);
+            }
         });
-
-    </script>
-
-    <script>
-        function showPopup() {
-            // Display the popup overlay
-            const popupOverlay = document.getElementById('popupOverlay');
-            popupOverlay.style.display = 'flex';
-
-            // Allow form submission to continue
-            setTimeout(() => {
-                popupOverlay.style.display = 'none';
-            }, 5000); // Hide the popup after 3 seconds (or adjust as needed)
-        }
     </script>
 </body>
 
