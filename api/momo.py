@@ -349,7 +349,7 @@ class MtnMomo(MTNBase):
         payload = {
             "amount": amount,
             "currency": 'EUR',
-            "externalId": 'lipila payment gateway',
+            "externalId": '',
             "payee": {"partyIdType": "MSISDN", "partyId": payee},
             "payerMessage": f"Send money to {payee}",
             "payeeNote": "Lipila gateway"

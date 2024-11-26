@@ -109,9 +109,6 @@ def _validate_details(expected_keys: list, *args, **kwargs) -> dict:
             raise ValueError(
                 f"{expected_keys[1].capitalize()} must be 9 digits long.")
 
-        # Validate that 'reference' doesn't contain spaces
-        if ' ' in details.get('reference', ''):
-            raise ValueError("Reference should not contain spaces.")
 
     except (AssertionError, KeyError):
         raise ValueError(
@@ -135,7 +132,7 @@ def is_payment_details_valid(*args, **kwargs):
         TypeError: If any argument is not a string.
         ValueError: If amount is less than 10 or payer ID is not 9 digits long.
     """
-    _validate_details(['amount', 'payer', 'reference'], *args, **kwargs)
+    _validate_details(['amount', 'payer'], *args, **kwargs)
     return True
 
 
@@ -154,5 +151,5 @@ def is_deposit_details_valid(*args, **kwargs):
         TypeError: If any argument is not a string.
         ValueError: If amount is less than 10 or payee ID is not 9 digits long.
     """
-    _validate_details(['amount', 'payee', 'reference'], *args, **kwargs)
+    _validate_details(['amount', 'payee'], *args, **kwargs)
     return True

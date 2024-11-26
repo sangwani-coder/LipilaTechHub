@@ -93,13 +93,11 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
         # Check response from MTN API
         if response.status_code == 202:
             # Save transaction with PROCESSING status
-            transaction = serializer.save(status="PROCESSING")
+            serializer.save(status="PROCESSING")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
-            # Log or handle error if status check fails
-            transaction.status = "FAILED"
-            transaction.save()
-            return Response({"detail": "Failed to perform transaction"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            serializer.save(status="FAILED")
+            return Response(serializer.data, status=response.status_code)
 
         return Response({"detail": response.data}, status=response.status_code)
 
