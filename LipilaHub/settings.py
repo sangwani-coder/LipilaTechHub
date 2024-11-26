@@ -149,7 +149,8 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static")
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Content Security Policy
-
+CSP_IMG_SRC = ("'self'")
+CSP_STYLE_SRC = ("'self'")
 CSP_SCRIPT_SRC = ("'self'", "localhost:5000")
 CSP_INCLUDE_NONCE_IN = ['script-src']
 CSP_FRAME_ANCESTORS = ['localhost:5000']
