@@ -8,6 +8,15 @@ from uuid import uuid4
 import requests
 import json
 
+import random
+import string
+
+def generate_reference():
+    """Generate a reference number with two uppercase letters and a 6-digit number."""
+    prefix = ''.join(random.choices(string.ascii_uppercase, k=2))  # Two uppercase letters
+    digits = ''.join(random.choices(string.digits, k=6))          # Six-digit number
+    return f"{prefix}{digits}"
+
 
 def make_request(method: str, url: str, headers: dict, payload: dict = None) -> Response:
     """Helper method for making HTTP requests to3rd party apis's and handling responses.
