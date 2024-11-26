@@ -1,11 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 import requests
 from api.utils import generate_transaction_id, generate_reference
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required 
+from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -14,7 +15,7 @@ AIRTEL_API_URL = settings.AIRTEL_API_URL
 # @login_required
 def standalone_form(request):
     try:
-        api_user =  User.objects.get(username='pita')
+        api_user = User.objects.get(username='pita')
     except User.DoesNotExist:
         pass
 
@@ -29,9 +30,10 @@ def embedded_form(request):
     description = request.GET.get("description")
     provider = request.GET.get("provider")
     api_user = request.GET.get('client_id', '')
+    user_reference_id = generate_reference()
 
     try:
-        client =  User.objects.get(pk=int(api_user))
+        client = User.objects.get(pk=int(api_user))
     except (User.DoesNotExist, TypeError, ValueError):
         client = 'no client found'
 
@@ -39,7 +41,8 @@ def embedded_form(request):
         "amount": amount,
         "description": description,
         "provider": provider,
-        "client":client
+        "client": client,
+        "user_reference_id": user_reference_id,
     })
 
 
@@ -54,7 +57,7 @@ def submit_payment_form(request):
         user_reference_id = generate_reference()
         client = request.POST.get('api_user')
         try:
-            api_user =  User.objects.get(username=client)
+            api_user = User.objects.get(username=client)
         except (User.DoesNotExist, UnboundLocalError):
             return JsonResponse({'status': 'error', 'message': 'An unknown error occured, Please try again later'}, status=500)
 
@@ -73,6 +76,14 @@ def submit_payment_form(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            return JsonResponse({'status': 'success', 'message': 'Payment request sent successfully'})
+            return render(request, 'success.html')
         else:
-            return JsonResponse({'status': response.status_code, 'message': f'{provider.capitalize()} payment failed.'}, status=response.status_code)
+            return render(request, 'failed.html')
+
+
+def success(request):
+    return render(request, 'success.html')
+
+
+def failure(request):
+    return render(request, 'failed.html')
