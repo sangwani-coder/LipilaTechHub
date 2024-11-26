@@ -1,6 +1,7 @@
 from django.test import TestCase
 from unittest.mock import patch
 from api.momo import AirtelMomo, MtnMomo
+from django.core.cache import cache
 
 
 class AirtelMomoTestCase(TestCase):
@@ -15,13 +16,15 @@ class AirtelMomoTestCase(TestCase):
         mock_make_request.return_value = mock_response
 
         airtel_momo = AirtelMomo()
-        response = airtel_momo.authorization(client_id='test_id', client_secret='test_secret')
+        response = airtel_momo.authorization(
+            client_id='test_id', client_secret='test_secret')
 
         mock_make_request.assert_called_once_with(
             'POST',
             'https://openapiuat.airtel.africa/auth/oauth2/token/',
             headers={'Content-Type': 'application/json', 'Accept': '*/*'},
-            payload={'client_id': 'test_id', 'client_secret': 'test_secret', 'grant_type': 'client_credentials'}
+            payload={'client_id': 'test_id', 'client_secret': 'test_secret',
+                     'grant_type': 'client_credentials'}
         )
         self.assertEqual(response, mock_response)
 
@@ -92,7 +95,8 @@ class MtnMomoTestCase(TestCase):
         mock_response = {"status": "pending"}
         mock_make_request.return_value = mock_response
 
-        response = self.mtn_momo.request_to_pay(transaction_id=self.transaction_id, amount="100", payer="test_payer")
+        response = self.mtn_momo.request_to_pay(
+            transaction_id=self.transaction_id, amount="100", payer="test_payer")
 
         mock_make_request.assert_called_once_with(
             'POST',
@@ -101,7 +105,7 @@ class MtnMomoTestCase(TestCase):
                 'X-Reference-Id': self.transaction_id,
                 'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
                 'X-Target-Environment': self.mtn_momo.x_target_environment,
-                'Authorization': self.mtn_momo.api_token,
+                'Authorization': cache.get('mtn_api_token_collection'),
                 'Content-Type': 'application/json'
             },
             {
@@ -120,33 +124,39 @@ class MtnMomoTestCase(TestCase):
         mock_response = {"status": "success"}
         mock_make_request.return_value = mock_response
 
-        response = self.mtn_momo.get_payment_status(transaction_id=self.transaction_id)
+        response = self.mtn_momo.get_payment_status(
+            transaction_id=self.transaction_id)
 
         mock_make_request.assert_called_once_with(
             'GET',
-            f'https://sandbox.momodeveloper.mtn.com/collection/v2_0/payment/{self.transaction_id}',
+            f'https://sandbox.momodeveloper.mtn.com/collection/v1_0/requesttopay/{self.transaction_id}',
             {
                 'X-Target-Environment': self.mtn_momo.x_target_environment,
                 'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
-                'Authorization': self.mtn_momo.api_token
+                'Authorization': cache.get('mtn_api_token_collection')
             }
         )
         self.assertEqual(response, mock_response)
 
     @patch('api.momo.make_request')
     def test_get_account_balance(self, mock_make_request):
+        # Set up mock response
         mock_response = {"balance": 5000}
         mock_make_request.return_value = mock_response
 
+        # Call the method being tested
         response = self.mtn_momo.get_account_balance()
 
+        # Assert that the mocked request was called with the expected headers
         mock_make_request.assert_called_once_with(
             'GET',
             'https://sandbox.momodeveloper.mtn.com/disbursement/v1_0/account/balance',
             {
                 'X-Target-Environment': self.mtn_momo.x_target_environment,
                 'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
-                'Authorization': self.mtn_momo.api_token
+                'Authorization': cache.get('mtn_api_token_disbursement',)
             }
         )
+
+        # Assert the response matches the mocked response
         self.assertEqual(response, mock_response)
