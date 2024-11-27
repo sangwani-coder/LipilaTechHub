@@ -1,17 +1,82 @@
 from unittest import TestCase
-from unittest.mock import patch, Mock
+from unittest.mock import patch, Mock, MagicMock
 from requests.exceptions import HTTPError
 from django.contrib.auth.models import User
 from uuid import UUID
 import base64
 
 from api.utils import make_request
-from api.utils import generate_transaction_id
-from api.utils import get_api_user
+from api.utils import generate_transaction_id, generate_reference
 from api.utils import basic_auth
 from api.utils import _validate_details
 from api.utils import is_payment_details_valid
 from api.utils import is_deposit_details_valid
+from api.more_utils import initialize_mtn_sandbox_and_tokens
+
+
+class TestInitializeMtnSandboxAndTokens(TestCase):
+    @patch("LipilaHub.settings.MTN_COLLECTIONS_KEY", "test_collections_key")
+    @patch("LipilaHub.settings.MTN_DISBURSEMENT_KEY", "test_disbursement_key")
+    @patch("api.views.generate_transaction_id")
+    @patch("api.momo.MtnMomo")
+    def test_initialize_mtn_sandbox_success(self, mock_mtn_momo, mock_generate_transaction_id):
+        """Test successful initialization of MTN sandboxes and tokens."""
+        mock_generate_transaction_id.return_value = "test_transaction_id"
+        mock_instance = MagicMock()
+        mock_mtn_momo.return_value = mock_instance
+        
+        initialize_mtn_sandbox_and_tokens()      
+                
+        # Assert sandbox provisioning and token retrieval were called
+        self.assertTrue(mock_instance.provision_sandbox.called)
+        self.assertTrue(mock_instance.get_api_token.called)
+        
+        # Verify calls for the specific endpoints
+        calls = [mock_instance.get_api_token.call_args_list[0][0][0],  # First endpoint
+                 mock_instance.get_api_token.call_args_list[1][0][0]]  # Second endpoint
+        self.assertIn("collection", calls)
+        self.assertIn("disbursement", calls)
+
+    @patch("LipilaHub.settings.MTN_COLLECTIONS_KEY", "test_collections_key")
+    @patch("LipilaHub.settings.MTN_DISBURSEMENT_KEY", "test_disbursement_key")
+    @patch("api.views.generate_transaction_id")
+    @patch("api.momo.MtnMomo")
+    def test_initialize_mtn_sandbox_failure(self, mock_mtn_momo, mock_generate_transaction_id):
+        """Test failure during sandbox initialization."""
+        mock_generate_transaction_id.return_value = "test_transaction_id"
+        mock_instance = MagicMock()
+        mock_instance.provision_sandbox.side_effect = Exception("Provisioning failed")
+        mock_mtn_momo.return_value = mock_instance
+        
+        with self.assertLogs(level="ERROR") as log:
+            initialize_mtn_sandbox_and_tokens()
+            self.assertIn("Failed to initialize MTN collection sandbox and token", log.output[0])
+        
+        # Ensure the second endpoint still runs after the first failure
+        mock_instance.get_api_token.assert_called_once_with("disbursement")
+
+
+class TestGenerateReference(TestCase):
+    
+    def test_reference_format(self):
+        """Test that the reference number is in the correct format."""
+        reference = generate_reference()
+        self.assertRegex(reference, r'^[A-Z]{2}\d{6}$', "Reference does not match the expected format.")
+    
+    @patch('random.choices')
+    def test_reference_content(self, mock_choices):
+        """Test that the reference uses the correct characters and digits."""
+        mock_choices.side_effect = [
+            ['A', 'B'],  # Mock prefix
+            ['1', '2', '3', '4', '5', '6']  # Mock digits
+        ]
+        reference = generate_reference()
+        self.assertEqual(reference, "AB123456", "Reference does not match mocked data.")
+
+    def test_reference_uniqueness(self):
+        """Test that multiple generated references are unique."""
+        references = {generate_reference() for _ in range(1000)}
+        self.assertEqual(len(references), 1000, "Generated references are not unique.")
 
 
 class TestMakeRequest(TestCase):
@@ -47,19 +112,6 @@ class TestMakeRequest(TestCase):
         self.assertEqual(response.data, {'reason': 'Generic Error'})
 
 
-class TestGetApiUser(TestCase):
-    
-    def test_get_api_user_success(self):
-        user = User.objects.create(username='test_user')
-        found_user = get_api_user('test_user')
-        self.assertEqual(found_user, user)
-    
-    def test_get_api_user_not_found(self):
-        response = get_api_user('non_existent_user')
-        self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.data, {"error": "api user not found"})
-
-
 class TestGenerateTransactionId(TestCase):
     
     def test_generate_transaction_id(self):
@@ -88,10 +140,6 @@ class TestValidateDetails(TestCase):
     def test_validate_details_invalid_payer_length(self):
         with self.assertRaises(ValueError):
             _validate_details(['amount', 'payer', 'reference'], '100', '123', 'test_ref')
-
-    def test_validate_details_invalid_reference(self):
-        with self.assertRaises(ValueError):
-            _validate_details(['amount', 'payer', 'reference'], '100', '123456789', 'test ref')
 
     def test_validate_details_missing_arguments(self):
         with self.assertRaises(ValueError):

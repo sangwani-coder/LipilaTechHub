@@ -40,24 +40,6 @@ def make_request(method: str, url: str, headers: dict, payload: dict = None) -> 
     except Exception as err:
         return Response(status=500, data={'reason': str(err)})
 
-
-def get_api_user(user: str) -> User:
-    """
-    This function reteives a user registered as a api user.
-
-    Args:
-        user(str): The username of the user to get.
-
-    Returns:
-        A User obeject.
-    """
-    try:
-        user = User.objects.get(username=user)
-        return user
-    except User.DoesNotExist:
-        return Response({"error": "api user not found"}, status=404)
-
-
 def generate_transaction_id() -> str:
     """
     Generates a unique transaction ID.

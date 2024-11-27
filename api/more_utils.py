@@ -10,7 +10,6 @@ def initialize_mtn_sandbox_and_tokens():
         ("disbursement", settings.MTN_DISBURSEMENT_KEY),
     ]
 
-
     for endpoint, subscription_key in endpoints:
         try:
             mtn_momo = MtnMomo(x_reference_id=generate_transaction_id())
