@@ -1,4 +1,4 @@
-from unittest import TestCase
+from django.test import TestCase
 from unittest.mock import patch, Mock, MagicMock
 from requests.exceptions import HTTPError
 from django.contrib.auth.models import User

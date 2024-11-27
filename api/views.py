@@ -145,7 +145,8 @@ class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
         transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequest.objects.all()
-        return PaymentRequest.objects.all()
+        elif transaction_type == 'payment':
+            return PaymentRequest.objects.all()
 
     def get_serializer_class(self):
         """Return the appropriate serializer based on the transaction type."""
@@ -188,7 +189,7 @@ class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
                 return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
             
         # Handle Disbursement Request
-        else:
+        elif transaction_type == 'payment':
             msisdn = serializer.validated_data['payer']
             reference = serializer.validated_data['reference']
             
@@ -211,6 +212,8 @@ class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
 
             except requests.RequestException as e:
                 return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
+        else:
+            return JsonResponse({"error": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
             
         
     def perform_create(self, serializer):
