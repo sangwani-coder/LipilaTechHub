@@ -59,8 +59,9 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
         transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequest.objects.all()
-        return PaymentRequest.objects.all()
-
+        elif transaction_type == 'payment':
+            return PaymentRequest.objects.all()
+        
     def get_serializer_class(self):
         """Return the appropriate serializer based on the transaction type."""
         transaction_type = self.request.query_params.get('transaction')
@@ -85,10 +86,12 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
             payee = serializer.validated_data['payee']
             self.mtn_momo.subscription_key = settings.MTN_DISBURSEMENT_KEY
             response = self.mtn_momo.transfer(transaction_id, str(amount), payee)
-        else:
+        elif transaction_type == 'payment':
             payer = serializer.validated_data['payer']
             self.mtn_momo.subscription_key = settings.MTN_COLLECTIONS_KEY
             response = self.mtn_momo.request_to_pay(transaction_id, str(amount), payer)
+        else:
+            return Response({"message":"Unknown parameter"}, status=status.HTTP_400_BAD_REQUEST)
 
         # Check response from MTN API
         if response.status_code == 202:
@@ -132,7 +135,6 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
 
         return Response({"detail": response.data}, status=response.status_code)
-
 
 
 class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):

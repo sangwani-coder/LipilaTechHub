@@ -65,7 +65,7 @@ def submit_payment_form(request):
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
 
         # Make the POST request to the API endpoint
-        response = requests.post(api_url, json={
+        response = requests.post(api_url + '?transaction=payment', json={
             "payer": mobile_number,
             "amount": amount,
             "reference": description,
