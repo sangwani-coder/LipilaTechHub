@@ -9,7 +9,7 @@ from api.models import PaymentRequest, DisbursementRequest
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "address", "phone", "email", "owner", "created_at")
+    list_display = ("name", "school_id", "address", "phone", "email", "owner", "created_at")
     search_fields = ("name", "owner__username")
 
 

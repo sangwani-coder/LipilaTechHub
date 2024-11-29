@@ -1,9 +1,10 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+import random
 
 # School admin models
 class School(models.Model):
+    school_id = models.CharField(max_length=6, unique=True, editable=False)  # 6-digit unique ID
     name = models.CharField(max_length=255)
     address = models.TextField()
     phone = models.CharField(max_length=15)
@@ -13,6 +14,19 @@ class School(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.school_id:
+            self.school_id = self.generate_unique_school_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_school_id():
+        while True:
+            school_id = f"{random.randint(100000, 999999)}"
+            if not School.objects.filter(school_id=school_id).exists():
+                return school_id
+    
     
 class UserSchool(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_schools")
