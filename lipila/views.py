@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 import requests
-from api.utils import generate_transaction_id, generate_reference
+from api.utils import generate_reference
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -13,7 +13,7 @@ AIRTEL_API_URL = settings.AIRTEL_API_URL
 # @login_required
 def standalone_form(request):
     try:
-        api_user = User.objects.get(username='pita')
+        api_user = User.objects.get(pk=1)
     except User.DoesNotExist:
         pass
 
@@ -53,11 +53,11 @@ def submit_payment_form(request):
         client = request.POST.get("client")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
-        client = request.POST.get('api_user')
+        # client = request.POST.get('api_user')
         try:
             api_user = User.objects.get(username=client)
         except (User.DoesNotExist, UnboundLocalError):
-            return JsonResponse({'status': 'error', 'message': 'An unknown error occured, Please try again later'}, status=500)
+            return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
