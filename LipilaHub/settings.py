@@ -38,6 +38,7 @@ MTN_API_URL = env('MTN_API_URL')
 AIRTEL_API_URL = env('AIRTEL_API_URL')
 
 INSTALLED_APPS = [
+    'smartskool',
     'CommandDesk',
     'api',
     'lipila',

@@ -21,5 +21,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('CommandDesk.urls')),
     path('api/', include(('api.urls', 'api'), namespace='api')),
+    path('smartskool/', include(('smartskool.urls', 'smartskool'), namespace='smartskool')),
     path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
 ]
