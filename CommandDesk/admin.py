@@ -1,10 +1,23 @@
 from django.contrib import admin
 from smartskool.models import (
     Payment, Student, Teacher, Classroom,
-    Announcement, Parent
+    Announcement, Parent, School, UserSchool
 )
 from api.models import PaymentRequest, DisbursementRequest
 
+
+
+@admin.register(School)
+class SchoolAdmin(admin.ModelAdmin):
+    list_display = ("name", "address", "phone", "email", "owner", "created_at")
+    search_fields = ("name", "owner__username")
+
+
+@admin.register(UserSchool)
+class UserSchoolAdmin(admin.ModelAdmin):
+    list_display = ("user", "school", "role", "date_joined")
+    search_fields = ("user__username", "school__name", "role")
+    list_filter = ("role",)
 
 @admin.register(Teacher)
 class TeacherAdmin(admin.ModelAdmin):

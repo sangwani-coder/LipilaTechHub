@@ -3,9 +3,38 @@ from django.contrib.auth.models import User
 
 
 # School admin models
+class School(models.Model):
+    name = models.CharField(max_length=255)
+    address = models.TextField()
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="schools")  # The main admin/owner of the school
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+    
+class UserSchool(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_schools")
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="user_schools")
+    role = models.CharField(
+        max_length=50,
+        choices=(
+            ("admin", "Admin"),
+            ("teacher", "Teacher"),
+            ("staff", "Staff"),
+        ),
+    )
+    date_joined = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} ({self.role}) - {self.school.name}"
+
+
 class Teacher(models.Model):
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name="teacher")
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="teachers")  # Link to school
     phone = models.CharField(max_length=15)
     subject = models.CharField(max_length=100)
     date_hired = models.DateField(auto_now_add=True)
@@ -15,6 +44,7 @@ class Teacher(models.Model):
 
 
 class Classroom(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
     name = models.CharField(max_length=100)  # e.g., "Grade 5A"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
@@ -25,6 +55,7 @@ class Classroom(models.Model):
 
 
 class Announcement(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
     title = models.CharField(max_length=255)
     message = models.TextField()
     date = models.DateTimeField(auto_now_add=True)
@@ -33,9 +64,9 @@ class Announcement(models.Model):
 
     def __str__(self):
         return self.title
+
+
 # Parent & student models
-
-
 class Parent(models.Model):
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name="parent")
