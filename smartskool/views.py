@@ -1,13 +1,114 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Payment, Student, Parent, Communication
+from smartskool.models import (
+    Payment, Student, Teacher, Classroom, Announcement, Communication, Parent)
 from .serializers import (
     PaymentSerializer,
     StudentProgressSerializer,
     ParentProfileSerializer,
     CommunicationSerializer
 )
+
+from .serializers import (
+    PaymentSerializer,
+    StudentSerializer,
+    TeacherSerializer,
+    ClassroomSerializer,
+    AnnouncementSerializer,
+)
+
+
+# Admin Dashboard (summary data)
+class AdminDashboardView(APIView):
+    def get(self, request):
+        data = {
+            "total_students": Student.objects.count(),
+            "total_teachers": Teacher.objects.count(),
+            "total_classes": Classroom.objects.count(),
+            "total_payments": Payment.objects.aggregate(total=sum("amount"))["total"] or 0,
+        }
+        return Response(data, status=status.HTTP_200_OK)
+
+
+# Payment Management
+class PaymentManagementView(APIView):
+    def get(self, request):
+        payments = Payment.objects.all()
+        serializer = PaymentSerializer(payments, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+# Add Student
+class AddStudentView(APIView):
+    def post(self, request):
+        serializer = StudentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# Manage Students
+class ManageStudentsView(APIView):
+    def get(self, request):
+        students = Student.objects.all()
+        serializer = StudentSerializer(students, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, student_id):
+        try:
+            student = Student.objects.get(id=student_id)
+            student.delete()
+            return Response({"message": "Student deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
+        except Student.DoesNotExist:
+            return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
+
+
+# Teacher Management
+class TeacherManagementView(APIView):
+    def get(self, request):
+        teachers = Teacher.objects.all()
+        serializer = TeacherSerializer(teachers, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = TeacherSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# Class Management
+class ClassManagementView(APIView):
+    def get(self, request):
+        classes = Classroom.objects.all()
+        serializer = ClassroomSerializer(classes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = ClassroomSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# Announcements
+class AnnouncementsView(APIView):
+    def get(self, request):
+        announcements = Announcement.objects.all()
+        serializer = AnnouncementSerializer(announcements, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = AnnouncementSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 # Parent Dashboard (summary data)
 class ParentDashboardView(APIView):
@@ -34,7 +135,8 @@ class PaymentHistoryView(APIView):
 class StudentProgressView(APIView):
     def get(self, request, student_id):
         try:
-            student = Student.objects.get(id=student_id, parent__user=request.user)
+            student = Student.objects.get(
+                id=student_id, parent__user=request.user)
             serializer = StudentProgressSerializer(student)
             return Response(serializer.data, status=status.HTTP_200_OK)
         except Student.DoesNotExist:
