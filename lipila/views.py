@@ -1,11 +1,9 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.views.decorators.http import require_http_methods
 import requests
 from api.utils import generate_transaction_id, generate_reference
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
