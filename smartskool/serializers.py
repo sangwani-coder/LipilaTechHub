@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from smartskool.models import (
-    Payment, Student, Teacher, Classroom, Announcement, Communication, Parent)
+    Payment, Student, Teacher, Classroom, Announcement, Communication, Sponsor)
 
 from django.contrib.auth.models import User
 from .models import School, UserSchool
@@ -106,13 +106,13 @@ class LoginSerializer(serializers.Serializer):
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = ['id', 'parent', 'amount', 'date', 'status', 'description']
+        fields = ['id', 'sponsor', 'amount', 'date', 'status', 'description']
 
 
 class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
-        fields = ['id', 'parent', 'name', 'grade', 'progress']
+        fields = ['id', 'sponsor', 'name', 'grade', 'progress']
 
 
 class TeacherSerializer(serializers.ModelSerializer):
@@ -146,9 +146,9 @@ class StudentProgressSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'progress']
 
 
-class ParentProfileSerializer(serializers.ModelSerializer):
+class SponsorProfileSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Parent
+        model = Sponsor
         fields = ['id', 'name', 'email', 'phone']
 
 

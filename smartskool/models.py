@@ -80,10 +80,10 @@ class Announcement(models.Model):
         return self.title
 
 
-# Parent & student models
-class Parent(models.Model):
+# Sponsor & student models
+class Sponsor(models.Model):
     user = models.OneToOneField(
-        User, on_delete=models.CASCADE, related_name="parent")
+        User, on_delete=models.CASCADE, related_name="sponsor")
     phone = models.CharField(max_length=15)
     address = models.TextField(blank=True, null=True)
 
@@ -92,8 +92,8 @@ class Parent(models.Model):
 
 
 class Student(models.Model):
-    parent = models.ForeignKey(
-        Parent, on_delete=models.CASCADE, related_name="students")
+    sponsor = models.ForeignKey(
+        Sponsor, on_delete=models.CASCADE, related_name="students")
     name = models.CharField(max_length=100)
     grade = models.CharField(max_length=20)
     # Stores progress-related data (e.g., scores)
@@ -104,8 +104,8 @@ class Student(models.Model):
 
 
 class Payment(models.Model):
-    parent = models.ForeignKey(
-        Parent, on_delete=models.CASCADE, related_name="payments")
+    sponsor = models.ForeignKey(
+        Sponsor, on_delete=models.CASCADE, related_name="payments")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=[
@@ -116,15 +116,15 @@ class Payment(models.Model):
     description = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.parent.user.get_full_name()} - {self.amount} ({self.status})"
+        return f"{self.sponsor.user.get_full_name()} - {self.amount} ({self.status})"
 
 
 class Communication(models.Model):
-    parent = models.ForeignKey(
-        Parent, on_delete=models.CASCADE, related_name="communications")
+    sponsor = models.ForeignKey(
+        Sponsor, on_delete=models.CASCADE, related_name="communications")
     title = models.CharField(max_length=255)
     message = models.TextField()
     date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.title} ({self.parent.user.get_full_name()})"
+        return f"{self.title} ({self.sponsor.user.get_full_name()})"

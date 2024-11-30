@@ -19,8 +19,8 @@ urlpatterns = [
     path("class-management/", views.ClassManagementView.as_view(), name="class-management"),
     path("announcements/", views.AnnouncementsView.as_view(), name="announcements"),
 
-    # Parent api endpoints
-    path("parent-dashboard/", views.ParentDashboardView.as_view(), name="parent-dashboard"),
+    # Sponsor api endpoints
+    path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),
     path("payment-history/", views.PaymentHistoryView.as_view(), name="payment-history"),
     path("student-progress/<int:student_id>/", views.StudentProgressView.as_view(), name="student-progress"),
     path("make-payment/", views.MakePaymentView.as_view(), name="make-payment"),

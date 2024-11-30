@@ -1,7 +1,7 @@
 from django.contrib import admin
 from smartskool.models import (
     Payment, Student, Teacher, Classroom,
-    Announcement, Parent, School, UserSchool
+    Announcement, Sponsor, School, UserSchool
 )
 from api.models import PaymentRequest, DisbursementRequest
 
@@ -48,18 +48,18 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
     list_display = ("api_user", "payee", "amount", "status")
 
 
-@admin.register(Parent)
-class ParentAdmin(admin.ModelAdmin):
+@admin.register(Sponsor)
+class SponsorAdmin(admin.ModelAdmin):
     list_display = ("user", "phone", "address")
 
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("name", "parent", "grade")
+    list_display = ("name", "sponsor", "grade")
 
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("parent", "amount", "date", "status")
+    list_display = ("sponsor", "amount", "date", "status")
     list_filter = ("status",)
-    search_fields = ("parent__user__username",)
+    search_fields = ("sponsor__user__username",)

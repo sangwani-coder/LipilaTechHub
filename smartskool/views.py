@@ -3,11 +3,11 @@ from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
     Payment, Student, Teacher, Classroom, Announcement, Communication,
-    Parent, User, UserSchool, School)
+    Sponsor, User, UserSchool, School)
 from .serializers import (
     PaymentSerializer,
     StudentProgressSerializer,
-    ParentProfileSerializer,
+    SponsorProfileSerializer,
     CommunicationSerializer
 )
 
@@ -163,14 +163,14 @@ class AnnouncementsView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-# Parent Dashboard (summary data)
-class ParentDashboardView(APIView):
+# Sponsor Dashboard (summary data)
+class SponsorDashboardView(APIView):
     def get(self, request):
-        parent = Parent.objects.get(user=request.user)
+        sponsor = Sponsor.objects.get(user=request.user)
         # Example dashboard data
         data = {
-            "students": [{"id": student.id, "name": student.name} for student in parent.students.all()],
-            "total_paid": Payment.objects.filter(parent=parent).aggregate(total_paid=Sum("amount"))["total_paid"] or 0,
+            "students": [{"id": student.id, "name": student.name} for student in sponsor.students.all()],
+            "total_paid": Payment.objects.filter(sponsor=sponsor).aggregate(total_paid=Sum("amount"))["total_paid"] or 0,
         }
         return Response(data, status=status.HTTP_200_OK)
 
@@ -178,8 +178,8 @@ class ParentDashboardView(APIView):
 # Payment History
 class PaymentHistoryView(APIView):
     def get(self, request):
-        parent = Parent.objects.get(user=request.user)
-        payments = Payment.objects.filter(parent=parent)
+        sponsor = Sponsor.objects.get(user=request.user)
+        payments = Payment.objects.filter(sponsor=sponsor)
         serializer = PaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -189,7 +189,7 @@ class StudentProgressView(APIView):
     def get(self, request, student_id):
         try:
             student = Student.objects.get(
-                id=student_id, parent__user=request.user)
+                id=student_id, sponsor__user=request.user)
             serializer = StudentProgressSerializer(student)
             return Response(serializer.data, status=status.HTTP_200_OK)
         except Student.DoesNotExist:
@@ -201,24 +201,24 @@ class MakePaymentView(APIView):
     def post(self, request):
         serializer = PaymentSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(parent=Parent.objects.get(user=request.user))
+            serializer.save(sponsor=Sponsor.objects.get(user=request.user))
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-# Parent Profile
+# Sponsor Profile
 class ProfileView(APIView):
     def get(self, request):
-        parent = Parent.objects.get(user=request.user)
-        serializer = ParentProfileSerializer(parent)
+        sponsor = Sponsor.objects.get(user=request.user)
+        serializer = SponsorProfileSerializer(sponsor)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 # Communication
 class CommunicationView(APIView):
     def get(self, request):
-        parent = Parent.objects.get(user=request.user)
-        communications = Communication.objects.filter(parent=parent)
+        sponsor = Sponsor.objects.get(user=request.user)
+        communications = Communication.objects.filter(sponsor=sponsor)
         serializer = CommunicationSerializer(communications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
