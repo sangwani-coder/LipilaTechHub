@@ -1,0 +1,130 @@
+from django.db import models
+from django.contrib.auth.models import User
+import random
+
+# School admin models
+class School(models.Model):
+    school_id = models.CharField(max_length=6, unique=True, editable=False)  # 6-digit unique ID
+    name = models.CharField(max_length=255)
+    address = models.TextField()
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="schools")  # The main admin/owner of the school
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.school_id:
+            self.school_id = self.generate_unique_school_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_school_id():
+        while True:
+            school_id = f"{random.randint(100000, 999999)}"
+            if not School.objects.filter(school_id=school_id).exists():
+                return school_id
+    
+    
+class UserSchool(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_schools")
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="user_schools")
+    role = models.CharField(
+        max_length=50,
+        choices=(
+            ("admin", "Admin"),
+            ("teacher", "Teacher"),
+            ("staff", "Staff"),
+        ),
+    )
+    date_joined = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} ({self.role}) - {self.school.name}"
+
+
+class Teacher(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="teacher")
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="teachers")  # Link to school
+    phone = models.CharField(max_length=15)
+    subject = models.CharField(max_length=100)
+    date_hired = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return self.user.get_full_name()
+
+
+class Classroom(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
+    name = models.CharField(max_length=100)  # e.g., "Grade 5A"
+    grade = models.CharField(max_length=50)  # e.g., "Grade 5"
+    teacher = models.ForeignKey(
+        Teacher, on_delete=models.SET_NULL, null=True, related_name="classes")
+
+    def __str__(self):
+        return self.name
+
+
+class Announcement(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    date = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="announcements")
+
+    def __str__(self):
+        return self.title
+
+
+# Parent & student models
+class Parent(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="parent")
+    phone = models.CharField(max_length=15)
+    address = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return self.user.get_full_name()
+
+
+class Student(models.Model):
+    parent = models.ForeignKey(
+        Parent, on_delete=models.CASCADE, related_name="students")
+    name = models.CharField(max_length=100)
+    grade = models.CharField(max_length=20)
+    # Stores progress-related data (e.g., scores)
+    progress = models.JSONField(default=dict, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Payment(models.Model):
+    parent = models.ForeignKey(
+        Parent, on_delete=models.CASCADE, related_name="payments")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    date = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=[
+        ("Pending", "Pending"),
+        ("Completed", "Completed"),
+        ("Failed", "Failed"),
+    ])
+    description = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.parent.user.get_full_name()} - {self.amount} ({self.status})"
+
+
+class Communication(models.Model):
+    parent = models.ForeignKey(
+        Parent, on_delete=models.CASCADE, related_name="communications")
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} ({self.parent.user.get_full_name()})"
