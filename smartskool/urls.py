@@ -7,6 +7,7 @@ urlpatterns = [
     path('signup/', views.SignupView.as_view(), name='signup'),
     path('login/', views.LoginView.as_view(), name='login'),
     # School api endpoints
+    path("assign-user-to-school/", views.AssignUserToSchoolView.as_view(), name="assign-user-to-school"),
     path("admin-dashboard/", views.AdminDashboardView.as_view(), name="admin-dashboard"),
     path("payment-management/", views.PaymentManagementView.as_view(), name="payment-management"),
     path("add-student/", views.AddStudentView.as_view(), name="add-student"),

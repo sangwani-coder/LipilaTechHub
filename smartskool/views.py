@@ -12,6 +12,7 @@ from .serializers import (
 )
 
 from .serializers import (
+    AssignUserToSchoolSerializer,
     StudentSerializer,
     TeacherSerializer,
     ClassroomSerializer,
@@ -55,19 +56,20 @@ class SignupView(APIView):
 
 class AssignUserToSchoolView(APIView):
     def post(self, request):
-        user_id = request.data.get("user_id")
-        school_id = request.data.get("school_id")
-        role = request.data.get("role", "staff")
-
-        try:
-            user = User.objects.get(id=user_id)
-            school = School.objects.get(id=school_id)
-            UserSchool.objects.create(user=user, school=school, role=role)
-            return Response({"message": f"User {user.username} assigned to school {school.name} as {role}."}, status=status.HTTP_201_CREATED)
-        except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
-        except School.DoesNotExist:
-            return Response({"error": "School not found"}, status=status.HTTP_404_NOT_FOUND)
+        serializer = AssignUserToSchoolSerializer(data=request.data)
+        if serializer.is_valid():
+            user_school = serializer.save()
+            return Response({
+                "message": "User successfully assigned to the school.",
+                "data": {
+                    "id": user_school.id,
+                    "user": user_school.user.username,
+                    "school": user_school.school.name,
+                    "role": user_school.role,
+                    "date_joined": user_school.date_joined
+                }
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 # Admin Dashboard (summary data)

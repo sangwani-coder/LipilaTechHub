@@ -7,6 +7,38 @@ from .models import School, UserSchool
 from django.contrib.auth import authenticate
 
 
+class AssignUserToSchoolSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField()
+    school_id = serializers.IntegerField()
+    role = serializers.ChoiceField(choices=["admin", "teacher", "staff"])
+
+    def validate(self, data):
+        # Check if the user exists
+        try:
+            data['user'] = User.objects.get(id=data['user_id'])
+        except User.DoesNotExist:
+            raise serializers.ValidationError({"user_id": "User does not exist."})
+
+        # Check if the school exists
+        try:
+            data['school'] = School.objects.get(school_id=data['school_id'])
+        except School.DoesNotExist:
+            raise serializers.ValidationError({"school_id": "School does not exist."})
+
+        # Check if the user is already assigned to the school
+        if UserSchool.objects.filter(user=data['user'], school=data['school']).exists():
+            raise serializers.ValidationError("User is already assigned to this school.")
+        
+        return data
+
+    def create(self, validated_data):
+        # Create and return the UserSchool record
+        return UserSchool.objects.create(
+            user=validated_data['user'],
+            school=validated_data['school'],
+            role=validated_data['role']
+        )
+
 class SignupSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True)
