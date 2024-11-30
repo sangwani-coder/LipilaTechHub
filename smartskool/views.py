@@ -221,3 +221,11 @@ class CommunicationView(APIView):
         communications = Communication.objects.filter(parent=parent)
         serializer = CommunicationSerializer(communications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class StatusCheckView(APIView):
+    """
+    View to check the status of the Smartskool apis.
+    """
+    def get(self, request, *args, **kwargs):
+        return Response({"status": "Smartskool API is up and running"}, status=status.HTTP_200_OK)
