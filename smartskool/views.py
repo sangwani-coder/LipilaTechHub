@@ -143,8 +143,15 @@ class ClassManagementView(APIView):
     def post(self, request):
         serializer = ClassroomSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            classroom = serializer.save()
+            return Response({
+                "message": "Class added successfully.",
+                "classroom": {
+                    "id": classroom.id,
+                    "name": classroom.name,
+                    "grade": classroom.grade,
+                }
+            }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

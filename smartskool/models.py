@@ -59,7 +59,7 @@ class Teacher(models.Model):
 
 class Classroom(models.Model):
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
-    name = models.CharField(max_length=100)  # e.g., "Grade 5A"
+    name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
         Teacher, on_delete=models.SET_NULL, null=True, related_name="classes")
@@ -92,10 +92,11 @@ class Sponsor(models.Model):
 
 
 class Student(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")  # Link to school
     sponsor = models.ForeignKey(
         Sponsor, on_delete=models.CASCADE, related_name="students")
     name = models.CharField(max_length=100)
-    grade = models.CharField(max_length=20)
+    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, related_name="students")  # Link to school
     # Stores progress-related data (e.g., scores)
     progress = models.JSONField(default=dict, blank=True)
 

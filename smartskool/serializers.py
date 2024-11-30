@@ -103,6 +103,7 @@ class LoginSerializer(serializers.Serializer):
         return data
 
 
+
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
@@ -112,7 +113,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
-        fields = ['id', 'sponsor', 'name', 'grade', 'progress']
+        fields = ['id', 'sponsor', 'name', 'classroom', 'school', 'progress']
 
 
 class TeacherSerializer(serializers.ModelSerializer):
@@ -120,11 +121,31 @@ class TeacherSerializer(serializers.ModelSerializer):
         model = Teacher
         fields = ['id', 'name', 'email', 'subject', 'phone']
 
+class ClassroomSerializer(serializers.Serializer):
+    school_id = serializers.IntegerField(write_only=True)  # Input only
+    name = serializers.CharField(max_length=150)
+    grade = serializers.CharField(max_length=150)
+    teacher = serializers.CharField(max_length=150, required=False)
+    school = serializers.CharField(source="school.name", read_only=True)  # Output only
 
-class ClassroomSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Classroom
-        fields = ['id', 'name', 'grade', 'teacher']
+    def validate(self, data):
+        # Check if the school exists
+        try:
+            data['school'] = School.objects.get(school_id=data['school_id'])
+        except School.DoesNotExist:
+            raise serializers.ValidationError({"school_id": "Invalid school ID."})
+        return data
+
+    def create(self, validated_data):
+        # Remove school_id as it's no longer needed
+        school = validated_data.pop('school')
+        classroom = Classroom.objects.create(
+            name=validated_data['name'],
+            school=school,
+            grade=validated_data['grade'],
+            teacher=validated_data.get('teacher')
+        )
+        return classroom
 
 
 class AnnouncementSerializer(serializers.ModelSerializer):

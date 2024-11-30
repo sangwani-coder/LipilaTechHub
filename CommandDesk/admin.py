@@ -27,7 +27,7 @@ class TeacherAdmin(admin.ModelAdmin):
 
 @admin.register(Classroom)
 class ClassroomAdmin(admin.ModelAdmin):
-    list_display = ("name", "grade", "teacher")
+    list_display = ("name", "grade", "teacher", "school")
     search_fields = ("name", "grade")
     list_filter = ("grade",)
 
@@ -55,7 +55,7 @@ class SponsorAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("name", "sponsor", "grade")
+    list_display = ("name", "sponsor", "classroom", 'school')
 
 
 @admin.register(Payment)
