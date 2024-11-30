@@ -18,6 +18,8 @@ from .serializers import (
     ClassroomSerializer,
     AnnouncementSerializer,
 )
+from django.db.models import Sum
+
 
 class AssignUserToSchoolView(APIView):
     def post(self, request):
@@ -43,7 +45,7 @@ class AdminDashboardView(APIView):
             "total_students": Student.objects.count(),
             "total_teachers": Teacher.objects.count(),
             "total_classes": Classroom.objects.count(),
-            "total_payments": Payment.objects.aggregate(total=sum("amount"))["total"] or 0,
+            "total_payments": Payment.objects.aggregate(total=Sum("amount"))["total"] or 0,
         }
         return Response(data, status=status.HTTP_200_OK)
 
@@ -134,7 +136,7 @@ class ParentDashboardView(APIView):
         # Example dashboard data
         data = {
             "students": [{"id": student.id, "name": student.name} for student in parent.students.all()],
-            "total_paid": Payment.objects.filter(parent=parent).aggregate(total_paid=sum("amount"))["total_paid"] or 0,
+            "total_paid": Payment.objects.filter(parent=parent).aggregate(total_paid=Sum("amount"))["total_paid"] or 0,
         }
         return Response(data, status=status.HTTP_200_OK)
 
