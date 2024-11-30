@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'api',
     'lipila',
     'rest_framework',
+    'rest_framework.authtoken',
 
     'django.contrib.admin',
     'django.contrib.auth',

@@ -3,6 +3,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Authentication
+    path('signup/', views.SignupView.as_view(), name='signup'),
+    path('login/', views.LoginView.as_view(), name='login'),
     # School api endpoints
     path("admin-dashboard/", views.AdminDashboardView.as_view(), name="admin-dashboard"),
     path("payment-management/", views.PaymentManagementView.as_view(), name="payment-management"),

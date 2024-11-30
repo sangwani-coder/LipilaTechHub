@@ -12,13 +12,45 @@ from .serializers import (
 )
 
 from .serializers import (
-    PaymentSerializer,
     StudentSerializer,
     TeacherSerializer,
     ClassroomSerializer,
     AnnouncementSerializer,
 )
 from django.db.models import Sum
+from .serializers import SignupSerializer, LoginSerializer
+from rest_framework.authtoken.models import Token  # Using DRF Token Authentication
+
+
+class LoginView(APIView):
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.validated_data['user']
+            # Generate or retrieve the token
+            token, _ = Token.objects.get_or_create(user=user)
+            return Response({"message": "Login successful.", "token": token.key}, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class SignupView(APIView):
+     def post(self, request):
+        serializer = SignupSerializer(data=request.data)
+        if serializer.is_valid():
+            user, school = serializer.save()
+            return Response({
+                "message": "Signup successful.",
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email
+                },
+                "school": {
+                    "school_id": school.school_id,
+                    "name": school.name
+                }
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class AssignUserToSchoolView(APIView):
