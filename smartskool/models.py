@@ -94,8 +94,7 @@ class Sponsor(models.Model):
 class Student(models.Model):
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")  # Link to school
     sponsor = models.ForeignKey(
-        Sponsor, on_delete=models.CASCADE, related_name="students")
-    name = models.CharField(max_length=100)
+        Sponsor, on_delete=models.SET_NULL, null=True, related_name="students")
     classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, related_name="students")  # Link to school
     # Stores progress-related data (e.g., scores)
     progress = models.JSONField(default=dict, blank=True)
