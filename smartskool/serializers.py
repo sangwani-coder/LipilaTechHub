@@ -71,8 +71,8 @@ class SignupSerializer(serializers.Serializer):
         # Create the user
         user = User.objects.create_user(
             username=validated_data['username'],
-            first_name=validated_data['firstname'],
-            last_name=validated_data['lastname'],
+            first_name=validated_data.get('firstname', ''),
+            last_name=validated_data.get('lastname', ''),
             password=validated_data['password'],
             email=validated_data['email']
         )
