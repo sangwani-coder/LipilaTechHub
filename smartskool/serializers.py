@@ -121,11 +121,13 @@ class TeacherSerializer(serializers.ModelSerializer):
         model = Teacher
         fields = ['id', 'name', 'email', 'subject', 'phone']
 
+
 class ClassroomSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
     school_id = serializers.IntegerField(write_only=True)  # Input only
     name = serializers.CharField(max_length=150)
     grade = serializers.CharField(max_length=150)
-    teacher = serializers.CharField(source="teacher.name", read_only=True, required=False)  # Output only
+    teacher = serializers.CharField(source="teacher.user", read_only=True, required=False)  # Output only
     school = serializers.CharField(source="school.name", read_only=True)  # Output only
 
     def validate(self, data):
