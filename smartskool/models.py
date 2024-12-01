@@ -67,6 +67,7 @@ class Classroom(models.Model):
         Teacher, on_delete=models.SET_NULL, null=True, related_name="classes")
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now=True)
+    tuition_fee = models.IntegerField() # New addition
 
     def __str__(self):
         return self.name
@@ -133,14 +134,28 @@ class Student(models.Model):
 
 
 class Payment(models.Model):
-    sponsor = models.ForeignKey(
-        Sponsor, on_delete=models.CASCADE, related_name="payments")
+    school = models.ForeignKey(School, on_delete=models.SET_NULL, null=True, related_name="payments")
+    student = models.ForeignKey(
+        Student, on_delete=models.SET_NULL, null=True, related_name="payments")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=[
         ("Pending", "Pending"),
         ("Completed", "Completed"),
         ("Failed", "Failed"),
+    ])
+    purpose = models.CharField(max_length=20, choices=[
+        ("tuition", "Tuition"),
+        ("registration", "Registration"),
+        ("pta", "PTA"),
+        ("uniforms", "Uniforms"),
+        ("penalty", "Penalty"),
+    ])
+    term = models.CharField(max_length=20, choices=[
+        ("one", "Term 1"),
+        ("two", "Term 2"),
+        ("three", "Term 3"),
+        ("full", "Year"),
     ])
     description = models.TextField(blank=True, null=True)
 
