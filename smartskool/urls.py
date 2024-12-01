@@ -18,7 +18,7 @@ urlpatterns = [
     path("assign-sponsor-to-school/", views.AssignSponsorToSchoolView.as_view(), name="assign-sponsor-to-school"),
     # Managing students endpoints
     path('add-student/', views.AddStudentView.as_view(), name='add_student'),
-    path("manage-students/", views.ManageStudentsView.as_view(), name="manage-students"),
+    path("manage-students/<int:school_id>/", views.ManageStudentsView.as_view(), name="manage-students"),
     path("manage-students/<int:student_id>/", views.ManageStudentsView.as_view(), name="delete-student"),
     # Managing teachers endpoints
     path("teacher-management/", views.TeacherManagementView.as_view(), name="teacher-management"),

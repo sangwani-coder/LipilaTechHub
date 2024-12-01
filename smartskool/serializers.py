@@ -136,12 +136,13 @@ class StudentSerializer(serializers.ModelSerializer):
     sponsor_id = serializers.IntegerField(required=False, allow_null=True)
     school_id = serializers.IntegerField()
     classroom_id = serializers.IntegerField()
+    created_at = serializers.DateTimeField(read_only=True)
 
     class Meta:
         model = Student
         fields = [
             'id', 'first_name', 'last_name', 'sex', 'date_of_birth', 
-            'school_id', 'sponsor_id', 'classroom_id'
+            'school_id', 'sponsor_id', 'classroom_id', 'created_at',
         ]
 
     def validate(self, data):

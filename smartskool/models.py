@@ -52,6 +52,8 @@ class Teacher(models.Model):
     phone = models.CharField(max_length=15)
     subject = models.CharField(max_length=100)
     date_hired = models.DateField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.user.get_full_name()
@@ -63,6 +65,8 @@ class Classroom(models.Model):
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
         Teacher, on_delete=models.SET_NULL, null=True, related_name="classes")
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -86,6 +90,8 @@ class Sponsor(models.Model):
         User, on_delete=models.CASCADE, related_name="sponsor")
     phone = models.CharField(max_length=15)
     address = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.user.get_full_name()
@@ -112,6 +118,8 @@ class Student(models.Model):
     last_name = models.CharField(max_length=100) 
     sex = models.CharField(max_length=100)
     date_of_birth = models.DateField()
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now=True)
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
         Sponsor, on_delete=models.SET_NULL, null=True, related_name="students")

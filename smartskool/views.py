@@ -153,8 +153,13 @@ class AddStudentView(APIView):
 
 # Manage Students
 class ManageStudentsView(APIView):
-    def get(self, request):
-        students = Student.objects.all()
+    def get(self, request, school_id):
+        try:
+            school = School.objects.get(school_id=school_id)
+            students = Student.objects.filter(school=school.pk)
+        except School.DoesNotExist:
+            raise Http404
+
         serializer = StudentSerializer(students, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
