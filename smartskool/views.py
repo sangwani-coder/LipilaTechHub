@@ -133,17 +133,19 @@ class PaymentManagementView(APIView):
 # Add Student
 class AddStudentView(APIView):
     def post(self, request):
-        serializer = StudentSerializer(
-            data=request.data, context={'request': request})
+        serializer = StudentSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             student = serializer.save()
             return Response({
                 "message": "Student created successfully.",
                 "data": {
                     "id": student.id,
+                    "full_name": student.get_full_student_name(),
+                    "sex": student.sex,
+                    "date_of_birth": student.date_of_birth,
                     "school": student.school.name,
-                    "sponsor": student.sponsor.user.username if student.sponsor else None,
-                    "classroom": student.classroom.name,
+                    "sponsor": student.sponsor.user.username if student.sponsor else "Self-sponsored",
+                    "classroom": student.classroom.name if student.classroom else None
                 }
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -197,22 +199,6 @@ class ManageSponsorDetail(APIView):
             "username": sponsor.user.username
         }, status=status.HTTP_200_OK)
 
-
-class AddSponsorView(APIView):
-    def post(self, request):
-        serializer = SponsorSerializer(data=request.data)
-        if serializer.is_valid():
-            sponsor = serializer.save()
-            return Response({
-                "message": "Sponsor created successfully.",
-                "data": {
-                    "id": sponsor.id,
-                    "user": sponsor.user.username,
-                    "phone": sponsor.phone,
-                    "address": sponsor.address
-                }
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 # Teacher Management
 

@@ -64,7 +64,7 @@ class SponsorAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("sponsor", "classroom", 'school')
+    list_display = ("sponsor", 'first_name', 'last_name', 'date_of_birth', 'sex', "classroom", 'school',)
 
 
 @admin.register(Payment)

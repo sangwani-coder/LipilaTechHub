@@ -106,16 +106,22 @@ class SponsorSchool(models.Model):
     def __str__(self):
         return f"{self.user.user.username} ({self.role}) - {self.school.name}"
 
+
 class Student(models.Model):
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")  # Link to school
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100) 
+    sex = models.CharField(max_length=100)
+    date_of_birth = models.DateField()
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
         Sponsor, on_delete=models.SET_NULL, null=True, related_name="students")
-    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, related_name="students")  # Link to school
-    # Stores progress-related data (e.g., scores)
-    progress = models.JSONField(default=dict, blank=True)
+    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, related_name="students")
+    
+    def get_full_student_name(self):
+        return self.first_name + ' ' + self.last_name
 
     def __str__(self):
-        return self.name
+        return self.get_full_student_name()
 
 
 class Payment(models.Model):

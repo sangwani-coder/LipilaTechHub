@@ -133,28 +133,29 @@ class PaymentSerializer(serializers.ModelSerializer):
 
 
 class StudentSerializer(serializers.ModelSerializer):
-    sponsor_id = serializers.IntegerField(required=False)
+    sponsor_id = serializers.IntegerField(required=False, allow_null=True)
     school_id = serializers.IntegerField()
     classroom_id = serializers.IntegerField()
 
     class Meta:
         model = Student
-        fields = ['id', 'school_id', 'sponsor_id', 'classroom_id']
+        fields = [
+            'id', 'first_name', 'last_name', 'sex', 'date_of_birth', 
+            'school_id', 'sponsor_id', 'classroom_id'
+        ]
 
     def validate(self, data):
         # Validate school
         try:
-            data['school'] = School.objects.get(id=data['school_id'])
+            data['school'] = School.objects.get(school_id=data['school_id'])
         except School.DoesNotExist:
-            raise serializers.ValidationError(
-                {"school_id": "School does not exist."})
+            raise serializers.ValidationError({"school_id": "School does not exist."})
 
         # Validate classroom
         try:
             data['classroom'] = Classroom.objects.get(id=data['classroom_id'])
         except Classroom.DoesNotExist:
-            raise serializers.ValidationError(
-                {"classroom_id": "Classroom does not exist."})
+            raise serializers.ValidationError({"classroom_id": "Classroom does not exist."})
 
         # Validate sponsor if provided
         sponsor_id = data.get('sponsor_id')
@@ -162,12 +163,10 @@ class StudentSerializer(serializers.ModelSerializer):
             try:
                 data['sponsor'] = Sponsor.objects.get(id=sponsor_id)
             except Sponsor.DoesNotExist:
-                raise serializers.ValidationError(
-                    {"sponsor_id": "Sponsor does not exist."})
+                raise serializers.ValidationError({"sponsor_id": "Sponsor does not exist."})
         else:
             # Create self-sponsorship if no sponsor is provided
-            # Assuming the authenticated user is the sponsor
-            user = self.context['request'].user
+            user = self.context['request'].user  # Assuming authenticated user as the sponsor
             sponsor, _ = Sponsor.objects.get_or_create(
                 user=user,
                 defaults={'phone': '', 'address': 'Self-sponsored'}
@@ -178,10 +177,13 @@ class StudentSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return Student.objects.create(
+            first_name=validated_data['first_name'],
+            last_name=validated_data['last_name'],
+            sex=validated_data['sex'],
+            date_of_birth=validated_data['date_of_birth'],
             school=validated_data['school'],
             sponsor=validated_data['sponsor'],
-            classroom=validated_data['classroom'],
-            progress=validated_data.get('progress', {})
+            classroom=validated_data['classroom']
         )
 
 
