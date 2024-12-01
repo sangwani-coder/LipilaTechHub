@@ -125,25 +125,36 @@ class ClassroomSerializer(serializers.Serializer):
     school_id = serializers.IntegerField(write_only=True)  # Input only
     name = serializers.CharField(max_length=150)
     grade = serializers.CharField(max_length=150)
-    teacher = serializers.CharField(max_length=150, required=False)
+    teacher = serializers.CharField(source="teacher.name", read_only=True, required=False)  # Output only
     school = serializers.CharField(source="school.name", read_only=True)  # Output only
 
     def validate(self, data):
-        # Check if the school exists
+        # Validate school
         try:
             data['school'] = School.objects.get(school_id=data['school_id'])
         except School.DoesNotExist:
             raise serializers.ValidationError({"school_id": "Invalid school ID."})
+
+        # Validate teacher if provided
+        if data.get('teacher_id'):
+            try:
+                data['teacher'] = Teacher.objects.get(id=data['teacher_id'])
+            except Teacher.DoesNotExist:
+                raise serializers.ValidationError({"teacher_id": "Invalid teacher ID."})
+        else:
+            data['teacher'] = None
+
         return data
 
     def create(self, validated_data):
         # Remove school_id as it's no longer needed
         school = validated_data.pop('school')
+        teacher = validated_data.pop('teacher', None)
         classroom = Classroom.objects.create(
             name=validated_data['name'],
             school=school,
             grade=validated_data['grade'],
-            teacher=validated_data.get('teacher')
+            teacher=teacher
         )
         return classroom
 

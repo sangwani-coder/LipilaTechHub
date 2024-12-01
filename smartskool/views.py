@@ -21,7 +21,7 @@ from .serializers import (
 from django.db.models import Sum
 from .serializers import SignupSerializer, LoginSerializer
 from rest_framework.authtoken.models import Token  # Using DRF Token Authentication
-
+from django.http import Http404
 
 class LoginView(APIView):
     def post(self, request):
@@ -135,8 +135,15 @@ class TeacherManagementView(APIView):
 
 # Class Management
 class ClassManagementView(APIView):
-    def get(self, request):
-        classes = Classroom.objects.all()
+    def get_object(self, school_id):
+        try:
+            school = School.objects.get(school_id=school_id)
+            return Classroom.objects.filter(school=school)
+        except School.DoesNotExist:
+            raise Http404
+        
+    def get(self, request, school_id):
+        classes = self.get_object(school_id)
         serializer = ClassroomSerializer(classes, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
