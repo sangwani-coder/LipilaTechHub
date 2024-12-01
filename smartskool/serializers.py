@@ -147,7 +147,6 @@ class ClassroomSerializer(serializers.Serializer):
         return data
 
     def create(self, validated_data):
-        # Remove school_id as it's no longer needed
         school = validated_data.pop('school')
         teacher = validated_data.pop('teacher', None)
         classroom = Classroom.objects.create(
@@ -157,6 +156,15 @@ class ClassroomSerializer(serializers.Serializer):
             teacher=teacher
         )
         return classroom
+    
+    def update(self, instance, validated_data):
+        # school = validated_data.pop('school')
+        teacher = validated_data.pop('teacher', None)
+        instance.name = validated_data.get('name', instance.name)  # Ensure it's not a tuple
+        instance.grade = validated_data.get('grade', instance.grade)
+        instance.teacher = teacher
+        instance.save()
+        return instance
 
 
 class AnnouncementSerializer(serializers.ModelSerializer):

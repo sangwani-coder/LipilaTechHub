@@ -23,6 +23,7 @@ from .serializers import SignupSerializer, LoginSerializer
 from rest_framework.authtoken.models import Token  # Using DRF Token Authentication
 from django.http import Http404
 
+
 class LoginView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -35,7 +36,7 @@ class LoginView(APIView):
 
 
 class SignupView(APIView):
-     def post(self, request):
+    def post(self, request):
         serializer = SignupSerializer(data=request.data)
         if serializer.is_valid():
             user, school = serializer.save()
@@ -134,6 +135,20 @@ class TeacherManagementView(APIView):
 
 
 # Class Management
+class ClassManagementDetail(APIView):
+    def put(self, request, pk):
+        try:
+            classroom = Classroom.objects.get(pk=pk)
+        except Classroom.DoesNotExist:
+            return Response({"detail": "Classroom not found."}, status=404)
+
+        serializer = ClassroomSerializer(classroom, data=request.data)
+        if serializer.is_valid():
+            updated_classroom = serializer.save()  # Calls `update` method
+            return Response(ClassroomSerializer(updated_classroom).data)
+        return Response(serializer.errors, status=400)
+
+    
 class ClassManagementView(APIView):
     def get_object(self, school_id):
         try:
@@ -141,14 +156,17 @@ class ClassManagementView(APIView):
             return Classroom.objects.filter(school=school)
         except School.DoesNotExist:
             raise Http404
-        
+
     def get(self, request, school_id):
         classes = self.get_object(school_id)
         serializer = ClassroomSerializer(classes, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    def post(self, request):
-        serializer = ClassroomSerializer(data=request.data)
+
+    def post(self, request, school_id):
+        data = request.data
+        data['school_id'] = school_id
+        serializer = ClassroomSerializer(data=data)
         if serializer.is_valid():
             classroom = serializer.save()
             return Response({
@@ -160,7 +178,6 @@ class ClassManagementView(APIView):
                 }
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 # Announcements
 class AnnouncementsView(APIView):
@@ -241,5 +258,6 @@ class StatusCheckView(APIView):
     """
     View to check the status of the Smartskool apis.
     """
+
     def get(self, request, *args, **kwargs):
         return Response({"status": "Smartskool API is up and running"}, status=status.HTTP_200_OK)
