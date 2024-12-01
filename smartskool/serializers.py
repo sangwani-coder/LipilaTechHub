@@ -127,9 +127,41 @@ class LoginSerializer(serializers.Serializer):
 
 
 class PaymentSerializer(serializers.ModelSerializer):
+    school_id = serializers.IntegerField()
+    student_id = serializers.IntegerField()
+
     class Meta:
         model = Payment
-        fields = ['id', 'sponsor', 'amount', 'date', 'status', 'description']
+        fields = [
+            "id", "school_id", "student_id", "amount", "date", "status",
+            "purpose", "term", "description"
+        ]
+        read_only_fields = ["id", "date", "status"]
+
+    def validate(self, data):
+        # Validate school
+        try:
+            data['school'] = School.objects.get(school_id=data['school_id'])
+        except School.DoesNotExist:
+            raise serializers.ValidationError({"school_id": "School does not exist."})
+
+        # Validate student
+        try:
+            data['student'] = Student.objects.get(id=data['student_id'])
+        except Student.DoesNotExist:
+            raise serializers.ValidationError({"student_id": "Student does not exist."})
+
+        # Validate amount
+        if data['amount'] <= 0:
+            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
+
+        return data
+
+    def create(self, validated_data):
+        # Remove write-only fields (school_id, student_id) from validated_data
+        validated_data.pop("school_id", None)
+        validated_data.pop("student_id", None)
+        return super().create(validated_data)
 
 
 class StudentSerializer(serializers.ModelSerializer):
@@ -250,12 +282,6 @@ class AnnouncementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Announcement
         fields = ['id', 'title', 'message', 'date']
-
-
-class PaymentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Payment
-        fields = ['id', 'amount', 'date', 'status', 'description']
 
 
 class StudentProgressSerializer(serializers.ModelSerializer):

@@ -295,14 +295,33 @@ class SponsorDashboardView(APIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
-# Payment History
-class PaymentHistoryView(APIView):
+class CreatePaymentView(APIView):
+    def post(self, request):
+        serializer = PaymentSerializer(data=request.data)
+        if serializer.is_valid():
+            payment = serializer.save()
+            return Response({
+                "message": "Payment created successfully.",
+                "data": {
+                    "id": payment.id,
+                    "school": payment.school.name,
+                    "student": payment.student.get_full_student_name(),
+                    "amount": payment.amount,
+                    "date": payment.date,
+                    "status": payment.status,
+                    "purpose": payment.purpose,
+                    "term": payment.term,
+                    "description": payment.description,
+                }
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ListPaymentsView(APIView):
     def get(self, request):
-        sponsor = Sponsor.objects.get(user=request.user)
-        payments = Payment.objects.filter(sponsor=sponsor)
+        payments = Payment.objects.all()
         serializer = PaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-
 
 # Student Progress
 class StudentProgressView(APIView):
@@ -314,16 +333,6 @@ class StudentProgressView(APIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         except Student.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
-
-
-# Make Payment
-class MakePaymentView(APIView):
-    def post(self, request):
-        serializer = PaymentSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save(sponsor=Sponsor.objects.get(user=request.user))
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 # Sponsor Profile

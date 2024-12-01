@@ -140,10 +140,10 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=[
-        ("Pending", "Pending"),
-        ("Completed", "Completed"),
-        ("Failed", "Failed"),
-    ])
+        ("pending", "Pending"),
+        ("completed", "Completed"),
+        ("failed", "Failed"),
+    ], default="pending")
     purpose = models.CharField(max_length=20, choices=[
         ("tuition", "Tuition"),
         ("registration", "Registration"),
@@ -160,7 +160,7 @@ class Payment(models.Model):
     description = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.sponsor.user.get_full_name()} - {self.amount} ({self.status})"
+        return f"{self.student.get_full_student_name()} - {self.amount} ({self.status})"
 
 
 class Communication(models.Model):

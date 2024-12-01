@@ -31,9 +31,11 @@ urlpatterns = [
 
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),
-    path("payment-history/", views.PaymentHistoryView.as_view(), name="payment-history"),
+    # Payment management enpoints
+    path('create-payment/', views.CreatePaymentView.as_view(), name='create_payment'),
+    path('list-payments/', views.ListPaymentsView.as_view(), name='list_payments'),
+    # Student progress
     path("student-progress/<int:student_id>/", views.StudentProgressView.as_view(), name="student-progress"),
-    path("make-payment/", views.MakePaymentView.as_view(), name="make-payment"),
     path("profile/", views.ProfileView.as_view(), name="profile"),
     path("communications/", views.CommunicationView.as_view(), name="communications"),
 ]
