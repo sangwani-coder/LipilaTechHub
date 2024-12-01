@@ -346,7 +346,7 @@ class StudentProgressView(APIView):
 class ProfileView(APIView):
     def get(self, request):
         sponsor = Sponsor.objects.get(user=request.user)
-        serializer = SponsorProfileSerializer(sponsor)
+        serializer = SponsorSerializer(sponsor)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
