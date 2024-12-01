@@ -318,8 +318,15 @@ class CreatePaymentView(APIView):
 
 
 class ListPaymentsView(APIView):
-    def get(self, request):
-        payments = Payment.objects.all()
+    def get_object(self, school_id):
+        try:
+            school = School.objects.get(school_id=school_id)
+            return Payment.objects.filter(school=school)
+        except School.DoesNotExist:
+            raise Http404
+        
+    def get(self, request, school_id):
+        payments = self.get_object(school_id)
         serializer = PaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 

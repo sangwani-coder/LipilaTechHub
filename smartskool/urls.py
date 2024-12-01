@@ -33,7 +33,7 @@ urlpatterns = [
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),
     # Payment management enpoints
     path('create-payment/', views.CreatePaymentView.as_view(), name='create_payment'),
-    path('list-payments/', views.ListPaymentsView.as_view(), name='list_payments'),
+    path('list-payments/<int:school_id>', views.ListPaymentsView.as_view(), name='list_payments'),
     # Student progress
     path("student-progress/<int:student_id>/", views.StudentProgressView.as_view(), name="student-progress"),
     path("profile/", views.ProfileView.as_view(), name="profile"),
