@@ -90,6 +90,21 @@ class Sponsor(models.Model):
     def __str__(self):
         return self.user.get_full_name()
 
+class SponsorSchool(models.Model):
+    user = models.ForeignKey(Sponsor, on_delete=models.CASCADE, related_name="sponsor_schools")
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="sponsor_schools")
+    role = models.CharField(
+        max_length=50,
+        choices=(
+            ("parent", "Parent"),
+            ("guardian", "Guardian"),
+            ("other", "Othor"),
+        ),
+    )
+    date_joined = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.user.username} ({self.role}) - {self.school.name}"
 
 class Student(models.Model):
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")  # Link to school
