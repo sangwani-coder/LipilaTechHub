@@ -206,8 +206,6 @@ class ManageSponsorDetail(APIView):
 
 
 # Teacher Management
-
-
 class TeacherManagementView(APIView):
     def get(self, request):
         teachers = Teacher.objects.all()
