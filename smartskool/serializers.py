@@ -1,9 +1,9 @@
 from rest_framework import serializers
 from smartskool.models import (
-    Payment, Student, Teacher, Classroom, Announcement, Communication, Sponsor)
+    Payment, Student, Classroom, Announcement, Communication)
 
 from django.contrib.auth.models import User
-from .models import School, UserSchool, SponsorSchool
+from .models import School, UserSchool
 from django.contrib.auth import authenticate
 
 
@@ -43,16 +43,65 @@ class AssignUserToSchoolSerializer(serializers.Serializer):
         )
 
 
-class SignupSerializer(serializers.Serializer):
+class CreateaSchoolSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    password = serializers.CharField(write_only=True)
+    school_email = serializers.EmailField()
+    school_name = serializers.CharField(max_length=255, required=False)
+    school_address = serializers.CharField()
+    school_phone = serializers.CharField(max_length=15)
+
+    def validate(self, data):
+        # Check if the username already exists
+        if User.objects.filter(username=data['username']).exists():
+            raise serializers.ValidationError(
+                {"username": "This username is already taken."})
+
+        # Check if the email already exists
+        if User.objects.filter(email=data['school_email']).exists():
+            raise serializers.ValidationError(
+                {"email": "A user with this email already exists."})
+
+            # Check if the school exists
+        if School.objects.filter(school_name=data['school_name']).exists():
+            raise serializers.ValidationError(
+                {"school": "School by that name exists."})
+
+        return data
+
+    def create(self, validated_data):
+        # Create the user
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            first_name=validated_data.get('firstname', ''),
+            last_name=validated_data.get('lastname', ''),
+            password=validated_data['password'],
+            email=validated_data['school_email']
+        )
+        # Create the school
+        school = School.objects.create(
+            school_name=validated_data['school_name'],
+            school_address=validated_data['school_address'],
+            school_phone=validated_data['school_phone'],
+            school_email=validated_data['school_email'],
+            owner=user
+        )
+
+        return user, school
+
+
+class CreateUserSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True)
     email = serializers.EmailField()
-    school_name = serializers.CharField(max_length=255, required=False)
+    school_id = serializers.IntegerField(required=False)
     firstname = serializers.CharField(max_length=255, required=False)
     lastname = serializers.CharField(max_length=255, required=False)
+    teacher_subject = serializers.CharField(max_length=255, required=False)
+    date_hired = serializers.DateField(required=False)
     address = serializers.CharField()
     phone = serializers.CharField(max_length=15)
-    user_category = serializers.CharField(max_length=15)
+    role = serializers.CharField(max_length=15)
 
     def validate(self, data):
         # Check if the username already exists
@@ -64,7 +113,14 @@ class SignupSerializer(serializers.Serializer):
         if User.objects.filter(email=data['email']).exists():
             raise serializers.ValidationError(
                 {"email": "A user with this email already exists."})
-
+        
+        # Check if the school exists
+        try:
+            data['school'] = School.objects.get(school_id=data['school_id'])
+        except School.DoesNotExist:
+            raise serializers.ValidationError(
+                {"school_id": "School does not exist."})
+        
         return data
 
     def create(self, validated_data):
@@ -76,25 +132,13 @@ class SignupSerializer(serializers.Serializer):
             password=validated_data['password'],
             email=validated_data['email']
         )
-
-        if validated_data.get('user_category') == "sponsor":
-            sponsor = Sponsor.objects.create(
-                user=user,
-                phone=validated_data['phone'],
-                address=validated_data.get('address', '')
-            )
-            return user, sponsor
-        elif validated_data.get('user_category') == "school":
-            # Create the school
-            school = School.objects.create(
-                name=validated_data['school_name'],
-                address=validated_data['address'],
-                phone=validated_data['phone'],
-                email=validated_data['email'],
-                owner=user
-            )
-
-            return user, school
+        role = UserSchool.objects.create(
+            user=user,
+            school=validated_data['school'],
+            role=validated_data['role']
+        )
+        return user, role
+        
 
 
 class LoginSerializer(serializers.Serializer):
@@ -143,17 +187,20 @@ class PaymentSerializer(serializers.ModelSerializer):
         try:
             data['school'] = School.objects.get(school_id=data['school_id'])
         except School.DoesNotExist:
-            raise serializers.ValidationError({"school_id": "School does not exist."})
+            raise serializers.ValidationError(
+                {"school_id": "School does not exist."})
 
         # Validate student
         try:
             data['student'] = Student.objects.get(id=data['student_id'])
         except Student.DoesNotExist:
-            raise serializers.ValidationError({"student_id": "Student does not exist."})
+            raise serializers.ValidationError(
+                {"student_id": "Student does not exist."})
 
         # Validate amount
         if data['amount'] <= 0:
-            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
+            raise serializers.ValidationError(
+                {"amount": "Amount must be greater than zero."})
 
         return data
 
@@ -173,7 +220,7 @@ class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
         fields = [
-            'id', 'first_name', 'last_name', 'sex', 'date_of_birth', 
+            'id', 'first_name', 'last_name', 'sex', 'date_of_birth',
             'school_id', 'sponsor_id', 'classroom_id', 'created_at',
         ]
 
@@ -182,25 +229,29 @@ class StudentSerializer(serializers.ModelSerializer):
         try:
             data['school'] = School.objects.get(school_id=data['school_id'])
         except School.DoesNotExist:
-            raise serializers.ValidationError({"school_id": "School does not exist."})
+            raise serializers.ValidationError(
+                {"school_id": "School does not exist."})
 
         # Validate classroom
         try:
             data['classroom'] = Classroom.objects.get(id=data['classroom_id'])
         except Classroom.DoesNotExist:
-            raise serializers.ValidationError({"classroom_id": "Classroom does not exist."})
+            raise serializers.ValidationError(
+                {"classroom_id": "Classroom does not exist."})
 
         # Validate sponsor if provided
         sponsor_id = data.get('sponsor_id')
         if sponsor_id:
             try:
-                data['sponsor'] = Sponsor.objects.get(id=sponsor_id)
-            except Sponsor.DoesNotExist:
-                raise serializers.ValidationError({"sponsor_id": "Sponsor does not exist."})
+                data['sponsor'] = UserSchool.objects.get(id=sponsor_id)
+            except UserSchool.DoesNotExist:
+                raise serializers.ValidationError(
+                    {"sponsor_id": "Sponsor does not exist."})
         else:
             # Create self-sponsorship if no sponsor is provided
-            user = self.context['request'].user  # Assuming authenticated user as the sponsor
-            sponsor, _ = Sponsor.objects.get_or_create(
+            # Assuming authenticated user as the sponsor
+            user = self.context['request'].user
+            sponsor, _ = UserSchool.objects.get_or_create(
                 user=user,
                 defaults={'phone': '', 'address': 'Self-sponsored'}
             )
@@ -220,19 +271,13 @@ class StudentSerializer(serializers.ModelSerializer):
         )
 
 
-class TeacherSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Teacher
-        fields = ['id', 'name', 'email', 'subject', 'phone']
-
-
 class ClassroomSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     school_id = serializers.IntegerField(write_only=True)  # Input only
     name = serializers.CharField(max_length=150)
     grade = serializers.CharField(max_length=150)
     teacher = serializers.CharField(
-        source="teacher.user", read_only=True, required=False)  # Output only
+        source="UserSchool.user", read_only=True, required=False)  # Output only
     school = serializers.CharField(
         source="school.name", read_only=True)  # Output only
 
@@ -247,8 +292,8 @@ class ClassroomSerializer(serializers.Serializer):
         # Validate teacher if provided
         if data.get('teacher_id'):
             try:
-                data['teacher'] = Teacher.objects.get(id=data['teacher_id'])
-            except Teacher.DoesNotExist:
+                data['teacher'] = UserSchool.objects.get(id=data['teacher_id'])
+            except UserSchool.DoesNotExist:
                 raise serializers.ValidationError(
                     {"teacher_id": "Invalid teacher ID."})
         else:
@@ -289,66 +334,6 @@ class StudentProgressSerializer(serializers.ModelSerializer):
         model = Student
         # Include necessary progress-related fields
         fields = ['id', 'name', 'progress']
-
-
-class SponsorSerializer(serializers.ModelSerializer):
-    user_id = serializers.IntegerField()
-
-    class Meta:
-        model = Sponsor
-        fields = ['user_id', 'phone', 'address']
-
-    def validate(self, data):
-        # Check if user exists
-        try:
-            data['user'] = User.objects.get(id=data['user_id'])
-        except User.DoesNotExist:
-            raise serializers.ValidationError(
-                {"user_id": "User does not exist."})
-        return data
-
-    def create(self, validated_data):
-        return Sponsor.objects.create(
-            user=validated_data['user'],
-            phone=validated_data['phone'],
-            address=validated_data.get('address', '')
-        )
-
-
-class AssignSponsorToSchoolSerializer(serializers.Serializer):
-    user_id = serializers.IntegerField()
-    school_id = serializers.IntegerField()
-    role = serializers.ChoiceField(choices=["parent", "guardian", "other"])
-
-    def validate(self, data):
-        # Check if the user exists
-        try:
-            data['user'] = Sponsor.objects.get(id=data['user_id'])
-        except Sponsor.DoesNotExist:
-            raise serializers.ValidationError(
-                {"user_id": "User does not exist."})
-
-        # Check if the school exists
-        try:
-            data['school'] = School.objects.get(school_id=data['school_id'])
-        except School.DoesNotExist:
-            raise serializers.ValidationError(
-                {"school_id": "School does not exist."})
-
-        # Check if the user is already assigned to the school
-        if SponsorSchool.objects.filter(user=data['user'], school=data['school']).exists():
-            raise serializers.ValidationError(
-                "User is already assigned to this school.")
-
-        return data
-
-    def create(self, validated_data):
-        # Create and return the UserSchool record
-        return SponsorSchool.objects.create(
-            user=validated_data['user'],
-            school=validated_data['school'],
-            role=validated_data['role']
-        )
 
 
 class CommunicationSerializer(serializers.ModelSerializer):

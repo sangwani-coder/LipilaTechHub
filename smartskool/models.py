@@ -5,15 +5,15 @@ import random
 # School admin models
 class School(models.Model):
     school_id = models.CharField(max_length=6, unique=True, editable=False)  # 6-digit unique ID
-    name = models.CharField(max_length=255)
-    address = models.TextField()
-    phone = models.CharField(max_length=15)
-    email = models.EmailField()
+    school_name = models.CharField(max_length=255)
+    school_address = models.TextField()
+    school_phone = models.CharField(max_length=15)
+    school_email = models.EmailField()
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="schools")  # The main admin/owner of the school
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.name
+        return self.school_name
 
     def save(self, *args, **kwargs):
         if not self.school_id:
@@ -37,34 +37,28 @@ class UserSchool(models.Model):
             ("admin", "Admin"),
             ("teacher", "Teacher"),
             ("staff", "Staff"),
+            ("sponsor", "Sponsor"),
         ),
     )
     date_joined = models.DateTimeField(auto_now_add=True)
 
-    def __str__(self):
-        return f"{self.user.username} ({self.role}) - {self.school.name}"
-
-
-class Teacher(models.Model):
-    user = models.OneToOneField(
-        User, on_delete=models.CASCADE, related_name="teacher")
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="teachers")  # Link to school
-    phone = models.CharField(max_length=15)
-    subject = models.CharField(max_length=100)
-    date_hired = models.DateField(auto_now_add=True)
-    created_at = models.DateTimeField(auto_now=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    # Role-specific fields
+    phone = models.CharField(max_length=15, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    teacher_subject = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):
-        return self.user.get_full_name()
+        return f"{self.user.username} ({self.role}) - {self.school.school_name}"
 
-
+    
 class Classroom(models.Model):
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
     name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
-        Teacher, on_delete=models.SET_NULL, null=True, related_name="classes")
+        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="assigned_classrooms", limit_choices_to={"role": "teacher"}
+    )
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now=True)
     tuition_fee = models.IntegerField() # New addition
@@ -85,52 +79,23 @@ class Announcement(models.Model):
         return self.title
 
 
-# Sponsor & student models
-class Sponsor(models.Model):
-    user = models.OneToOneField(
-        User, on_delete=models.CASCADE, related_name="sponsor")
-    phone = models.CharField(max_length=15)
-    address = models.TextField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.user.get_full_name()
-
-class SponsorSchool(models.Model):
-    user = models.ForeignKey(Sponsor, on_delete=models.CASCADE, related_name="sponsor_schools")
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="sponsor_schools")
-    role = models.CharField(
-        max_length=50,
-        choices=(
-            ("parent", "Parent"),
-            ("guardian", "Guardian"),
-            ("other", "Othor"),
-        ),
-    )
-    date_joined = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.user.user.username} ({self.role}) - {self.school.name}"
-
-
 class Student(models.Model):
     first_name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100) 
+    last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
     date_of_birth = models.DateField()
-    created_at = models.DateTimeField(auto_now=True)
-    updated_at = models.DateTimeField(auto_now=True)
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
-        Sponsor, on_delete=models.SET_NULL, null=True, related_name="students")
-    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, related_name="students")
-    
-    def get_full_student_name(self):
-        return self.first_name + ' ' + self.last_name
+        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="sponsored_students", limit_choices_to={"role": "sponsor"}
+    )
+    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
+
+    def get_full_name(self):
+        return f"{self.first_name} {self.last_name}"
 
     def __str__(self):
-        return self.get_full_student_name()
+        return self.get_full_name()
 
 
 class Payment(models.Model):
@@ -165,7 +130,9 @@ class Payment(models.Model):
 
 class Communication(models.Model):
     sponsor = models.ForeignKey(
-        Sponsor, on_delete=models.CASCADE, related_name="communications")
+        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="communication", limit_choices_to={"role": "sponsor"}
+    )
     title = models.CharField(max_length=255)
     message = models.TextField()
     date = models.DateTimeField(auto_now_add=True)

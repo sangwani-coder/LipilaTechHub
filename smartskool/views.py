@@ -3,24 +3,23 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
-    Payment, Student, Teacher, Classroom, Announcement, Communication,
-    Sponsor, School, SponsorSchool)
+    Payment, Student, Classroom, Announcement, Communication,
+    School, UserSchool)
 from .serializers import (
     PaymentSerializer,
     StudentProgressSerializer,
-    SponsorSerializer,
-    CommunicationSerializer
+    CommunicationSerializer,
+    CreateaSchoolSerializer, CreateUserSerializer
 )
 
 from .serializers import (
     AssignUserToSchoolSerializer,
     StudentSerializer,
-    TeacherSerializer,
     ClassroomSerializer,
     AnnouncementSerializer,
 )
 from django.db.models import Sum
-from .serializers import SignupSerializer, LoginSerializer, AssignSponsorToSchoolSerializer
+from .serializers import LoginSerializer
 from rest_framework.authtoken.models import Token  # Using DRF Token Authentication
 from django.http import Http404
 
@@ -36,44 +35,49 @@ class LoginView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class SignupView(APIView):
+class SignupUserView(APIView):
     def post(self, request):
-        serializer = SignupSerializer(data=request.data)
+        serializer = CreateUserSerializer(data=request.data)
         if serializer.is_valid():
-            user, user_category = serializer.save()
+            user, role = serializer.save()
 
-            if isinstance(user_category, School):
-                return Response({
-                    "message": "Signup successful.",
-                    "user": {
-                        "id": user.id,
-                        "username": user.username,
-                        "email": user.email
-                    },
-                    "school": {
-                        "school_id": user_category.school_id,
-                        "name": user_category.name,
-                        "phone": user_category.phone,
-                        "address": user_category.address
-                    }
-                }, status=status.HTTP_201_CREATED)
+            return Response({
+                "message": f"{role.role} Signup successful.",
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "phone": role.phone,
+                },
+                "school": {
+                    "school_id": role.school.school_id,
+                    "name": role.school.school_name,
+                    "address": role.school.school_address
+                }
+            }, status=status.HTTP_201_CREATED)
 
-            elif isinstance(user_category, Sponsor):
-                return Response({
-                    "message": "Signup successful.",
-                    "user": {
-                        "id": user.id,
-                        "username": user.username,
-                        "email": user.email,
-                    },
-                    "sponsor": {
-                        "sponsor_id": user_category.id,
-                        "phone": user_category.phone,
-                        "address": user_category.address
-                    }
-                }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
+class SignupSchoolView(APIView):
+    def post(self, request):
+        serializer = CreateaSchoolSerializer(data=request.data)
+        if serializer.is_valid():
+            user, school = serializer.save()
+            return Response({
+                "message": "School Signup successful.",
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                },
+                "sponsor": {
+                    "school_id": school.school_id,
+                    "phone": school.school_phone,
+                    "address": school.school_address
+                }
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class AssignUserToSchoolView(APIView):
     def post(self, request):
@@ -93,29 +97,11 @@ class AssignUserToSchoolView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class AssignSponsorToSchoolView(APIView):
-    def post(self, request):
-        serializer = AssignSponsorToSchoolSerializer(data=request.data)
-        if serializer.is_valid():
-            user_school = serializer.save()
-            return Response({
-                "message": "Sponsor successfully assigned to the school.",
-                "data": {
-                    "id": user_school.id,
-                    "role": user_school.role,
-                    "date_joined": user_school.date_joined
-                }
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-# Admin Dashboard (summary data)
-
-
 class AdminDashboardView(APIView):
     def get(self, request):
         data = {
             "total_students": Student.objects.count(),
-            "total_teachers": Teacher.objects.count(),
+            "total_teachers": UserSchool.objects.count(school=request.user),
             "total_classes": Classroom.objects.count(),
             "total_payments": Payment.objects.aggregate(total=Sum("amount"))["total"] or 0,
         }
@@ -133,7 +119,8 @@ class PaymentManagementView(APIView):
 # Add Student
 class AddStudentView(APIView):
     def post(self, request):
-        serializer = StudentSerializer(data=request.data, context={'request': request})
+        serializer = StudentSerializer(
+            data=request.data, context={'request': request})
         if serializer.is_valid():
             student = serializer.save()
             return Response({
@@ -170,54 +157,6 @@ class ManageStudentsView(APIView):
             return Response({"message": "Student deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
         except Student.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
-
-
-class ManageSponsorView(APIView):
-    def get_object(self, school_id):
-        try:
-            school = School.objects.get(school_id=school_id)
-            return SponsorSchool.objects.filter(school=school)
-        except School.DoesNotExist:
-            raise Http404
-
-    def get(self, request, school_id):
-        sponsors = self.get_object(school_id)
-        serializer = AssignSponsorToSchoolSerializer(sponsors, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-
-class ManageSponsorDetail(APIView):
-    def get_object(self, pk):
-        try:
-            return Sponsor.objects.get(pk=pk)
-        except Sponsor.DoesNotExist:
-            raise Http404
-
-    def get(self, request, pk):
-        sponsor = self.get_object(pk)
-        return Response({
-            "name": sponsor.user.get_full_name(),
-            "address": sponsor.address,
-            "phone": sponsor.phone,
-            "email": sponsor.user.email,
-            "user_id": sponsor.user.id,
-            "username": sponsor.user.username
-        }, status=status.HTTP_200_OK)
-
-
-# Teacher Management
-class TeacherManagementView(APIView):
-    def get(self, request):
-        teachers = Teacher.objects.all()
-        serializer = TeacherSerializer(teachers, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request):
-        serializer = TeacherSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 # Class Management
@@ -284,7 +223,7 @@ class AnnouncementsView(APIView):
 # Sponsor Dashboard (summary data)
 class SponsorDashboardView(APIView):
     def get(self, request):
-        sponsor = Sponsor.objects.get(user=request.user)
+        sponsor = UserSchool.objects.get(user=request.user)
         # Example dashboard data
         data = {
             "students": [{"id": student.id, "name": student.name} for student in sponsor.students.all()],
@@ -322,13 +261,15 @@ class ListPaymentsView(APIView):
             return Payment.objects.filter(school=school)
         except School.DoesNotExist:
             raise Http404
-        
+
     def get(self, request, school_id):
         payments = self.get_object(school_id)
         serializer = PaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 # Student Progress
+
+
 class StudentProgressView(APIView):
     def get(self, request, student_id):
         try:
@@ -340,18 +281,10 @@ class StudentProgressView(APIView):
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
-# Sponsor Profile
-class ProfileView(APIView):
-    def get(self, request):
-        sponsor = Sponsor.objects.get(user=request.user)
-        serializer = SponsorSerializer(sponsor)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-
 # Communication
 class CommunicationView(APIView):
     def get(self, request):
-        sponsor = Sponsor.objects.get(user=request.user)
+        sponsor = UserSchool.objects.get(user=request.user, role="sponsor")
         communications = Communication.objects.filter(sponsor=sponsor)
         serializer = CommunicationSerializer(communications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

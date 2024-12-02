@@ -1,7 +1,7 @@
 from django.contrib import admin
 from smartskool.models import (
-    Payment, Student, Teacher, Classroom,
-    Announcement, Sponsor, School, UserSchool, SponsorSchool
+    Payment, Student, Classroom,
+    Announcement, School, UserSchool
 )
 from api.models import PaymentRequest, DisbursementRequest
 
@@ -9,8 +9,8 @@ from api.models import PaymentRequest, DisbursementRequest
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "school_id", "address", "phone", "email", "owner", "created_at")
-    search_fields = ("name", "owner__username")
+    list_display = ("school_name", "school_id", "school_address", "school_phone", "school_email", "owner", "created_at")
+    search_fields = ("school_name", "owner__username")
 
 
 @admin.register(UserSchool)
@@ -18,20 +18,6 @@ class UserSchoolAdmin(admin.ModelAdmin):
     list_display = ("user", "school", "role", "date_joined")
     search_fields = ("user__username", "school__name", "role")
     list_filter = ("role",)
-
-
-
-@admin.register(SponsorSchool)
-class SponsorSchoolAdmin(admin.ModelAdmin):
-    list_display = ("user", "school", "role", "date_joined")
-    search_fields = ("user__username", "school__name", "role")
-    list_filter = ("role",)
-
-
-@admin.register(Teacher)
-class TeacherAdmin(admin.ModelAdmin):
-    list_display = ("user", "subject", "phone", "date_hired")
-    search_fields = ("user__username", "subject")
 
 
 @admin.register(Classroom)
@@ -55,11 +41,6 @@ class PaymentRequestAdmin(admin.ModelAdmin):
 @admin.register(DisbursementRequest)
 class DisbursementRequestAdmin(admin.ModelAdmin):
     list_display = ("api_user", "payee", "amount", "status")
-
-
-@admin.register(Sponsor)
-class SponsorAdmin(admin.ModelAdmin):
-    list_display = ("user", "phone", "address")
 
 
 @admin.register(Student)
