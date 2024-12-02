@@ -1,11 +1,144 @@
-from django.test import TestCase
+from rest_framework.test import APITestCase
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
+from django.urls import reverse
 from smartskool.models import School
 
-class BaseTestCase(TestCase):
+
+class BaseTestCase(APITestCase):
     def setUp(self):
-        self.client = APIClient()
         self.Base_url = 'http://localhost:8000/smartskool/'
-        self.user = User.objects.create_user(username="testuser", password="password123", email="testuser@example.com")
-        self.school = School.objects.create(name="Test School", address="123 Street", phone="1234567890", email="school@example.com", owner=self.user)
+        self.signup_school_url = reverse('smartskool:signup_school')
+        self.signup_users_url = reverse('smartskool:signup_user')
+        self.valid_school_data = {
+            'username': ' test_user',
+            'password': 'test_pass',
+            'school_email': 'test@email.com',
+            'school_name': 'test_school',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.invalid_school_data_username = {
+            'password': 'test_pass',
+            'school_email': 'test@email.com',
+            'school_name': 'test_school',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.invalid_school_data_email = {
+            'username': ' test_user',
+            'password': 'test_pass',
+            'school_name': 'test_school',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.duplicate_sch_email_data = {
+            'username': ' test_user',
+            'password': 'test_pass',
+            'school_email': 'testuser@example.com',
+            'school_name': 'test_school',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.duplicate_username_data = {
+            'username': ' testuser',
+            'password': 'test_pass',
+            'school_email': 'testuser@example.com',
+            'school_name': 'test_school',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.duplicate_school_data = {
+            'username': ' test_school',
+            'password': 'test_pass',
+            'school_email': 'sch@example.com',
+            'school_name': 'Test School',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone'
+        }
+
+        self.valid_teacher_data = {
+            'username': ' test_teacher',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'tr@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': ' teacher',
+        }
+
+        self.teacher_data_duplicate_username = {
+            'username': ' testuser',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'tr@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': ' teacher',
+        }
+        
+
+        self.teacher_data_missing_role = {
+            'username': ' test_teacher',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'tr@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+        }
+
+        self.teacher_data_missing_mail = {
+            'username': ' test_teacher',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'school_address': 'test_address',
+            'school_phone': 'test_phone',
+            'role': ' teacher'
+        }
+
+        self.teacher_data_missing_username = {
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'tr@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': ' teacher'
+        }
+
+        self.sponsor_data_duplicate_email = {
+            'username': ' test_sponsor',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'testuser@example.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': ' teacher',
+        }
+
+        self.sponsor_data_invalid_school_id = {
+            'username': ' test_teacher',
+            'password': 'test_pass',
+            'school_id': '67282khd',
+            'email': 'tr@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': ' teacher'
+        }
+
+        self.valid_sponsor_data = {
+            'username': ' test_sponsor',
+            'password': 'test_pass',
+            'school_id': '100000',
+            'email': 'sp@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+        }
+        self.user = User.objects.create_user(
+            username="testuser", password="password123", email="testuser@example.com")
+        self.school = School.objects.create(school_name="Test School", school_address="123 Street",
+                                            school_phone="1234567890", school_email="school@example.com", owner=self.user)

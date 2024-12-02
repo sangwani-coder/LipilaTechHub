@@ -71,7 +71,7 @@ class SignupSchoolView(APIView):
                     "username": user.username,
                     "email": user.email,
                 },
-                "sponsor": {
+                "school": {
                     "school_id": school.school_id,
                     "phone": school.school_phone,
                     "address": school.school_address
