@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
 from django.urls import reverse
-from smartskool.models import School, UserSchool
+from smartskool.models import School, UserSchool, Student
 
 
 class BaseTestCase(APITestCase):
@@ -156,4 +156,10 @@ class BaseTestCase(APITestCase):
             school=self.school,
             user=self.user,
             role="sponsor"
+        )
+        self.student = Student.objects.create(
+            first_name = 'test1',
+            last_name = 'test1',
+            date_of_birth = '2020-10-10',
+            school = self.school
         )

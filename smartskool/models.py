@@ -91,11 +91,23 @@ class Student(models.Model):
     )
     classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
 
-    def get_full_name(self):
+    def get_full_student_name(self):
         return f"{self.first_name} {self.last_name}"
 
     def __str__(self):
-        return self.get_full_name()
+        return self.get_full_student_name()
+    
+    def save(self, *args, **kwargs):
+        if not self.school_id:
+            self.student_id = self.generate_unique_student_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_student_id():
+        while True:
+            student_id = f"{random.randint(100000, 999999)}"
+            if not Student.objects.filter(student_id=student_id).exists():
+                return student_id
 
 
 class Payment(models.Model):

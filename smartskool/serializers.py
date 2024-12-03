@@ -30,7 +30,7 @@ class AssignUserToSchoolSerializer(serializers.Serializer):
         # Check if the user is already assigned to the school
         if UserSchool.objects.filter(user=data['user'], school=data['school']).exists():
             raise serializers.ValidationError(
-                "User is already assigned to this school.")
+                {"userschool": "User is already assigned to this school."})
 
         return data
 
@@ -238,6 +238,9 @@ class StudentSerializer(serializers.ModelSerializer):
         except Classroom.DoesNotExist:
             raise serializers.ValidationError(
                 {"classroom_id": "Classroom does not exist."})
+        except KeyError as e:
+            if e.args[0] == 'classroom_id':
+                pass
 
         # Validate sponsor if provided
         sponsor_id = data.get('sponsor_id')
@@ -267,7 +270,7 @@ class StudentSerializer(serializers.ModelSerializer):
             date_of_birth=validated_data['date_of_birth'],
             school=validated_data['school'],
             sponsor=validated_data['sponsor'],
-            classroom=validated_data['classroom']
+            classroom=validated_data['classroom'] if 'classroom' in validated_data else None
         )
 
 

@@ -4,7 +4,7 @@ from smartskool.serializers import CreateaSchoolSerializer, CreateUserSerializer
 
 
 class CreateaSchoolSerializerTests(TestCase):
-    def test_valid_signup(self):
+    def test_valid_school_signup(self):
         data = {
             "username": "newuser",
             "password": "password123",

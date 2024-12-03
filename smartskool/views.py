@@ -130,7 +130,7 @@ class AddStudentView(APIView):
                     "full_name": student.get_full_student_name(),
                     "sex": student.sex,
                     "date_of_birth": student.date_of_birth,
-                    "school": student.school.name,
+                    "school": student.school.school_name,
                     "sponsor": student.sponsor.user.username if student.sponsor else "Self-sponsored",
                     "classroom": student.classroom.name if student.classroom else None
                 }

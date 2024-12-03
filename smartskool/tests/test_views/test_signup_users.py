@@ -104,7 +104,8 @@ class SignupUserTest(BaseTestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("school_id", response.data)
 
-    def test_add_student_valid(self):
+    @patch("smartskool.models.Student.generate_unique_student_id", return_value='123456')
+    def test_add_student_valid(self, mock_id):
         url = self.Base_url + 'add-student/'
         data = {
             "first_name": "test",
@@ -117,3 +118,25 @@ class SignupUserTest(BaseTestCase):
         response = self.client.post(url, data, formart="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("data", response.data)
+        sponsor = UserSchool.objects.get(pk=1)
+        self.assertEqual(len(sponsor.sponsored_students.all()), 1)
+        url = self.Base_url + 'manage-students/123400/'
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+
+
+    @patch("smartskool.models.Student.generate_unique_student_id", return_value='123456')
+    def test_add_student_invalid_missing_school_id(self, mock_id):
+        url = self.Base_url + 'add-student/'
+        data = {
+            "first_name": "test",
+            "last_name": "Student",
+            "sex": "Female",
+            "date_of_birth": "2010-05-12",
+            "sponsor_id": 1
+        }
+        response = self.client.post(url, data, formart="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("school_id", response.data)
+        
