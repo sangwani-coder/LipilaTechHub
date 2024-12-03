@@ -113,14 +113,14 @@ class CreateUserSerializer(serializers.Serializer):
         if User.objects.filter(email=data['email']).exists():
             raise serializers.ValidationError(
                 {"email": "A user with this email already exists."})
-        
+
         # Check if the school exists
         try:
             data['school'] = School.objects.get(school_id=data['school_id'])
         except School.DoesNotExist:
             raise serializers.ValidationError(
                 {"school_id": "School does not exist."})
-        
+
         return data
 
     def create(self, validated_data):
@@ -138,7 +138,6 @@ class CreateUserSerializer(serializers.Serializer):
             role=validated_data['role']
         )
         return user, role
-        
 
 
 class LoginSerializer(serializers.Serializer):
@@ -231,6 +230,10 @@ class StudentSerializer(serializers.ModelSerializer):
         except School.DoesNotExist:
             raise serializers.ValidationError(
                 {"school_id": "School does not exist."})
+        except KeyError as e:
+            if e.args[0] == 'school_id':
+                raise serializers.ValidationError(
+                    {"school_id": "School id is required."})
 
         # Validate classroom
         try:
@@ -241,6 +244,7 @@ class StudentSerializer(serializers.ModelSerializer):
         except KeyError as e:
             if e.args[0] == 'classroom_id':
                 pass
+        
 
         # Validate sponsor if provided
         sponsor_id = data.get('sponsor_id')
@@ -276,13 +280,15 @@ class StudentSerializer(serializers.ModelSerializer):
 
 class ClassroomSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
-    school_id = serializers.IntegerField(write_only=True)  # Input only
+    tuition_fee = serializers.IntegerField()
+    school_id = serializers.IntegerField(write_only=True)
+    teacher_id = serializers.IntegerField(write_only=True, required=False)
     name = serializers.CharField(max_length=150)
     grade = serializers.CharField(max_length=150)
     teacher = serializers.CharField(
-        source="UserSchool.user", read_only=True, required=False)  # Output only
+        source="UserSchool.user.username", read_only=True, required=False)  # Output only
     school = serializers.CharField(
-        source="school.name", read_only=True)  # Output only
+        source="school.school_name", read_only=True)  # Output only
 
     def validate(self, data):
         # Validate school
@@ -291,16 +297,22 @@ class ClassroomSerializer(serializers.Serializer):
         except School.DoesNotExist:
             raise serializers.ValidationError(
                 {"school_id": "Invalid school ID."})
+        except KeyError as e:
+                if e.args[0] == 'school_id':
+                    raise serializers.ValidationError(
+                        {"school_id": "School id is required."})
 
         # Validate teacher if provided
-        if data.get('teacher_id'):
-            try:
-                data['teacher'] = UserSchool.objects.get(id=data['teacher_id'])
-            except UserSchool.DoesNotExist:
-                raise serializers.ValidationError(
-                    {"teacher_id": "Invalid teacher ID."})
-        else:
-            data['teacher'] = None
+        try:
+            data['teacher_id']
+            data['teacher'] = UserSchool.objects.get(id=data['teacher_id'])
+        except UserSchool.DoesNotExist:
+            raise serializers.ValidationError(
+                {"teacher_id": "Invalid teacher ID."})
+        except KeyError as e:
+            if e.args[0] == 'teacher_id':
+                data['teacher'] = None
+                
 
         return data
 
@@ -311,7 +323,8 @@ class ClassroomSerializer(serializers.Serializer):
             name=validated_data['name'],
             school=school,
             grade=validated_data['grade'],
-            teacher=teacher
+            teacher=teacher,
+            tuition_fee=validated_data['tuition_fee']
         )
         return classroom
 
