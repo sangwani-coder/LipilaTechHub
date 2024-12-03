@@ -50,6 +50,6 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("student", "amount", "date", "status", "school")
+    list_display = ("student", "amount", "date", "status", "school", "purpose")
     list_filter = ("status",)
     search_fields = ("sponsor__user__username",)

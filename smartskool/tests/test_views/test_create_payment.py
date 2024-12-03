@@ -9,7 +9,7 @@ class TestCreatePaymentView(APITestCase):
     @classmethod
     def setUpTestData(cls):
         # Create test data
-        cls.payment_url = reverse("smartskool:payment_management")
+        cls.payment_url = reverse("smartskool:create_payment")
         cls.user = User.objects.create_user(
             username="testuser", password="password123", email="testuser@example.com")
         cls.school = School.objects.create(school_name="Test School", school_id=1, owner=cls.user)
@@ -22,30 +22,30 @@ class TestCreatePaymentView(APITestCase):
             "school_id": self.school.school_id,
             "student_id": self.student.id,
             "amount": 150.0,
-            "purpose": "Tuition Fee",
-            "term": "Term 1",
-            "description": "Payment for tuition fee"
+            "purpose": "tuition",
+            "term": "one",
+            "description": "Payment for tuition"
         }
         response = self.client.post(self.payment_url, data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"], "Payment created successfully.")
-        self.assertEqual(response.data["data"]["school"], self.school.name)
+        self.assertEqual(response.data["data"]["school"], self.school.school_name)
         self.assertEqual(
             response.data["data"]["student"], 
             f"{self.student.first_name} {self.student.last_name}"
         )
         self.assertEqual(response.data["data"]["amount"], 150.0)
-        self.assertEqual(response.data["data"]["purpose"], "Tuition Fee")
+        self.assertEqual(response.data["data"]["purpose"], "tuition")
 
     def test_create_payment_invalid_school(self):
         data = {
             "school_id": 999,  # Non-existent school
             "student_id": self.student.id,
             "amount": 150.0,
-            "purpose": "Tuition Fee",
-            "term": "Term 1",
-            "description": "Payment for tuition fee"
+            "purpose": "tuition",
+            "term": "one",
+            "description": "Payment for tuition"
         }
         response = self.client.post(self.payment_url, data)
 
@@ -58,9 +58,9 @@ class TestCreatePaymentView(APITestCase):
             "school_id": self.school.school_id,
             "student_id": 999,  # Non-existent student
             "amount": 150.0,
-            "purpose": "Tuition Fee",
-            "term": "Term 1",
-            "description": "Payment for tuition fee"
+            "purpose": "tuition",
+            "term": "one",
+            "description": "Payment for tuition"
         }
         response = self.client.post(self.payment_url, data)
 
@@ -73,9 +73,9 @@ class TestCreatePaymentView(APITestCase):
             "school_id": self.school.school_id,
             "student_id": self.student.id,
             "amount": -10.0,  # Invalid amount
-            "purpose": "Tuition Fee",
-            "term": "Term 1",
-            "description": "Payment for tuition fee"
+            "purpose": "tuition",
+            "term": "one",
+            "description": "Payment for tuition"
         }
         response = self.client.post(self.payment_url, data)
 
@@ -97,9 +97,9 @@ class TestCreatePaymentView(APITestCase):
             "school_id": self.school.school_id,
             "student_id": self.student.id,
             "amount": 150.0,
-            "purpose": "Tuition Fee",
-            "term": "Term 1",
-            "description": "Payment for tuition fee",
+            "purpose": "tuition",
+            "term": "one",
+            "description": "Payment for tuition",
             "status": "Paid",  # Attempt to override read-only field
         }
         response = self.client.post(self.payment_url, data)

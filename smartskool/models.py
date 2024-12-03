@@ -83,7 +83,7 @@ class Student(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
-    date_of_birth = models.DateField()
+    date_of_birth = models.DateField(null=True)
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
         UserSchool, on_delete=models.SET_NULL, null=True, blank=True,

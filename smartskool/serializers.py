@@ -189,6 +189,30 @@ class LoginSerializer(serializers.Serializer):
         return data
 
 
+class ClassPaymentSerializer(serializers.Serializer):
+    class_id = serializers.IntegerField()
+    school_id = serializers.IntegerField()
+    amount = serializers.FloatField()
+    purpose = serializers.CharField(max_length=255, required=False)
+    term = serializers.CharField(max_length=50, required=False)
+    description = serializers.CharField(max_length=500, required=False)
+
+    def validate(self, data):
+
+        # Validate school
+        try:
+            data['school'] = School.objects.get(school_id=data['school_id'])
+        except School.DoesNotExist:
+            raise serializers.ValidationError(
+                {"school_id": "School does not exist."})
+                
+        # Validate amount
+        if data['amount'] <= 0:
+            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
+        
+
+        return data
+
 class PaymentSerializer(serializers.ModelSerializer):
     school_id = serializers.IntegerField()
     student_id = serializers.IntegerField()
@@ -242,6 +266,7 @@ class StudentSerializer(serializers.ModelSerializer):
             'id', 'first_name', 'last_name', 'sex', 'date_of_birth',
             'school_id', 'sponsor_id', 'classroom_id', 'created_at',
         ]
+        read_only_fields = ['created_at']
 
     def validate(self, data):
         # Validate school

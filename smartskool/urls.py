@@ -23,12 +23,12 @@ urlpatterns = [
     path("class-management/<int:school_id>/create/", views.ClassManagementView.as_view(), name="class-management-add"),
     path("class-management/<int:pk>/update/", views.ClassManagementDetail.as_view(), name="class-management-put"),
     # Managing Announcements endpoints
-    path("announcements/", views.AnnouncementsView.as_view(), name="announcements"),
-
+    
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),
     # Payment management enpoints
     path('create-payment/', views.CreatePaymentView.as_view(), name='create_payment'),
+    path('create-payment/bulky/', views.CreateClassPaymentsView.as_view(), name='create_bulky_payment'),
     path('list-payments/<int:school_id>', views.ListPaymentsView.as_view(), name='list_payments'),
     # Student progress
     path("student-progress/<int:student_id>/", views.StudentProgressView.as_view(), name="student-progress"),

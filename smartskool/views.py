@@ -14,9 +14,8 @@ from .serializers import (
 
 from .serializers import (
     AssignUserToSchoolSerializer,
-    StudentSerializer,
-    ClassroomSerializer,
-    AnnouncementSerializer, RootUserLoginSerializer
+    StudentSerializer, ClassPaymentSerializer,
+    ClassroomSerializer, RootUserLoginSerializer
 )
 from django.db.models import Sum
 from .serializers import LoginSerializer
@@ -39,7 +38,7 @@ class RootUserLoginView(APIView):
                 "school_name": school.school_name
             }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
 
 class RegularUserLoginView(APIView):
     def post(self, request):
@@ -54,7 +53,7 @@ class RegularUserLoginView(APIView):
                 "role": UserSchool.objects.get(user=user).role,
                 "school_id": UserSchool.objects.get(user=user).school.school_id,
                 "school": UserSchool.objects.get(user=user).school.school_name
-                }, status=status.HTTP_200_OK)
+            }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -101,6 +100,7 @@ class SignupSchoolView(APIView):
                 }
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class AssignUserToSchoolView(APIView):
     def post(self, request):
@@ -229,20 +229,6 @@ class ClassManagementView(APIView):
 # Announcements
 
 
-class AnnouncementsView(APIView):
-    def get(self, request):
-        announcements = Announcement.objects.all()
-        serializer = AnnouncementSerializer(announcements, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request):
-        serializer = AnnouncementSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
 # Sponsor Dashboard (summary data)
 class SponsorDashboardView(APIView):
     def get(self, request):
@@ -255,6 +241,62 @@ class SponsorDashboardView(APIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
+class CreateClassPaymentsView(APIView):
+    def post(self, request):
+        serializer = ClassPaymentSerializer(data=request.data)
+        if serializer.is_valid():
+            validated_data = serializer.validated_data
+            class_id = validated_data['class_id']
+            amount = validated_data['amount']
+            purpose = validated_data.get('purpose', "General Payment")
+            term = validated_data.get('term', "")
+            description = validated_data.get('description', "")
+
+            # Validate classroom
+            try:
+                Classroom.objects.get(id=class_id)
+            except Classroom.DoesNotExist:
+                return Response({"error": "Class not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            # Retrieve all students in the class
+            try:
+                students = Student.objects.filter(classroom__id=class_id)
+            except Classroom.DoesNotExist:
+                return Response({"error": "Class not found."}, status=status.HTTP_404_NOT_FOUND)
+
+            if not students.exists():
+                return Response({"error": "No students found in the specified class."}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Create payments for all students
+            payments = []
+            for student in students:
+                payment = Payment.objects.create(
+                    student=student,
+                    school=student.school,
+                    amount=amount,
+                    purpose=purpose,
+                    term=term,
+                    description=description,
+                )
+                payments.append({
+                    "id": payment.id,
+                    "student": student.get_full_student_name(),
+                    "amount": payment.amount,
+                    "date": payment.date,
+                    "status": payment.status,
+                    "purpose": payment.purpose,
+                    "term": payment.term,
+                    "description": payment.description,
+                })
+
+            return Response({
+                "message": "Payments created successfully for all students in the class.",
+                "payments": payments
+            }, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
 class CreatePaymentView(APIView):
     def post(self, request):
         serializer = PaymentSerializer(data=request.data)
@@ -264,7 +306,7 @@ class CreatePaymentView(APIView):
                 "message": "Payment created successfully.",
                 "data": {
                     "id": payment.id,
-                    "school": payment.school.name,
+                    "school": payment.school.school_name,
                     "student": payment.student.get_full_student_name(),
                     "amount": payment.amount,
                     "date": payment.date,
