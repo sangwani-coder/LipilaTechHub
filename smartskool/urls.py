@@ -13,7 +13,7 @@ urlpatterns = [
     # School Management API endpoints
     path("assign-user-to-school/", views.AssignUserToSchoolView.as_view(), name="assign-user-to-school"),
     path("admin-dashboard/", views.AdminDashboardView.as_view(), name="admin-dashboard"),
-    path("payment-management/", views.PaymentManagementView.as_view(), name="payment-management"),
+    path("payment-management/", views.PaymentManagementView.as_view(), name="payment_management"),
     # Managing students endpoints
     path('add-student/', views.AddStudentView.as_view(), name='add_student'),
     path("manage-students/<int:school_id>/", views.ManageStudentsView.as_view(), name="manage-students"),
