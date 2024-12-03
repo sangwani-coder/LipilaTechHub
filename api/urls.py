@@ -10,7 +10,7 @@ router.register(r'v1/transactions/airtel', views.AirtelTransactionRequestViewSet
 # Add a path for browsing the API
 urlpatterns = [
     path('v1/status/', views.StatusCheckView.as_view(), name='api-status'),
-    path('v1/login/', views.APILoginView.as_view(), name='api-login'),
+    path('v1/login/', views.APIRegularUserLoginView.as_view(), name='api-login'),
     path('v1/mtn/callback/', views.mtn_callback, name='mtn_callback'),
     path('v1/transaction/history', views.TransationHistoryView.as_view(), name='history'),
 

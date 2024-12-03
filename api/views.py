@@ -238,7 +238,7 @@ class TransationHistoryView(views.APIView):
   
 
 
-class APILoginView(ObtainAuthToken):
+class APIRegularUserLoginView(ObtainAuthToken):
     permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):

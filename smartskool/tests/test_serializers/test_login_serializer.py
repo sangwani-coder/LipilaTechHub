@@ -23,7 +23,7 @@ class LoginSerializerTests(BaseTestCase):
         self.assertIn("non_field_errors", serializer.errors)
 
     def test_user_not_associated_with_school(self):
-        other_school = School.objects.create(name="Other School", owner=self.user, address="789 Street", phone="5555555555", email="other@example.com")
+        other_school = School.objects.create(school_name="Other School", owner=self.user, school_address="789 Street", school_phone="5555555555", school_email="other@example.com")
         data = {"school_id": other_school.school_id, "username": "testuser", "password": "password123"}
         serializer = LoginSerializer(data=data)
         self.assertFalse(serializer.is_valid())

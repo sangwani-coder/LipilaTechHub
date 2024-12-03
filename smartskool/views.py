@@ -16,7 +16,7 @@ from .serializers import (
     AssignUserToSchoolSerializer,
     StudentSerializer,
     ClassroomSerializer,
-    AnnouncementSerializer,
+    AnnouncementSerializer, RootUserLoginSerializer
 )
 from django.db.models import Sum
 from .serializers import LoginSerializer
@@ -24,14 +24,37 @@ from rest_framework.authtoken.models import Token  # Using DRF Token Authenticat
 from django.http import Http404
 
 
-class LoginView(APIView):
+class RootUserLoginView(APIView):
+    def post(self, request):
+        serializer = RootUserLoginSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.validated_data['user']
+            school = serializer.validated_data['school']
+            # Generate or retrieve the token
+            token, _ = Token.objects.get_or_create(user=user)
+            return Response({
+                "message": "Admin login successful.",
+                "token": token.key,
+                "school_id": school.school_id,
+                "school_name": school.school_name
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+class RegularUserLoginView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.validated_data['user']
             # Generate or retrieve the token
             token, _ = Token.objects.get_or_create(user=user)
-            return Response({"message": "Login successful.", "token": token.key}, status=status.HTTP_200_OK)
+            return Response({
+                "message": "Login successful.",
+                "token": token.key,
+                "role": UserSchool.objects.get(user=user).role,
+                "school_id": UserSchool.objects.get(user=user).school.school_id,
+                "school": UserSchool.objects.get(user=user).school.school_name
+                }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

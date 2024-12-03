@@ -8,7 +8,8 @@ urlpatterns = [
     # Authentication
     path('signup/school/', views.SignupSchoolView.as_view(), name='signup_school'),
     path('signup/user/', views.SignupUserView.as_view(), name='signup_user'),
-    path('login/', views.LoginView.as_view(), name='login'),
+    path('login/', views.RegularUserLoginView.as_view(), name='login'),
+    path('login/root/', views.RootUserLoginView.as_view(), name='login_root'),
     # School Management API endpoints
     path("assign-user-to-school/", views.AssignUserToSchoolView.as_view(), name="assign-user-to-school"),
     path("admin-dashboard/", views.AdminDashboardView.as_view(), name="admin-dashboard"),

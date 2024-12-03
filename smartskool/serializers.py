@@ -140,6 +140,26 @@ class CreateUserSerializer(serializers.Serializer):
         return user, role
 
 
+class RootUserLoginSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        # Authenticate the admin user
+        user = authenticate(username=data['username'], password=data['password'])
+        if user is None:
+            raise serializers.ValidationError({"non_field_errors": "Invalid email or password."})
+
+        # Ensure the user is a superuser
+        try:
+            data['school'] = School.objects.get(owner=user)
+        except School.DoesNotExist:
+            raise serializers.ValidationError({"non_field_errors": "Access restricted to admin users."})
+
+        data['user'] = user
+        return data
+    
+
 class LoginSerializer(serializers.Serializer):
     school_id = serializers.IntegerField()
     username = serializers.CharField(max_length=150)

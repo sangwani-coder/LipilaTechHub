@@ -1,5 +1,4 @@
 from rest_framework.test import APITestCase
-from rest_framework.test import APIClient
 from django.contrib.auth.models import User
 from django.urls import reverse
 from smartskool.models import School, UserSchool, Student
