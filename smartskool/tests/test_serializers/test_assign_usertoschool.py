@@ -1,17 +1,20 @@
 from ..base_test_case import BaseTestCase
 from smartskool.models import UserSchool
 from smartskool.serializers import AssignUserToSchoolSerializer
+from django.contrib.auth.models import User
 
 
 class AssignUserToSchoolSerializerTests(BaseTestCase):
     def test_valid_data(self):
-        data = {"user_id": self.user.id, "school_id": self.school.school_id, "role": "admin"}
+        user = User.objects.create_user(
+            username="testadmin", password="password123", email="test@example.com")
+        data = {"user_id": user.id, "school_id": self.school.school_id, "role": "teacher"}
         serializer = AssignUserToSchoolSerializer(data=data)
         self.assertTrue(serializer.is_valid())
         user_school = serializer.save()
-        self.assertEqual(user_school.user, self.user)
+        self.assertEqual(user_school.user, user)
         self.assertEqual(user_school.school, self.school)
-        self.assertEqual(user_school.role, "admin")
+        self.assertEqual(user_school.role, "teacher")
 
     def test_user_does_not_exist(self):
         data = {"user_id": 999, "school_id": self.school.school_id, "role": "admin"}
@@ -30,4 +33,4 @@ class AssignUserToSchoolSerializerTests(BaseTestCase):
         data = {"user_id": self.user.id, "school_id": self.school.school_id, "role": "admin"}
         serializer = AssignUserToSchoolSerializer(data=data)
         self.assertFalse(serializer.is_valid())
-        self.assertIn("non_field_errors", serializer.errors)
+        self.assertIn("userschool", serializer.errors)
