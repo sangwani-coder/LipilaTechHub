@@ -214,7 +214,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 class StudentSerializer(serializers.ModelSerializer):
     sponsor_id = serializers.IntegerField(required=False, allow_null=True)
     school_id = serializers.IntegerField()
-    classroom_id = serializers.IntegerField()
+    classroom_id = serializers.IntegerField(required=False)
     created_at = serializers.DateTimeField(read_only=True)
 
     class Meta:

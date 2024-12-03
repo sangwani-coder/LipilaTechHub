@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
 from django.urls import reverse
-from smartskool.models import School
+from smartskool.models import School, UserSchool
 
 
 class BaseTestCase(APITestCase):
@@ -65,7 +65,7 @@ class BaseTestCase(APITestCase):
         self.valid_teacher_data = {
             'username': ' test_teacher',
             'password': 'test_pass',
-            'school_id': '100000',
+            'school_id': 123400,
             'email': 'tr@email.com',
             'address': 'test_address',
             'phone': 'test_phone',
@@ -81,7 +81,6 @@ class BaseTestCase(APITestCase):
             'phone': 'test_phone',
             'role': ' teacher',
         }
-        
 
         self.teacher_data_missing_role = {
             'username': ' test_teacher',
@@ -92,7 +91,7 @@ class BaseTestCase(APITestCase):
             'phone': 'test_phone',
         }
 
-        self.teacher_data_missing_mail = {
+        self.teacher_data_missing_email = {
             'username': ' test_teacher',
             'password': 'test_pass',
             'school_id': '100000',
@@ -117,7 +116,7 @@ class BaseTestCase(APITestCase):
             'email': 'testuser@example.com',
             'address': 'test_address',
             'phone': 'test_phone',
-            'role': ' teacher',
+            'role': ' sponsor',
         }
 
         self.sponsor_data_invalid_school_id = {
@@ -127,18 +126,34 @@ class BaseTestCase(APITestCase):
             'email': 'tr@email.com',
             'address': 'test_address',
             'phone': 'test_phone',
-            'role': ' teacher'
+            'role': ' sponsor'
         }
 
         self.valid_sponsor_data = {
             'username': ' test_sponsor',
             'password': 'test_pass',
-            'school_id': '100000',
+            'school_id': 123400,
             'email': 'sp@email.com',
             'address': 'test_address',
             'phone': 'test_phone',
+            'role': 'sponsor'
+        }
+
+        self.invalid_sponsor_data_school_missing = {
+            'username': ' test_sponsor',
+            'password': 'test_pass',
+            'school_id': 100000,
+            'email': 'sp@email.com',
+            'address': 'test_address',
+            'phone': 'test_phone',
+            'role': 'sponsor'
         }
         self.user = User.objects.create_user(
             username="testuser", password="password123", email="testuser@example.com")
-        self.school = School.objects.create(school_name="Test School", school_address="123 Street",
+        self.school = School.objects.create(school_name="Test School", school_address="123 Street", school_id=123400,
                                             school_phone="1234567890", school_email="school@example.com", owner=self.user)
+        self.sponsor = UserSchool.objects.create(
+            school=self.school,
+            user=self.user,
+            role="sponsor"
+        )
