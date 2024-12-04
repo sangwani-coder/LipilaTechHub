@@ -13,7 +13,7 @@ class School(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.school_name
+        return f"{self.school_name} - {self.school_id}"
 
     def save(self, *args, **kwargs):
         if not self.school_id:
@@ -111,16 +111,24 @@ class Student(models.Model):
 
 
 class Payment(models.Model):
+    """
+    Represents the total amount due for a specific fee.
+    """
+    UNPAID = 'unpaid'
+    PARTIALLY_PAID = 'partially_paid'
+    FULLY_PAID = 'fully_paid'
+
+    PAYMENT_STATUS_CHOICES = [
+        (UNPAID, 'Unpaid'),
+        (PARTIALLY_PAID, 'Partially Paid'),
+        (FULLY_PAID, 'Fully Paid'),
+    ]
+    payment_id = models.IntegerField()
     school = models.ForeignKey(School, on_delete=models.SET_NULL, null=True, related_name="payments")
     student = models.ForeignKey(
         Student, on_delete=models.SET_NULL, null=True, related_name="payments")
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    date = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, choices=[
-        ("pending", "Pending"),
-        ("completed", "Completed"),
-        ("failed", "Failed"),
-    ], default="pending")
+    amount_due = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
     purpose = models.CharField(max_length=20, choices=[
         ("tuition", "Tuition"),
         ("registration", "Registration"),
@@ -135,11 +143,61 @@ class Payment(models.Model):
         ("full", "Year"),
     ])
     description = models.TextField(blank=True, null=True)
+    status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default=UNPAID,
+    )
+
+    @property
+    def total_paid(self):
+        return sum(transaction.amount for transaction in self.transactions.all())
+    
+    @property
+    def status(self):
+        if self.total_paid == 0:
+            return "unpaid"
+        elif self.total_paid < self.amount_due:
+            return "partially_paid"
+        elif self.total_paid >= self.amount_due:
+            return "fully_paid"
 
     def __str__(self):
-        return f"{self.student.get_full_student_name()} - {self.amount} ({self.status})"
+        return f"{self.student.get_full_student_name()} - {self.amount_due} ({self.status})"
 
 
+    def save(self, *args, **kwargs):
+        if not self.payment_id:
+            self.payment_id = self.generate_unique_payment_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_payment_id():
+        while True:
+            payment_id = f"{random.randint(100000, 999999)}"
+            if not Student.objects.filter(payment_id=payment_id).exists():
+                return payment_id
+
+
+class Transaction(models.Model):
+    """
+    Records individual payments made towards a Payment.
+    """
+    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name='transactions')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    date = models.DateTimeField(auto_now_add=True)
+    reference = models.CharField(max_length=100, unique=True)  # e.g., Receipt or Transaction ID
+    payer_msisdn = models.CharField(max_length=100)
+    payer = models.CharField(max_length=100, null=True)
+    wallet_type = models.CharField(max_length=100)
+
+    def save(self, *args, **kwargs):
+        if self.amount <= 20:
+            raise ValueError("Transaction amount must be greater than 20.")
+
+        super().save(*args, **kwargs)
+
+   
 class Communication(models.Model):
     sponsor = models.ForeignKey(
         UserSchool, on_delete=models.SET_NULL, null=True, blank=True,

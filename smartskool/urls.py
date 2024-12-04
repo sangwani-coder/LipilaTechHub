@@ -22,8 +22,8 @@ urlpatterns = [
     path("class-management/<int:school_id>/", views.ClassManagementView.as_view(), name="class-management"),
     path("class-management/<int:school_id>/create/", views.ClassManagementView.as_view(), name="class-management-add"),
     path("class-management/<int:pk>/update/", views.ClassManagementDetail.as_view(), name="class-management-put"),
-    # Managing Announcements endpoints
-    
+    # Manage transactions
+    path("transaction/payment/", views.TransactionCreateView.as_view(), name="create_transaction"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),
     # Payment management enpoints

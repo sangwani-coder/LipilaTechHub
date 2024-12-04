@@ -1,11 +1,15 @@
 from django.contrib import admin
 from smartskool.models import (
     Payment, Student, Classroom,
-    Announcement, School, UserSchool
+    Announcement, School, UserSchool, Transaction
 )
 from api.models import PaymentRequest, DisbursementRequest
 
 
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display =  ['id', 'payment_id', 'amount', 'reference', 'payer_msisdn', 'wallet_type']
+    search_fields = ("payment_id", "payer_msisdn")
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
@@ -50,6 +54,6 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("student", "amount", "date", "status", "school", "purpose")
-    list_filter = ("status",)
+    list_display = ("student", "payment_id", "amount_due", "created_at", "status", "school", "purpose")
+    # list_filter = ("status",)
     search_fields = ("sponsor__user__username",)

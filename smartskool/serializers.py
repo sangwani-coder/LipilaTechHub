@@ -3,8 +3,72 @@ from smartskool.models import (
     Payment, Student, Classroom, Announcement, Communication)
 
 from django.contrib.auth.models import User
-from .models import School, UserSchool
+from .models import School, UserSchool, Transaction, Payment
 from django.contrib.auth import authenticate
+
+
+from .utils import send_payment_request_to_api 
+
+class TransactionSerializer(serializers.ModelSerializer):
+    payment_id = serializers.IntegerField(write_only=True)
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    
+    class Meta:
+        model = Transaction
+        fields = ['id', 'payment_id', 'amount', 'payer_msisdn', 'wallet_type']
+        
+
+    def validate(self, data):
+        # Validate the payment exists
+        try:
+            payment = Payment.objects.get(payment_id=data['payment_id'])
+        except Payment.DoesNotExist:
+            raise serializers.ValidationError({"payment_id": "Invalid payment ID."})
+
+        # Check that the amount is valid
+        if data['amount'] <= 0:
+            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
+
+        # Ensure the payment isn't already fully paid
+        if payment.total_paid + data['amount'] > payment.amount_due:
+            raise serializers.ValidationError({"amount": "Payment exceeds the amount due."})
+
+        if data['wallet_type'] == "MTN":
+            data['url'] = "http://localhost:8000/api/v1/transactions/mtn/?transaction=payment"
+
+        elif data['wallet_type']  == "AIRTEL":
+            data['url'] = "http://localhost:8000/api/v1/transactions/airtel/?transaction=payment"
+        else:
+            raise serializers.ValidationError({"Provider": "The selected provider is not supported."})
+
+        data['payment'] = payment
+        return data
+
+    def create(self, validated_data):
+        # Send the payment request to the third-party API
+        response = send_payment_request_to_api(
+            amount=validated_data['amount'],
+            reference=validated_data.get('reference'),
+            payment_details={
+                "wallet_type": validated_data['wallet_type'],
+                "payment_description": validated_data['payment'].description,
+                "payment_id": validated_data['payment'].payment_id,
+                "payer_msisdn": validated_data['payer_msisdn'],
+                "url" : validated_data['url']
+            },
+        )
+
+        # Handle API response
+        if not response.get('success'):
+            raise serializers.ValidationError({"api": "Payment request failed."})
+
+        # Create the transaction
+        transaction = Transaction.objects.create(
+            payment=validated_data['payment'],
+            amount=validated_data['amount'],
+            reference=response.get('reference'),
+        )
+        return transaction
 
 
 class AssignUserToSchoolSerializer(serializers.Serializer):
