@@ -39,9 +39,10 @@ class TransactionCreateView(APIView):
                     "date": transaction.date,
                     "transaction_status": transaction.status,
                     "payment": {
-                        "id": transaction.payment.payment_id,
+                        "id": transaction.payment.payment_number,
+                        "student": transaction.payment.student.get_full_student_name(),
                         "description": transaction.payment.description,
-                        "amount_due": transaction.payment.amount_due,
+                        "amount_due": transaction.payment.amount_due - transaction.payment.total_paid,
                         "total_paid": transaction.payment.total_paid,
                         "status": transaction.payment.status,
                     }
@@ -300,16 +301,16 @@ class CreateClassPaymentsView(APIView):
                 payment = Payment.objects.create(
                     student=student,
                     school=student.school,
-                    amount=amount,
+                    amount_due=amount,
                     purpose=purpose,
                     term=term,
                     description=description,
                 )
                 payments.append({
-                    "id": payment.id,
+                    "id": payment.payment_number,
                     "student": student.get_full_student_name(),
-                    "amount": payment.amount,
-                    "date": payment.date,
+                    "amount": payment.amount_due,
+                    "date": payment.created_at,
                     "status": payment.status,
                     "purpose": payment.purpose,
                     "term": payment.term,

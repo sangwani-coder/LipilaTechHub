@@ -134,7 +134,7 @@ class Payment(models.Model):
         (PARTIALLY_PAID, 'Partially Paid'),
         (FULLY_PAID, 'Fully Paid'),
     ]
-    payment_id = models.IntegerField()
+    payment_number = models.IntegerField()
     school = models.ForeignKey(
         School, on_delete=models.SET_NULL, null=True, related_name="payments")
     student = models.ForeignKey(
@@ -175,18 +175,18 @@ class Payment(models.Model):
             return "fully_paid"
 
     def __str__(self):
-        return f"{self.student.get_full_student_name()} - {self.amount_due} ({self.status})"
+        return f"{self.student.get_full_student_name()} - {self.payment_number} ({self.status})"
 
     def save(self, *args, **kwargs):
-        if not self.payment_id:
-            self.payment_id = self.generate_unique_payment_id()
+        if not self.payment_number:
+            self.payment_number = self.generate_unique_payment_id()
         super().save(*args, **kwargs)
 
     @staticmethod
     def generate_unique_payment_id():
         while True:
             payment_id = f"{random.randint(100000, 999999)}"
-            if not Student.objects.filter(payment_id=payment_id).exists():
+            if not Payment.objects.filter(payment_number=payment_id).exists():
                 return payment_id
 
 

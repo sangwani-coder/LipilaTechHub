@@ -201,7 +201,8 @@ class MTNBase:
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
         self.subscription_key = ''
-        cache.set('x_reference_id', x_reference_id)
+        if not cache.get("x_reference_id"):
+            cache.set('x_reference_id', x_reference_id)
 
     def create_api_user(self) -> Response:
         """Creates an API user in the MTN sandbox.
@@ -297,7 +298,6 @@ class MtnMomo(MTNBase):
             return Response(status=400, data={'reason': 'Invalid payment details'})
 
         url = f"{self.BASE_URL}/collection/v1_0/requesttopay"
-        print(cache.get('mtn_api_token_collection'), '-Token')
         payload = {
             "amount": amount,
             "currency": 'EUR',

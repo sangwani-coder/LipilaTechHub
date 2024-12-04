@@ -10,20 +10,22 @@ from django.contrib.auth import authenticate
 from .utils import send_payment_request_to_api 
 
 class TransactionSerializer(serializers.ModelSerializer):
-    payment_id = serializers.IntegerField(write_only=True)
+    payment_number = serializers.IntegerField(write_only=True)
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
     
     class Meta:
         model = Transaction
-        fields = ['id', 'payment_id', 'amount', 'payer_msisdn', 'wallet_type']
+        fields = ['id', 'payment_number', 'amount', 'payer_msisdn', 'wallet_type']
         
 
     def validate(self, data):
         # Validate the payment exists
         try:
-            payment = Payment.objects.get(payment_id=data['payment_id'])
+            payment = Payment.objects.get(payment_number=data['payment_number'])
         except Payment.DoesNotExist:
             raise serializers.ValidationError({"payment_id": "Invalid payment ID."})
+        except KeyError as e:
+            raise serializers.ValidationError({"user_id": "Invalid user id."})
         
         try:
             data['payer'] = User.objects.get(id=data['payer'])
@@ -59,7 +61,7 @@ class TransactionSerializer(serializers.ModelSerializer):
             payment_details={
                 "wallet_type": validated_data['wallet_type'],
                 "payment_description": validated_data['payment'].description,
-                "payment_id": validated_data['payment'].payment_id,
+                "payment_id": validated_data['payment'].payment_number,
                 "payer_msisdn": validated_data['payer_msisdn'],
                 "url" : validated_data['url']
             },
