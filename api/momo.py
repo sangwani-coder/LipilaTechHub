@@ -4,6 +4,7 @@ import json
 from django.conf import settings
 from rest_framework.response import Response
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
+from api.utils import generate_transaction_id
 
 cache = settings.REDIS_CACHE
 
@@ -197,13 +198,12 @@ class MTNBase:
 
     BASE_URL = "https://sandbox.momodeveloper.mtn.com"
 
-    def __init__(self, x_reference_id):
+    def __init__(self):
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
         self.subscription_key = ''
-        if not cache.get("x_reference_id"):
-            cache.set('x_reference_id', x_reference_id)
-
+        cache.set('x_reference_id', generate_transaction_id())
+        
     def create_api_user(self) -> Response:
         """Creates an API user in the MTN sandbox.
         """

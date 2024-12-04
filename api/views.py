@@ -10,7 +10,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 import json
 from django.shortcuts import redirect
-from django.core.cache import cache
 
 # My modules
 from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
@@ -18,6 +17,7 @@ from .models import PaymentRequest, DisbursementRequest
 from .momo import MtnMomo, AirtelMomo
 from .utils import generate_transaction_id
 
+cache = settings.REDIS_CACHE
 
 @csrf_exempt
 def mtn_callback(request):
@@ -52,7 +52,8 @@ def mtn_callback(request):
 
 class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via MTN MoMo API."""
-    mtn_momo = MtnMomo(cache.get('x_reference_id'))
+    
+    mtn_momo = MtnMomo()
 
     def get_queryset(self):
         """Return the appropriate queryset based on the transaction type."""
@@ -94,6 +95,7 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
             return Response({"message":"Unknown parameter"}, status=status.HTTP_400_BAD_REQUEST)
 
         # Check response from MTN API
+        print(response.status_code)
         if response.status_code == 202:
             # Save transaction with PROCESSING status
             serializer.save(status="PROCESSING")

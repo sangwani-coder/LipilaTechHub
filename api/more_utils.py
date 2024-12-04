@@ -1,6 +1,5 @@
 from api.momo import MtnMomo
 from django.conf import settings
-from .utils import generate_transaction_id
 
 cache = settings.REDIS_CACHE
 
@@ -19,10 +18,10 @@ def initialize_mtn_sandbox_and_tokens():
     ]
 
     # Check if tokens are missing or expired
-    if not api_key1 and cache_key_col and x_reference_id:
+    if api_key1==None or cache_key_col==None or x_reference_id==None:
         for endpoint, subscription_key in endpoints:
             try:
-                mtn_momo = MtnMomo(x_reference_id=generate_transaction_id())
+                mtn_momo = MtnMomo()
                 mtn_momo.subscription_key = subscription_key
                 mtn_momo.provision_sandbox(endpoint)
                 mtn_momo.get_api_token(endpoint)

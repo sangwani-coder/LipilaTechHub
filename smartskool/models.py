@@ -210,6 +210,14 @@ class Transaction(models.Model):
     wallet_type = models.CharField(max_length=100)
     status = models.CharField(
         max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
+    
+    def get_formatted_date(self):
+        """
+        Returns the DateTimeField formatted as 'YYYY-MM-DD', matching the regex /^\d{4}-\d{2}-\d{2}$/
+        """
+        if self.date:
+            return self.date.strftime("%Y-%m-%d")
+        return None
 
     def save(self, *args, **kwargs):
         if self.amount <= 20:

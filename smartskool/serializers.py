@@ -69,7 +69,7 @@ class TransactionSerializer(serializers.ModelSerializer):
 
         # Handle API response
         if not response.get('success'):
-            raise serializers.ValidationError({"api": "Payment request failed."}, code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            raise serializers.ValidationError({"api": "Payment request failed."})
 
         # Create the transaction
         transaction = Transaction.objects.create(
@@ -297,10 +297,10 @@ class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = [
-            "id", "school_id", "student_id", "amount", "date", "status",
+            "id", "school_id", "student_id", "amount_due", "created_at", "status",
             "purpose", "term", "description"
         ]
-        read_only_fields = ["id", "date", "status"]
+        read_only_fields = ["id", "created_at", "status"]
 
     def validate(self, data):
         # Validate school
@@ -318,7 +318,7 @@ class PaymentSerializer(serializers.ModelSerializer):
                 {"student_id": "Student does not exist."})
 
         # Validate amount
-        if data['amount'] <= 0:
+        if data['amount_due'] <= 0:
             raise serializers.ValidationError(
                 {"amount": "Amount must be greater than zero."})
 
