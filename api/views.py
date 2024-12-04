@@ -98,6 +98,8 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
             # Save transaction with PROCESSING status
             serializer.save(status="PROCESSING")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
+        elif response.status_code in (401, 403, 500):
+            return Response({'api': 'unknown error'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         else:
             serializer.save(status="FAILED")
             return Response(serializer.data, status=response.status_code)

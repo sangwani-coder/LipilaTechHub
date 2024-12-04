@@ -4,7 +4,8 @@ import json
 from django.conf import settings
 from rest_framework.response import Response
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
-from django.core.cache import cache
+
+cache = settings.REDIS_CACHE
 
 class AirtelMomo():
     """
@@ -200,7 +201,7 @@ class MTNBase:
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
         self.subscription_key = ''
-        cache.set('x_reference_id', x_reference_id, timeout=3600)
+        cache.set('x_reference_id', x_reference_id)
 
     def create_api_user(self) -> Response:
         """Creates an API user in the MTN sandbox.
@@ -214,7 +215,7 @@ class MTNBase:
         payload = {"providerCallbackHost": settings.CALLBACK_HOST}
         return make_request('POST', url, headers, payload)
 
-    def create_api_key(self) -> Response:
+    def create_api_key(self, endpoint) -> Response:
         """Creates an API key for an API user in the sandbox environment.
         And sets the value for the api_key variable.
         """
@@ -223,17 +224,17 @@ class MTNBase:
         response = make_request('POST', url, headers)
         if response.status_code == 201:
             api_key = response.json().get('apiKey', '')
-            expires_in = 3600
-            cache.set('api_key', api_key, timeout=expires_in)
+            expires_in = 86400
+            cache.set(f'api_key_{endpoint}', api_key)
         return response
 
-    def provision_sandbox(self) -> Response:
+    def provision_sandbox(self, endpoint) -> Response:
         """Creates the API user and API key in the sandbox environment.
         calls the create_api_user() and create_api_key() functions.
         """
         api_user_response = self.create_api_user()
         if api_user_response.status_code == 201:
-            return self.create_api_key()
+            return self.create_api_key(endpoint)
         return api_user_response
 
     def get_api_token(self, endpoint: str) -> str:
@@ -246,8 +247,8 @@ class MTNBase:
             response = self.create_api_token(endpoint)
             if response.status_code == 200:
                 api_token = 'Bearer ' + response.json().get('access_token', '')
-                expires_in = response.json().get('expires_in', 3600)  # Default to 1 hour
-                cache.set(cache_key, api_token, timeout=expires_in)
+                expires_in = response.json().get('expires_in', 86400)  # Default to 1 hour
+                cache.set(cache_key, api_token)
             else:
                 raise Exception(f"Failed to generate API token: {response.json()}")
 
@@ -258,7 +259,7 @@ class MTNBase:
         url = f"{self.BASE_URL}/{endpoint}/token/"
         headers = {
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': basic_auth(cache.get('x_reference_id'), cache.get('api_key')),
+            'Authorization': basic_auth(cache.get('x_reference_id'), cache.get(f'api_key_{endpoint}')),
         }
         return make_request('POST', url, headers)
 
@@ -296,6 +297,7 @@ class MtnMomo(MTNBase):
             return Response(status=400, data={'reason': 'Invalid payment details'})
 
         url = f"{self.BASE_URL}/collection/v1_0/requesttopay"
+        print(cache.get('mtn_api_token_collection'), '-Token')
         payload = {
             "amount": amount,
             "currency": 'EUR',

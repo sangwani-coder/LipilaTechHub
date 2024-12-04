@@ -37,8 +37,9 @@ class TransactionCreateView(APIView):
                     "amount": transaction.amount,
                     "reference": transaction.reference,
                     "date": transaction.date,
+                    "transaction_status": transaction.status,
                     "payment": {
-                        "id": transaction.payment.id,
+                        "id": transaction.payment.payment_id,
                         "description": transaction.payment.description,
                         "amount_due": transaction.payment.amount_due,
                         "total_paid": transaction.payment.total_paid,

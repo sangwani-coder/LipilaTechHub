@@ -1,4 +1,4 @@
-from rest_framework import serializers
+from rest_framework import serializers, status
 from smartskool.models import (
     Payment, Student, Classroom, Announcement, Communication)
 
@@ -24,6 +24,13 @@ class TransactionSerializer(serializers.ModelSerializer):
             payment = Payment.objects.get(payment_id=data['payment_id'])
         except Payment.DoesNotExist:
             raise serializers.ValidationError({"payment_id": "Invalid payment ID."})
+        
+        try:
+            data['payer'] = User.objects.get(id=data['payer'])
+        except KeyError as e:
+            data['payer'] = data['payer_msisdn']
+        except User.DoesNotExist:
+            raise serializers.ValidationError({"user_id": "Invalid user id."})
 
         # Check that the amount is valid
         if data['amount'] <= 0:
@@ -47,7 +54,7 @@ class TransactionSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         # Send the payment request to the third-party API
         response = send_payment_request_to_api(
-            amount=validated_data['amount'],
+            amount=str(validated_data['amount']),
             reference=validated_data.get('reference'),
             payment_details={
                 "wallet_type": validated_data['wallet_type'],
@@ -60,13 +67,17 @@ class TransactionSerializer(serializers.ModelSerializer):
 
         # Handle API response
         if not response.get('success'):
-            raise serializers.ValidationError({"api": "Payment request failed."})
+            raise serializers.ValidationError({"api": "Payment request failed."}, code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         # Create the transaction
         transaction = Transaction.objects.create(
             payment=validated_data['payment'],
             amount=validated_data['amount'],
             reference=response.get('reference'),
+            status='SUCCESSFUL',
+            payer_msisdn=validated_data['payer_msisdn'],
+            wallet_type=validated_data['wallet_type'],
+            payer=validated_data['payer'],
         )
         return transaction
 

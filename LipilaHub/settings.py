@@ -4,7 +4,7 @@ environ.Env.read_env()
 import os
 from celery import Celery
 from celery.schedules import crontab
-
+import redis
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,6 +19,13 @@ DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = ["*"]
 
+REDIS_CACHE = redis.Redis(
+    host='localhost',
+    port=6379,
+    db=0,
+    password='dev1992Luso',
+    decode_responses=True
+    )
 
 # Airtel and MTN API Config
 
@@ -63,6 +70,13 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'csp.middleware.CSPMiddleware',
 ]
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://:dev1992Luso@127.0.0.1:6379",
+    }
+}
 
 ROOT_URLCONF = 'LipilaHub.urls'
 

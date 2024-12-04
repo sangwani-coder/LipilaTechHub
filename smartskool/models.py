@@ -3,13 +3,18 @@ from django.contrib.auth.models import User
 import random
 
 # School admin models
+
+
 class School(models.Model):
-    school_id = models.CharField(max_length=6, unique=True, editable=False)  # 6-digit unique ID
+    school_id = models.CharField(
+        max_length=6, unique=True, editable=False)  # 6-digit unique ID
     school_name = models.CharField(max_length=255)
     school_address = models.TextField()
     school_phone = models.CharField(max_length=15)
     school_email = models.EmailField()
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="schools")  # The main admin/owner of the school
+    # The main admin/owner of the school
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="schools")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -26,11 +31,13 @@ class School(models.Model):
             school_id = f"{random.randint(100000, 999999)}"
             if not School.objects.filter(school_id=school_id).exists():
                 return school_id
-    
-    
+
+
 class UserSchool(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_schools")
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="user_schools")
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="user_schools")
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name="user_schools")
     role = models.CharField(
         max_length=50,
         choices=(
@@ -50,9 +57,10 @@ class UserSchool(models.Model):
     def __str__(self):
         return f"{self.user.username} ({self.role}) - {self.school.school_name}"
 
-    
+
 class Classroom(models.Model):
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
     name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
@@ -61,14 +69,15 @@ class Classroom(models.Model):
     )
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now=True)
-    tuition_fee = models.IntegerField() # New addition
+    tuition_fee = models.IntegerField()  # New addition
 
     def __str__(self):
         return self.name
 
 
 class Announcement(models.Model):
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
     title = models.CharField(max_length=255)
     message = models.TextField()
     date = models.DateTimeField(auto_now_add=True)
@@ -84,19 +93,21 @@ class Student(models.Model):
     last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
     date_of_birth = models.DateField(null=True)
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name="students")
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
         UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="sponsored_students", limit_choices_to={"role": "sponsor"}
     )
-    classroom = models.ForeignKey(Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
+    classroom = models.ForeignKey(
+        Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
 
     def get_full_student_name(self):
         return f"{self.first_name} {self.last_name}"
 
     def __str__(self):
         return self.get_full_student_name()
-    
+
     def save(self, *args, **kwargs):
         if not self.school_id:
             self.student_id = self.generate_unique_student_id()
@@ -124,7 +135,8 @@ class Payment(models.Model):
         (FULLY_PAID, 'Fully Paid'),
     ]
     payment_id = models.IntegerField()
-    school = models.ForeignKey(School, on_delete=models.SET_NULL, null=True, related_name="payments")
+    school = models.ForeignKey(
+        School, on_delete=models.SET_NULL, null=True, related_name="payments")
     student = models.ForeignKey(
         Student, on_delete=models.SET_NULL, null=True, related_name="payments")
     amount_due = models.DecimalField(max_digits=10, decimal_places=2)
@@ -152,7 +164,7 @@ class Payment(models.Model):
     @property
     def total_paid(self):
         return sum(transaction.amount for transaction in self.transactions.all())
-    
+
     @property
     def status(self):
         if self.total_paid == 0:
@@ -164,7 +176,6 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.student.get_full_student_name()} - {self.amount_due} ({self.status})"
-
 
     def save(self, *args, **kwargs):
         if not self.payment_id:
@@ -183,13 +194,22 @@ class Transaction(models.Model):
     """
     Records individual payments made towards a Payment.
     """
-    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name='transactions')
+    TRANSACTION_STATUS = (
+        ('PENDING', 'PENDING'),
+        ('SUCCESSFUL', 'SUCCESSFUL'),
+        ('FAILED', 'FAILED'),
+        )
+    payment = models.ForeignKey(
+        Payment, on_delete=models.CASCADE, related_name='transactions')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
-    reference = models.CharField(max_length=100, unique=True)  # e.g., Receipt or Transaction ID
+    # e.g., Receipt or Transaction ID
+    reference = models.CharField(max_length=100, unique=True)
     payer_msisdn = models.CharField(max_length=100)
     payer = models.CharField(max_length=100, null=True)
     wallet_type = models.CharField(max_length=100)
+    status = models.CharField(
+        max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
 
     def save(self, *args, **kwargs):
         if self.amount <= 20:
@@ -197,7 +217,7 @@ class Transaction(models.Model):
 
         super().save(*args, **kwargs)
 
-   
+
 class Communication(models.Model):
     sponsor = models.ForeignKey(
         UserSchool, on_delete=models.SET_NULL, null=True, blank=True,

@@ -8,8 +8,8 @@ from api.models import PaymentRequest, DisbursementRequest
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display =  ['id', 'payment_id', 'amount', 'reference', 'payer_msisdn', 'wallet_type']
-    search_fields = ("payment_id", "payer_msisdn")
+    list_display =  ['id', 'payment', 'amount', 'status', 'reference', 'payer_msisdn', 'wallet_type']
+    search_fields = ("payment", "payer_msisdn", 'status')
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
