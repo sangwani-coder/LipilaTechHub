@@ -1,27 +1,14 @@
-from rest_framework.test import APITestCase
 from rest_framework import status
-from smartskool.models import School, Student
-from django.urls import reverse
-from django.contrib.auth.models import User
+from ..base_test_case import MyBaseTestCase
 
 
-class TestCreatePaymentView(APITestCase):
-    @classmethod
-    def setUpTestData(cls):
-        # Create test data
-        cls.payment_url = reverse("smartskool:create_payment")
-        cls.user = User.objects.create_user(
-            username="testuser", password="password123", email="testuser@example.com")
-        cls.school = School.objects.create(school_name="Test School", school_id=1, owner=cls.user)
-        cls.student = Student.objects.create(
-            id=1, first_name="John", last_name="Doe", school=cls.school
-        )
-
+class TestCreatePaymentView(MyBaseTestCase):
+    
     def test_create_payment_success(self):
         data = {
             "school_id": self.school.school_id,
             "student_id": self.student.id,
-            "amount": 150.0,
+            "amount_due": 150.0,
             "purpose": "tuition",
             "term": "one",
             "description": "Payment for tuition"
@@ -42,7 +29,7 @@ class TestCreatePaymentView(APITestCase):
         data = {
             "school_id": 999,  # Non-existent school
             "student_id": self.student.id,
-            "amount": 150.0,
+            "amount_due": 150.0,
             "purpose": "tuition",
             "term": "one",
             "description": "Payment for tuition"
@@ -57,7 +44,7 @@ class TestCreatePaymentView(APITestCase):
         data = {
             "school_id": self.school.school_id,
             "student_id": 999,  # Non-existent student
-            "amount": 150.0,
+            "amount_due": 150.0,
             "purpose": "tuition",
             "term": "one",
             "description": "Payment for tuition"
@@ -72,7 +59,7 @@ class TestCreatePaymentView(APITestCase):
         data = {
             "school_id": self.school.school_id,
             "student_id": self.student.id,
-            "amount": -10.0,  # Invalid amount
+            "amount_due": -10.0,  # Invalid amount_due
             "purpose": "tuition",
             "term": "one",
             "description": "Payment for tuition"
@@ -80,8 +67,8 @@ class TestCreatePaymentView(APITestCase):
         response = self.client.post(self.payment_url, data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("amount", response.data)
-        self.assertEqual(response.data["amount"], ["Amount must be greater than zero."])
+        self.assertIn("amount_due", response.data)
+        self.assertEqual(response.data["amount_due"], ["Amount must be greater than zero."])
 
     def test_create_payment_missing_required_fields(self):
         data = {}  # Missing fields
@@ -90,13 +77,13 @@ class TestCreatePaymentView(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("school_id", response.data)
         self.assertIn("student_id", response.data)
-        self.assertIn("amount", response.data)
+        self.assertIn("amount_due", response.data)
 
     def test_create_payment_read_only_fields(self):
         data = {
             "school_id": self.school.school_id,
             "student_id": self.student.id,
-            "amount": 150.0,
+            "amount_due": 150.0,
             "purpose": "tuition",
             "term": "one",
             "description": "Payment for tuition",

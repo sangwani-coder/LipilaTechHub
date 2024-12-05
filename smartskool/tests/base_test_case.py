@@ -11,6 +11,7 @@ class MyBaseTestCase(APITestCase):
         self.signup_school_url = reverse('smartskool:signup_school')
         self.signup_users_url = reverse('smartskool:signup_user')
         self.transaction_url = reverse('smartskool:create_transaction')
+        self.payment_url = reverse("smartskool:create_payment")
         self.valid_school_data = {
             'username': ' test_user',
             'password': 'test_pass',

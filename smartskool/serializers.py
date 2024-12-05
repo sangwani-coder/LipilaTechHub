@@ -1,4 +1,4 @@
-from rest_framework import serializers, status
+from rest_framework import serializers
 from smartskool.models import (
     Payment, Student, Classroom, Announcement, Communication)
 
@@ -323,7 +323,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         # Validate amount
         if data['amount_due'] <= 0:
             raise serializers.ValidationError(
-                {"amount": "Amount must be greater than zero."})
+                {"amount_due": "Amount must be greater than zero."})
 
         return data
 

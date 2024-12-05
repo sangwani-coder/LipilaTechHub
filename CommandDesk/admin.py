@@ -57,3 +57,7 @@ class PaymentAdmin(admin.ModelAdmin):
     list_display = ("student", "payment_number", "amount_due", "created_at", "status", "school", "term", "purpose")
     # list_filter = ("status",)
     search_fields = ("sponsor__user__username",)
+
+
+admin.site.site_header == "Lipila Hub"
+admin.site.site_title == "Lipila Hub"

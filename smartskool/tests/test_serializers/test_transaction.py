@@ -102,7 +102,7 @@ class TestTransactionSerializer(MyBaseTestCase):
         self.assertEqual(transaction.amount, Decimal("50.00"))
         self.assertEqual(transaction.reference, "test_reference")
         self.assertEqual(transaction.status, "SUCCESSFUL")
-        self.assertEqual(transaction.payer_msisdn, "260123456789")
+        self.assertEqual(transaction.payer_msisdn, "0123456789")
         self.assertEqual(transaction.wallet_type, "MTN")    
 
 
@@ -130,5 +130,5 @@ class TestTransactionSerializer(MyBaseTestCase):
         self.assertEqual(transaction.amount, Decimal("50.00"))
         self.assertEqual(transaction.reference, "test_reference")
         self.assertEqual(transaction.status, "SUCCESSFUL")
-        self.assertEqual(transaction.payer_msisdn, "260123456789")
+        self.assertEqual(transaction.payer_msisdn, "0123456789")
         self.assertEqual(transaction.wallet_type, "AIRTEL")
