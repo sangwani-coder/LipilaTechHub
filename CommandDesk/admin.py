@@ -59,5 +59,5 @@ class PaymentAdmin(admin.ModelAdmin):
     search_fields = ("sponsor__user__username",)
 
 
-admin.site.site_header == "Lipila Hub"
-admin.site.site_title == "Lipila Hub"
+admin.site.site_header = "Lipila Hub"
+admin.site.site_title = "Lipila Hub"

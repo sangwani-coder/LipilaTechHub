@@ -68,7 +68,7 @@ class ClassroomSerializerValidationTests(SerializerTestsSetup):
             "teacher_id": 999  # Invalid teacher_id
         }
         serializer = ClassroomSerializer(data=data)
-        # self.assertFalse(serializer.is_valid())
+        self.assertFalse(serializer.is_valid())
         self.assertIn("teacher_id", serializer.errors)
 
 

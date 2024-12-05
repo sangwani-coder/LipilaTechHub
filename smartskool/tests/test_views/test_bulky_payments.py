@@ -51,7 +51,7 @@ class CreateClassPaymentsViewTests(APITestCase):
 
         # Verify details of the first payment
         payment1 = payments.first()
-        self.assertEqual(payment1.amount, 100.0)
+        self.assertEqual(payment1.amount_due, 100.0)
         self.assertEqual(payment1.purpose, "tuition")
         self.assertEqual(payment1.term, "two")
         self.assertEqual(payment1.description, "Payment for second term")
