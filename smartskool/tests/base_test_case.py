@@ -5,11 +5,12 @@ from smartskool.models import School, UserSchool, Student, Payment
 from decimal import Decimal
 
 
-class BaseTestCase(APITestCase):
+class MyBaseTestCase(APITestCase):
     def setUp(self):
         self.Base_url = 'http://localhost:8000/smartskool/'
         self.signup_school_url = reverse('smartskool:signup_school')
         self.signup_users_url = reverse('smartskool:signup_user')
+        self.transaction_url = reverse('smartskool:create_transaction')
         self.valid_school_data = {
             'username': ' test_user',
             'password': 'test_pass',

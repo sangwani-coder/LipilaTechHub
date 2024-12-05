@@ -2,11 +2,11 @@ from rest_framework.test import APITestCase
 from unittest.mock import patch
 from django.urls import reverse
 from rest_framework import status
-from ..base_test_case import BaseTestCase
+from ..base_test_case import MyBaseTestCase
 from smartskool.models import School, UserSchool
 
 
-class SignupUserTest(BaseTestCase):
+class SignupUserTest(MyBaseTestCase):
     """
     Test the Creation of users, School, Teacher and Sponsor.
     """

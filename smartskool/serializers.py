@@ -42,6 +42,9 @@ class TransactionSerializer(serializers.ModelSerializer):
         if payment.total_paid + data['amount'] > payment.amount_due:
             raise serializers.ValidationError({"amount": "Payment exceeds the amount due."})
 
+        if len(data['payer_msisdn']) != 10:
+            raise serializers.ValidationError({"msisdn": "Invalid mobile number."})
+
         if data['wallet_type'] == "MTN":
             data['url'] = "http://localhost:8000/api/v1/transactions/mtn/?transaction=payment"
 

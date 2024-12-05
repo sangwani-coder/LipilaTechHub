@@ -1,10 +1,10 @@
-from ..base_test_case import BaseTestCase
+from ..base_test_case import MyBaseTestCase
 from smartskool.models import UserSchool
 from smartskool.serializers import AssignUserToSchoolSerializer
 from django.contrib.auth.models import User
 
 
-class AssignUserToSchoolSerializerTests(BaseTestCase):
+class AssignUserToSchoolSerializerTests(MyBaseTestCase):
     def test_valid_data(self):
         user = User.objects.create_user(
             username="testadmin", password="password123", email="test@example.com")

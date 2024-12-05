@@ -2,15 +2,15 @@ from decimal import Decimal
 from smartskool.serializers import TransactionSerializer
 from smartskool.models import Payment
 from django.contrib.auth.models import User
-from ..base_test_case import BaseTestCase
+from ..base_test_case import MyBaseTestCase
 
-class TestTransactionSerializer(BaseTestCase):
+class TestTransactionSerializer(MyBaseTestCase):
 
     def test_serializer_valid_data_airtel(self):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "AIRTEL",
         }
         serializer = TransactionSerializer(data=data)
@@ -22,7 +22,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "MTN",
         }
         serializer = TransactionSerializer(data=data)
@@ -34,7 +34,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": 99999,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "MTN",
         }
         serializer = TransactionSerializer(data=data)
@@ -46,7 +46,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("-10.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "MTN",
         }
         serializer = TransactionSerializer(data=data)
@@ -58,7 +58,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("150.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "MTN",
         }
         serializer = TransactionSerializer(data=data)
@@ -70,7 +70,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "INVALID",
         }
         serializer = TransactionSerializer(data=data)
@@ -90,7 +90,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "MTN",
         }
         serializer = TransactionSerializer(data=data)
@@ -118,7 +118,7 @@ class TestTransactionSerializer(BaseTestCase):
         data = {
             "payment_number": self.payment.payment_number,
             "amount": Decimal("50.00"),
-            "payer_msisdn": "260123456789",
+            "payer_msisdn": "0123456789",
             "wallet_type": "AIRTEL",
         }
         serializer = TransactionSerializer(data=data)

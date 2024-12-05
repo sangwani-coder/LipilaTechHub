@@ -1,8 +1,8 @@
-from ..base_test_case import BaseTestCase
+from ..base_test_case import MyBaseTestCase
 from smartskool.models import School, UserSchool
 from smartskool.serializers import LoginSerializer
 
-class LoginSerializerTests(BaseTestCase):
+class LoginSerializerTests(MyBaseTestCase):
     def test_valid_login(self):
         UserSchool.objects.create(user=self.user, school=self.school, role="teacher")
         data = {"school_id": self.school.school_id, "username": "testuser", "password": "password123"}
