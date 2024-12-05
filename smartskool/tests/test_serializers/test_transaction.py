@@ -52,7 +52,7 @@ class TestTransactionSerializer(MyBaseTestCase):
         serializer = TransactionSerializer(data=data)
         self.assertFalse(serializer.is_valid())
         self.assertIn("amount", serializer.errors)
-        self.assertEqual(serializer.errors["amount"][0], "Amount must be greater than zero.")
+        self.assertEqual(serializer.errors["amount"][0], "Amount must be greater than twenty.")
 
     def test_serializer_exceeds_amount_due(self):
         data = {

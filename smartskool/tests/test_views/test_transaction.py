@@ -22,9 +22,9 @@ class TransactionCreateViewTests(MyBaseTestCase):
         response = self.client.post(self.transaction_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"], "Transaction created successfully.")
-        self.assertEqual(str(response.data["data"]["amount"]), "50.00")
-        self.assertEqual(str(response.data["data"]["payment"]["amount_due"]), "50.00")  # 100 - 50
-        self.assertEqual(response.data["data"]["payment"]["status"], self.payment.status)
+        self.assertEqual(str(response.data["details"]["amount"]), "50.00")
+        self.assertEqual(str(response.data["details"]["payment"]["amount_due"]), "50.00")  # 100 - 50
+        self.assertEqual(response.data["details"]["payment"]["status"], self.payment.status)
         self.assertEqual(self.payment.status, "partially_paid")
 
     def test_create_transaction_successful_airtel(self):
@@ -45,9 +45,9 @@ class TransactionCreateViewTests(MyBaseTestCase):
         response = self.client.post(self.transaction_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"], "Transaction created successfully.")
-        self.assertEqual(str(response.data["data"]["amount"]), "100.00")
-        self.assertEqual(str(response.data["data"]["payment"]["amount_due"]), "0.00")  # 100 - 50
-        self.assertEqual(response.data["data"]["payment"]["status"], self.payment.status)
+        self.assertEqual(str(response.data["details"]["amount"]), "100.00")
+        self.assertEqual(str(response.data["details"]["payment"]["amount_due"]), "0.00")  # 100 - 50
+        self.assertEqual(response.data["details"]["payment"]["status"], self.payment.status)
         self.assertEqual(self.payment.status, "fully_paid")
 
     def test_create_transaction_invalid_payment_number(self):
