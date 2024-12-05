@@ -1,5 +1,4 @@
 from django.test import TestCase
-from rest_framework.exceptions import ValidationError
 from django.contrib.auth.models import User
 from smartskool.models import School, UserSchool, Classroom
 from smartskool.serializers import ClassroomSerializer

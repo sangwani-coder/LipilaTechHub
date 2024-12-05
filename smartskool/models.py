@@ -204,7 +204,7 @@ class Transaction(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
-    reference = models.CharField(max_length=100, unique=True)
+    reference = models.CharField(max_length=100)
     payer_msisdn = models.CharField(max_length=100)
     payer = models.CharField(max_length=100, null=True)
     wallet_type = models.CharField(max_length=100)

@@ -31,7 +31,7 @@ class TransactionCreateView(APIView):
             transaction = serializer.save()
             return Response({
                 "message": "Transaction created successfully.",
-                "data": {
+                "details": {
                     "id": transaction.id,
                     "amount": transaction.amount,
                     "reference": transaction.reference,

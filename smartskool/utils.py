@@ -7,7 +7,7 @@ import json
 def send_payment_request_to_api(amount, reference, payment_details):
     url = payment_details['url']
     payload = json.dumps({
-        "payer": "0969443322",
+        "payer": payment_details['payer_msisdn'],
         "amount": amount,
         "user_reference_id": payment_details['payment_id'],
         "wallet_type": payment_details['wallet_type']

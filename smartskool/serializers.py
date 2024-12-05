@@ -6,27 +6,121 @@ from django.contrib.auth.models import User
 from .models import School, UserSchool, Transaction, Payment
 from django.contrib.auth import authenticate
 
+from .utils import send_payment_request_to_api
 
-from .utils import send_payment_request_to_api 
+
+class BatchTransactionSerializer(serializers.Serializer):
+    transaction_id = serializers.CharField()
+    payer_details = serializers.DictField()
+    payment_details = serializers.ListField(
+        child=serializers.DictField()
+    )
+
+    def validate(self, data):
+        payer_details = data['payer_details']
+        payment_details = data['payment_details']
+
+        # Validate payer details
+        if not payer_details.get('payer_msisdn'):
+            raise serializers.ValidationError(
+                {"payer_details": "Payer MSISDN is required."})
+        if payer_details.get('wallet_type') not in ["MTN", "AIRTEL"]:
+            raise serializers.ValidationError(
+                {"wallet_type": "Wallet type must be MTN or AIRTEL."})
+        if payer_details.get('wallet_type') == "MTN":
+            data['url'] = "http://localhost:8000/api/v1/transactions/mtn/?transaction=payment"
+
+        elif payer_details.get('wallet_type') == "AIRTEL":
+            data['url'] = "http://localhost:8000/api/v1/transactions/airtel/?transaction=payment"
+        else:
+            raise serializers.ValidationError(
+                {"Provider": "The selected provider is not supported."})
+        try:
+            data['payer'] = User.objects.get(id=payer_details.get('payer'))
+        except KeyError as e:
+            data['payer'] = payer_details.get('payer_msisdn')
+        except User.DoesNotExist:
+            raise serializers.ValidationError({"user_id": "Invalid user id."})
+
+        # Validate payment details
+        for payment in payment_details:
+            try:
+                instance = Payment.objects.get(
+                    payment_number=payment['payment_number'])
+            except Payment.DoesNotExist:
+                raise serializers.ValidationError(
+                    {"payment_number": f"Invalid payment number: {payment['payment_number']}"})
+            if float(payment['amount']) < 20:
+                raise serializers.ValidationError(
+                    {"amount": "Amount must be greater than twenty."})
+            # Ensure the payment isn't already fully paid
+            if float(instance.total_paid) + float(payment['amount']) > float(instance.amount_due):
+                raise serializers.ValidationError(
+                    {"amount": f"Payment: {payment['payment_number']} exceeds the amount due."})
+
+        return data
+
+    def create(self, validated_data):
+        payer_details = validated_data['payer_details']
+        payment_details = validated_data['payment_details']
+        transactions = []
+        total_amount = sum(float(payment['amount'])
+                           for payment in payment_details)
+
+        # Send the payment request to the third-party API
+        response = send_payment_request_to_api(
+            amount=str(total_amount),
+            reference=validated_data.get('reference'),
+            payment_details={
+                "payer_msisdn": validated_data.get('payer_details')['payer_msisdn'],
+                "wallet_type": validated_data.get('payer_details')['wallet_type'],
+                "payment_description": "Batch payment.",
+                "payment_id": validated_data.get('transaction_id'),
+                "url": validated_data.get('url')
+            },
+        )
+        # Handle API response
+        if not response.get('success'):
+            raise serializers.ValidationError(
+                {"api": "Payment request failed."})
+               
+        for payment in payment_details:
+            transaction = Transaction.objects.create(
+                reference=response.get('reference'),
+                payment=Payment.objects.get(
+                    payment_number=payment['payment_number']),
+                amount=float(payment['amount']),
+                payer_msisdn=payer_details['payer_msisdn'],
+                wallet_type=payer_details['wallet_type'],
+                status='SUCCESSFUL',
+                payer=validated_data['payer'],
+            )
+            transactions.append(transaction)
+
+
+        return transactions, total_amount
+
 
 class TransactionSerializer(serializers.ModelSerializer):
     payment_number = serializers.IntegerField(write_only=True)
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
-    
+
     class Meta:
         model = Transaction
-        fields = ['id', 'payment_number', 'amount', 'payer_msisdn', 'wallet_type']
-        
+        fields = ['id', 'payment_number', 'amount',
+                  'payer_msisdn', 'wallet_type']
 
     def validate(self, data):
         # Validate the payment exists
         try:
-            payment = Payment.objects.get(payment_number=data['payment_number'])
+            payment = Payment.objects.get(
+                payment_number=data['payment_number'])
         except Payment.DoesNotExist:
-            raise serializers.ValidationError({"payment_id": "Invalid payment ID."})
+            raise serializers.ValidationError(
+                {"payment_id": "Invalid payment ID."})
         except KeyError as e:
             raise serializers.ValidationError({"user_id": "Invalid user id."})
-        
+
         try:
             data['payer'] = User.objects.get(id=data['payer'])
         except KeyError as e:
@@ -35,23 +129,27 @@ class TransactionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"user_id": "Invalid user id."})
 
         # Check that the amount is valid
-        if data['amount'] <= 0:
-            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
+        if data['amount'] < 20:
+            raise serializers.ValidationError(
+                {"amount": "Amount must be greater than twenty."})
 
         # Ensure the payment isn't already fully paid
         if payment.total_paid + data['amount'] > payment.amount_due:
-            raise serializers.ValidationError({"amount": "Payment exceeds the amount due."})
+            raise serializers.ValidationError(
+                {"amount": "Payment exceeds the amount due."})
 
         if len(data['payer_msisdn']) != 10:
-            raise serializers.ValidationError({"msisdn": "Invalid mobile number."})
+            raise serializers.ValidationError(
+                {"msisdn": "Invalid mobile number."})
 
         if data['wallet_type'] == "MTN":
             data['url'] = "http://localhost:8000/api/v1/transactions/mtn/?transaction=payment"
 
-        elif data['wallet_type']  == "AIRTEL":
+        elif data['wallet_type'] == "AIRTEL":
             data['url'] = "http://localhost:8000/api/v1/transactions/airtel/?transaction=payment"
         else:
-            raise serializers.ValidationError({"Provider": "The selected provider is not supported."})
+            raise serializers.ValidationError(
+                {"Provider": "The selected provider is not supported."})
 
         data['payment'] = payment
         return data
@@ -66,13 +164,14 @@ class TransactionSerializer(serializers.ModelSerializer):
                 "payment_description": validated_data['payment'].description,
                 "payment_id": validated_data['payment'].payment_number,
                 "payer_msisdn": validated_data['payer_msisdn'],
-                "url" : validated_data['url']
+                "url": validated_data['url']
             },
         )
 
         # Handle API response
         if not response.get('success'):
-            raise serializers.ValidationError({"api": "Payment request failed."})
+            raise serializers.ValidationError(
+                {"api": "Payment request failed."})
 
         # Create the transaction
         transaction = Transaction.objects.create(
@@ -226,19 +325,22 @@ class RootUserLoginSerializer(serializers.Serializer):
 
     def validate(self, data):
         # Authenticate the admin user
-        user = authenticate(username=data['username'], password=data['password'])
+        user = authenticate(
+            username=data['username'], password=data['password'])
         if user is None:
-            raise serializers.ValidationError({"non_field_errors": "Invalid email or password."})
+            raise serializers.ValidationError(
+                {"non_field_errors": "Invalid email or password."})
 
         # Ensure the user is a superuser
         try:
             data['school'] = School.objects.get(owner=user)
         except School.DoesNotExist:
-            raise serializers.ValidationError({"non_field_errors": "Access restricted to admin users."})
+            raise serializers.ValidationError(
+                {"non_field_errors": "Access restricted to admin users."})
 
         data['user'] = user
         return data
-    
+
 
 class LoginSerializer(serializers.Serializer):
     school_id = serializers.IntegerField()
@@ -285,13 +387,14 @@ class ClassPaymentSerializer(serializers.Serializer):
         except School.DoesNotExist:
             raise serializers.ValidationError(
                 {"school_id": "School does not exist."})
-                
+
         # Validate amount
         if data['amount'] <= 0:
-            raise serializers.ValidationError({"amount": "Amount must be greater than zero."})
-        
+            raise serializers.ValidationError(
+                {"amount": "Amount must be greater than zero."})
 
         return data
+
 
 class PaymentSerializer(serializers.ModelSerializer):
     school_id = serializers.IntegerField()
@@ -369,7 +472,6 @@ class StudentSerializer(serializers.ModelSerializer):
         except KeyError as e:
             if e.args[0] == 'classroom_id':
                 pass
-        
 
         # Validate sponsor if provided
         sponsor_id = data.get('sponsor_id')
@@ -423,9 +525,9 @@ class ClassroomSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"school_id": "Invalid school ID."})
         except KeyError as e:
-                if e.args[0] == 'school_id':
-                    raise serializers.ValidationError(
-                        {"school_id": "School id is required."})
+            if e.args[0] == 'school_id':
+                raise serializers.ValidationError(
+                    {"school_id": "School id is required."})
 
         # Validate teacher if provided
         try:
@@ -437,7 +539,6 @@ class ClassroomSerializer(serializers.Serializer):
         except KeyError as e:
             if e.args[0] == 'teacher_id':
                 data['teacher'] = None
-                
 
         return data
 
