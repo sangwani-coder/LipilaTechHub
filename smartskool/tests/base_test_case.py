@@ -1,7 +1,8 @@
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
-from smartskool.models import School, UserSchool, Student
+from smartskool.models import School, UserSchool, Student, Payment
+from decimal import Decimal
 
 
 class BaseTestCase(APITestCase):
@@ -157,8 +158,15 @@ class BaseTestCase(APITestCase):
             role="sponsor"
         )
         self.student = Student.objects.create(
-            first_name = 'test1',
-            last_name = 'test1',
-            date_of_birth = '2020-10-10',
-            school = self.school
+            first_name='test1',
+            last_name='test1',
+            date_of_birth='2020-10-10',
+            school=self.school
+        )
+        self.payment = Payment.objects.create(
+            school=self.school,
+            student=self.student,
+            payment_number=123456,
+            description="Test Payment",
+            amount_due=Decimal("100.00"),
         )
