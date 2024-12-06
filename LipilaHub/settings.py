@@ -74,7 +74,7 @@ MIDDLEWARE = [
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://:dev1992Luso@127.0.0.1:6379",
+        "LOCATION": f"redis://:{env("REDIS_PASSWORD")}@127.0.0.1:6379",
     }
 }
 
