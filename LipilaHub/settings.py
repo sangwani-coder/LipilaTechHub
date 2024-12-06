@@ -20,10 +20,10 @@ DEBUG = env('DEBUG')
 ALLOWED_HOSTS = ["*"]
 
 REDIS_CACHE = redis.Redis(
-    host='localhost',
-    port=6379,
-    db=0,
-    password='dev1992Luso',
+    host=env("REDIS_HOST"),
+    port=env("REDIS_PORT"),
+    db=env("REDIS_DB"),
+    password=env("REDIS_PASSWORD"),
     decode_responses=True
     )
 
