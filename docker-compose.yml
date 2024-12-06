@@ -8,6 +8,11 @@ services:
       - "8000:8000"
     env_file:
       - LipilaHub/.env
+    environment:
+      - REDIS_HOST=redis  # Use the service name
+      - REDIS_PORT=6379
+      - REDIS-PASSWORD=dev1992Luso
+      - REDIS-DB=0
     depends_on:
       - redis
    

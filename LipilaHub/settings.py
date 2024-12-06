@@ -19,13 +19,6 @@ DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = ["*"]
 
-REDIS_CACHE = redis.Redis(
-    host=env("REDIS_HOST"),
-    port=env("REDIS_PORT"),
-    db=env("REDIS_DB"),
-    password=env("REDIS_PASSWORD"),
-    decode_responses=True
-    )
 
 # Airtel and MTN API Config
 
@@ -71,10 +64,25 @@ MIDDLEWARE = [
     'csp.middleware.CSPMiddleware',
 ]
 
+import os
+REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+REDIS_PORT = os.getenv('REDIS_PORT', 6379)
+REDIS_DB = os.getenv('REDIS_DB', 0)
+REDIS_PASSWORD = os.getenv('REDIS_PASSWORD')
+
+
+REDIS_CACHE = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    db=REDIS_DB,
+    password=REDIS_PASSWORD,
+    decode_responses=True
+    )
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://:{env('REDIS_PASSWORD')}@127.0.0.1:6379",
+        "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
     }
 }
 
