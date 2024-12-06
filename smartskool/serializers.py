@@ -24,6 +24,9 @@ class BatchTransactionSerializer(serializers.Serializer):
         if not payer_details.get('payer_msisdn'):
             raise serializers.ValidationError(
                 {"payer_details": "Payer MSISDN is required."})
+        if len(payer_details.get('payer_msisdn')) != 10:
+            raise serializers.ValidationError(
+                {"msisdn": "Invalid mobile number."})
         if payer_details.get('wallet_type') not in ["MTN", "AIRTEL"]:
             raise serializers.ValidationError(
                 {"wallet_type": "Wallet type must be MTN or AIRTEL."})
@@ -47,6 +50,9 @@ class BatchTransactionSerializer(serializers.Serializer):
             try:
                 instance = Payment.objects.get(
                     payment_number=payment['payment_number'])
+            except ValueError:
+                raise serializers.ValidationError(
+                    {"payment_number": f"Invalid payment number: {payment['payment_number']}"})
             except Payment.DoesNotExist:
                 raise serializers.ValidationError(
                     {"payment_number": f"Invalid payment number: {payment['payment_number']}"})
@@ -83,7 +89,7 @@ class BatchTransactionSerializer(serializers.Serializer):
         if not response.get('success'):
             raise serializers.ValidationError(
                 {"api": "Payment request failed."})
-               
+
         for payment in payment_details:
             transaction = Transaction.objects.create(
                 reference=response.get('reference'),
@@ -96,7 +102,6 @@ class BatchTransactionSerializer(serializers.Serializer):
                 payer=validated_data['payer'],
             )
             transactions.append(transaction)
-
 
         return transactions, total_amount
 

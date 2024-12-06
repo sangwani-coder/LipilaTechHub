@@ -171,5 +171,19 @@ class MyBaseTestCase(APITestCase):
             student=self.student,
             payment_number=123456,
             description="Test Payment",
+            amount_due=Decimal("500.00"),
+        )
+        self.payment1 = Payment.objects.create(
+            school=self.school,
+            student=self.student,
+            payment_number=123400,
+            description="Test Payment",
+            amount_due=Decimal("150.00"),
+        )
+        self.payment2 = Payment.objects.create(
+            school=self.school,
+            student=self.student,
+            payment_number=123401,
+            description="Test Payment",
             amount_due=Decimal("100.00"),
         )
