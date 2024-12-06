@@ -10,7 +10,6 @@ class MyBaseTestCase(APITestCase):
         self.Base_url = 'http://localhost:8000/smartskool/'
         self.signup_school_url = reverse('smartskool:signup_school')
         self.signup_users_url = reverse('smartskool:signup_user')
-        self.transaction_url = reverse('smartskool:create_transaction')
         self.transaction_batch_url = reverse('smartskool:create_batch_transaction')
         self.payment_url = reverse("smartskool:create_payment")
         self.valid_school_data = {

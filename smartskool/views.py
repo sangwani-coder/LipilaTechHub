@@ -21,34 +21,6 @@ from .serializers import LoginSerializer
 from rest_framework.authtoken.models import Token  # Using DRF Token Authentication
 from django.http import Http404
 
-from .serializers import TransactionSerializer
-
-
-class TransactionCreateView(APIView):
-    def post(self, request):
-        serializer = TransactionSerializer(data=request.data)
-        if serializer.is_valid():
-            transaction = serializer.save()
-            return Response({
-                "message": "Transaction created successfully.",
-                "details": {
-                    "id": transaction.id,
-                    "amount": transaction.amount,
-                    "reference": transaction.reference,
-                    "date": transaction.get_formatted_date(),
-                    "transaction_status": transaction.status,
-                    "payment": {
-                        "id": transaction.payment.payment_number,
-                        "student": transaction.payment.student.get_full_student_name(),
-                        "description": transaction.payment.description,
-                        "amount_due": transaction.payment.amount_due - transaction.payment.total_paid,
-                        "total_paid": transaction.payment.total_paid,
-                        "status": transaction.payment.status,
-                    }
-                }
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 class RootUserLoginView(APIView):
     def post(self, request):

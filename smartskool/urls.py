@@ -23,7 +23,6 @@ urlpatterns = [
     path("class-management/<int:school_id>/create/", views.ClassManagementView.as_view(), name="class-management-add"),
     path("class-management/<int:pk>/update/", views.ClassManagementDetail.as_view(), name="class-management-put"),
     # Manage transactions
-    path("transaction/payment/", views.TransactionCreateView.as_view(), name="create_transaction"),
     path("transaction/payment/batch/", payment_views.BatchTransactionCreateView.as_view(), name="create_batch_transaction"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(), name="sponsor-dashboard"),

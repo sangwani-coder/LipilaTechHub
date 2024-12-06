@@ -44,6 +44,7 @@ class BatchTransactionCreateViewTests(MyBaseTestCase):
         self.assertEqual(response.data["Total_paid"], 200.00)
        
     def test_create_transaction_successful_single(self):
+
         # Mock the API call
         def mock_send_payment_request_to_api(amount, reference, payment_details):
             return {"success": True, "reference": "test_reference"}
@@ -72,6 +73,63 @@ class BatchTransactionCreateViewTests(MyBaseTestCase):
         self.assertEqual(response.data["message"],
                          "Transactions created successfully.")
         self.assertEqual(response.data["Total_paid"], 50.00)
+
+    def test_create_transaction_successful_agent(self):
+        # Mock the API call
+        def mock_send_payment_request_to_api(amount, reference, payment_details):
+            return {"success": True, "reference": "test_reference"}
+
+        # Patch the function
+        import smartskool.serializers
+        smartskool.serializers.send_payment_request_to_api = mock_send_payment_request_to_api
+
+        data = {
+            "transaction_id": "000000",
+            "payer_details": {
+                "payer_msisdn": "0123456789",
+                "wallet_type": "MTN",
+                "payer": 'agent',
+            },
+            "payment_details": [
+                {
+                    "payment_number": 123456,
+                    "amount": Decimal("50.00"),
+                }
+            ]
+        }
+        response = self.client.post(self.transaction_batch_url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["message"],
+                         "Transactions created successfully.")
+        self.assertEqual(response.data["Total_paid"], 50.00)
+
+    def test_create_transaction_invalid_payer(self):
+        # Mock the API call
+        def mock_send_payment_request_to_api(amount, reference, payment_details):
+            return {"success": True, "reference": "test_reference"}
+
+        # Patch the function
+        import smartskool.serializers
+        smartskool.serializers.send_payment_request_to_api = mock_send_payment_request_to_api
+
+        data = {
+            "transaction_id": "000000",
+            "payer_details": {
+                "payer_msisdn": "0123456789",
+                "wallet_type": "MTN",
+                "payer": 'agents',
+            },
+            "payment_details": [
+                {
+                    "payment_number": 123456,
+                    "amount": Decimal("50.00"),
+                }
+            ]
+        }
+        response = self.client.post(self.transaction_batch_url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("payer", response.data)
+        
 
     def test_create_transaction_missing_transaction_id(self):
         # Mock the API call
