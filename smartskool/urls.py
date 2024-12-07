@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, payment_views
+from . import views, views_transactions
 
 urlpatterns = [
     # API status
@@ -31,10 +31,10 @@ urlpatterns = [
     path("class-management/<int:pk>/update/",
          views.ClassManagementDetail.as_view(), name="class-management-put"),
     # Manage transactions
-    path("transaction/payment/batch/", payment_views.BatchTransactionCreateView.as_view(),
+    path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
          name="create_batch_transaction"),
     path("transaction/history",
-         payment_views.TransactionHistory.as_view(), name="transaction_history"),
+         views_transactions.TransactionHistory.as_view(), name="transaction_history"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
          name="sponsor-dashboard"),
