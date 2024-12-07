@@ -89,6 +89,8 @@ class Announcement(models.Model):
 
 
 class Student(models.Model):
+    student_id = models.CharField(
+        max_length=6, unique=False, editable=False)  # 6-digit unique ID
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
@@ -109,7 +111,7 @@ class Student(models.Model):
         return self.get_full_student_name()
 
     def save(self, *args, **kwargs):
-        if not self.school_id:
+        if not self.student_id:
             self.student_id = self.generate_unique_student_id()
         super().save(*args, **kwargs)
 

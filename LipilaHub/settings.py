@@ -75,7 +75,7 @@ REDIS_CACHE = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     db=REDIS_DB,
-    password=REDIS_PASSWORD,
+    password="dev1992Luso",
     decode_responses=True
     )
 

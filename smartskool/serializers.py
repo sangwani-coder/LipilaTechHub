@@ -9,6 +9,12 @@ from django.contrib.auth import authenticate
 from .utils import send_payment_request_to_api
 
 
+class TransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Transaction
+        fields = '__all__'
+
+
 class BatchTransactionSerializer(serializers.Serializer):
     transaction_id = serializers.CharField()
     payer_details = serializers.DictField()
