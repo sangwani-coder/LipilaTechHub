@@ -1,49 +1,59 @@
 from django.urls import path
 
-from . import views, views_transactions
+from . import (views, views_transactions, views_manage_school,
+               views_login_signup, views_school_billing)
 
 urlpatterns = [
     # API status
     path('api/status/', views.StatusCheckView.as_view(), name='api-status'),
-    # Authentication
-    path('signup/school/', views.SignupSchoolView.as_view(), name='signup_school'),
-    path('signup/user/', views.SignupUserView.as_view(), name='signup_user'),
-    path('login/', views.RegularUserLoginView.as_view(), name='login'),
-    path('login/root/', views.RootUserLoginView.as_view(), name='login_root'),
-    # School Management API endpoints
-    path("assign-user-to-school/", views.AssignUserToSchoolView.as_view(),
+
+    # User Profile management endpoints (Signup, Login)
+    path('signup/school/', views_login_signup.SignupSchoolView.as_view(),
+         name='signup_school'),
+    path('signup/user/', views_login_signup.SignupUserView.as_view(),
+         name='signup_user'),
+    path('login/', views_login_signup.RegularUserLoginView.as_view(), name='login'),
+    path('login/root/', views_login_signup.RootUserLoginView.as_view(),
+         name='login_root'),
+    path("assign-user-to-school/", views_login_signup.AssignUserToSchoolView.as_view(),
          name="assign-user-to-school"),
+
+    # School Management API endpoints
     path("admin-dashboard/", views.AdminDashboardView.as_view(),
          name="admin-dashboard"),
-    path("payment-management/", views.PaymentManagementView.as_view(),
-         name="payment_management"),
-    # Managing students endpoints
-    path('add-student/', views.AddStudentView.as_view(), name='add_student'),
+    # Sponsor Managment API endpoints
+    path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
+         name="sponsor-dashboard"),
+
+    # Managing students, classrooms endpoints
+    path('add-student/', views_manage_school.AddStudentView.as_view(), name='add_student'),
     path("manage-students/<int:school_id>/",
-         views.ManageStudentsView.as_view(), name="manage-students"),
+         views_manage_school.ManageStudentsView.as_view(), name="manage-students"),
     path("manage-students/<int:student_id>/",
-         views.ManageStudentsView.as_view(), name="delete-student"),
-    # Managign classrooms endpoints
+         views_manage_school.ManageStudentsView.as_view(), name="delete-student"),
     path("class-management/<int:school_id>/",
-         views.ClassManagementView.as_view(), name="class-management"),
+         views_manage_school.ClassManagementView.as_view(), name="class-management"),
     path("class-management/<int:school_id>/create/",
-         views.ClassManagementView.as_view(), name="class-management-add"),
+         views_manage_school.ClassManagementView.as_view(), name="class-management-add"),
     path("class-management/<int:pk>/update/",
-         views.ClassManagementDetail.as_view(), name="class-management-put"),
-    # Manage transactions
+         views_manage_school.ClassManagementDetail.as_view(), name="class-management-put"),
+
+    # Manage transactions endpoints
     path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
          name="create_batch_transaction"),
     path("transaction/history",
          views_transactions.TransactionHistory.as_view(), name="transaction_history"),
-    # Sponsor Managment API endpoints
-    path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
-         name="sponsor-dashboard"),
-    # Payment management enpoints
-    path('create-payment/', views.CreatePaymentView.as_view(), name='create_payment'),
-    path('create-payment/bulky/', views.CreateClassPaymentsView.as_view(),
+
+    # School Billing management endpoints
+    path('create-payment/', views_school_billing.CreatePaymentView.as_view(),
+         name='create_payment'),
+    path('create-payment/bulky/', views_school_billing.CreateClassPaymentsView.as_view(),
          name='create_bulky_payment'),
     path('list-payments/<int:school_id>',
-         views.ListPaymentsView.as_view(), name='list_payments'),
+         views_school_billing.ListPaymentsView.as_view(), name='list_payments'),
+    path("payment-management/", views_school_billing.PaymentManagementView.as_view(),
+         name="payment_management"),
+
     # Student progress
     path("student-progress/<int:student_id>/",
          views.StudentProgressView.as_view(), name="student-progress"),
