@@ -4,16 +4,12 @@ from rest_framework import status
 from smartskool.models import (
     UserSchool)
 from .serializers import (
-    CreateaSchoolSerializer, CreateUserSerializer
+    CreateaSchoolSerializer, CreateUserSerializer,
+    AssignUserToSchoolSerializer, RootUserLoginSerializer
 )
 
-from .serializers import (
-    AssignUserToSchoolSerializer,RootUserLoginSerializer
-)
-from django.db.models import Sum
 from .serializers import LoginSerializer
 from rest_framework.authtoken.models import Token
-from django.http import Http404
 
 
 class RootUserLoginView(APIView):
@@ -111,4 +107,3 @@ class AssignUserToSchoolView(APIView):
                 }
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
