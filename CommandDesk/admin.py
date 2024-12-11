@@ -1,24 +1,46 @@
 from django.contrib import admin
 from smartskool.models import (
     Payment, Student, Classroom,
-    Announcement, School, UserSchool, Transaction
+    Announcement, School, SchoolTeacherSponsor, Transaction,
+    Loan, LoanVendor, LoanRepayment
 )
 from api.models import PaymentRequest, DisbursementRequest
 
 
+@admin.register(Loan)
+class LoanAdmin(admin.ModelAdmin):
+    list_display = ["borrower", "vendor", "amount", "interest_rate",
+                    "status", "created_at", "purpose", "authorized"]
+
+
+@admin.register(LoanVendor)
+class LoanVendorAdmin(admin.ModelAdmin):
+    list_display = ["user", "name", "vendor_id",
+                    "min_amount", "max_amount", "a_t_a_t", "phone"]
+    search_fields = ("user", "name")
+
+
+@admin.register(LoanRepayment)
+class LoanRepaymentAdmin(admin.ModelAdmin):
+    list_display = ["loan", "amount", "date", "status"]
+
+
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display =  ['id', 'payment', 'amount', 'status', 'reference', 'payer_msisdn', 'wallet_type']
+    list_display = ['id', 'payment', 'amount', 'status',
+                    'reference', 'payer_msisdn', 'wallet_type']
     search_fields = ("payment", "payer_msisdn", 'status')
+
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("school_name", "school_id", "school_address", "school_phone", "school_email", "owner", "created_at")
+    list_display = ("school_name", "school_id", "school_address",
+                    "school_phone", "school_email", "owner", "created_at")
     search_fields = ("school_name", "owner__username")
 
 
-@admin.register(UserSchool)
-class UserSchoolAdmin(admin.ModelAdmin):
+@admin.register(SchoolTeacherSponsor)
+class SchoolTeacherSponsorAdmin(admin.ModelAdmin):
     list_display = ("user", "school", "role", "date_joined")
     search_fields = ("user__username", "school__name", "role")
     list_filter = ("role",)
@@ -26,7 +48,7 @@ class UserSchoolAdmin(admin.ModelAdmin):
 
 @admin.register(Classroom)
 class ClassroomAdmin(admin.ModelAdmin):
-    list_display = ("name", "grade", "teacher", "school")
+    list_display = ("name", "grade", "teacher", "school", "tuition_fee")
     search_fields = ("name", "grade")
     list_filter = ("grade",)
 
@@ -49,12 +71,14 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("sponsor", 'first_name', 'last_name', 'date_of_birth', 'sex', "classroom", 'school',)
+    list_display = ("sponsor", 'first_name', 'last_name',
+                    'date_of_birth', 'sex', "classroom", 'school',)
 
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("student", "payment_number", "amount_due", "created_at", "status", "school", "term", "purpose")
+    list_display = ("student", "payment_number", "amount_due",
+                    "created_at", "status", "school", "term", "purpose")
     # list_filter = ("status",)
     search_fields = ("sponsor__user__username",)
 

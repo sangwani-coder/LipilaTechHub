@@ -1,8 +1,8 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from smartskool.models import Student, Classroom,School
-from .serializers import StudentSerializer, ClassroomSerializer
+from smartskool.models import Student, Classroom,School, SchoolTeacherSponsor
+from .serializers import StudentSerializer, ClassroomSerializer, AssignUserToSchoolSerializer
 from django.http import Http404
 
 # Add Student
@@ -35,9 +35,23 @@ class ManageStudentsView(APIView):
             students = Student.objects.filter(school=school.pk)
         except School.DoesNotExist:
             raise Http404
+        
 
-        serializer = StudentSerializer(students, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        response_data = [
+            {
+            "id": student.pk,
+            "firstname": student.first_name,
+            "lastname": student.last_name,
+            "sex": student.sex,
+            "classroom": f"{student.classroom.grade} {student.classroom.name}" if student.classroom else 'N/A',
+            "sponsor": student.sponsor.user.username if student.sponsor else 'N/A',
+            "dob": student.date_of_birth
+
+            }
+            for student in students
+        ]           
+        
+        return Response(response_data, status=status.HTTP_200_OK)
 
     def delete(self, request, student_id):
         try:
@@ -88,6 +102,21 @@ class ClassManagementView(APIView):
                     "id": classroom.id,
                     "name": classroom.name,
                     "grade": classroom.grade,
+                    "tuition": classroom.tuition_fee
                 }
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class UserManagementView(APIView):
+    def get_object(self, school_id, role):
+        try:
+            school = School.objects.get(school_id=school_id)
+            return SchoolTeacherSponsor.objects.filter(school=school, role=role)
+        except School.DoesNotExist:
+            raise Http404
+
+    def get(self, request, school_id, role):
+        users = self.get_object(school_id, role)
+        serializer = AssignUserToSchoolSerializer(users, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)

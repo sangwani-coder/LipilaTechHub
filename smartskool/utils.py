@@ -1,4 +1,4 @@
-from .models import UserSchool
+from .models import SchoolTeacherSponsor
 
 import requests
 import json
@@ -30,11 +30,11 @@ def send_payment_request_to_api(amount, reference, payment_details):
 
 
 def get_all_sponsors(self, school):
-    sponsors = UserSchool.objects.filter(school=school, role="sponsor")
+    sponsors = SchoolTeacherSponsor.objects.filter(school=school, role="sponsor")
     return sponsors
 
 
 def get_student_sponsored(self, sponsor):
-    sponsored_students = UserSchool.objects.get(
+    sponsored_students = SchoolTeacherSponsor.objects.get(
         user=sponsor, role="sponsor").sponsored_students.all()
     return sponsored_students

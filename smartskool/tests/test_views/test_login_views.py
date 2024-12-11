@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
-from smartskool.models import School, UserSchool
+from smartskool.models import School, SchoolTeacherSponsor
 from django.urls import reverse
 
 class RegularUserLoginViewTestsSetup(APITestCase):
@@ -24,7 +24,7 @@ class RegularUserLoginViewTestsSetup(APITestCase):
         )
 
         # Assign the user to the school
-        self.user_school = UserSchool.objects.create(
+        self.user_school = SchoolTeacherSponsor.objects.create(
             user=self.user,
             school=self.school,
             role="teacher"

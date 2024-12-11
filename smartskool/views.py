@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
     Payment, Student, Classroom, Communication,
-    UserSchool)
+    SchoolTeacherSponsor)
 from .serializers import (
     StudentProgressSerializer,
     CommunicationSerializer,
@@ -15,7 +15,7 @@ class AdminDashboardView(APIView):
     def get(self, request):
         data = {
             "total_students": Student.objects.count(),
-            "total_teachers": UserSchool.objects.count(school=request.user),
+            "total_teachers": SchoolTeacherSponsor.objects.count(school=request.user.school),
             "total_classes": Classroom.objects.count(),
             "total_payments": Payment.objects.aggregate(total=Sum("amount"))["total"] or 0,
         }
@@ -26,7 +26,7 @@ class AdminDashboardView(APIView):
 
 class SponsorDashboardView(APIView):
     def get(self, request):
-        sponsor = UserSchool.objects.get(user=request.user)
+        sponsor = SchoolTeacherSponsor.objects.get(user=request.user)
         # Example dashboard data
         data = {
             "students": [{"id": student.id, "name": student.name} for student in sponsor.students.all()],
@@ -51,7 +51,7 @@ class StudentProgressView(APIView):
 # Communication
 class CommunicationView(APIView):
     def get(self, request):
-        sponsor = UserSchool.objects.get(user=request.user, role="sponsor")
+        sponsor = SchoolTeacherSponsor.objects.get(user=request.user, role="sponsor")
         communications = Communication.objects.filter(sponsor=sponsor)
         serializer = CommunicationSerializer(communications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

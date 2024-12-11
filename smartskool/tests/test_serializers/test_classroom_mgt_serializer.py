@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth.models import User
-from smartskool.models import School, UserSchool, Classroom
+from smartskool.models import School, SchoolTeacherSponsor, Classroom
 from smartskool.serializers import ClassroomSerializer
 
 
@@ -15,7 +15,7 @@ class SerializerTestsSetup(TestCase):
             school_name="Test School", school_address="123 Street", school_phone="1234567890", school_email="school@example.com", owner=self.user
         )
         # Assign the user to the school
-        self.user_school = UserSchool.objects.create(
+        self.user_school = SchoolTeacherSponsor.objects.create(
             user=self.user, school=self.school, role="teacher"
         )
 

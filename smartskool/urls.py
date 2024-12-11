@@ -1,37 +1,43 @@
 from django.urls import path
 
-from . import (views, views_transactions, views_manage_school,
-               views_login_signup, views_school_billing)
+from . import (views, views_school_user_manager, views_transactions, views_manage_school,
+               views_school_billing, views_loan_vendor)
 
 urlpatterns = [
+     # Loan vendor endpoints
+     path('loans/add/vendor/', views_loan_vendor.LoanVendorViewSet.as_view(), name="loan-vendor"),
+     path('loans/request/', views_loan_vendor.LoanViewSet.as_view(), name="loan"),
+     path('loans/repayment/', views_loan_vendor.LoanRepaymentViewSet.as_view(), name="loan-repayment"),
     # API status
     path('api/status/', views.StatusCheckView.as_view(), name='api-status'),
 
     # User Profile management endpoints (Signup, Login)
-    path('signup/school/', views_login_signup.SignupSchoolView.as_view(),
+    path('signup/school/', views_school_user_manager.SignupSchoolView.as_view(),
          name='signup_school'),
-    path('signup/user/', views_login_signup.SignupUserView.as_view(),
+    path('signup/user/', views_school_user_manager.SignupUserView.as_view(),
          name='signup_user'),
-    path('login/', views_login_signup.RegularUserLoginView.as_view(), name='login'),
-    path('login/root/', views_login_signup.RootUserLoginView.as_view(),
+    path('login/', views_school_user_manager.RegularUserLoginView.as_view(), name='login'),
+    path('login/root/', views_school_user_manager.RootUserLoginView.as_view(),
          name='login_root'),
-    path("assign-user-to-school/", views_login_signup.AssignUserToSchoolView.as_view(),
+    path("assign-user-to-school/", views_school_user_manager.AssignUserToSchoolView.as_view(),
          name="assign-user-to-school"),
 
     # School Management API endpoints
     path("admin-dashboard/", views.AdminDashboardView.as_view(),
          name="admin-dashboard"),
+     path("user-management/all/<int:school_id>/<str:role>/",
+          views_manage_school.UserManagementView.as_view(), name="user-management"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
          name="sponsor-dashboard"),
 
     # Managing students, classrooms endpoints
     path('add-student/', views_manage_school.AddStudentView.as_view(), name='add_student'),
-    path("manage-students/<int:school_id>/",
+    path("manage-students/all/<int:school_id>/",
          views_manage_school.ManageStudentsView.as_view(), name="manage-students"),
     path("manage-students/<int:student_id>/",
          views_manage_school.ManageStudentsView.as_view(), name="delete-student"),
-    path("class-management/<int:school_id>/",
+    path("class-management/all/<int:school_id>/",
          views_manage_school.ClassManagementView.as_view(), name="class-management"),
     path("class-management/<int:school_id>/create/",
          views_manage_school.ClassManagementView.as_view(), name="class-management-add"),

@@ -2,10 +2,10 @@ from unittest.mock import patch
 from django.urls import reverse
 from rest_framework import status
 from ..base_test_case import MyBaseTestCase
-from smartskool.models import School, UserSchool
+from smartskool.models import School, SchoolTeacherSponsor
 
 
-class SignupUserTest(MyBaseTestCase):
+class SignupSchoolUserTest(MyBaseTestCase):
     """
     Test the Creation of users, School, Teacher and Sponsor.
     """
@@ -48,9 +48,9 @@ class SignupUserTest(MyBaseTestCase):
             self.signup_users_url, self.valid_teacher_data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("user", response.data)
-        self.assertEqual(UserSchool.objects.count(), 2)
-        self.assertEqual(len(UserSchool.objects.filter(role="teacher")), 1)
-        self.assertEqual(UserSchool.objects.get(
+        self.assertEqual(SchoolTeacherSponsor.objects.count(), 2)
+        self.assertEqual(len(SchoolTeacherSponsor.objects.filter(role="teacher")), 1)
+        self.assertEqual(SchoolTeacherSponsor.objects.get(
             pk=1).school.school_name, 'Test School')
 
     def test_signup_a_teacher_user_missing_username(self):
@@ -82,8 +82,8 @@ class SignupUserTest(MyBaseTestCase):
             self.signup_users_url, self.valid_sponsor_data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("user", response.data)
-        self.assertEqual(UserSchool.objects.count(), 2)
-        self.assertEqual(len(UserSchool.objects.filter(role="sponsor")), 2)
+        self.assertEqual(SchoolTeacherSponsor.objects.count(), 2)
+        self.assertEqual(len(SchoolTeacherSponsor.objects.filter(role="sponsor")), 2)
 
     def test_signup_a_sponsor_user_duplicate_email(self):
         response = self.client.post(
@@ -117,7 +117,7 @@ class SignupUserTest(MyBaseTestCase):
         response = self.client.post(url, data, formart="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("data", response.data)
-        sponsor = UserSchool.objects.get(pk=1)
+        sponsor = SchoolTeacherSponsor.objects.get(pk=1)
         self.assertEqual(len(sponsor.sponsored_students.all()), 1)
         url = self.Base_url + 'manage-students/123400/'
         response = self.client.get(url)

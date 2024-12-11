@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
-    UserSchool)
+    SchoolTeacherSponsor)
 from .serializers import (
     CreateaSchoolSerializer, CreateUserSerializer,
     AssignUserToSchoolSerializer, RootUserLoginSerializer
@@ -39,9 +39,9 @@ class RegularUserLoginView(APIView):
             return Response({
                 "message": "Login successful.",
                 "token": token.key,
-                "role": UserSchool.objects.get(user=user).role,
-                "school_id": UserSchool.objects.get(user=user).school.school_id,
-                "school": UserSchool.objects.get(user=user).school.school_name
+                "role": SchoolTeacherSponsor.objects.get(user=user).role,
+                "school_id": SchoolTeacherSponsor.objects.get(user=user).school.school_id,
+                "school": SchoolTeacherSponsor.objects.get(user=user).school.school_name
             }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

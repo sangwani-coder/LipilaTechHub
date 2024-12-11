@@ -2,9 +2,74 @@ from django.db import models
 from django.contrib.auth.models import User
 import random
 
+
+class LoanVendor(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loan_vendor")
+    vendor_id = models.CharField(
+        max_length=6, unique=True, editable=False)
+    name = models.CharField(max_length=255)
+    a_t_a_t = models.CharField(max_length=255)
+    min_amount = models.IntegerField()
+    max_amount = models.IntegerField()
+    email = models.EmailField()
+    phone = models.CharField(max_length=15)
+    address = models.TextField(blank=True, null=True)
+    website = models.URLField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.vendor_id:
+            self.vendor_id = self.generate_unique_vendor_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_vendor_id():
+        while True:
+            vendor_id = f"{random.randint(100000, 999999)}"
+            if not LoanVendor.objects.filter(vendor_id=vendor_id).exists():
+                return vendor_id
+
+    def __str__(self):
+        return self.name
+
+class Loan(models.Model):
+    borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loans")
+    vendor = models.ForeignKey(LoanVendor, on_delete=models.SET_NULL, null=True, related_name="loans")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    interest_rate = models.DecimalField(max_digits=5, decimal_places=2)  # Example: 5.5% interest
+    repayment_term_months = models.IntegerField()  # Term in months
+    purpose = models.CharField(max_length=20, choices=[
+        ("tuition", "Tuition"),
+        ("payroll", "Payroll"),
+        ("supplies", "Supplies"),
+        ("salary_advance", "Advance"),
+    ])
+    authorized = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=[
+        ("Pending", "Pending"),
+        ("Approved", "Approved"),
+        ("Rejected", "Rejected"),
+        ("Completed", "Completed"),
+    ], default="Pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.borrower.get_full_name()} - {self.amount} ({self.status})"
+
+class LoanRepayment(models.Model):
+    loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="repayments")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    date = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=[
+        ("Pending", "Pending"),
+        ("Partially_paid", "Partially_paid"),
+        ("Completed", "Completed"),
+    ])
+    def __str__(self):
+        return f"{self.loan} - {self.amount} ({self.status})"
+
+            
 # School admin models
-
-
 class School(models.Model):
     school_id = models.CharField(
         max_length=6, unique=True, editable=False)  # 6-digit unique ID
@@ -33,7 +98,7 @@ class School(models.Model):
                 return school_id
 
 
-class UserSchool(models.Model):
+class SchoolTeacherSponsor(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="user_schools")
     school = models.ForeignKey(
@@ -64,7 +129,7 @@ class Classroom(models.Model):
     name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
-        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="assigned_classrooms", limit_choices_to={"role": "teacher"}
     )
     created_at = models.DateTimeField(auto_now=True)
@@ -98,7 +163,7 @@ class Student(models.Model):
     school = models.ForeignKey(
         School, on_delete=models.CASCADE, related_name="students")
     sponsor = models.ForeignKey(
-        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="sponsored_students", limit_choices_to={"role": "sponsor"}
     )
     classroom = models.ForeignKey(
@@ -230,7 +295,7 @@ class Transaction(models.Model):
 
 class Communication(models.Model):
     sponsor = models.ForeignKey(
-        UserSchool, on_delete=models.SET_NULL, null=True, blank=True,
+        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="communication", limit_choices_to={"role": "sponsor"}
     )
     title = models.CharField(max_length=255)

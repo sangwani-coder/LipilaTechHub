@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase
 from rest_framework import status
 from decimal import Decimal
-from smartskool.models import Payment, Transaction, School, Student, User, UserSchool
+from smartskool.models import Payment, Transaction, School, Student, User, SchoolTeacherSponsor
 from django.urls import reverse
 
 class PaymentHistoryTests(APITestCase):
@@ -12,8 +12,8 @@ class PaymentHistoryTests(APITestCase):
         self.sponsor_user = User.objects.create_user(username="sponsor", password="2609992992")
         self.school = School.objects.create(school_name="Test School", school_address="123 Street", school_id=123400,
                                             school_phone="1234567890", school_email="school@example.com", owner=self.school_user)
-        self.sponsor = UserSchool.objects.create(user=self.sponsor_user, school=self.school, role="sponsor")
-        self.sponsor2 = UserSchool.objects.create(user=self.school_user, school=self.school, role="sponsor")
+        self.sponsor = SchoolTeacherSponsor.objects.create(user=self.sponsor_user, school=self.school, role="sponsor")
+        self.sponsor2 = SchoolTeacherSponsor.objects.create(user=self.school_user, school=self.school, role="sponsor")
 
         self.student = Student.objects.create(
             first_name="John", last_name="Doe", school=self.school, sponsor=self.sponsor, student_id=120033

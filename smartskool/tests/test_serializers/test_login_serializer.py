@@ -1,10 +1,10 @@
 from ..base_test_case import MyBaseTestCase
-from smartskool.models import School, UserSchool
+from smartskool.models import School, SchoolTeacherSponsor
 from smartskool.serializers import LoginSerializer
 
 class LoginSerializerTests(MyBaseTestCase):
     def test_valid_login(self):
-        UserSchool.objects.create(user=self.user, school=self.school, role="teacher")
+        SchoolTeacherSponsor.objects.create(user=self.user, school=self.school, role="teacher")
         data = {"school_id": self.school.school_id, "username": "testuser", "password": "password123"}
         serializer = LoginSerializer(data=data)
         self.assertTrue(serializer.is_valid())

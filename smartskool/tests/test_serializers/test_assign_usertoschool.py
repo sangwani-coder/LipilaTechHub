@@ -1,5 +1,5 @@
 from ..base_test_case import MyBaseTestCase
-from smartskool.models import UserSchool
+from smartskool.models import SchoolTeacherSponsor
 from smartskool.serializers import AssignUserToSchoolSerializer
 from django.contrib.auth.models import User
 
@@ -29,8 +29,8 @@ class AssignUserToSchoolSerializerTests(MyBaseTestCase):
         self.assertIn("school_id", serializer.errors)
 
     def test_user_already_assigned(self):
-        UserSchool.objects.create(user=self.user, school=self.school, role="admin")
+        SchoolTeacherSponsor.objects.create(user=self.user, school=self.school, role="admin")
         data = {"user_id": self.user.id, "school_id": self.school.school_id, "role": "admin"}
         serializer = AssignUserToSchoolSerializer(data=data)
         self.assertFalse(serializer.is_valid())
-        self.assertIn("userschool", serializer.errors)
+        self.assertIn("schoolteachersponsor", serializer.errors)
