@@ -4,10 +4,12 @@ from . import (views, views_school_user_manager, views_transactions, views_manag
                views_school_billing, views_loan_vendor)
 
 urlpatterns = [
-     # Loan vendor endpoints
-     path('loans/add/vendor/', views_loan_vendor.LoanVendorViewSet.as_view(), name="loan-vendor"),
-     path('loans/request/', views_loan_vendor.LoanViewSet.as_view(), name="loan"),
-     path('loans/repayment/', views_loan_vendor.LoanRepaymentViewSet.as_view(), name="loan-repayment"),
+    # Loan vendor endpoints
+    path('loans/add/vendor/',
+         views_loan_vendor.LoanVendorViewSet.as_view(), name="loan-vendor"),
+    path('loans/request/', views_loan_vendor.LoanViewSet.as_view(), name="loan"),
+    path('loans/repayment/', views_loan_vendor.LoanRepaymentViewSet.as_view(),
+         name="loan-repayment"),
     # API status
     path('api/status/', views.StatusCheckView.as_view(), name='api-status'),
 
@@ -23,49 +25,50 @@ urlpatterns = [
          name="assign-user-to-school"),
 
     # School Management API endpoints
-    path("admin-dashboard/", views.AdminDashboardView.as_view(),
+    path("schools/dashboard/<int:school_id>/", views.AdminDashboardView.as_view(),
          name="admin-dashboard"),
-     #     Get all users matching role
-     path("schools/<int:school_id>/<str:role>/users/",
-          views_manage_school.UserManagementView.as_view(), name="user-management"),
+    #     Get all users matching role
+    path("schools/<int:school_id>/<str:role>/users/",
+         views_manage_school.UserManagementView.as_view(), name="user-management"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
          name="sponsor-dashboard"),
 
     # Managing students, classrooms endpoints
-    path('add-student/', views_manage_school.AddStudentView.as_view(), name='add_student'),
-     # Get all students in a school
+    path('add-student/', views_manage_school.AddStudentView.as_view(),
+         name='add_student'),
+    # Get all students in a school
     path("schools/<int:school_id>/students/",
          views_manage_school.ManageStudentsView.as_view(), name="manage-students"),
-     # Update or delete a student
+    # Update or delete a student
     path("students/<int:student_id>/",
          views_manage_school.ManageStudentsView.as_view(), name="manage-students-detail"),
-     #     Get all classrooms at a school
+    #     Get all classrooms at a school
     path("schools/<int:school_id>/classrooms/",
          views_manage_school.ClassManagementView.as_view(), name="class-management"),
-     #     Create a classroom
+    #     Create a classroom
     path("schools/<int:school_id>/create/classroom/",
          views_manage_school.ClassManagementView.as_view(), name="class-management-add"),
-     #     Update of delete  a classroom
-    path("classrooms/<int:classroom_id/",
+    #     Update of delete  a classroom
+    path("classrooms/<int:classroom_id>/",
          views_manage_school.ClassManagementDetail.as_view(), name="class-management-detail"),
 
+    # School Billing management endpoints
+    # Create billing for a single student
+    path('schools/billing/', views_school_billing.CreatePaymentView.as_view(),
+         name='create_billing'),
+     #  Create billing for the whole class
+    path('schools/billing/batch/', views_school_billing.CreateClassPaymentsView.as_view(),
+         name='create_batch_billing'),
+     #     Get all bills created by a school
+    path('schools/<int:school_id>/billing/',
+         views_school_billing.ListPaymentsView.as_view(), name='list_payments'),
+   
     # Manage transactions endpoints
     path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
          name="create_batch_transaction"),
     path("transaction/history",
          views_transactions.TransactionHistory.as_view(), name="transaction_history"),
-
-    # School Billing management endpoints
-    path('create-payment/', views_school_billing.CreatePaymentView.as_view(),
-         name='create_payment'),
-    path('create-payment/bulky/', views_school_billing.CreateClassPaymentsView.as_view(),
-         name='create_bulky_payment'),
-    path('list-payments/<int:school_id>',
-         views_school_billing.ListPaymentsView.as_view(), name='list_payments'),
-    path("payment-management/", views_school_billing.PaymentManagementView.as_view(),
-         name="payment_management"),
-
     # Student progress
     path("student-progress/<int:student_id>/",
          views.StudentProgressView.as_view(), name="student-progress"),

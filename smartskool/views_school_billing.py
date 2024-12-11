@@ -51,7 +51,7 @@ class CreateClassPaymentsView(APIView):
                 )
                 payments.append({
                     "id": payment.payment_number,
-                    "student": student.get_full_student_name(),
+                    "student": student.get_full_name(),
                     "amount": payment.amount_due,
                     "date": payment.created_at,
                     "status": payment.status,
@@ -78,7 +78,7 @@ class CreatePaymentView(APIView):
                 "data": {
                     "id": payment.id,
                     "school": payment.school.school_name,
-                    "student": payment.student.get_full_student_name(),
+                    "student": payment.student.get_full_name(),
                     "amount": payment.amount_due,
                     "date": payment.created_at,
                     "status": payment.status,
@@ -100,14 +100,5 @@ class ListPaymentsView(APIView):
 
     def get(self, request, school_id):
         payments = self.get_object(school_id)
-        serializer = PaymentSerializer(payments, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-
-
-# Payment Management
-class PaymentManagementView(APIView):
-    def get(self, request):
-        payments = Payment.objects.all()
         serializer = PaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

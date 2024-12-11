@@ -16,7 +16,7 @@ class AddStudentView(APIView):
                 "message": "Student created successfully.",
                 "data": {
                     "id": student.id,
-                    "full_name": student.get_full_student_name(),
+                    "full_name": student.get_full_name(),
                     "sex": student.sex,
                     "date_of_birth": student.date_of_birth,
                     "school": student.school.school_name,

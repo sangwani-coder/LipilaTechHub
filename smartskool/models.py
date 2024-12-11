@@ -175,7 +175,7 @@ class Student(models.Model):
         return f"{self.first_name} {self.last_name}"
 
     def __str__(self):
-        return self.get_full_student_name()
+        return f"{self.get_full_name()} - {self.school}"
 
     def save(self, *args, **kwargs):
         if not self.student_id:
@@ -244,7 +244,7 @@ class Payment(models.Model):
             return "fully_paid"
 
     def __str__(self):
-        return f"{self.student.get_full_student_name()} - {self.payment_number} ({self.status})"
+        return f"{self.student.get_full_name()} - {self.payment_number} ({self.status})"
 
     def save(self, *args, **kwargs):
         if not self.payment_number:
@@ -270,7 +270,7 @@ class Transaction(models.Model):
         )
     payment = models.ForeignKey(
         Payment, on_delete=models.CASCADE, related_name='transactions')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     date = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
     reference = models.CharField(max_length=100)

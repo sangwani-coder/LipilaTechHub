@@ -2,26 +2,43 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
-    Payment, Student, Classroom, Communication,
+    Payment, Student, Classroom, Communication, School,
     SchoolTeacherSponsor)
 from .serializers import (
     StudentProgressSerializer,
     CommunicationSerializer,
 )
 from django.db.models import Sum
+from django.http import Http404
+from .utils import calculate_total_outstanding_amount, total_amount_by_school
 
 
 class AdminDashboardView(APIView):
-    def get(self, request):
+    def get_object(self, school_id):
+        try:
+            return School.objects.get(school_id=school_id)
+        except School.DoesNotExist:
+            raise Http404
+        
+    def get(self, request, school_id):
+        school = self.get_object(school_id)
+        students = Student.objects.filter(school=school)
+        teachers = SchoolTeacherSponsor.objects.filter(school=school, role="teacher")
+        sponsors = SchoolTeacherSponsor.objects.filter(school=school, role="sponsor")
+        classrooms = Classroom.objects.filter(school=school)
+       
+        total_outstanding_amount = calculate_total_outstanding_amount(school)
+        
+        received_payments = total_amount_by_school(school)
         data = {
-            "total_students": Student.objects.count(),
-            "total_teachers": SchoolTeacherSponsor.objects.count(school=request.user.school),
-            "total_classes": Classroom.objects.count(),
-            "total_payments": Payment.objects.aggregate(total=Sum("amount"))["total"] or 0,
+            "students": len(students),
+            "teachers": len(teachers),
+            "sponsors": len(sponsors),
+            "classrooms": len(classrooms),
+            "outstandingPayments": total_outstanding_amount,
+            "receivedPayments": received_payments,
         }
         return Response(data, status=status.HTTP_200_OK)
-
-# Sponsor Dashboard (summary data)
 
 
 class SponsorDashboardView(APIView):
