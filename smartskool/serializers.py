@@ -462,6 +462,7 @@ class StudentSerializer(serializers.ModelSerializer):
 class ClassroomSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     tuition_fee = serializers.IntegerField()
+    capacity = serializers.IntegerField()
     school_id = serializers.IntegerField(write_only=True)
     teacher_id = serializers.IntegerField(write_only=True, required=False)
     name = serializers.CharField(max_length=150)

@@ -125,7 +125,7 @@ class SchoolTeacherSponsor(models.Model):
 
 class Classroom(models.Model):
     school = models.ForeignKey(
-        School, on_delete=models.CASCADE, related_name="classrooms")  # Link to school
+        School, on_delete=models.CASCADE, related_name="classrooms")
     name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
@@ -134,7 +134,8 @@ class Classroom(models.Model):
     )
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now=True)
-    tuition_fee = models.IntegerField()  # New addition
+    tuition_fee = models.IntegerField(null=True, blank=True)
+    capacity = models.IntegerField(null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -168,6 +169,7 @@ class Student(models.Model):
     )
     classroom = models.ForeignKey(
         Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
+    tuition_fee = models.IntegerField(null=True, blank=True)
 
     def get_full_student_name(self):
         return f"{self.first_name} {self.last_name}"

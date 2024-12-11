@@ -87,8 +87,19 @@ class ClassManagementView(APIView):
 
     def get(self, request, school_id):
         classes = self.get_object(school_id)
-        serializer = ClassroomSerializer(classes, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+
+        response_data = [
+            {
+                "name": classroom.name,
+                "grade": classroom.grade,
+                "tuition_fee": classroom.tuition_fee,
+                "capacity": classroom.capacity,
+                "teacher": classroom.teacher.user.get_full_name() if classroom.teacher else None,
+                "enrolled": len(Student.objects.filter(classroom=classroom.pk)),
+             }
+            for classroom in classes
+        ]
+        return Response(response_data, status=status.HTTP_200_OK)
 
     def post(self, request, school_id):
         data = request.data

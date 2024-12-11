@@ -48,9 +48,8 @@ class SchoolTeacherSponsorAdmin(admin.ModelAdmin):
 
 @admin.register(Classroom)
 class ClassroomAdmin(admin.ModelAdmin):
-    list_display = ("name", "grade", "teacher", "school", "tuition_fee")
-    search_fields = ("name", "grade")
-    list_filter = ("grade",)
+    list_display = ("name", "grade", "teacher", "school", "tuition_fee", "capacity")
+    search_fields = ("name", "grade", "school")
 
 
 @admin.register(Announcement)
@@ -71,7 +70,7 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("sponsor", 'first_name', 'last_name',
+    list_display = ("sponsor", 'first_name', 'last_name', 'tuition_fee',
                     'date_of_birth', 'sex', "classroom", 'school',)
 
 
