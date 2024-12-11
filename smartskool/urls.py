@@ -25,7 +25,8 @@ urlpatterns = [
     # School Management API endpoints
     path("admin-dashboard/", views.AdminDashboardView.as_view(),
          name="admin-dashboard"),
-     path("user-management/all/<int:school_id>/<str:role>/",
+     #     Get all users matching role
+     path("schools/<int:school_id>/<str:role>/users/",
           views_manage_school.UserManagementView.as_view(), name="user-management"),
     # Sponsor Managment API endpoints
     path("sponsor-dashboard/", views.SponsorDashboardView.as_view(),
@@ -33,16 +34,21 @@ urlpatterns = [
 
     # Managing students, classrooms endpoints
     path('add-student/', views_manage_school.AddStudentView.as_view(), name='add_student'),
-    path("manage-students/all/<int:school_id>/",
+     # Get all students in a school
+    path("schools/<int:school_id>/students/",
          views_manage_school.ManageStudentsView.as_view(), name="manage-students"),
-    path("manage-students/<int:student_id>/",
-         views_manage_school.ManageStudentsView.as_view(), name="delete-student"),
-    path("class-management/all/<int:school_id>/",
+     # Update or delete a student
+    path("students/<int:student_id>/",
+         views_manage_school.ManageStudentsView.as_view(), name="manage-students-detail"),
+     #     Get all classrooms at a school
+    path("schools/<int:school_id>/classrooms/",
          views_manage_school.ClassManagementView.as_view(), name="class-management"),
-    path("class-management/<int:school_id>/create/",
+     #     Create a classroom
+    path("schools/<int:school_id>/create/classroom/",
          views_manage_school.ClassManagementView.as_view(), name="class-management-add"),
-    path("class-management/<int:pk>/update/",
-         views_manage_school.ClassManagementDetail.as_view(), name="class-management-put"),
+     #     Update of delete  a classroom
+    path("classrooms/<int:classroom_id/",
+         views_manage_school.ClassManagementDetail.as_view(), name="class-management-detail"),
 
     # Manage transactions endpoints
     path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),

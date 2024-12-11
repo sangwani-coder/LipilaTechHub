@@ -171,7 +171,7 @@ class Student(models.Model):
         Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
     tuition_fee = models.IntegerField(null=True, blank=True)
 
-    def get_full_student_name(self):
+    def get_full_name(self):
         return f"{self.first_name} {self.last_name}"
 
     def __str__(self):

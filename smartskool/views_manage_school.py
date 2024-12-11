@@ -27,7 +27,6 @@ class AddStudentView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-# Manage Students
 class ManageStudentsView(APIView):
     def get(self, request, school_id):
         try:
@@ -35,22 +34,22 @@ class ManageStudentsView(APIView):
             students = Student.objects.filter(school=school.pk)
         except School.DoesNotExist:
             raise Http404
-        
 
         response_data = [
             {
-            "id": student.pk,
-            "firstname": student.first_name,
-            "lastname": student.last_name,
-            "sex": student.sex,
-            "classroom": f"{student.classroom.grade} {student.classroom.name}" if student.classroom else 'N/A',
-            "sponsor": student.sponsor.user.username if student.sponsor else 'N/A',
-            "dob": student.date_of_birth
-
+                "id": student.pk,
+                "fullname": student.get_full_name(),
+                "firstname": student.first_name,
+                "lastname": student.last_name,
+                "tuition": student.tuition_fee,
+                "sex": student.sex,
+                "classroom": f"{student.classroom.grade} {student.classroom.name}" if student.classroom else 'N/A',
+                "sponsor": student.sponsor.user.username if student.sponsor else 'N/A',
+                "dob": student.date_of_birth
             }
             for student in students
-        ]           
-        
+        ]
+
         return Response(response_data, status=status.HTTP_200_OK)
 
     def delete(self, request, student_id):
@@ -60,6 +59,37 @@ class ManageStudentsView(APIView):
             return Response({"message": "Student deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
         except Student.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    def put(self, request, student_id):
+        try:
+            student = Student.objects.get(id=student_id)
+        except Student.DoesNotExist:
+            return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        data = request.data
+        student.first_name = data.get("firstname", student.first_name)
+        student.last_name = data.get("lastname", student.last_name)
+        student.sex = data.get("sex", student.sex)
+        student.date_of_birth = data.get("dob", student.date_of_birth)
+
+        classroom_id = data.get("classroom")
+        if classroom_id:
+            try:
+                classroom = Classroom.objects.get(id=classroom_id)
+                student.classroom = classroom
+            except Classroom.DoesNotExist:
+                return Response({"error": "Classroom not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        sponsor_id = data.get("sponsor")
+        if sponsor_id:
+            try:
+                sponsor = SchoolTeacherSponsor.objects.get(id=sponsor_id)
+                student.sponsor = sponsor
+            except SchoolTeacherSponsor.DoesNotExist:
+                return Response({"error": "Sponsor not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        student.save()
+        return Response({"message": "Student updated successfully"}, status=status.HTTP_200_OK)
 
 
 # Class Management
