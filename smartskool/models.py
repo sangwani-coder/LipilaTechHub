@@ -72,14 +72,14 @@ class LoanRepayment(models.Model):
 # School admin models
 class School(models.Model):
     school_id = models.CharField(
-        max_length=6, unique=True, editable=False)  # 6-digit unique ID
+        max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
     school_name = models.CharField(max_length=255)
     school_address = models.TextField()
     school_phone = models.CharField(max_length=15)
     school_email = models.EmailField()
     # The main admin/owner of the school
     owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="schools")
+        User, on_delete=models.CASCADE, related_name="schools", verbose_name="Administrator")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -156,7 +156,7 @@ class Announcement(models.Model):
 
 class Student(models.Model):
     student_id = models.CharField(
-        max_length=6, unique=False, editable=False, null=True)  # 6-digit unique ID
+        max_length=6, unique=False, editable=False, null=True, blank=True)  # 6-digit unique ID
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
@@ -203,7 +203,7 @@ class Payment(models.Model):
         (PARTIALLY_PAID, 'Partially Paid'),
         (FULLY_PAID, 'Fully Paid'),
     ]
-    payment_number = models.IntegerField()
+    payment_number = models.IntegerField(editable=False)
     school = models.ForeignKey(
         School, on_delete=models.SET_NULL, null=True, related_name="payments")
     student = models.ForeignKey(
@@ -273,12 +273,15 @@ class Transaction(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     date = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
-    reference = models.CharField(max_length=100)
+    reference = models.CharField(max_length=100, editable=False)
     payer_msisdn = models.CharField(max_length=100)
     payer = models.CharField(max_length=100, null=True)
     wallet_type = models.CharField(max_length=100)
     status = models.CharField(
         max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
+
+    def __str__(self):
+        return f"{self.payment} - {self.payer}"
     
     def get_formatted_date(self):
         """
