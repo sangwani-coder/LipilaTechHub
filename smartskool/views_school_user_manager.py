@@ -10,7 +10,39 @@ from .serializers import (
 
 from .serializers import LoginSerializer
 from rest_framework.authtoken.models import Token
+from django.contrib.auth import logout
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.authentication import TokenAuthentication
 
+
+class LogoutView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            # Retrieve and delete the user's token
+            token = Token.objects.get(user=request.user)
+            token.delete()
+            return Response({"message": "Logout successful."}, status=status.HTTP_200_OK)
+        except Token.DoesNotExist:
+            return Response({"error": "Token not found."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+class IsAuthenticatedView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        """
+        Returns a simple message if the user is authenticated.
+        """
+        response_data = {
+            "message": "Authenticated",
+            "username": f"{request.user}"
+            }
+        return Response(response_data, status=status.HTTP_200_OK)
+    
 
 class RootUserLoginView(APIView):
     def post(self, request):

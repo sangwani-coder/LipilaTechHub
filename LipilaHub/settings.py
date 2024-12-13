@@ -1,11 +1,11 @@
+from pathlib import Path
+import redis
+from celery.schedules import crontab
+from celery import Celery
+import os
 import environ
 env = environ.Env()
 environ.Env.read_env()
-import os
-from celery import Celery
-from celery.schedules import crontab
-import redis
-from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,16 +23,16 @@ ALLOWED_HOSTS = ["*"]
 # Airtel and MTN API Config
 
 # AIRTEL
-AIRTEL_CLIENT_ID=env("AIRTEL_CLIENT_ID")
-AIRTEL_CLIENT_SECRET_KEY=env("AIRTEL_CLIENT_SECRET_KEY")
-CALLBACK_URL_AIRTEL=env("CALLBACK_URL_AIRTEL")
+AIRTEL_CLIENT_ID = env("AIRTEL_CLIENT_ID")
+AIRTEL_CLIENT_SECRET_KEY = env("AIRTEL_CLIENT_SECRET_KEY")
+CALLBACK_URL_AIRTEL = env("CALLBACK_URL_AIRTEL")
 
 # MTN API
-MTN_TARGET_ENV=env("MTN_TARGET_ENV")
-MTN_COLLECTIONS_KEY=env("MTN_COLLECTIONS_KEY")
-MTN_DISBURSEMENT_KEY=env("MTN_DISBURSEMENT_KEY")
+MTN_TARGET_ENV = env("MTN_TARGET_ENV")
+MTN_COLLECTIONS_KEY = env("MTN_COLLECTIONS_KEY")
+MTN_DISBURSEMENT_KEY = env("MTN_DISBURSEMENT_KEY")
 
-CALLBACK_HOST=env("CALLBACK_HOST")
+CALLBACK_HOST = env("CALLBACK_HOST")
 
 MTN_API_URL = env('MTN_API_URL')
 AIRTEL_API_URL = env('AIRTEL_API_URL')
@@ -66,25 +66,36 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
 ]
 
-import os
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework.authentication.TokenAuthentication',
+    ),
+    # 'DEFAULT_PERMISSION_CLASSES': (
+    #     'rest_framework.permissions.IsAdminUser',
+    # ),
+}
+
 REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 REDIS_PORT = os.getenv('REDIS_PORT', 6379)
 REDIS_DB = os.getenv('REDIS_DB', 0)
-REDIS_PASSWORD = os.getenv('REDIS_PASSWORD')
+REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', 'dev1992Luso')
 
 
 REDIS_CACHE = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     db=REDIS_DB,
-    password="dev1992Luso",
+    password=REDIS_PASSWORD,
     decode_responses=True
-    )
+)
 
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
         "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
     }
 }
 
@@ -121,15 +132,15 @@ if env('DB') == "sqlite3":
     }
 else:
     DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': env("PSQL_NAME"),
-        'USER': env("PSQL_USER"),
-        'PASSWORD': env("PSQL_PASSWORD"),
-        'HOST': env("PSQL_HOST"),
-        'PORT': 5432,
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': env("PSQL_NAME"),
+            'USER': env("PSQL_USER"),
+            'PASSWORD': env("PSQL_PASSWORD"),
+            'HOST': env("PSQL_HOST"),
+            'PORT': 5432,
+        }
     }
-}
 
 
 # Password validation
@@ -181,10 +192,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CSP_INCLUDE_NONCE_IN = ['script-src']
 # CSP_FRAME_ANCESTORS = ['localhost:3000']
 
-SECURE_CONTENT_TYPE_NOSNIFF=True
+SECURE_CONTENT_TYPE_NOSNIFF = True
 
 CORS_ORIGIN_WHITELIST = [
-     "http://127.0.0.1:3000"
+    "http://127.0.0.1:3000"
 ]
 CORS_ALLOW_CREDENTIALS = True
 

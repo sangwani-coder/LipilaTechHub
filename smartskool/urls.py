@@ -4,6 +4,19 @@ from . import (views, views_school_user_manager, views_transactions, views_manag
                views_school_billing, views_loan_vendor)
 
 urlpatterns = [
+     # User auth and account management endpoints
+    path('authentication/userisauthenticated/',
+         views_school_user_manager.IsAuthenticatedView.as_view(), name="is-authenticated"),
+    path('authentication/logout/',
+         views_school_user_manager.LogoutView.as_view(), name="logout"),
+    path('authentication/add/school/', views_school_user_manager.SignupSchoolView.as_view(),
+         name='signup_school'),
+    path('authentication/add/user/', views_school_user_manager.SignupUserView.as_view(),
+         name='signup_user'),
+    path('authentication/login/',
+         views_school_user_manager.RegularUserLoginView.as_view(), name='login'),
+    path('authentication/login/root/', views_school_user_manager.RootUserLoginView.as_view(),
+         name='login_root'),
     # Loan vendor endpoints
     path('loans/add/vendor/',
          views_loan_vendor.LoanVendorViewSet.as_view(), name="loan-vendor"),
@@ -13,14 +26,7 @@ urlpatterns = [
     # API status
     path('api/status/', views.StatusCheckView.as_view(), name='api-status'),
 
-    # User Profile management endpoints (Signup, Login)
-    path('signup/school/', views_school_user_manager.SignupSchoolView.as_view(),
-         name='signup_school'),
-    path('signup/user/', views_school_user_manager.SignupUserView.as_view(),
-         name='signup_user'),
-    path('login/', views_school_user_manager.RegularUserLoginView.as_view(), name='login'),
-    path('login/root/', views_school_user_manager.RootUserLoginView.as_view(),
-         name='login_root'),
+    # Assign a user to a school role
     path("assign-user-to-school/", views_school_user_manager.AssignUserToSchoolView.as_view(),
          name="assign-user-to-school"),
 
@@ -57,13 +63,13 @@ urlpatterns = [
     # Create billing for a single student
     path('schools/billing/', views_school_billing.CreatePaymentView.as_view(),
          name='create_billing'),
-     #  Create billing for the whole class
+    #  Create billing for the whole class
     path('schools/billing/batch/', views_school_billing.CreateClassPaymentsView.as_view(),
          name='create_batch_billing'),
-     #     Get all bills created by a school
+    #     Get all bills created by a school
     path('schools/<int:school_id>/billing/',
          views_school_billing.ListPaymentsView.as_view(), name='list_payments'),
-   
+
     # Manage transactions endpoints
     path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
          name="create_batch_transaction"),
