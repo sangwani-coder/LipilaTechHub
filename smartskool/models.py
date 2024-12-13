@@ -156,7 +156,7 @@ class Announcement(models.Model):
 
 class Student(models.Model):
     student_id = models.CharField(
-        max_length=6, unique=False, editable=False)  # 6-digit unique ID
+        max_length=6, unique=False, editable=False, null=True)  # 6-digit unique ID
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     sex = models.CharField(max_length=100)
