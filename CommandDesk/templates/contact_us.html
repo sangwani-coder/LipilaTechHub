@@ -1,6 +1,9 @@
 {% extends 'layout.html' %}
 {% block title %}Contact Us | Lipila{% endblock %}
-
+{% load static %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
+{% endblock extrastylesheets %}
 {% block main %}
 <div id="main-wrapper">
     <div class="wrapper style1">
