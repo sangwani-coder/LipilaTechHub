@@ -17,8 +17,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "lipila.tech"]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://lipila.tech'
+]
 
 # Airtel and MTN API Config
 
