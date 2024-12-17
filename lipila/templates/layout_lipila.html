@@ -1,0 +1,62 @@
+{% load static %}
+
+<!-- layout.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <title>{% block title %}Lipila | Online Bill Collection{% endblock %}</title>
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-header">
+                <button id="nav-toggle" class="nav-toggle" aria-label="Toggle Navigation">
+                    ☰
+                </button>
+                {% if client %}
+                <a href="{% url 'lipila:dashboard' %}" class="brand">
+                    <span class="lipila">Lipila</span> online Bill Management <span class="welcome">Welcome: </span><span class="client">{{client}}</span>
+                </a>
+                {% else %}
+                <a href="{% url 'lipila:dashboard' %}" class="brand">
+                    <span class="lipila">Lipila</span> online Bill Management
+                </a>
+                {% endif %}
+
+            </div>
+            <ul id="nav-links" class="nav-links">
+                {% if request.user.is_authenticated %}
+                <li><a href="{% url 'lipila:help' %}">Help</a></li>
+                <li><a href="{% url 'lipila:bill_collection' %}">Bill Collection</a></li>
+                <li><a href="{% url 'lipila:transaction_history' %}">Transaction History</a></li>
+                <li><a href="{% url 'lipila:dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
+                {% else %}
+                <li><a href="{% url 'lipila:help' %}">Contact</a></li>
+                {% endif %}
+
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Lipila Tech Ltd. All Rights Reserved.</p>
+        <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'lipila:terms' %}">Terms of
+                Service</a></p>
+    </footer>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>

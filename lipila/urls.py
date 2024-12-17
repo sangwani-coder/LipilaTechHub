@@ -2,7 +2,14 @@ from django.urls import path, include
 from . import views
 
 urlpatterns = [
-    path('payment/send/', views.standalone_form, name='standalone_form'),
-    path('embedded_form/', views.embedded_form, name='embedded_form'),
-    path('payment/', views.submit_payment_form, name='submit_payment_form'),
+    path('bill/collect/', views.bill_collection_view, name='bill_collection'),
+    path('login/', views.login_view, name='login'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('logout/', views.logout_view, name='logout'),
+    path('register/', views.register_view, name='register'),
+    path('help/', views.help_view, name='help'),
+    path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
+    path('terms/', views.terms_view, name='terms'),
+    path('transaction/history/', views.transaction_history_view, name='transaction_history'),
+    path('payment/', views.submit_bill_collection_view, name='submit_bill_collection'),
 ]

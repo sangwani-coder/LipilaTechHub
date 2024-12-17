@@ -12,7 +12,7 @@
 </head>
 
 <body>
-    <div class="checkout-container">
+    <div class="container">
         <div id="branding">
             <p id="branding-name">L-Tech Checkout</p>
         </div>
@@ -21,7 +21,7 @@
         <img id="provider-logo" src="{% static 'img/logos/default.png' %}" alt="Default logo">
         <br>
 
-        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_form' %}">
+        <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection_view' %}">
             {% csrf_token %}
             <label for="cars">Choose Wallet Provider:</label>
 

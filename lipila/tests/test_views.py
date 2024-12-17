@@ -13,14 +13,14 @@ class PaymentFormViewsTestCase(TestCase):
         self.user = User.objects.create_user(username='test_user', password='password')
         self.mtn_api_url = settings.MTN_API_URL
         self.airtel_api_url = settings.AIRTEL_API_URL
-        self.payment_url = reverse('lipila:submit_payment_form')
+        self.payment_url = reverse('lipila:submit_bill_collection_view')
         self.embedded_form_url = reverse('lipila:embedded_form')
 
-    def test_standalone_form_view(self):
-        # Ensure the standalone_form renders the correct template with correct context
-        response = self.client.get(reverse('lipila:standalone_form'))
+    def test_bill_collection_view_view(self):
+        # Ensure the bill_collection_view renders the correct template with correct context
+        response = self.client.get(reverse('lipila:bill_collection_view'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'payment_form.html')
+        self.assertTemplateUsed(response, 'bill_collection.html')
         self.assertEqual(response.context['client'], self.user)
 
     def test_embedded_form_view_with_valid_client(self):
@@ -51,7 +51,7 @@ class PaymentFormViewsTestCase(TestCase):
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")
     @patch('requests.post')
-    def test_submit_payment_form_success_mtn(self, mock_post, mock_generate_reference):
+    def test_submit_bill_collection_view_success_mtn(self, mock_post, mock_generate_reference):
         # Simulate a successful API request
         mock_post.return_value.status_code = 201
         response = self.client.post(self.payment_url, {
@@ -74,7 +74,7 @@ class PaymentFormViewsTestCase(TestCase):
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")
     @patch('requests.post')
-    def test_submit_payment_form_success_airtel(self, mock_post, mock_generate_reference):
+    def test_submit_bill_collection_view_success_airtel(self, mock_post, mock_generate_reference):
         # Simulate a successful API request
         mock_post.return_value.status_code = 201
         response = self.client.post(self.payment_url, {
@@ -96,7 +96,7 @@ class PaymentFormViewsTestCase(TestCase):
         })       
 
     @patch('requests.post')
-    def test_submit_payment_form_failure(self, mock_post):
+    def test_submit_bill_collection_view_failure(self, mock_post):
         # Simulate a failed API request
         mock_post.return_value.status_code = 400
         response = self.client.post(self.payment_url, {
@@ -109,7 +109,7 @@ class PaymentFormViewsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'failed.html')
 
-    def test_submit_payment_form_invalid_client(self):
+    def test_submit_bill_collection_view_invalid_client(self):
         # Test with an invalid client
         response = self.client.post(self.payment_url, {
             "mobile_number": "260971234567",

@@ -1,0 +1,28 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Login | Lipila{% endblock %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h2> L-Tech Online Bill Collection Login</h2>
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'lipila:login' %}">
+        {% csrf_token %}
+        <label for="username_or_email">Username:</label>
+        <input type="text" name="username_or_email" required>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="{% url 'lipila:register' %}">Register here</a>.</p>
+</div>
+{% endblock content %}
