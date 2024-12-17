@@ -15,6 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
     </head>
 
     <body class="homepage is-preload">
@@ -30,15 +31,17 @@
                             <nav id="nav">
                                 <ul>
                                     <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                                    <li><a href="{% url 'lipila' %}">Lipila</a></li>
                                     <li><a href="{% url 'luso' %}">Luso</a></li>
                                     <li><a href="{% url 'smartskool' %}">Smart Skool</a></li>
                                     <li><a href="{% url 'business' %}">Customized</a></li>
                                     <li><a href="{% url 'about' %}">About</a></li>
+                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                 </ul>
                             </nav>
                         </div>
                     </header>
-
+                    
                     <!-- Banner -->
                     {% block banner %}
                     {% endblock banner %}

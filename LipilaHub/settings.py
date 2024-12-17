@@ -75,6 +75,21 @@ REST_FRAMEWORK = {
     # ),
 }
 
+
+if env('EMAIL_ENV') == 'console':
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = env('EMAIL_BACKEND')
+    EMAIL_HOST = env('EMAIL_HOST')
+    EMAIL_PORT = env('EMAIL_PORT')
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_USER = env('EMAIL_ID')
+    EMAIL_HOST_PASSWORD = env('EMAIL_PW')
+
+    DEFAULT_FROM_EMAIL = 'noreply<no_reply@domain.com>'
+    RECIPIENT_LIST = ['info@lipila.tech', EMAIL_HOST_USER]
+
+
 REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 REDIS_PORT = os.getenv('REDIS_PORT', 6379)
 REDIS_DB = os.getenv('REDIS_DB', 0)
