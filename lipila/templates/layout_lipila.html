@@ -39,7 +39,9 @@
                 <li><a href="{% url 'lipila:dashboard' %}">Dashboard</a></li>
                 <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                 {% else %}
-                <li><a href="{% url 'contact_us' %}">Contact</a></li>
+                <li><a href="{% url 'about' %}">About us</a></li>
+
+                <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                 {% endif %}
 
             </ul>
