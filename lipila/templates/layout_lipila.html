@@ -10,12 +10,52 @@
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <title>{% block title %}Lipila | Online Bill Collection{% endblock %}</title>
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
-    <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
+
 </head>
 
 <body>
     <header>
-        <nav class="navbar">
+        <div id="header-wrapper">
+            <div class="container">
+                <!-- Header -->
+                <header id="lipila-header">
+                    <div class="inner">
+                        <!-- Logo -->
+                        {% if client %}
+                        <h1><a href="{% url 'lipila:dashboard' %}" id="logo">
+                            {{client}}
+                        </a></h1>
+                        {% else %}
+                        <h1><a href="{% url 'index' %}" id="logo">
+                            <span class="lipila">Lipila
+                        </a></h1>
+                        {% endif %}
+                        <!-- Nav -->
+                        <nav id="nav">
+                            <ul>
+                                {% if request.user.is_authenticated %}
+                                <li><a href="{% url 'lipila:bill_collection' %}">Billing</a></li>
+                                <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
+                                <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
+                                {% else %}
+                                <li><a href="{% url 'about' %}">About</a></li>
+                                <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                </header>
+
+                <!-- Banner -->
+                {% block banner %}
+                {% endblock banner %}
+
+            </div>
+        </div>
+        <!-- <nav class="navbar">
             <div class="nav-header">
                 <button id="nav-toggle" class="nav-toggle" aria-label="Toggle Navigation">
                     ☰
@@ -45,7 +85,7 @@
                 {% endif %}
 
             </ul>
-        </nav>
+        </nav> -->
     </header>
 
     <main>
@@ -60,6 +100,12 @@
                 Service</a></p>
     </footer>
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'assets/js/jquery.min.js' %}"></script>
+    <script src="{% static 'assets/js/jquery.dropotron.min.js' %}"></script>
+    <script src="{% static 'assets/js/browser.min.js' %}"></script>
+    <script src="{% static 'assets/js/breakpoints.min.js' %}"></script>
+    <script src="{% static 'assets/js/util.js' %}"></script>
+    <script src="{% static 'assets/js/main.js' %}"></script>
 </body>
 
 </html>

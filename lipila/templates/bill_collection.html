@@ -4,7 +4,7 @@
 {% load static %}
 
 {% block content %}
-<div class="container">
+<div class="form-container">
     <div class="message-container">
         {% if messages %}
         <ul class="messages">
@@ -38,7 +38,7 @@
         <input type="text" name="description" value="{{ description }}" required>
         <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <button id="submit-btn" type="submit" disabled>Submit Payment</button>
+        <button id="submit-btn" type="submit" disabled>Submit</button>
     </form>
 </div>
 
