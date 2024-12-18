@@ -15,6 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
     {% block extrastylesheets %}
     {% endblock extrastylesheets %}
 </head>
@@ -35,10 +36,18 @@
                                 <li>
                                     <a href="#">Solutions</a>
                                     <ul>
-                                        <li><a href="{% url 'lipila' %}">Lipila</a></li>
-                                        <li><a href="{% url 'luso' %}">Luso</a></li>
-                                        <li><a href="{% url 'smartskool' %}">Smart Skool</a></li>
-                                        <li><a href="{% url 'business' %}">Customized</a></li>
+                                        <li>
+                                            <a href="{% url 'lipila' %}" data-description="Lipila: Efficient bill collection using mobile money for businesses.">Lipila</a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'luso' %}" data-description="Luso: A monetization platform for Zambian creators.">Luso</a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'smartskool' %}" data-description="Smart Skool: Hassle-free school fee payments and management.">Smart Skool</a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'business' %}" data-description="Customized Solutions: Tailored platforms for your unique business needs.">Customized</a>
+                                        </li>
                                     </ul>
                                 </li>
                                 <li><a href="{% url 'about' %}">About us</a></li>
@@ -47,7 +56,7 @@
                         </nav>
                     </div>
                 </header>
-
+              
                 <!-- Banner -->
                 {% block banner %}
                 {% endblock banner %}

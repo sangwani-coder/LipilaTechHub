@@ -1,12 +1,51 @@
+/* General Styles */
+#nav ul li {
+    position: relative; /* Required for the tooltip positioning */
+}
+
+/* Tooltip Styling */
+#nav ul li a[data-description]:hover::after {
+    content: attr(data-description); /* Display the description from the attribute */
+    position: absolute;
+    bottom: 100%; /* Position above the link */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8); /* Semi-transparent background */
+    color: #fff; /* Text color */
+    padding: 8px 12px;
+    border-radius: 4px;
+    white-space: nowrap; /* Prevent text from wrapping */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    font-size: 0.9em;
+    z-index: 10;
+    opacity: 0; /* Initially hidden */
+    pointer-events: none; /* Prevent hover effect issues */
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Show Tooltip on Hover */
+#nav ul li a[data-description]:hover::after {
+    opacity: 1;
+}
+
+/* Optional: Adjust for Mobile */
+@media (max-width: 768px) {
+    #nav ul li a[data-description]:hover::after {
+        font-size: 0.8em;
+        padding: 6px 10px;
+    }
+}
+
+
 /* General wrapper styles */
-#main-wrapper {
+#main-wrapper1 {
     padding: 20px; /* Add padding to the main wrapper */
     display: flex;
     justify-content: center;
 }
 
 /* Wrapper style for content */
-.wrapper {
+.wrapper1 {
     width: 100%;
     max-width: 1200px; /* Limit the width on larger screens */
     margin: 0 auto;
@@ -15,7 +54,7 @@
 }
 
 /* Inner div styling */
-.wrapper.style1 .inner {
+.wrapper1.style1 .inner {
     background-color: #f9f9f9; /* Light background for better readability */
     border-radius: 8px;
     padding: 30px; /* Ensure sufficient spacing inside the form */
@@ -24,7 +63,7 @@
 
 /* Responsive styles for smaller screens */
 @media (max-width: 768px) {
-    .wrapper.style1 .inner {
+    .lipila-wrapper.style1 .inner {
         padding: 20px; /* Reduce padding for smaller screens */
     }
 }
