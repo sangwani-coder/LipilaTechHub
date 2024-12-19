@@ -9,6 +9,13 @@ from lipila.models import Business
 from .models import Transaction
 
 
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display = ['id', 'owner', 'amount', 'status',
+                    'reference', 'payer_msisdn', 'wallet_type', 'description']
+    search_fields = ("payment", "payer_msisdn", 'status')
+
+    
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
     list_display = ("business_name", "business_id", "business_address",
@@ -32,13 +39,6 @@ class LoanVendorAdmin(admin.ModelAdmin):
 @admin.register(LoanRepayment)
 class LoanRepaymentAdmin(admin.ModelAdmin):
     list_display = ["loan", "amount", "date", "status"]
-
-
-@admin.register(Transaction)
-class TransactionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'owner', 'amount', 'status',
-                    'reference', 'payer_msisdn', 'wallet_type']
-    search_fields = ("payment", "payer_msisdn", 'status')
 
 
 @admin.register(School)

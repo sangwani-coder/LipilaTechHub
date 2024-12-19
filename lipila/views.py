@@ -40,8 +40,8 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            messages.success(request, "Successfully logged in.")
-            return redirect('lipila:bill_collection')
+            messages.success(request, "Successfully logged in. Welcome to Lipila online Bill Collection")
+            return redirect('lipila:dashboard')
         else:
             messages.error(request, "Invalid credentials. Please try again.")
 
@@ -90,17 +90,14 @@ def privacy_policy_view(request):
     }
     return render(request, 'lipila/privacy.html', context)
 
-# @login_required
+
 def bill_collection_view(request):
     if request.user.is_authenticated:
-        try:
-            api_user = request.user
-        except User.DoesNotExist:
-            pass
-        return render(request, "bill_collection.html", {
-            "client": api_user,
-        })
-    return render(request, "login.html")
+        owner = request.user
+        context = {"owner": owner}
+        return render(request, "bill_collection.html",context )
+    else:
+        return render(request, "bill_collection.html")
 
 
 def submit_bill_collection_view(request):
@@ -109,16 +106,29 @@ def submit_bill_collection_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        client = request.POST.get("client")
+        owner = request.POST.get("owner")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
-        try:
-            api_user = User.objects.get(username=client)
-        except (User.DoesNotExist, UnboundLocalError):
-            return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
+        if request.user.is_authenticated:
+            api_user = User.objects.get(username=request.user)
+        else:
+            try:
+                api_user = User.objects.get(username=owner)
+            except (User.DoesNotExist, UnboundLocalError):
+                return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
+
+
+        transaction =  Transaction.objects.create(
+            owner = api_user,
+            amount = amount,
+            description = description,
+            reference = user_reference_id,
+            wallet_type = provider,
+            payer_msisdn = mobile_number,
+        )
 
         # Make the POST request to the API endpoint
         response = requests.post(api_url + '?transaction=payment', json={
@@ -132,6 +142,10 @@ def submit_bill_collection_view(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
+            transaction.status = 'SUCCESSFUL'
+            transaction.save()
             return render(request, 'success.html')
         else:
+            transaction.status = 'FAILED'
+            transaction.save()
             return render(request, 'failed.html')

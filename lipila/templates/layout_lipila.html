@@ -16,41 +16,39 @@
     {% endblock extrastylesheets %}
 </head>
 
-<body>
-    <header>
-        <div id="header-wrapper">
-            <div class="container">
-                <!-- Header -->
-                <header id="lipila-header">
-                    <div class="inner">
-                        <h1><a href="{% url 'index' %}" id="logo">
-                                <span class="lipila">Lipila
-                            </a></h1>
-                        <!-- Nav -->
-                        <nav id="nav">
-                            <ul>
-                                {% if request.user.is_authenticated %}
-                                <li class="current_page_item"><a href="{% url 'lipila:dashboard' %}">Home</a></li>
-                                <li><a href="{% url 'lipila:bill_collection' %}">Billing</a></li>
-                                <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
-                                <li><a href="{% url 'contact_us' %}">Contact us</a></li>
-                                <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
-                                {% else %}
-                                <li><a href="{% url 'about' %}">About</a></li>
-                                <li><a href="{% url 'contact_us' %}">Contact us</a></li>
-                                {% endif %}
-                            </ul>
-                        </nav>
-                    </div>
-                </header>
+<body id="body">
+    <div id="page-wrapper">
+        <header>
+            <div id="header-wrapper">
+                <div class="container">
+                    <!-- Header -->
+                    <header id="lipila-header">
+                        <div class="inner">
+                            <h1><a href="{% url 'index' %}" id="logo">
+                                    <span class="lipila">Lipila
+                                </a></h1>
+                            <!-- Nav -->
+                            <nav id="nav">
+                                <ul>
+                                    {% if request.user.is_authenticated %}
+                                    <li class="current_page_item"><a href="{% url 'lipila:dashboard' %}">Home</a></li>
+                                    <li><a href="{% url 'lipila:bill_collection' %}">Billing</a></li>
+                                    <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
+                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
+                                    {% else %}
+                                    <li><a href="{% url 'about' %}">About</a></li>
+                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    </header>
 
-                <!-- Banner -->
-                {% block banner %}
-                {% endblock banner %}
-
+                </div>
             </div>
-        </div>
-    </header>
+        </header>
+    </div>
 
     <main>
 
@@ -63,7 +61,6 @@
         <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'lipila:terms' %}">Terms of
                 Service</a></p>
     </footer>
-    <script src="{% static 'js/main.js' %}"></script>
     <script src="{% static 'assets/js/jquery.min.js' %}"></script>
     <script src="{% static 'assets/js/jquery.dropotron.min.js' %}"></script>
     <script src="{% static 'assets/js/browser.min.js' %}"></script>

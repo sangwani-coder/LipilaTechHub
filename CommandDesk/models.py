@@ -18,6 +18,7 @@ class Transaction(models.Model):
     date = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
     reference = models.CharField(max_length=100, editable=False)
+    description = models.CharField(max_length=250, null=True)
     payer_msisdn = models.CharField(max_length=100)
     payer = models.CharField(max_length=100, null=True)
     wallet_type = models.CharField(max_length=100)
@@ -36,7 +37,7 @@ class Transaction(models.Model):
         return None
 
     def save(self, *args, **kwargs):
-        if self.amount <= 20:
+        if int(self.amount) <= 20:
             raise ValueError("Transaction amount must be greater than 20.")
 
         super().save(*args, **kwargs)
