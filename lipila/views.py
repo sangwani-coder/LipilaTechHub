@@ -10,7 +10,8 @@ from django.contrib.auth import login, authenticate
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
-
+from django.core.paginator import Paginator
+from .models import Transaction
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 
@@ -56,14 +57,12 @@ def dashboard_view(request):
 
 @login_required
 def transaction_history_view(request):
-    # Logic for the transaction history page
-    # Example: fetch transactions for the logged-in user
-    transactions = []  # Replace with real query
-    context = {
-        'page_title': 'Transaction History',
-        'transactions': transactions
-    }
-    return render(request, 'lipila/transaction_history.html', context)
+    transactions_list = Transaction.objects.filter(user=request.user).order_by('-date')
+    paginator = Paginator(transactions_list, 10)  # 10 transactions per page
+    page_number = request.GET.get('page')
+    transactions = paginator.get_page(page_number)
+    return render(request, 'transaction_history.html', {'transactions': transactions})
+
 
 @login_required
 def help_view(request):

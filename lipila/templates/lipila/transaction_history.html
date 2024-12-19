@@ -1,7 +1,85 @@
 {% extends 'layout_lipila.html' %}
-
-{% block title %}History | Lipila{% endblock %}
-{% load static %}
+{% load custom_filters %}
+{% block title %}Transaction History | Lipila{% endblock %}
 
 {% block content %}
-{% endblock content%}
+<div class="lipila-dashboard">
+    <div class="dashboard-header">
+        <h1>Transaction History</h1>
+        <p>View and manage all your transactions in one place.</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <form method="get" action="{% url 'transaction_history' %}">
+            <div class="filters">
+                <div class="filter-item">
+                    <label for="start-date">Start Date</label>
+                    <input type="date" id="start-date" name="start_date" value="{{ request.GET.start_date }}">
+                </div>
+                <div class="filter-item">
+                    <label for="end-date">End Date</label>
+                    <input type="date" id="end-date" name="end_date" value="{{ request.GET.end_date }}">
+                </div>
+                <div class="filter-item">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="">All</option>
+                        <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
+                        <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+                        <option value="failed" {% if request.GET.status == "failed" %}selected{% endif %}>Failed</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <button type="submit" class="btn-filter">Filter</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Transaction Table -->
+    <div class="transaction-table-wrapper">
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if transactions %}
+                    {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.id }}</td>
+                            <td>{{ transaction.date | date:"Y-m-d H:i:s" }}</td>
+                            <td>K{{ transaction.amount | comma_format }}</td>
+                            <td>
+                                <span class="status {{ transaction.status }}">{{ transaction.status|title }}</span>
+                            </td>
+                            <td>{{ transaction.description }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">No transactions found for the selected filters.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if transactions.has_previous %}
+            <a href="?{% querystring request.GET 'page' transactions.previous_page_number %}">&laquo; Previous</a>
+        {% endif %}
+        <span>Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</span>
+        {% if transactions.has_next %}
+            <a href="?{% querystring request.GET 'page' transactions.next_page_number %}">Next &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
