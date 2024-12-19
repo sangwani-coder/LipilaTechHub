@@ -2,6 +2,111 @@
 
 {% block title %}Dashboard | Lipila{% endblock %}
 {% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}" />
+{% endblock extrastylesheets %}
 
 {% block content %}
-{% endblock content%}
+<div class="lipila-dashboard container">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <h1>{{request.user }} Welcome to Lipila Dashboard</h1>
+        <p>Manage your bill collection efficiently and track your transactions in real time.</p>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <div class="card-icon balance-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h3>K{{ total_collected | comma_format }}</h3>
+            <p>Total Collected</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon withdrawals-icon">
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+            <h3>K{{ total_withdrawn | comma_format }}</h3>
+            <p>Total Withdrawn</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon daily-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <h3>K{{ total_today | comma_format }}</h3>
+            <p>Collected Today</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon bills-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <h3>{{ total_bills }}</h3>
+            <p>Total Bills Processed</p>
+        </div>
+    </div>
+
+    <!-- Transaction Log -->
+    <div class="dashboard-section">
+        <h3>Recent Transactions</h3>
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Bill ID</th>
+                    <th>Amount (K)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.date | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.bill_id }}</td>
+                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>
+                        <span class="status {{ transaction.status|lower }}">
+                            {{ transaction.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Withdraw Funds -->
+    <div class="dashboard-section">
+        <h3>Withdraw Funds</h3>
+        <form action="#" method="post">
+            {% csrf_token %}
+            <label for="withdraw-amount">Amount to Withdraw (K):</label>
+            <input type="number" name="amount" id="withdraw-amount" min="1" max="{{ available_balance }}" required>
+            <button type="submit" class="btn btn-primary" disabled>Withdraw</button>
+        </form>
+        <p>Available Balance: K{{ available_balance | comma_format }}</p>
+    </div>
+
+    <!-- Reports Section -->
+    <div class="dashboard-section">
+        <h3>Generate Reports</h3>
+        <form action="#" method="post">
+            {% csrf_token %}
+            <label for="report-date">Select Date Range:</label>
+            <input type="date" name="start_date" required>
+            <input type="date" name="end_date" required>
+            <button type="submit" class="btn btn-secondary" disabled>Generate Report</button>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last updated: <strong>{{ last_updated }}</strong></p>
+    </div>
+</div>
+{% endblock content %}
