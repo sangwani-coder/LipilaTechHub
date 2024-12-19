@@ -3,8 +3,9 @@ from smartskool.models import (
     Payment, Student, Classroom, Announcement, Communication)
 
 from django.contrib.auth.models import User
-from .models import School, SchoolTeacherSponsor, Transaction, Payment, LoanVendor, Loan, LoanRepayment
+from .models import School, SchoolTeacherSponsor, Payment, LoanVendor, Loan, LoanRepayment
 from django.contrib.auth import authenticate
+from CommandDesk.models import Transaction
 
 from .utils import send_payment_request_to_api
 

@@ -63,12 +63,10 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ transaction.date | date:"Y-m-d H:i" }}</td>
-                    <td>{{ transaction.bill_id }}</td>
+                    <td>{{ transaction.id }}</td>
                     <td>{{ transaction.amount | comma_format }}</td>
                     <td>
-                        <span class="status {{ transaction.status|lower }}">
-                            {{ transaction.status }}
-                        </span>
+                        {{ transaction.status|lower }}
                     </td>
                 </tr>
                 {% empty %}

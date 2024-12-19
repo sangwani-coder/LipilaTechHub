@@ -1,10 +1,19 @@
 from django.contrib import admin
 from smartskool.models import (
     Payment, Student, Classroom,
-    Announcement, School, SchoolTeacherSponsor, Transaction,
+    Announcement, School, SchoolTeacherSponsor,
     Loan, LoanVendor, LoanRepayment
 )
 from api.models import PaymentRequest, DisbursementRequest
+from lipila.models import Business
+from .models import Transaction
+
+
+@admin.register(Business)
+class BusinessAdmin(admin.ModelAdmin):
+    list_display = ("business_name", "business_id", "business_address",
+                    "business_phone", "business_email", "owner", "created_at")
+    search_fields = ("business_name", "owner__username")
 
 
 @admin.register(Loan)
@@ -27,7 +36,7 @@ class LoanRepaymentAdmin(admin.ModelAdmin):
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'payment', 'amount', 'status',
+    list_display = ['id', 'owner', 'amount', 'status',
                     'reference', 'payer_msisdn', 'wallet_type']
     search_fields = ("payment", "payer_msisdn", 'status')
 

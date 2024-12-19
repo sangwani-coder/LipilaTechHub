@@ -1,4 +1,5 @@
-from .models import SchoolTeacherSponsor, Payment, Transaction
+from .models import SchoolTeacherSponsor, Payment
+from CommandDesk.models import Transaction
 from django.db import models
 import requests
 import json

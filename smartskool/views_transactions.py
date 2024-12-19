@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, generics
-from smartskool.models import Transaction
+from CommandDesk.models import Transaction
 from django.contrib.auth.models import User
 from .serializers import BatchTransactionSerializer, TransactionSerializer
 from rest_framework import serializers

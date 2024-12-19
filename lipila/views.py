@@ -11,7 +11,7 @@ from django.contrib.auth import login, authenticate
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 from django.core.paginator import Paginator
-from .models import Transaction
+from CommandDesk.models import Transaction
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 
@@ -49,19 +49,19 @@ def login_view(request):
 
 @login_required
 def dashboard_view(request):
-    # Logic for the dashboard page (e.g., showing stats, links, etc.)
-    context = {
-        'page_title': 'Dashboard'
-    }
-    return render(request, 'lipila/dashboard.html')
-
-@login_required
-def transaction_history_view(request):
-    transactions_list = Transaction.objects.filter(user=request.user).order_by('-date')
+    transactions_list = Transaction.objects.filter(owner=request.user).order_by('-date')
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get('page')
     transactions = paginator.get_page(page_number)
-    return render(request, 'transaction_history.html', {'transactions': transactions})
+    return render(request, 'lipila/dashboard.html', {'transactions': transactions})
+
+@login_required
+def transaction_history_view(request):
+    transactions_list = Transaction.objects.filter(owner=request.user).order_by('-date')
+    paginator = Paginator(transactions_list, 10)  # 10 transactions per page
+    page_number = request.GET.get('page')
+    transactions = paginator.get_page(page_number)
+    return render(request, 'lipila/transaction_history.html', {'transactions': transactions})
 
 
 @login_required

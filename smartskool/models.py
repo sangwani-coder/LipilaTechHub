@@ -259,45 +259,6 @@ class Payment(models.Model):
                 return payment_id
 
 
-class Transaction(models.Model):
-    """
-    Records individual payments made towards a Payment.
-    """
-    TRANSACTION_STATUS = (
-        ('PENDING', 'PENDING'),
-        ('SUCCESSFUL', 'SUCCESSFUL'),
-        ('FAILED', 'FAILED'),
-        )
-    payment = models.ForeignKey(
-        Payment, on_delete=models.CASCADE, related_name='transactions')
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    date = models.DateTimeField(auto_now_add=True)
-    # e.g., Receipt or Transaction ID
-    reference = models.CharField(max_length=100, editable=False)
-    payer_msisdn = models.CharField(max_length=100)
-    payer = models.CharField(max_length=100, null=True)
-    wallet_type = models.CharField(max_length=100)
-    status = models.CharField(
-        max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
-
-    def __str__(self):
-        return f"{self.payment} - {self.payer}"
-    
-    def get_formatted_date(self):
-        """
-        Returns the DateTimeField formatted as 'YYYY-MM-DD', matching the regex /^\d{4}-\d{2}-\d{2}$/
-        """
-        if self.date:
-            return self.date.strftime("%Y-%m-%d")
-        return None
-
-    def save(self, *args, **kwargs):
-        if self.amount <= 20:
-            raise ValueError("Transaction amount must be greater than 20.")
-
-        super().save(*args, **kwargs)
-
-
 class Communication(models.Model):
     sponsor = models.ForeignKey(
         SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,

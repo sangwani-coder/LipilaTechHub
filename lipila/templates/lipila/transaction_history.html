@@ -5,13 +5,13 @@
 {% block content %}
 <div class="lipila-dashboard">
     <div class="dashboard-header">
-        <h1>Transaction History</h1>
+        <h1>{{ request.user }} Transaction History</h1>
         <p>View and manage all your transactions in one place.</p>
     </div>
 
     <!-- Filters Section -->
     <div class="filters-section">
-        <form method="get" action="{% url 'transaction_history' %}">
+        <form method="get" action="{% url 'lipila:transaction_history' %}">
             <div class="filters">
                 <div class="filter-item">
                     <label for="start-date">Start Date</label>
@@ -25,8 +25,10 @@
                     <label for="status">Status</label>
                     <select id="status" name="status">
                         <option value="">All</option>
-                        <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
-                        <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+                        <option value="completed" {% if request.GET.status == "successful" %}selected{% endif %}>Completed
+                        </option>
+                        <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending
+                        </option>
                         <option value="failed" {% if request.GET.status == "failed" %}selected{% endif %}>Failed</option>
                     </select>
                 </div>
@@ -51,21 +53,21 @@
             </thead>
             <tbody>
                 {% if transactions %}
-                    {% for transaction in transactions %}
-                        <tr>
-                            <td>{{ transaction.id }}</td>
-                            <td>{{ transaction.date | date:"Y-m-d H:i:s" }}</td>
-                            <td>K{{ transaction.amount | comma_format }}</td>
-                            <td>
-                                <span class="status {{ transaction.status }}">{{ transaction.status|title }}</span>
-                            </td>
-                            <td>{{ transaction.description }}</td>
-                        </tr>
-                    {% endfor %}
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.date | date:"Y-m-d H:i:s" }}</td>
+                    <td>K{{ transaction.amount | comma_format }}</td>
+                    <td>
+                        <span class="status {{ transaction.status }}">{{ transaction.status|title }}</span>
+                    </td>
+                    <td>{{ transaction.description }}</td>
+                </tr>
+                {% endfor %}
                 {% else %}
-                    <tr>
-                        <td colspan="5">No transactions found for the selected filters.</td>
-                    </tr>
+                <tr>
+                    <td colspan="5">No transactions found for the selected filters.</td>
+                </tr>
                 {% endif %}
             </tbody>
         </table>
@@ -74,11 +76,15 @@
     <!-- Pagination -->
     <div class="pagination">
         {% if transactions.has_previous %}
-            <a href="?{% querystring request.GET 'page' transactions.previous_page_number %}">&laquo; Previous</a>
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ transactions.previous_page_number }}">&laquo;
+            Previous</a>
         {% endif %}
         <span>Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</span>
         {% if transactions.has_next %}
-            <a href="?{% querystring request.GET 'page' transactions.next_page_number %}">Next &raquo;</a>
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ transactions.next_page_number }}">Next
+            &raquo;</a>
         {% endif %}
     </div>
 </div>
