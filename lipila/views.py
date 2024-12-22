@@ -67,6 +67,10 @@ def billing_view(request, user):
     return render(request, 'billing.html', context)
 
 
+def index(request):
+    return render(request, 'lipila/index.html')
+
+
 def register_view(request):
     return render(request, 'register.html')
 
