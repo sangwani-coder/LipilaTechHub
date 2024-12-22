@@ -37,7 +37,6 @@
         <input type="hidden" name="owner" value="{{ owner }}">
         <label for="description">Reference:</label>
         <input type="text" name="description" value="{{ description }}" required>
-        <input id="client-id" type="hidden" name="api_user" value="{{ client }}">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
         <button id="submit-btn" type="submit" disabled>Submit</button>
     </form>
@@ -46,8 +45,8 @@
 <!-- Popup Overlay -->
 <div class="popup-overlay" id="PopUpOverlay">
     <div class="popup-content">
-        <h2>Complete Your Payment</h2>
-        <p>Please enter your Mobile Money PIN on your phone to complete the transaction.</p>
+        <h2>Await approval</h2>
+        <p>Wait for customer to enter Mobile Money PIN on their phone to complete the transaction.</p>
     </div>
 </div>
 <script>

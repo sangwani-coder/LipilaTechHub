@@ -1,10 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from CommandDesk.models import Transaction
+from .models import Businesse
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 import requests
+from django.http import JsonResponse
 from api.utils import generate_reference
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -21,6 +23,25 @@ from CommandDesk.utils import (
     )
 
 
+def get_client_name(request):
+    """
+    Retrieves the client name based on the provided store code.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        JsonResponse: A JSON response containing the client name or an empty string if not found.
+    """
+    if request.method == 'GET':
+        store_code = request.GET.get('store_code')
+        try:
+            client = Businesse.objects.get(business_id=store_code)
+            return JsonResponse(client.owner.username, safe=False)
+        except Businesse.DoesNotExist:
+            return JsonResponse('Invalid Store Id', safe=False, status=404) 
+    else:
+        return JsonResponse({'error': 'Invalid request method.'}, status=405)
 
 @login_required
 def billing_view(request, user):
@@ -76,11 +97,11 @@ def login_view(request):
             login(request, user)
             messages.success(
                 request, "Successfully logged in. Welcome to Lipila online Bill Collection")
-            return redirect('lipila:dashboard', kwargs={'user': user.username})
+            return redirect(reverse('lipila:dashboard', kwargs={'user': user.username}))
         else:
             messages.error(request, "Invalid credentials. Please try again.")
 
-    return render(request, "login.html")
+    return render(request, "accounts/login.html")
 
 
 @login_required
@@ -155,14 +176,15 @@ def privacy_policy_view(request):
     }
     return render(request, 'lipila/privacy.html', context)
 
-
+@login_required
 def bill_collection_view(request):
-    if request.user.is_authenticated:
-        owner = request.user
-        context = {"owner": owner}
-        return render(request, "bill_collection.html", context)
-    else:
-        return render(request, "bill_collection.html")
+    owner = request.user
+    context = {"owner": owner}
+    return render(request, "bill_collection.html", context)
+    
+
+def bill_payment_view(request):
+    return render(request, "bill_collection_2.html")
 
 
 def submit_bill_collection_view(request):

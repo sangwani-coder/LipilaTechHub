@@ -5,9 +5,9 @@ register = template.Library()
 @register.filter
 def comma_format(value):
     """
-    Formats a number with commas as thousand separators.
+    Formats a number with commas as thousand separators and rounds to two decimal places.
     """
     try:
-        return f"{value:,}"
+        return f"{float(value):,.2f}" 
     except (TypeError, ValueError):
-        return value
+        return value 

@@ -3,6 +3,8 @@ from . import views
 
 urlpatterns = [
     path('bill/collect/', views.bill_collection_view, name='bill_collection'),
+    path('bill/pay/', views.bill_payment_view, name='bill_payment'),
+    path('get_client_name/', views.get_client_name, name='get_client_name'),
     path('billing/<str:user>/', views.billing_view, name='billing'),
     path('login/', views.login_view, name='login'),
     path('dashboard/<str:user>/', views.dashboard_view, name='dashboard'),
