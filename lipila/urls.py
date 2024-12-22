@@ -1,10 +1,11 @@
-from django.urls import path, include
+from django.urls import path
 from . import views
 
 urlpatterns = [
     path('bill/collect/', views.bill_collection_view, name='bill_collection'),
+    path('billing/<str:user>/', views.billing_view, name='billing'),
     path('login/', views.login_view, name='login'),
-    path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('dashboard/<str:user>/', views.dashboard_view, name='dashboard'),
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_view, name='register'),
     path('help/', views.help_view, name='help'),

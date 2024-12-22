@@ -4,7 +4,7 @@ import random
 
 
 
-class Business(models.Model):
+class Businesse(models.Model):
     business_id = models.CharField(
         max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
     business_name = models.CharField(max_length=255)
@@ -28,6 +28,6 @@ class Business(models.Model):
     def generate_unique_business_id():
         while True:
             business_id = f"{random.randint(100000, 999999)}"
-            if not Business.objects.filter(business_id=business_id).exists():
+            if not Businesse.objects.filter(business_id=business_id).exists():
                 return business_id
             

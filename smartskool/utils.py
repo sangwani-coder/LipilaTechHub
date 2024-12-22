@@ -7,24 +7,6 @@ import json
 from django.db.models import Sum, Q, Case, When, Value, F, DecimalField
 
 
-def total_amount_by_school(school):
-    """
-    Calculates the total amount of transactions for a given school.
-
-    Args:
-        school: The School instance.
-
-    Returns:
-        The total amount of transactions for the school.
-    """
-
-    total_amount = Transaction.objects.filter(payment__school=school).aggregate(
-        total=Sum('amount')
-    )['total']
-
-    return total_amount or 0
-
-
 def calculate_total_outstanding_amount(school):
     """
     Calculate the total outstanding amount for a specific school, considering payments without transactions.

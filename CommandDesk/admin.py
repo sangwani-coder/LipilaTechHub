@@ -5,18 +5,24 @@ from smartskool.models import (
     Loan, LoanVendor, LoanRepayment
 )
 from api.models import PaymentRequest, DisbursementRequest
-from lipila.models import Business
-from .models import Transaction
+from lipila.models import Businesse
+from .models import Transaction, Withdrawal
 
+
+@admin.register(Withdrawal)
+class WithdrawalAdmin(admin.ModelAdmin):
+    list_display = ['id', 'owner', 'amount', 'status', 'created_at', 'processed_at',
+                    'reference',]
+    search_fields = ("owner", 'status')
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'owner', 'amount', 'status',
+    list_display = ['id', 'owner', 'amount', 'status', 'created_at',
                     'reference', 'payer_msisdn', 'wallet_type', 'description']
-    search_fields = ("payment", "payer_msisdn", 'status')
+    search_fields = ("owner", 'status')
 
     
-@admin.register(Business)
+@admin.register(Businesse)
 class BusinessAdmin(admin.ModelAdmin):
     list_display = ("business_name", "business_id", "business_address",
                     "business_phone", "business_email", "owner", "created_at")

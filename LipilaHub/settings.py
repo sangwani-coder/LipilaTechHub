@@ -232,3 +232,7 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
     'x-csrftoken',
 ]
+
+
+TIME_ZONE = 'Africa/Lusaka'
+USE_TZ = True  # Enables timezone support

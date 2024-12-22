@@ -31,10 +31,11 @@
                             <nav id="nav">
                                 <ul>
                                     {% if request.user.is_authenticated %}
-                                    <li class="current_page_item"><a href="{% url 'lipila:dashboard' %}">Home</a></li>
-                                    <li><a href="{% url 'lipila:bill_collection' %}">Billing</a></li>
+                                    <li class="current_page_item"><a href="{% url 'lipila:dashboard' request.user %}">Home</a></li>
+                                    <li><a href="{% url 'lipila:bill_collection' %}">Collect</a></li>
                                     <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    <li><a href="{% url 'lipila:billing' request.user  %}">Billing</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
                                     <li><a href="{% url 'about' %}">About</a></li>

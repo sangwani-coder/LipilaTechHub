@@ -1,3 +1,7 @@
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
+from CommandDesk.models import Transaction
+from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 import requests
@@ -10,13 +14,41 @@ from django.contrib.auth import login, authenticate
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
-from django.core.paginator import Paginator
-from CommandDesk.models import Transaction
-from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
+from CommandDesk.utils import (
+    total_amount_collected_for_user,
+    total_withdrawn_for_user,
+    total_collected_for_user,
+    )
+
+
+
+@login_required
+def billing_view(request, user):
+    # Get total collections for the current user
+    total_collections = total_amount_collected_for_user(request.user, 'all')
+
+    # Calculate the processing fee (3% of total collections)
+    processing_fee = float(total_collections) * 0.03
+
+    # Platform fee (fixed K10)
+    platform_fee = 10
+
+    # Total bill
+    total_bill = processing_fee + platform_fee
+
+    # Pass context to template
+    context = {
+        'total_collections': total_collections,
+        'processing_fee': processing_fee,
+        'platform_fee': platform_fee,
+        'total_bill': total_bill,
+    }
+    return render(request, 'billing.html', context)
+
 
 def register_view(request):
     return render(request, 'register.html')
+
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -27,37 +59,68 @@ def login_view(request):
         password = request.POST.get('password')
 
         # Try authenticating with username or email
-        user = authenticate(request, username=username_or_email, password=password)
+        user = authenticate(
+            request, username=username_or_email, password=password)
 
         if user is None:
             # If no user is found with the username, try email authentication
             from django.contrib.auth.models import User
             try:
                 user_obj = User.objects.get(email=username_or_email)
-                user = authenticate(request, username=user_obj.username, password=password)
+                user = authenticate(
+                    request, username=user_obj.username, password=password)
             except User.DoesNotExist:
                 user = None
 
         if user is not None:
             login(request, user)
-            messages.success(request, "Successfully logged in. Welcome to Lipila online Bill Collection")
-            return redirect('lipila:dashboard')
+            messages.success(
+                request, "Successfully logged in. Welcome to Lipila online Bill Collection")
+            return redirect('lipila:dashboard', kwargs={'user': user.username})
         else:
             messages.error(request, "Invalid credentials. Please try again.")
 
     return render(request, "login.html")
 
+
 @login_required
-def dashboard_view(request):
-    transactions_list = Transaction.objects.filter(owner=request.user).order_by('-date')
+def dashboard_view(request, user):
+    transactions_list = Transaction.objects.filter(
+        owner=request.user, status="SUCCESSFUL").order_by('-created_at')
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get('page')
     transactions = paginator.get_page(page_number)
-    return render(request, 'lipila/dashboard.html', {'transactions': transactions})
+    total_collections = total_amount_collected_for_user(request.user, 'all')
+    total_withdrawn = total_withdrawn_for_user(request.user, 'all')
+    total_today = total_amount_collected_for_user(request.user, 'today')
+    total_bills = total_collected_for_user(request.user)
+    available_balance = float(total_collections) - float(total_withdrawn)
+    # Calculate the processing fee (3% of total collections)
+    processing_fee = float(total_collections) * 0.03
+
+    # Platform fee (fixed K10)
+    platform_fee = 10
+
+    # Total bill
+    total_bill = processing_fee + platform_fee
+    withdrawable = available_balance - total_bill
+    context = {
+        'transactions': transactions,
+        'total_collected': total_collections,
+        'total_withdrawn': total_withdrawn,
+        'total_today': total_today,
+        'total_bills': total_bills,
+        'available_balance': available_balance,
+        'withdrawable': withdrawable,
+        'total_costs': total_bill,
+    }
+    return render(request, 'lipila/dashboard.html', context)
+
 
 @login_required
 def transaction_history_view(request):
-    transactions_list = Transaction.objects.filter(owner=request.user).order_by('-date')
+    transactions_list = Transaction.objects.filter(
+        owner=request.user).order_by('-created_at')
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get('page')
     transactions = paginator.get_page(page_number)
@@ -72,6 +135,7 @@ def help_view(request):
     }
     return render(request, 'lipila/help.html', context)
 
+
 def logout_view(request):
     # Logout the user and redirect to the login page
     logout(request)
@@ -84,6 +148,7 @@ def terms_view(request):
     }
     return render(request, 'lipila/terms.html', context)
 
+
 def privacy_policy_view(request):
     context = {
         'page_title': 'Privacy'
@@ -95,7 +160,7 @@ def bill_collection_view(request):
     if request.user.is_authenticated:
         owner = request.user
         context = {"owner": owner}
-        return render(request, "bill_collection.html",context )
+        return render(request, "bill_collection.html", context)
     else:
         return render(request, "bill_collection.html")
 
@@ -120,14 +185,13 @@ def submit_bill_collection_view(request):
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
 
-
-        transaction =  Transaction.objects.create(
-            owner = api_user,
-            amount = amount,
-            description = description,
-            reference = user_reference_id,
-            wallet_type = provider,
-            payer_msisdn = mobile_number,
+        transaction = Transaction.objects.create(
+            owner=api_user,
+            amount=amount,
+            description=description,
+            reference=user_reference_id,
+            wallet_type=provider,
+            payer_msisdn=mobile_number,
         )
 
         # Make the POST request to the API endpoint

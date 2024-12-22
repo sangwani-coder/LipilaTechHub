@@ -1,0 +1,78 @@
+
+from django.db.models import Sum
+from django.contrib.auth.models import User
+
+from .models import Transaction, Withdrawal
+from django.utils.timezone import now
+# Get today's date
+today = now().date()
+
+
+def total_collected_for_user(user: User)-> int:
+    """
+    Calculates the total transactions for a given user.
+
+    Args:
+        user: The User instance.
+        period: The period to calculate totals. options [all, today]
+
+    Returns:
+        The total number of successful transactions for the user.
+    """
+    total = Transaction.objects.filter(owner=user, status='SUCCESSFUL').count()
+
+    return total or 0
+
+
+def total_amount_collected_for_user(user: User, period: str)-> int:
+    """
+    Calculates the total amount of transactions for a given user.
+
+    Args:
+        user: The User instance.
+        period: The period to calculate totals. options [all, today]
+
+    Returns:
+        The total amount of successful  transactions for the user.
+    """
+
+    if period == 'all':
+        total_amount = Transaction.objects.filter(owner=user, status='SUCCESSFUL').aggregate(
+            total=Sum('amount')
+        )['total']
+    elif period == 'today':
+        # Filter transactions for today
+        total_amount = Transaction.objects.filter(
+            owner=user,
+            status='SUCCESSFUL',
+            created_at__date=today
+        ).aggregate(total=Sum('amount'))['total']
+
+    return total_amount or 0
+
+
+def total_withdrawn_for_user(user: User, period: str)-> int:
+    """
+    Calculates the total amount withdrawn for a given user.
+
+    Args:
+        user: The User instance.
+        period: The period to calculate totals. options [all, today]
+
+    Returns:
+        The total amount of transactions for the user.
+    """
+
+    if period == 'all':
+        total_amount = Withdrawal.objects.filter(owner=user, status='SUCCESSFUL').aggregate(
+            total=Sum('amount')
+        )['total']
+    elif period == 'today':
+        # Filter transactions for today
+        total_amount = Withdrawal.objects.filter(
+            owner=user,
+            status='SUCCESSFUL',
+            created_at__date=today
+        ).aggregate(total=Sum('amount'))['total']
+
+    return total_amount or 0

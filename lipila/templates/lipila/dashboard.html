@@ -62,8 +62,8 @@
             <div class="card-icon bills-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3>{{ total_bills }}</h3>
-            <p>Total Bills Processed</p>
+            <h3>K{{ total_costs | comma_format }}</h3>
+            <p>Total Platform Costs</p>
         </div>
     </div>
 
@@ -82,8 +82,8 @@
             <tbody>
                 {% for transaction in transactions %}
                 <tr>
-                    <td>{{ transaction.date | date:"Y-m-d H:i" }}</td>
-                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.reference }}</td>
                     <td>{{ transaction.amount | comma_format }}</td>
                     <td>
                         {{ transaction.status|lower }}
@@ -104,10 +104,14 @@
         <form action="#" method="post">
             {% csrf_token %}
             <label for="withdraw-amount">Amount to Withdraw (K):</label>
-            <input type="number" name="amount" id="withdraw-amount" min="1" max="{{ available_balance }}" required>
+            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}" required>
+            <label for="withdraw-amount">Account to Number:</label>
+            <input type="text" name="account" id="account-number" required>
             <button type="submit" class="btn btn-primary" disabled>Withdraw</button>
         </form>
         <p>Available Balance: K{{ available_balance | comma_format }}</p>
+        <p>Total Platform Costs: K{{ total_costs | comma_format }}</p>
+        <p>withdrawable Balance: K{{ withdrawable | comma_format }}</p>
     </div>
 
     <!-- Reports Section -->

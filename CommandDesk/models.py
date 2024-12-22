@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+from django.db import models
+from django.conf import settings
 # Create your models here.
 
 class Transaction(models.Model):
@@ -8,14 +10,15 @@ class Transaction(models.Model):
     Records individual payments made towards a Payment.
     """
     TRANSACTION_STATUS = (
-        ('PENDING', 'PENDING'),
+        ('PENDING', 'Pending'),
+        ('PROCESSING', 'Processing'),
         ('SUCCESSFUL', 'SUCCESSFUL'),
         ('FAILED', 'FAILED'),
         )
     owner = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='transactions')
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    date = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
     reference = models.CharField(max_length=100, editable=False)
     description = models.CharField(max_length=250, null=True)
@@ -23,7 +26,7 @@ class Transaction(models.Model):
     payer = models.CharField(max_length=100, null=True)
     wallet_type = models.CharField(max_length=100)
     status = models.CharField(
-        max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
+        max_length=10, choices=TRANSACTION_STATUS, default='PROCESSING')
 
     def __str__(self):
         return f"{self.owner} - {self.payer} - {self.amount}"
@@ -41,3 +44,30 @@ class Transaction(models.Model):
             raise ValueError("Transaction amount must be greater than 20.")
 
         super().save(*args, **kwargs)
+
+
+class Withdrawal(models.Model):
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('PROCESSING', 'Processing'),
+        ('SUCCESSFUL', 'Successful'),
+        ('FAILED', 'Failed'),
+    ]
+
+    owner = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='withdrawals'
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
+    reference = models.CharField(max_length=50, unique=True)  # Unique transaction ID/reference
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Withdrawal of {self.amount} by {self.owner.username} ({self.get_status_display()})"
+
+    class Meta:
+        ordering = ['-created_at']

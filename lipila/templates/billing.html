@@ -1,0 +1,27 @@
+{% extends 'layout_lipila.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Billing{% endblock title %}
+
+{% block content %}
+<div class="billing-container">
+    <h1>Billing Details</h1>
+    <div class="billing-card">
+        <h3>Total Collections</h3>
+        <p>K{{ total_collections| comma_format}}</p>
+    </div>
+    <div class="billing-card">
+        <h3>Processing Fee (3%)</h3>
+        <p>K{{ processing_fee | comma_format }}</p>
+    </div>
+    <div class="billing-card">
+        <h3>Platform Fee</h3>
+        <p>K{{ platform_fee|floatformat:2 | comma_format }}</p>
+    </div>
+    <div class="billing-card total-bill">
+        <h3>Total Bill</h3>
+        <p>K{{ total_bill| comma_format }}</p>
+    </div>
+</div>
+{% endblock content %}

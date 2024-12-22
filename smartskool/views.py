@@ -10,7 +10,8 @@ from .serializers import (
 )
 from django.db.models import Sum
 from django.http import Http404
-from .utils import calculate_total_outstanding_amount, total_amount_by_school
+from CommandDesk.utils import total_amount_collected_for_user
+from .utils import calculate_total_outstanding_amount
 
 
 class AdminDashboardView(APIView):
@@ -29,7 +30,7 @@ class AdminDashboardView(APIView):
        
         total_outstanding_amount = calculate_total_outstanding_amount(school)
         
-        received_payments = total_amount_by_school(school)
+        received_payments = total_amount_collected_for_user(school)
         data = {
             "students": len(students),
             "teachers": len(teachers),
