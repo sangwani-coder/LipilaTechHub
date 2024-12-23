@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from smartskool.models import Payment
 from django.db import models
 from django.conf import settings
 # Create your models here.
@@ -17,6 +17,8 @@ class Transaction(models.Model):
         )
     owner = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='transactions')
+    smartskool_payment = models.ForeignKey(
+        Payment, on_delete=models.SET_NULL, null=True, related_name='transactions')
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     # e.g., Receipt or Transaction ID
