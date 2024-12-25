@@ -71,9 +71,11 @@ class RegularUserLoginView(APIView):
             return Response({
                 "message": "Login successful.",
                 "token": token.key,
+                "userId": SchoolTeacherSponsor.objects.get(user=user).user.pk,
+                "fullname": SchoolTeacherSponsor.objects.get(user=user).user.username,
                 "role": SchoolTeacherSponsor.objects.get(user=user).role,
                 "school_id": SchoolTeacherSponsor.objects.get(user=user).school.school_id,
-                "school": SchoolTeacherSponsor.objects.get(user=user).school.school_name
+                "school_name": SchoolTeacherSponsor.objects.get(user=user).school.school_name
             }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

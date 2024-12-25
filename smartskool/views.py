@@ -30,7 +30,7 @@ class AdminDashboardView(APIView):
        
         total_outstanding_amount = calculate_total_outstanding_amount(school)
         
-        received_payments = total_amount_collected_for_user(school)
+        received_payments = total_amount_collected_for_user(school.owner, 'all')
         data = {
             "students": len(students),
             "teachers": len(teachers),

@@ -13,8 +13,8 @@ urlpatterns = [
          name='signup_school'),
     path('authentication/add/user/', views_school_user_manager.SignupUserView.as_view(),
          name='signup_user'),
-    path('authentication/login/',
-         views_school_user_manager.RegularUserLoginView.as_view(), name='login'),
+    path('authentication/login/member/',
+         views_school_user_manager.RegularUserLoginView.as_view(), name='login_member'),
     path('authentication/login/root/', views_school_user_manager.RootUserLoginView.as_view(),
          name='login_root'),
     # Loan vendor endpoints
@@ -73,7 +73,7 @@ urlpatterns = [
     # Manage transactions endpoints
     path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
          name="create_batch_transaction"),
-    path("transaction/history",
+    path("transaction/history/",
          views_transactions.TransactionHistory.as_view(), name="transaction_history"),
     # Student progress
     path("student-progress/<int:student_id>/",

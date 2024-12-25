@@ -49,7 +49,7 @@ class TransactionHistory(generics.ListAPIView):
             
             elif payer2:
                 payer = User.objects.get(pk=int(payer2))
-                queryset = Transaction.objects.filter(payer=payer)
+                queryset = Transaction.objects.filter(owner=payer)
                 serializer = TransactionSerializer(queryset, many=True)
                 return Response(serializer.data, status=status.HTTP_200_OK)
             
@@ -61,8 +61,8 @@ class TransactionHistory(generics.ListAPIView):
             else:
                 return Response({"params": "Invalid query params."}, status=status.HTTP_400_BAD_REQUEST)
         except User.DoesNotExist:
-            return Response({"id": "Invalid query id."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"id": "Invalid query id. User not found."}, status=status.HTTP_400_BAD_REQUEST)
         except Transaction.DoesNotExist:
             return Response({"id": "Transactions not found."}, status=status.HTTP_400_BAD_REQUEST)
         except ValueError:
-            return Response({"id": "Invalid query id must be school_id."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"id": "Invalid query id must be user_id."}, status=status.HTTP_400_BAD_REQUEST)
