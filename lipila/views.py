@@ -228,10 +228,10 @@ def bill_collection_view(request):
 def bill_payment_view(request, store_code):
     business = Businesse.objects.get(business_id=store_code)
     context = {
-        "store_code": business.business_id
-        "store_name": business.business_name
-               }
-    return render(request, "bill_collection_2.html")
+        "store_code": business.business_id,
+        "business_name": business.business_name
+    }
+    return render(request, "bill_collection_2.html", context)
 
 
 def submit_bill_collection_view(request):
@@ -300,8 +300,10 @@ def generate_pdf(request, store_code):
     width, height = letter
 
     # Draw the store number and business name
-    p.drawString(100, height - 100, f"Store Number: {business.business_id}")
-    p.drawString(100, height - 120, f"Business Name: {business.business_name}")
+    p.drawString(100, height - 100, "Lipila Online Payment")
+    p.drawString(100, height - 120, f"Store Number: {business.business_id}")
+    p.drawString(100, height - 140, f"Business Name: {business.business_name}")
+    p.drawString(100, height - 320, f"http://192.168.8.101:8000/biz/bill/pay/")
 
     # Generate the QR code
     qr = qrcode.QRCode(
@@ -311,7 +313,7 @@ def generate_pdf(request, store_code):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.101:8000/biz/bill/pay/{store_code}/")
+        f"http://192.168.8.101:8000/biz/bill/pay/{store_code}/?business={business.business_name}")
     qr.add_data(payment_url)
     qr.make(fit=True)
     img = qr.make_image(fill='black', back_color='white')
