@@ -16,29 +16,25 @@
     {% endif %}
     <div id="branding">
         <h3 id="branding-name"> Collect Payment:</h3>
+        <p>User: {{ request.user }}</p>
     </div>
-    <p id="provider-text">No Provider Selected</p>
-    <img id="provider-logo" src="{% static 'img/logos/visa.png' %}" alt="Default logo">
-    <br>
 
     <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
         {% csrf_token %}
-        <label for="providers">Choose Wallet Provider:</label>
-        <select name="providers" id="providers">
-            <option value="none">....</option>
-            <option value="mtn">MTN</option>
-            <option value="airtel">AIRTEL</option>
-        </select>
         <label for="mobile_number">Customer Mobile Number:</label>
         <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
-            pattern="^0(7|9)\d{8}$">
+            pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
+        <label id="provider-logo-label" for="provider-logo" style="display:none;">Wallet Provider:</label>
+        <img id="provider-logo" src="" alt="provider logo" style="display:none;">
         <label for="amount">Amount:</label>
         <input type="number" name="amount" value="{{ amount }}" required>
         <input type="hidden" name="owner" value="{{ owner }}">
         <label for="description">Reference:</label>
         <input type="text" name="description" value="{{ description }}" required>
+        <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <button id="submit-btn" type="submit" disabled>Submit</button>
+        <input id="store" type="hidden" name="store" value="{{ store_code }}" readonly>
+        <button type="submit">Submit</button>
     </form>
 </div>
 
@@ -50,43 +46,26 @@
     </div>
 </div>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const mobileInput = document.getElementById('mobile_number');
-        const submitButton = document.getElementById('submit-btn');
-        const PopUpOverlay = document.getElementById('PopUpOverlay');
+     function updateProvider() {
+            const mobileNumber = document.getElementById('mobile_number').value;
+            const providerLogo = document.getElementById('provider-logo');
+            const providerLogoLabel = document.getElementById('provider-logo-label');
+            const hiddenProvider = document.getElementById('hidden-provider');
 
-        mobileInput.addEventListener('input', () => {
-            const isValid = /^0(7|9)\d{8}$/.test(mobileInput.value);
-            submitButton.disabled = !isValid;
-        });
-
-        const providerSelect = document.getElementById('providers');
-        const providerText = document.getElementById('provider-text');
-        const providerLogo = document.getElementById('provider-logo');
-        const hiddenProviderInput = document.getElementById('hidden-provider');
-
-        providerSelect.addEventListener('change', () => {
-            const selectedProvider = providerSelect.value;
-
-            if (selectedProvider === 'mtn') {
-                providerText.textContent = 'using MTN';
-                providerLogo.src = "{% static 'img/logos/mtn.png' %}";
-                hiddenProviderInput.value = 'mtn';
-            } else if (selectedProvider === 'airtel') {
-                providerText.textContent = 'using Airtel';
-                providerLogo.src = "{% static 'img/logos/airtel.png' %}";
-                hiddenProviderInput.value = 'airtel';
+            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+                providerLogo.src = '/static/img/logos/mtn.png'; // Update with the correct path to the MTN logo
+                providerLogo.style.display = 'block';
+                providerLogoLabel.style.display = 'block';
+                hiddenProvider.value = 'mtn';
+            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+                providerLogo.src = '/static/img/logos/airtel.png'; // Update with the correct path to the Airtel logo
+                providerLogo.style.display = 'block';
+                providerLogoLabel.style.display = 'block';
+                hiddenProvider.value = 'airtel';
             } else {
-                providerText.textContent = 'No Provider Selected';
-                providerLogo.src = "{% static 'img/logos/visa.png' %}";
-                hiddenProviderInput.value = 'none';
+                providerLogo.style.display = 'none';
+                hiddenProvider.value = 'none';
             }
-        });
-
-        // Add event listener for showing popup
-        submitButton.addEventListener('click', () => {
-            showPopup(5000);
-        });
-    });
+        }
 </script>
 {% endblock %}

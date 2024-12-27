@@ -225,7 +225,7 @@ def bill_collection_view(request):
     return render(request, "bill_collection.html", context)
 
 
-def bill_payment_view(request, store_code):
+def qr_bill_payment_view(request, store_code):
     business = Businesse.objects.get(business_id=store_code)
     context = {
         "store_code": business.business_id,
