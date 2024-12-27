@@ -3,6 +3,15 @@ from django.contrib.auth.models import User
 import random
 
 
+UNPAID = 'unpaid'
+PARTIALLY_PAID = 'partially_paid'
+FULLY_PAID = 'fully_paid'
+PAYMENT_STATUS_CHOICES = [
+        (UNPAID, 'Unpaid'),
+        (PARTIALLY_PAID, 'Partially Paid'),
+        (FULLY_PAID, 'Fully Paid'),
+    ]
+
 class LoanVendor(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loan_vendor")
     vendor_id = models.CharField(
@@ -34,7 +43,7 @@ class LoanVendor(models.Model):
 
 class Loan(models.Model):
     borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loans")
-    vendor = models.ForeignKey(LoanVendor, on_delete=models.SET_NULL, null=True, related_name="loans")
+    lendor = models.ForeignKey(LoanVendor, on_delete=models.SET_NULL, null=True, related_name="loans")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     interest_rate = models.DecimalField(max_digits=5, decimal_places=2)  # Example: 5.5% interest
     repayment_term_months = models.IntegerField()  # Term in months
@@ -45,29 +54,60 @@ class Loan(models.Model):
         ("salary_advance", "Advance"),
     ])
     authorized = models.BooleanField(default=False)
+    repayment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default=UNPAID,
+    )
     status = models.CharField(max_length=20, choices=[
         ("Pending", "Pending"),
         ("Approved", "Approved"),
         ("Rejected", "Rejected"),
-        ("Completed", "Completed"),
+        ("Disbursed", "Disbursed"),
     ], default="Pending")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.borrower.get_full_name()} - {self.amount} ({self.status})"
+    
+    @property
+    def total_paid(self):
+        return sum(transaction.amount for transaction in self.transactions.all())
+
+    @property
+    def repayment_status(self):
+        if self.total_paid == 0:
+            return "unpaid"
+        elif self.total_paid < self.amount_due:
+            return "partially_paid"
+        elif self.total_paid >= self.amount_due:
+            return "fully_paid"
 
 class LoanRepayment(models.Model):
     loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="repayments")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, choices=[
-        ("Pending", "Pending"),
-        ("Partially_paid", "Partially_paid"),
-        ("Completed", "Completed"),
-    ])
+    repayment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default=UNPAID,
+    )
     def __str__(self):
         return f"{self.loan} - {self.amount} ({self.status})"
 
+    @property
+    def total_paid(self):
+        return sum(transaction.amount for transaction in self.loan.transactions.all())
+
+    @property
+    def repayment_status(self):
+        if self.total_paid == 0:
+            return "unpaid"
+        elif self.total_paid < self.amount_due:
+            return "partially_paid"
+        elif self.total_paid >= self.amount_due:
+            return "fully_paid"
             
 # School admin models
 class School(models.Model):
@@ -141,19 +181,6 @@ class Classroom(models.Model):
         return self.name
 
 
-class Announcement(models.Model):
-    school = models.ForeignKey(
-        School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
-    title = models.CharField(max_length=255)
-    message = models.TextField()
-    date = models.DateTimeField(auto_now_add=True)
-    created_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="announcements")
-
-    def __str__(self):
-        return self.title
-
-
 class Student(models.Model):
     student_id = models.CharField(
         max_length=6, unique=False, editable=False, null=True, blank=True)  # 6-digit unique ID
@@ -194,15 +221,7 @@ class Payment(models.Model):
     """
     Represents the total amount due for a specific fee.
     """
-    UNPAID = 'unpaid'
-    PARTIALLY_PAID = 'partially_paid'
-    FULLY_PAID = 'fully_paid'
-
-    PAYMENT_STATUS_CHOICES = [
-        (UNPAID, 'Unpaid'),
-        (PARTIALLY_PAID, 'Partially Paid'),
-        (FULLY_PAID, 'Fully Paid'),
-    ]
+        
     payment_number = models.IntegerField(editable=False)
     school = models.ForeignKey(
         School, on_delete=models.SET_NULL, null=True, related_name="payments")
@@ -257,6 +276,19 @@ class Payment(models.Model):
             payment_id = f"{random.randint(100000, 999999)}"
             if not Payment.objects.filter(payment_number=payment_id).exists():
                 return payment_id
+
+
+class Announcement(models.Model):
+    school = models.ForeignKey(
+        School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    date = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="announcements")
+
+    def __str__(self):
+        return self.title
 
 
 class Communication(models.Model):

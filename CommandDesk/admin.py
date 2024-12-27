@@ -31,7 +31,7 @@ class BusinessAdmin(admin.ModelAdmin):
 
 @admin.register(Loan)
 class LoanAdmin(admin.ModelAdmin):
-    list_display = ["borrower", "vendor", "amount", "interest_rate",
+    list_display = ["borrower", "lendor", "amount", "interest_rate",
                     "status", "created_at", "purpose", "authorized"]
 
 
@@ -44,7 +44,7 @@ class LoanVendorAdmin(admin.ModelAdmin):
 
 @admin.register(LoanRepayment)
 class LoanRepaymentAdmin(admin.ModelAdmin):
-    list_display = ["loan", "amount", "date", "status"]
+    list_display = ["loan", "amount", "date", "repayment_status"]
 
 
 @admin.register(School)

@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from .serializers import LoanSerializer, LoanVendorSerializer, LoanRepaymentSerializer
 
 
-class LoanRepaymentViewSet(APIView):
+class LoanRepaymentView(APIView):
     queryset = LoanRepayment.objects.all()
     serializer_class = LoanRepaymentSerializer
 
@@ -26,7 +26,7 @@ class LoanRepaymentViewSet(APIView):
         }, status=status.HTTP_400_BAD_REQUEST)
 
 
-class LoanVendorViewSet(APIView):
+class RegisterLoanVendorView(APIView):
     queryset = LoanVendor.objects.all()
     serializer_class = LoanVendorSerializer
 
@@ -44,7 +44,7 @@ class LoanVendorViewSet(APIView):
         }, status=status.HTTP_400_BAD_REQUEST)
 
 
-class LoanViewSet(APIView):
+class RequestLoanView(APIView):
     queryset = Loan.objects.all()
     serializer_class = LoanSerializer
 
