@@ -73,7 +73,7 @@ class RegularUserLoginView(APIView):
                 "token": token.key,
                 "userId": SchoolTeacherSponsor.objects.get(user=user).user.pk,
                 "fullname": SchoolTeacherSponsor.objects.get(user=user).user.username,
-                "role": SchoolTeacherSponsor.objects.get(user=user).role,
+                "userRole": SchoolTeacherSponsor.objects.get(user=user).role,
                 "school_id": SchoolTeacherSponsor.objects.get(user=user).school.school_id,
                 "school_name": SchoolTeacherSponsor.objects.get(user=user).school.school_name
             }, status=status.HTTP_200_OK)

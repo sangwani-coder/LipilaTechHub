@@ -124,7 +124,7 @@ class ClassManagementView(APIView):
                 "grade": classroom.grade,
                 "tuition_fee": classroom.tuition_fee,
                 "capacity": classroom.capacity,
-                "teacher": classroom.teacher.user.get_full_name() if classroom.teacher else None,
+                "teacher": classroom.teacher.user.username if classroom.teacher else None,
                 "enrolled": len(Student.objects.filter(classroom=classroom.pk)),
              }
             for classroom in classes
