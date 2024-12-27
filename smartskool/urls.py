@@ -19,9 +19,9 @@ urlpatterns = [
          name='login_root'),
     # Loan vendor endpoints
     path('loans/add/vendor/',
-         views_loan_vendor.LoanVendorViewSet.as_view(), name="loan-vendor"),
-    path('loans/request/', views_loan_vendor.LoanViewSet.as_view(), name="loan"),
-    path('loans/repayment/', views_loan_vendor.LoanRepaymentViewSet.as_view(),
+         views_loan_vendor.RegisterLoanVendorView.as_view(), name="loan-vendor"),
+    path('loans/request/', views_loan_vendor.RequestLoanView.as_view(), name="loan"),
+    path('loans/repayment/', views_loan_vendor.LoanRepaymentView.as_view(),
          name="loan-repayment"),
     # API status
     path('api/status/', views.StatusCheckView.as_view(), name='api-status'),
