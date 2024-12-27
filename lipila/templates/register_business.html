@@ -1,0 +1,37 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Register Step2 | Lipila{% endblock %}
+{% load static %}
+
+{% block content %}
+<div class="form-container">
+    <h6>Step 2:</h6>
+    <p>Business Information</p>
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit</button>
+    </form>
+</div>
+{% endblock content %}

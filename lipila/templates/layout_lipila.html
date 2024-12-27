@@ -24,9 +24,17 @@
                     <!-- Header -->
                     <header id="lipila-header">
                         <div class="inner">
-                            <h1><a href="{% url 'lipila:index' %}" id="logo">
-                                    <span class="lipila">Lipila
-                                </a></h1>
+                            <h1>
+                                {% if business_name %}
+                                <a href="{% url 'lipila:dashboard' request.user %}" id="logo">
+                                    <span class="lipila">{{business_name}}</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'lipila:index' %}" id="logo">
+                                    <span class="lipila">Lipila</span>
+                                </a>
+                                {% endif %}
+                            </h1>
                             <!-- Nav -->
                             <nav id="nav">
                                 <ul>

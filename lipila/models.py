@@ -13,7 +13,7 @@ class Businesse(models.Model):
     business_email = models.EmailField()
     # The main admin/owner of the business
     owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="businesses", verbose_name="Administrator")
+        User, on_delete=models.CASCADE, related_name="business", verbose_name="Administrator")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

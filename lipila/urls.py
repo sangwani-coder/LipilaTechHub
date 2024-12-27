@@ -1,5 +1,7 @@
 from django.urls import path
 from . import views
+from django.views.generic import TemplateView
+
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -10,7 +12,9 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('dashboard/<str:user>/', views.dashboard_view, name='dashboard'),
     path('logout/', views.logout_view, name='logout'),
-    path('register/', views.register_view, name='register'),
+    path('register/', views.register_user, name='register'),
+    path('register/business/', views.register_business, name='register_business'),
+    path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
     path('help/', views.help_view, name='help'),
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('terms/', views.terms_view, name='terms'),

@@ -22,6 +22,36 @@ from CommandDesk.utils import (
     total_collected_for_user,
     )
 
+from django.contrib.auth.models import User
+from .forms import UserRegistrationForm, BusinesseForm
+
+def register_user(request):
+    if request.method == 'POST':
+        form = UserRegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password'])
+            user.save()
+            login(request, user)
+            return redirect('lipila:register_business')
+    else:
+        form = UserRegistrationForm()
+    return render(request, 'register_user.html', {'form': form})
+
+
+def register_business(request):
+    if request.method == 'POST':
+        form = BusinesseForm(request.POST)
+        if form.is_valid():
+            business = form.save(commit=False)
+            business.owner = request.user
+            business.save()
+            messages.success(request, 'Business account created successfully.')
+            return redirect('lipila:success')
+    else:
+        form = BusinesseForm()
+    return render(request, 'register_business.html', {'form': form})
+
 
 def get_client_name(request):
     """
@@ -71,10 +101,6 @@ def index(request):
     return render(request, 'lipila/index.html')
 
 
-def register_view(request):
-    return render(request, 'register.html')
-
-
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('lipila:bill_collection')
@@ -112,6 +138,7 @@ def login_view(request):
 def dashboard_view(request, user):
     transactions_list = Transaction.objects.filter(
         owner=request.user, status="SUCCESSFUL").order_by('-created_at')
+    business = Businesse.objects.get(owner=request.user)
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get('page')
     transactions = paginator.get_page(page_number)
@@ -138,6 +165,8 @@ def dashboard_view(request, user):
         'available_balance': available_balance,
         'withdrawable': withdrawable,
         'total_costs': total_bill,
+        'store_number': business.business_id,
+        'business_name': business.business_name,
     }
     return render(request, 'lipila/dashboard.html', context)
 
