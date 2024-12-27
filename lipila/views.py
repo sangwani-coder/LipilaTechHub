@@ -240,15 +240,17 @@ def submit_bill_collection_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        owner = request.POST.get("owner")
+        store_code = request.POST.get("store")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
+        print(provider, amount, store_code, description, user_reference_id)
         if request.user.is_authenticated:
             api_user = User.objects.get(username=request.user)
         else:
             try:
+                owner = Businesse.objects.get(business_id=store_code).owner
                 api_user = User.objects.get(username=owner)
-            except (User.DoesNotExist, UnboundLocalError):
+            except (User.DoesNotExist, Businesse.DoesNotExist):
                 return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
 
         # Determine the endpoint to call
@@ -277,6 +279,7 @@ def submit_bill_collection_view(request):
         if response.status_code == 201:
             transaction.status = 'SUCCESSFUL'
             transaction.save()
+            messages.success(request, 'Payment successful.')
             return render(request, 'success.html')
         else:
             transaction.status = 'FAILED'
