@@ -1,3 +1,17 @@
+from django.http import HttpResponse
+import qrcode
+from reportlab.lib.units import inch
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
+from django.http import FileResponse
+import io
+from .forms import UserRegistrationForm, BusinesseForm
+from CommandDesk.utils import (
+    total_amount_collected_for_user,
+    total_withdrawn_for_user,
+    total_collected_for_user,
+)
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from CommandDesk.models import Transaction
@@ -16,14 +30,7 @@ from django.contrib.auth import login, authenticate
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
-from CommandDesk.utils import (
-    total_amount_collected_for_user,
-    total_withdrawn_for_user,
-    total_collected_for_user,
-    )
 
-from django.contrib.auth.models import User
-from .forms import UserRegistrationForm, BusinesseForm
 
 def register_user(request):
     if request.method == 'POST':
@@ -69,9 +76,10 @@ def get_client_name(request):
             client = Businesse.objects.get(business_id=store_code)
             return JsonResponse(client.owner.username, safe=False)
         except Businesse.DoesNotExist:
-            return JsonResponse('Invalid Store Id', safe=False, status=404) 
+            return JsonResponse('Invalid Store Id', safe=False, status=404)
     else:
         return JsonResponse({'error': 'Invalid request method.'}, status=405)
+
 
 @login_required
 def billing_view(request, user):
@@ -209,14 +217,20 @@ def privacy_policy_view(request):
     }
     return render(request, 'lipila/privacy.html', context)
 
+
 @login_required
 def bill_collection_view(request):
     owner = request.user
     context = {"owner": owner}
     return render(request, "bill_collection.html", context)
-    
 
-def bill_payment_view(request):
+
+def bill_payment_view(request, store_code):
+    business = Businesse.objects.get(business_id=store_code)
+    context = {
+        "store_code": business.business_id
+        "store_name": business.business_name
+               }
     return render(request, "bill_collection_2.html")
 
 
@@ -268,3 +282,55 @@ def submit_bill_collection_view(request):
             transaction.status = 'FAILED'
             transaction.save()
             return render(request, 'failed.html')
+
+
+@login_required
+def generate_pdf(request, store_code):
+    # Fetch the business from the database
+    try:
+        business = Businesse.objects.get(business_id=store_code)
+    except Businesse.DoesNotExist:
+        return HttpResponse("Store not found", status=404)
+
+    # Create a file-like buffer to receive PDF data
+    buffer = io.BytesIO()
+
+    # Create the PDF object, using the buffer as its "file"
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+
+    # Draw the store number and business name
+    p.drawString(100, height - 100, f"Store Number: {business.business_id}")
+    p.drawString(100, height - 120, f"Business Name: {business.business_name}")
+
+    # Generate the QR code
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=4,
+    )
+    payment_url = request.build_absolute_uri(
+        f"http://192.168.8.101:8000/biz/bill/pay/{store_code}/")
+    qr.add_data(payment_url)
+    qr.make(fit=True)
+    img = qr.make_image(fill='black', back_color='white')
+
+    # Save the QR code image to a buffer
+    qr_buffer = io.BytesIO()
+    img.save(qr_buffer)
+    qr_buffer.seek(0)
+
+    # Use ImageReader to handle the BytesIO object
+    qr_image = ImageReader(qr_buffer)
+
+    # Draw the QR code on the PDF
+    p.drawImage(qr_image, 100, height - 300, 2 * inch, 2 * inch)
+
+    # Close the PDF object cleanly
+    p.showPage()
+    p.save()
+
+    # Get the value of the BytesIO buffer and write it to the response
+    buffer.seek(0)
+    return FileResponse(buffer, as_attachment=True, filename=f'{business.business_name}_store_info.pdf')

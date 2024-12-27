@@ -34,6 +34,7 @@
         <h1>Store#: {{store_number}}</h1>
         <p>User: {{ request.user }}</p>
         <p>Manage your bill collection efficiently and track your transactions in real time.</p>
+        <a href="{% url 'lipila:generate_pdf' store_number %}">Generate QR Code</a>
     </div>
 
     <!-- Summary Section -->

@@ -18,8 +18,8 @@
         <h1>Make Payment</h1>
         <form>
             <label for="store">Enter store code:</label>
-            <input id="store" type="text" name="store">
-            <h4 id="branding-name"> <span id="client-name"></span></h4>
+            <input id="store" type="text" name="store" value="{{ store_code }}" readonly>
+            <h4 id="branding-name"> <span id="client-name">{{ business_name }}</span></h4>
         </form>
     </div>
 
@@ -43,7 +43,7 @@
         <input type="text" name="description" value="{{ description }}" required>
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <button id="submit-btn" type="submit" disabled>Submit</button>
+        <button type="submit">Submit</button>
     </form>
 </div>
 
