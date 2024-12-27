@@ -81,4 +81,4 @@ class StatusCheckView(APIView):
     """
 
     def get(self, request, *args, **kwargs):
-        return Response({"status": "Smartskool API is up and running"}, status=status.HTTP_200_OK)
+        return Response({"status": "Smartskool API is up and running!"}, status=status.HTTP_200_OK)
