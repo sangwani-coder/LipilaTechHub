@@ -15,9 +15,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG =False
+DEBUG = False
 
-ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100"]
+ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.101"]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://lipila.tech'
@@ -236,6 +236,3 @@ CORS_ORIGIN_ALLOW_ALL = True
 
 TIME_ZONE = 'Africa/Lusaka'
 USE_TZ = True  # Enables timezone support
-
-
-handler404 = 'lipila.views.custom_404_view'
