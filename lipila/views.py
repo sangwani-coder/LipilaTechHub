@@ -339,3 +339,7 @@ def generate_pdf(request, store_code):
     # Get the value of the BytesIO buffer and write it to the response
     buffer.seek(0)
     return FileResponse(buffer, as_attachment=True, filename=f'{business.business_name}_store_info.pdf')
+
+
+def custom_404_view(request, exception):
+    return render(request, '404.html', status=404)
