@@ -8,11 +8,12 @@
 <html>
 
 <head>
-    <title> L-Tech
-        {% block title %} {% endblock title %}
+    <title>
+        {% block title %}{% endblock title %}
     </title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="description" content="Lipila Technologies provides innovative platforms for Zambian businesses, including mobile money integration, billing solutions, and data management.">
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
@@ -76,6 +77,21 @@
     <script src="{% static 'assets/js/breakpoints.min.js' %}"></script>
     <script src="{% static 'assets/js/util.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %}"></script>
+
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Lipila Technologies Limited",
+          "url": "https://lipila.tech",
+          "logo": "https://lipila.tech/static/img/logo.png",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+260969620939",
+            "contactType": "Customer Service"
+          }
+        }
+        </script>
 
 </body>
 
