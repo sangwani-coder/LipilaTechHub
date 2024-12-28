@@ -7,13 +7,36 @@
     align-items: center;
     height: 50vh;
     text-align: center;
+    padding: 0 20px; /* Add some padding for smaller screens */
 }
 
 .error-page h1 {
-    font-size: 3em;
+    font-size: 5vw; /* Use viewport width for responsive font size */
     margin: 0;
 }
 
 .error-page p {
-    font-size: 1.5em;
+    font-size: 2vw; /* Use viewport width for responsive font size */
+}
+
+/* Media query for larger screens */
+@media (min-width: 768px) {
+    .error-page h1 {
+        font-size: 3em; /* Larger font size for larger screens */
+    }
+
+    .error-page p {
+        font-size: 1.5em; /* Larger font size for larger screens */
+    }
+}
+
+/* Media query for smaller screens */
+@media (max-width: 767px) {
+    .error-page h1 {
+        font-size: 2em; /* Smaller font size for smaller screens */
+    }
+
+    .error-page p {
+        font-size: 1.2em; /* Smaller font size for smaller screens */
+    }
 }
