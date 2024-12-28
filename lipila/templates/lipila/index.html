@@ -1,7 +1,7 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout.html' %}
 {% load static %}
-{% block title %}| Lipila {% endblock title %}
-{% block content %}
+{% block title %} Lipila | About {% endblock title %}
+{% block main %}
 
 <!-- Main Wrapper -->
 <div id="main-wrapper">
@@ -22,8 +22,7 @@
                                     scale can simplify collections, improve cash flow, and deliver seamless payment
                                     experiences to their customers.</p>
                                 <footer>
-                                    <a href="{% url 'lipila:register' %}" class="button icon solid fa-info-circle">Get
-                                        Started</a>
+                                    <a href="{% url 'contact_us' %}" class="button icon solid fa-info-circle">Learn More</a>
                                 </footer>
                             </section>
 
@@ -99,4 +98,4 @@
     </div>
 </div>
 
-{% endblock content %}
+{% endblock main %}
