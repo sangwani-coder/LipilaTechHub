@@ -8,3 +8,4 @@ migrations/
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
 *.pem
+static/
