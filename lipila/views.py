@@ -306,7 +306,7 @@ def generate_pdf(request, store_code):
     p.drawString(100, height - 100, "Lipila Online Payment")
     p.drawString(100, height - 120, f"Store Number: {business.business_id}")
     p.drawString(100, height - 140, f"Business Name: {business.business_name}")
-    p.drawString(100, height - 320, f"http://192.168.8.101:8000/biz/bill/pay/")
+    p.drawString(100, height - 320, f"http://192.168.8.100:8000/biz/bill/pay/")
 
     # Generate the QR code
     qr = qrcode.QRCode(
@@ -316,7 +316,7 @@ def generate_pdf(request, store_code):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.101:8000/biz/bill/pay/{store_code}/?business={business.business_name}")
+        f"http://192.168.8.100:8000/biz/bill/pay/{store_code}/?business={business.business_name}")
     qr.add_data(payment_url)
     qr.make(fit=True)
     img = qr.make_image(fill='black', back_color='white')
