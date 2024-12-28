@@ -3,107 +3,33 @@
 {% block title %}| Home {% endblock title %}
 {% block banner %}
 <div id="banner">
-	<h2><strong>Lipila Technologies:</strong> Empowering Innovation
-		<br />
-		Driving Digital Solutions for Zambia and Beyond
-	</h2>
-	<p>Redefining possibilities with platforms like <a href="{% url 'lipila' %}">Lipila</a>, <a href="{% url 'luso' %}">Luso</a> and <a
-			href="{% url 'smartskool' %}">SmartSkool</a>. Together, we create, manage, and innovate.</p>
-	<a href="{% url 'about' %}" class="button large icon solid fa-check-circle">Discover More</a>
+    <h2><strong>Lipila:</strong> Empowering Your Business
+        <br />
+        Simplifying Mobile Money Collections and Data Management
+    </h2>
+    <p>Transform your business operations with Lipila. Streamline your payment processes and manage your data effectively.</p>
+    <a href="{% url 'lipila:index' %}" class="button large icon solid fa-check-circle">Discover More</a>
 </div>
 {% endblock banner%}
 
 {% block main %}
 <!-- Main Wrapper -->
 <div id="main-wrapper">
-	<div class="wrapper style1">
-		<div class="inner">
-			<!-- Feature 1 -->
-			<section class="container box feature1">
-				<div class="row">
-					<div class="col-12">
-						<header class="first major">
-							<h2>Empowering Ideas, Driving Innovation</h2>
-							<p>Discover how Lipila Technologies is transforming digital experiences for creators,
-								schools, and businesses across Zambia.</p>
-						</header>
-					</div>
-					<div class="col-4 col-12-medium">
-						<section>
-							<a href="{% url 'luso' %}" class="image featured"><img src="{% static 'img/luso.png' %}"
-									alt="Creators platform" /></a>
-							<header class="second icon solid fa-user">
-								<h3>For Creators</h3>
-								<p>Monetize your talent with <br><strong>Luso</strong>
-								</p>
-							</header>
-						</section>
-					</div>
-					<div class="col-4 col-12-medium">
-						<section>
-							<a href="{% url 'smartskool' %}" class="image featured"><img
-									src="{% static 'img/smartskool.png' %}" alt="School management system" /></a>
-							<header class="second icon solid fa-cog">
-								<h3>For Schools</h3>
-								<p>Streamline operations and payments <br> with <strong>SmartSkool</strong>
-							</header>
-						</section>
-					</div>
-					<div class="col-4 col-12-medium">
-						<section>
-							<a href="{% url 'business' %}" class="image featured"><img
-									src="{% static 'img/lipila.png' %}" alt="Business solutions" /></a>
-							<header class="second icon solid fa-chart-bar">
-								<h3>For Businesses</h3>
-								<p>Tailored IT solutions to power <br> your growth and efficiency.</p>
-							</header>
-						</section>
-					</div>
-					<div class="col-12">
-						<p>At Lipila Technologies, we create user-centric solutions to empower individuals and
-							organizations.</p>
-					</div>
-				</div>
-			</section>
-
-		</div>
-	</div>
-	<div class="wrapper style2">
-		<div class="inner">
-			<!-- Feature 2 -->
-			<section class="container box feature2">
-				<div class="row">
-					<div class="col-6 col-12-medium">
-						<section>
-							<header class="major">
-								<h2>Why Choose Lipila Technologies?</h2>
-								<p>We’re not just building platforms; we’re creating opportunities.</p>
-							</header>
-							<p>With <strong>Luso</strong>, Zambian creators can monetize their talents seamlessly. From
-								artists to content creators, we provide the tools and infrastructure to unlock their
-								earning potential. Join the growing community redefining creativity in Zambia.</p>
-							<footer>
-								<a href="{% url 'luso' %}" class="button medium icon solid fa-arrow-circle-right">Learn More</a>
-							</footer>
-						</section>
-					</div>
-					<div class="col-6 col-12-medium">
-						<section>
-							<header class="major">
-								<h2>Streamlining Education Management</h2>
-								<p>Revolutionizing how schools operate in Zambia.</p>
-							</header>
-							<p><strong>SmartSkool</strong> simplifies administration, financial management, and sponsor
-								communication for schools. From payment tracking to attendance management, we
-								empower educators to focus on what truly matters—education.</p>
-							<footer>
-								<a href="{% url 'smartskool' %}" class="button medium alt icon solid fa-info-circle">Get Started</a>
-							</footer>
-						</section>
-					</div>
-				</div>
-			</section>
-		</div>
-	</div>
+    <div class="wrapper style1">
+        <div class="inner">
+            <!-- Feature 1 -->
+            <section class="container box feature1">
+                <div class="row">
+                    <div class="col-12">
+                        <header class="first major">
+                            <h2>Empowering Your Business, Driving Innovation</h2>
+                            <p>Discover how Lipila is transforming digital experiences for businesses across Zambia.</p>
+							<a href="{% url 'lipila:index' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
+                        </header>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>
 {% endblock main %}
