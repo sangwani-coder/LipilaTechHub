@@ -55,3 +55,6 @@ class LipilaSDK {
         }
     }
 }
+
+// Attach the LipilaSDK class to the window object
+window.LipilaSDK = LipilaSDK;

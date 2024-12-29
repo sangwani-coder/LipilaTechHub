@@ -1,6 +1,5 @@
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from lipila.models import Businesse
 from api.utils import generate_reference
 import requests
 from django.conf import settings
@@ -28,9 +27,9 @@ def submit_bill_collection(request):
             owner = request.user
         else:
             try:
-                owner = Businesse.objects.get(business_id=store_code).owner
-            except Businesse.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'Business not found'}, status=404)
+                owner = User.objects.get(business_id=store_code).owner
+            except User.DoesNotExist:
+                return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
 
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
 
