@@ -23,4 +23,5 @@ urlpatterns = [
     path('api/', include(('api.urls', 'api'), namespace='api')),
     path('smartskool/', include(('smartskool.urls', 'smartskool'), namespace='smartskool')),
     path('biz/', include(('lipila.urls', 'lipila'), namespace='lipila')),
+    path('lipila_sdk/', include('lipila_sdk.urls')),
 ]

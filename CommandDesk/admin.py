@@ -75,7 +75,7 @@ class AnnouncementAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentRequest)
 class PaymentRequestAdmin(admin.ModelAdmin):
-    list_display = ("api_user", "payer", "amount", "status")
+    list_display = ("api_user", "payer", "amount", "status", "transaction_id", "reference")
 
 
 @admin.register(DisbursementRequest)

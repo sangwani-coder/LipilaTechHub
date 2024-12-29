@@ -41,6 +41,7 @@ MTN_API_URL = env('MTN_API_URL')
 AIRTEL_API_URL = env('AIRTEL_API_URL')
 
 INSTALLED_APPS = [
+    'lipila_sdk',
     'smartskool',
     'CommandDesk',
     'api',
@@ -197,6 +198,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

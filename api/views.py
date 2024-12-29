@@ -95,7 +95,6 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
             return Response({"message":"Unknown parameter"}, status=status.HTTP_400_BAD_REQUEST)
 
         # Check response from MTN API
-        print(response.status_code)
         if response.status_code == 202:
             # Save transaction with PROCESSING status
             serializer.save(status="PROCESSING")
