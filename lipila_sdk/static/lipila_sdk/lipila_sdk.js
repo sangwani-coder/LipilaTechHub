@@ -63,57 +63,34 @@ class LipilaSDK {
                     border-radius: 4px;
                     cursor: pointer;
                     transition: background-color 0.3s;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
                 }
 
-                #lipila-form button:hover {
-                    background-color: #0056b3;
+                #lipila-form button:disabled {
+                    background-color: #cccccc;
+                    cursor: not-allowed;
                 }
 
-                /* Responsive styling */
-                @media (max-width: 768px) {
-                    #lipila-form-container {
-                        padding: 15px;
-                        max-width: 90%;
-                    }
-
-                    #lipila-form-container h3 {
-                        font-size: 1.3em;
-                    }
-
-                    #lipila-form input, #lipila-form select {
-                        font-size: 13px;
-                        padding: 8px;
-                    }
-
-                    #lipila-form button {
-                        padding: 10px;
-                        font-size: 14px;
-                    }
+                #lipila-form button .loader {
+                    border: 2px solid #f3f3f3;
+                    border-top: 2px solid #007BFF;
+                    border-radius: 50%;
+                    width: 14px;
+                    height: 14px;
+                    margin-left: 10px;
+                    animation: spin 1s linear infinite;
                 }
 
-                @media (max-width: 480px) {
-                    #lipila-form-container {
-                        padding: 10px;
-                    }
-
-                    #lipila-form-container h3 {
-                        font-size: 1.1em;
-                    }
-
-                    #lipila-form input, #lipila-form select {
-                        font-size: 12px;
-                        padding: 6px;
-                    }
-
-                    #lipila-form button {
-                        padding: 8px;
-                        font-size: 13px;
-                    }
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
                 }
             </style>
 
             <div id="lipila-form-container">
-                <img src="http://localhost:8000/static/images/favicon.ico" alt="Lipila Logo">
+                <img src="https://via.placeholder.com/120x50.png?text=Lipila+Logo" alt="Lipila Logo">
                 <h3>Checkout with Lipila</h3>
                 <form id="lipila-form">
                     <label for="mobile_number">Mobile Number:</label>
@@ -134,7 +111,10 @@ class LipilaSDK {
                     <label for="store">Store Code:</label>
                     <input type="text" id="store" name="store" required placeholder="Enter store code">
 
-                    <button type="submit">Submit</button>
+                    <button type="submit">
+                        Submit
+                        <span class="loader" style="display: none;"></span>
+                    </button>
                 </form>
             </div>
         `;
@@ -146,6 +126,12 @@ class LipilaSDK {
         event.preventDefault();
         const form = event.target;
         const formData = new FormData(form);
+        const submitButton = form.querySelector('button');
+        const loader = submitButton.querySelector('.loader');
+
+        // Disable the button and show the loader
+        submitButton.disabled = true;
+        loader.style.display = 'inline-block';
 
         try {
             const response = await fetch(this.apiUrl, {
@@ -162,6 +148,10 @@ class LipilaSDK {
         } catch (error) {
             console.error('Error submitting payment:', error);
             alert('Error submitting payment');
+        } finally {
+            // Re-enable the button and hide the loader
+            submitButton.disabled = false;
+            loader.style.display = 'none';
         }
     }
 }
