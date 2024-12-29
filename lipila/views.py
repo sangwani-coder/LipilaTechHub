@@ -276,7 +276,7 @@ def submit_bill_collection_view(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = 'SUCCESSFUL'
+            transaction.status = 'PROCESSING'
             transaction.save()
             messages.success(request, 'Payment successful.')
             return render(request, 'success.html')

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 
 from CommandDesk.models import Transaction
+from CommandDesk.utils import update_transaction_status
 
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -15,6 +16,7 @@ AIRTEL_API_URL = settings.AIRTEL_API_URL
 @csrf_exempt
 def submit_bill_collection(request):
     if request.method == "POST":
+        # Get data from the form submission
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
@@ -22,14 +24,14 @@ def submit_bill_collection(request):
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
-        try:
-            owner = User.objects.get(pk=store_code)
-            
-        except User.DoesNotExist:
-            return JsonResponse({'status': 'error', 'message': 'Payee not found'}, status=404)
+        if request.user.is_authenticated:
+            owner = request.user
+        else:
+            try:
+                owner = Businesse.objects.get(business_id=store_code).owner
+            except Businesse.DoesNotExist:
+                return JsonResponse({'status': 'error', 'message': 'Business not found'}, status=404)
 
-        # Process the payment here (e.g., call the payment API)
-        # Determine the endpoint to call
         api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
 
         transaction = Transaction.objects.create(
@@ -55,7 +57,15 @@ def submit_bill_collection(request):
         if response.status_code == 201:
             transaction.status = 'PROCESSING'
             transaction.save()
-            return JsonResponse({'status': 'success', 'message': 'Payment submitted successfully'})
+
+            # Check the payment status
+            payment_status_response = requests.get(f'check_payment_status/{transaction.reference}')
+            if payment_status_response.status_code == 200:
+                status_update = payment_status_response.json().get("status")
+                response_data, response_status = update_transaction_status(transaction.reference, status_update)
+                return JsonResponse(response_data, status=response_status)
+            else:
+                return JsonResponse(payment_status_response.json(), status=payment_status_response.status_code)
         else:
             transaction.status = 'FAILED'
             transaction.save()

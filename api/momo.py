@@ -316,24 +316,6 @@ class MtnMomo(MTNBase):
         }
         return make_request('POST', url, headers, payload)
 
-    def get_payment_status(self, transaction_id:str) -> Response:
-        """Checks the status of a payment transaction.
-
-        Args:
-            transaction_d(str): The id used to request payment
-
-        Returns:
-            HTTP Response
-
-        """
-        url = f"{self.BASE_URL}/collection/v1_0/requesttopay/{transaction_id}"
-        headers = {
-            'X-Target-Environment': self.x_target_environment,
-            'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': redis_client.get('mtn_api_token_collection')
-        }
-        return make_request('GET', url, headers)
-
     # Disursement methods
     def transfer(self, transaction_id:str, amount: str, payee: str) -> Response:
         """Sends money to a MoMo user.

@@ -16,8 +16,29 @@ from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
 from .models import PaymentRequest, DisbursementRequest
 from .momo import MtnMomo, AirtelMomo
 from .utils import generate_transaction_id
+from .mtn_service import MtnMomoService
 
 cache = settings.REDIS_CACHE
+
+from .utils import update_transaction_status
+
+@csrf_exempt
+def check_payment_status(request, reference_id):
+    """Endpoint to manually check the status of a payment transaction."""
+    if request.method == "GET":
+        try:
+            transaction_id = PaymentRequest.objects.get(user_reference_id=reference_id).transaction_id
+        except PaymentRequest.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Transaction not found.'}, status=404)
+        response = MtnMomoService.get_payment_status(transaction_id)
+        if response.status_code == 200:
+            status_update = response.json().get("status")
+            response_data, response_status = update_transaction_status(transaction_id, status_update)
+            return JsonResponse(response_data, status=response_status)
+        else:
+            return JsonResponse({'status': 'error'}, status=response.status_code)
+    return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
 
 @csrf_exempt
 def mtn_callback(request):
@@ -28,20 +49,10 @@ def mtn_callback(request):
             data = json.loads(request.body)
             transaction_id = data.get("financialTransactionId")
             status_update = data.get("status")
-            
-            # Determine if this is a PaymentRequest or DisbursementRequest
-            transaction = (
-                PaymentRequest.objects.filter(transaction_id=transaction_id).first() or
-                DisbursementRequest.objects.filter(transaction_id=transaction_id).first()
-            )
 
-            # If transaction is found, update its status
-            if transaction:
-                transaction.status = "SUCCESS" if status_update == "SUCCESSFUL" else "FAILED"
-                transaction.save()
-                return JsonResponse({"message": "Transaction status updated successfully."}, status=status.HTTP_200_OK)
-            else:
-                return JsonResponse({"error": "Transaction not found."}, status=status.HTTP_404_NOT_FOUND)
+            # Update the transaction status
+            response_data, response_status = update_transaction_status(transaction_id, status_update)
+            return JsonResponse(response_data, status=response_status)
 
         except json.JSONDecodeError:
             return JsonResponse({"error": "Invalid JSON payload."}, status=status.HTTP_400_BAD_REQUEST)

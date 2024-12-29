@@ -1,7 +1,6 @@
 """
 Utility Functions
 """
-from django.contrib.auth.models import User
 from base64 import b64encode
 from rest_framework.response import Response
 from uuid import uuid4
@@ -10,6 +9,24 @@ import json
 
 import random
 import string
+
+
+from .models import PaymentRequest, DisbursementRequest
+
+def update_transaction_status(transaction_id, status_update):
+    """Update the status of a transaction based on the transaction ID and status update."""
+    transaction = (
+        PaymentRequest.objects.filter(transaction_id=transaction_id).first() or
+        DisbursementRequest.objects.filter(transaction_id=transaction_id).first()
+    )
+
+    if transaction:
+        transaction.status = "SUCCESSFUL" if status_update == "SUCCESSFUL" else "FAILED"
+        transaction.save()
+        return {"message": status_update}, 200
+    else:
+        return {"error": "Transaction not found."}, 404
+    
 
 def generate_reference():
     """Generate a reference number with two uppercase letters and a 6-digit number."""
