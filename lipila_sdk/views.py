@@ -12,6 +12,49 @@ MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 
 
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, authenticate
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.decorators import login_required
+from .models import AppRegistration
+from .forms import AppRegistrationForm
+
+def signup_view(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('dashboard')
+    else:
+        form = UserCreationForm()
+    return render(request, 'lipila_sdk/signup.html', {'form': form})
+
+def login_view(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            return redirect('dashboard')
+    else:
+        form = AuthenticationForm()
+    return render(request, 'lipila_sdk/login.html', {'form': form})
+
+@login_required
+def dashboard_view(request):
+    if request.method == 'POST':
+        form = AppRegistrationForm(request.POST)
+        if form.is_valid():
+            app = form.save(commit=False)
+            app.owner = request.user
+            app.save()
+            return redirect('dashboard')
+    else:
+        form = AppRegistrationForm()
+    apps = AppRegistration.objects.filter(owner=request.user)
+    return render(request, 'lipila_sdk/dashboard.html', {'form': form, 'apps': apps})
+
 @csrf_exempt
 def submit_bill_collection(request):
     if request.method == "POST":

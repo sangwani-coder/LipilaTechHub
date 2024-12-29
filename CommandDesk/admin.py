@@ -7,6 +7,13 @@ from smartskool.models import (
 from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import Businesse
 from .models import Transaction, Withdrawal
+from lipila_sdk.models import AppRegistration
+
+
+@admin.register(AppRegistration)
+class AppRegistrationAdmin(admin.ModelAdmin):
+    list_display = ["name", "owner", "created_at", "is_authorized"]
+    search_fields = ("name", "owner__username")
 
 
 @admin.register(Withdrawal)
