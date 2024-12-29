@@ -243,7 +243,6 @@ def submit_bill_collection_view(request):
         store_code = request.POST.get("store")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
-        print(provider, amount, store_code, description, user_reference_id)
         if request.user.is_authenticated:
             api_user = User.objects.get(username=request.user)
         else:
