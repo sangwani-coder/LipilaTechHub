@@ -12,13 +12,14 @@ class LipilaSDK {
 
         container.innerHTML = `
             <style>
+                /* Base styling */
                 #lipila-form-container {
                     font-family: Arial, sans-serif;
                     border: 1px solid #ddd;
                     border-radius: 8px;
                     padding: 20px;
                     max-width: 400px;
-                    margin: auto;
+                    margin: 20px auto;
                     background-color: #f9f9f9;
                     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
                 }
@@ -31,8 +32,9 @@ class LipilaSDK {
 
                 #lipila-form-container h3 {
                     text-align: center;
-                    color: #313;
+                    color: #333;
                     margin-bottom: 20px;
+                    font-size: 1.5em;
                 }
 
                 #lipila-form label {
@@ -44,7 +46,7 @@ class LipilaSDK {
 
                 #lipila-form input, #lipila-form select {
                     width: calc(100% - 10px);
-                    padding: 8px;
+                    padding: 10px;
                     margin-bottom: 15px;
                     border: 1px solid #ccc;
                     border-radius: 4px;
@@ -56,14 +58,57 @@ class LipilaSDK {
                     background-color: #007BFF;
                     color: white;
                     border: none;
-                    padding: 10px;
+                    padding: 12px;
                     font-size: 16px;
                     border-radius: 4px;
                     cursor: pointer;
+                    transition: background-color 0.3s;
                 }
 
                 #lipila-form button:hover {
                     background-color: #0056b3;
+                }
+
+                /* Responsive styling */
+                @media (max-width: 768px) {
+                    #lipila-form-container {
+                        padding: 15px;
+                        max-width: 90%;
+                    }
+
+                    #lipila-form-container h3 {
+                        font-size: 1.3em;
+                    }
+
+                    #lipila-form input, #lipila-form select {
+                        font-size: 13px;
+                        padding: 8px;
+                    }
+
+                    #lipila-form button {
+                        padding: 10px;
+                        font-size: 14px;
+                    }
+                }
+
+                @media (max-width: 480px) {
+                    #lipila-form-container {
+                        padding: 10px;
+                    }
+
+                    #lipila-form-container h3 {
+                        font-size: 1.1em;
+                    }
+
+                    #lipila-form input, #lipila-form select {
+                        font-size: 12px;
+                        padding: 6px;
+                    }
+
+                    #lipila-form button {
+                        padding: 8px;
+                        font-size: 13px;
+                    }
                 }
             </style>
 
