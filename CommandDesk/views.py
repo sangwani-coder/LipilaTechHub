@@ -1,8 +1,37 @@
-from django.shortcuts import render
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
+
+from .models import Bill
+from .forms import BillForm
+
+@login_required
+def create_bill_view(request):
+    if request.method == 'POST':
+        form = BillForm(request.POST)
+        if form.is_valid():
+            bill = form.save(commit=False)
+            bill.client = request.user
+            bill.save()
+            messages.success(request, 'Bill created successfully.')
+            return redirect('bill_list')
+    else:
+        form = BillForm()
+    return render(request, 'lipila/bill_create.html', {'form': form})
+
+
+@login_required
+def bill_list_view(request):
+    bills = Bill.objects.filter(client=request.user).order_by('-created_at')
+    return render(request, 'lipila/bill_list.html', {'bills': bills})
+
+@login_required
+def bill_detail_view(request, reference):
+    bill = get_object_or_404(Bill, reference=reference, client=request.user)
+    return render(request, 'lipila/bill_detail.html', {'bill': bill})
+
 
 def contact_us_view(request):
     if request.method == "POST":

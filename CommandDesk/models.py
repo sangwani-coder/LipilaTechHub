@@ -3,7 +3,29 @@ from django.contrib.auth.models import User
 from smartskool.models import Payment, Loan
 from django.db import models
 from django.conf import settings
-# Create your models here.
+
+
+class Bill(models.Model):
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('PAID', 'Paid'),
+        ('OVERDUE', 'Overdue'),
+    ]
+
+    client = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bills')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
+    due_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    reference = models.CharField(max_length=50, unique=True)  # Unique bill reference
+
+    def __str__(self):
+        return f"Bill of {self.amount} for {self.client.username} ({self.get_status_display()})"
+
+    class Meta:
+        ordering = ['-created_at']
+
 
 class Transaction(models.Model):
     """
