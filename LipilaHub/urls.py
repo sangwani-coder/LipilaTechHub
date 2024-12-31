@@ -17,6 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from django.conf.urls import handler500, handler404
+from CommandDesk.errors import custom_500_view, custom_404_view
+
+handler404 = custom_404_view
+handler500 = custom_500_view
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('CommandDesk.urls')),

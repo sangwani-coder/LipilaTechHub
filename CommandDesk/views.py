@@ -30,28 +30,28 @@ def contact_us_view(request):
             request, "Thank you for reaching out. We will respond to your inquiry soon.")
         return redirect("contact_us")
 
-    return render(request, "contact_us.html")
+    return render(request, "commanddesk/contact_us.html")
 
 
 def index(request):
-    return render(request, "index.html")
+    return render(request, "commanddesk/index.html")
 
 
 def about(request):
-    return render(request, "about.html")
+    return render(request, "commanddesk/about.html")
 
 
 def lipila(request):
-    return render(request, "lipila.html")
+    return render(request, "commanddesk/lipila.html")
 
 
 def luso(request):
-    return render(request, "luso.html")
+    return render(request, "commanddesk/luso.html")
 
 
 def smartskool(request):
-    return render(request, "smartskool.html")
+    return render(request, "commanddesk/smartskool.html")
 
 
 def business(request):
-    return render(request, "business.html")
+    return render(request, "commanddesk/business.html")

@@ -43,7 +43,7 @@ def register_user(request):
             return redirect('lipila:register_business')
     else:
         form = UserRegistrationForm()
-    return render(request, 'register_user.html', {'form': form})
+    return render(request, 'lipila/register_user.html', {'form': form})
 
 
 def register_business(request):
@@ -57,7 +57,7 @@ def register_business(request):
             return redirect('lipila:success')
     else:
         form = BusinesseForm()
-    return render(request, 'register_business.html', {'form': form})
+    return render(request, 'lipila/register_business.html', {'form': form})
 
 
 def get_client_name(request):
@@ -102,7 +102,7 @@ def billing_view(request, user):
         'platform_fee': platform_fee,
         'total_bill': total_bill,
     }
-    return render(request, 'billing.html', context)
+    return render(request, 'lipila/billing.html', context)
 
 
 def index(request):
@@ -222,7 +222,7 @@ def privacy_policy_view(request):
 def bill_collection_view(request):
     owner = request.user
     context = {"owner": owner}
-    return render(request, "bill_collection.html", context)
+    return render(request, "lipila/bill_collection.html", context)
 
 
 def qr_bill_payment_view(request, store_code):
@@ -231,7 +231,7 @@ def qr_bill_payment_view(request, store_code):
         "store_code": business.business_id,
         "business_name": business.business_name
     }
-    return render(request, "bill_collection_2.html", context)
+    return render(request, "lipila/bill_collection_2.html", context)
 
 
 def submit_bill_collection_view(request):
@@ -279,11 +279,11 @@ def submit_bill_collection_view(request):
             transaction.status = 'PROCESSING'
             transaction.save()
             messages.success(request, 'Payment successful.')
-            return render(request, 'success.html')
+            return render(request, 'lipila/success.html')
         else:
             transaction.status = 'FAILED'
             transaction.save()
-            return render(request, 'failed.html')
+            return render(request, 'lipila/failed.html')
 
 
 @login_required
@@ -338,7 +338,3 @@ def generate_pdf(request, store_code):
     # Get the value of the BytesIO buffer and write it to the response
     buffer.seek(0)
     return FileResponse(buffer, as_attachment=True, filename=f'{business.business_name}_store_info.pdf')
-
-
-def custom_404_view(request, exception):
-    return render(request, '404.html', status=404)

@@ -1,0 +1,13 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Server Error{% endblock %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/error.css' %}">
+<div class="error-page">
+    <h1>500 - Server Error</h1>
+    <p>Sorry, something went wrong on our end. Please try again later.</p>
+    <p><a href="/">Return to Home</a></p>
+</div>
+{% endblock content %}

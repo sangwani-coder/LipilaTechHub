@@ -94,9 +94,9 @@
 }
 
     #lipila-header .inner {
-        background-image: -moz-linear-gradient(top, rgba(33, 69, 142, 0), rgba(18, 103, 142, 0.35)), url("images/bg02.png");
-        background-image: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("images/bg02.png");
-        background-image: linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("images/bg02.png");
+        background-image: -moz-linear-gradient(top, rgba(33, 69, 142, 0), rgba(18, 103, 142, 0.35)), url("../images/bg02.png");
+        background-image: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("../images/bg02.png");
+        background-image: linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("../images/bg02.png");
         position: relative;
         height: 5.5em;
         background-color: #2c3e50;
