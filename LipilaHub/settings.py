@@ -239,3 +239,6 @@ CORS_ORIGIN_ALLOW_ALL = True
 
 TIME_ZONE = 'Africa/Lusaka'
 USE_TZ = True  # Enables timezone support
+
+
+LOGOUT_URL="login"
