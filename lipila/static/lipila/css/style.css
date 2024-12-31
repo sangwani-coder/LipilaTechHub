@@ -356,17 +356,6 @@ input:invalid {
     margin-bottom: 10px;
 }
 
-.body {
-    font-family: Arial, sans-serif;
-    background-color: #ffe6e6;
-    color: #cc0000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-}
-
 /* Transaction Table Wrapper */
 .transaction-table-wrapper {
     margin: 20px auto;

@@ -27,37 +27,38 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
+
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 
 
 def register_user(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save(commit=False)
-            user.set_password(form.cleaned_data['password'])
+            user.set_password(form.cleaned_data["password"])
             user.save()
             login(request, user)
-            return redirect('lipila:register_business')
+            return redirect("lipila:register_business")
     else:
         form = UserRegistrationForm()
-    return render(request, 'lipila/register_user.html', {'form': form})
+    return render(request, "lipila/register_user.html", {"form": form})
 
 
 def register_business(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = BusinesseForm(request.POST)
         if form.is_valid():
             business = form.save(commit=False)
             business.owner = request.user
             business.save()
-            messages.success(request, 'Business account created successfully.')
-            return redirect('lipila:success')
+            messages.success(request, "Business account created successfully.")
+            return redirect("lipila:success")
     else:
         form = BusinesseForm()
-    return render(request, 'lipila/register_business.html', {'form': form})
+    return render(request, "lipila/register_business.html", {"form": form})
 
 
 def get_client_name(request):
@@ -70,22 +71,23 @@ def get_client_name(request):
     Returns:
         JsonResponse: A JSON response containing the client name or an empty string if not found.
     """
-    if request.method == 'GET':
-        store_code = request.GET.get('store_code')
+    if request.method == "GET":
+        store_code = request.GET.get("store_code")
         try:
             client = Businesse.objects.get(business_id=store_code)
             return JsonResponse(client.owner.username, safe=False)
         except Businesse.DoesNotExist:
-            return JsonResponse('Invalid Store Id', safe=False, status=404)
+            return JsonResponse("Invalid Store Id", safe=False, status=404)
     else:
-        return JsonResponse({'error': 'Invalid request method.'}, status=405)
+        return JsonResponse({"error": "Invalid request method."}, status=405)
 
 
 @login_required
 def billing_view(request, user):
+    business_name = request.session.get("business_name")
+    business_id = request.session.get("business_id")
     # Get total collections for the current user
-    total_collections = total_amount_collected_for_user(request.user, 'all')
-
+    total_collections = total_amount_collected_for_user(request.user, "all")
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
 
@@ -97,45 +99,50 @@ def billing_view(request, user):
 
     # Pass context to template
     context = {
-        'total_collections': total_collections,
-        'processing_fee': processing_fee,
-        'platform_fee': platform_fee,
-        'total_bill': total_bill,
+        "total_collections": total_collections,
+        "processing_fee": processing_fee,
+        "platform_fee": platform_fee,
+        "total_bill": total_bill,
+        "business_name": business_name,
+        "store_number": business_id,
     }
-    return render(request, 'lipila/billing.html', context)
+    return render(request, "lipila/billing.html", context)
 
 
 def index(request):
-    return render(request, 'lipila/index.html')
+    return render(request, "lipila/index.html")
 
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('lipila:bill_collection')
+        return redirect("lipila:bill_collection")
 
-    if request.method == 'POST':
-        username_or_email = request.POST.get('username_or_email')
-        password = request.POST.get('password')
+    if request.method == "POST":
+        username_or_email = request.POST.get("username_or_email")
+        password = request.POST.get("password")
 
         # Try authenticating with username or email
-        user = authenticate(
-            request, username=username_or_email, password=password)
+        user = authenticate(request, username=username_or_email, password=password)
 
         if user is None:
             # If no user is found with the username, try email authentication
             from django.contrib.auth.models import User
+
             try:
                 user_obj = User.objects.get(email=username_or_email)
                 user = authenticate(
-                    request, username=user_obj.username, password=password)
+                    request, username=user_obj.username, password=password
+                )
             except User.DoesNotExist:
                 user = None
 
         if user is not None:
             login(request, user)
             messages.success(
-                request, "Successfully logged in. Welcome to Lipila online Bill Collection")
-            return redirect(reverse('lipila:dashboard', kwargs={'user': user.username}))
+                request,
+                "Successfully logged in. Welcome to Lipila online Bill Collection",
+            )
+            return redirect(reverse("lipila:dashboard", kwargs={"user": user.username}))
         else:
             messages.error(request, "Invalid credentials. Please try again.")
 
@@ -144,15 +151,24 @@ def login_view(request):
 
 @login_required
 def dashboard_view(request, user):
+    try:
+        business = request.user.business  # Access the related Businesse instance
+        # Set business information in the session
+        request.session["business_name"] = business.get().business_name
+        request.session["store_number"] = business.get().business_id
+    except Businesse.DoesNotExist:
+        messages.info(request, "You do not have a business account.")
+        return redirect("lipila:register_business")
+
     transactions_list = Transaction.objects.filter(
-        owner=request.user, status="SUCCESSFUL").order_by('-created_at')
-    business = Businesse.objects.get(owner=request.user)
+        owner=request.user, status="SUCCESSFUL"
+    ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
-    page_number = request.GET.get('page')
+    page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
-    total_collections = total_amount_collected_for_user(request.user, 'all')
-    total_withdrawn = total_withdrawn_for_user(request.user, 'all')
-    total_today = total_amount_collected_for_user(request.user, 'today')
+    total_collections = total_amount_collected_for_user(request.user, "all")
+    total_withdrawn = total_withdrawn_for_user(request.user, "all")
+    total_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
     available_balance = float(total_collections) - float(total_withdrawn)
     # Calculate the processing fee (3% of total collections)
@@ -165,63 +181,81 @@ def dashboard_view(request, user):
     total_bill = processing_fee + platform_fee
     withdrawable = available_balance - total_bill
     context = {
-        'transactions': transactions,
-        'total_collected': total_collections,
-        'total_withdrawn': total_withdrawn,
-        'total_today': total_today,
-        'total_bills': total_bills,
-        'available_balance': available_balance,
-        'withdrawable': withdrawable,
-        'total_costs': total_bill,
-        'store_number': business.business_id,
-        'business_name': business.business_name,
+        "transactions": transactions,
+        "total_collected": total_collections,
+        "total_withdrawn": total_withdrawn,
+        "total_today": total_today,
+        "total_bills": total_bills,
+        "available_balance": available_balance,
+        "withdrawable": withdrawable,
+        "total_costs": total_bill,
+        "store_number": business.get().business_id,
+        "business_name": business.get().business_name,
     }
-    return render(request, 'lipila/dashboard.html', context)
+    return render(request, "lipila/dashboard.html", context)
 
 
 @login_required
 def transaction_history_view(request):
-    transactions_list = Transaction.objects.filter(
-        owner=request.user).order_by('-created_at')
+    business_name = request.session.get("business_name")
+    business_id = request.session.get("business_id")
+
+    transactions_list = Transaction.objects.filter(owner=request.user).order_by(
+        "-created_at"
+    )
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
-    page_number = request.GET.get('page')
+    page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
-    return render(request, 'lipila/transaction_history.html', {'transactions': transactions})
+    context = {
+        "business_name": business_name,
+        "store_number": business_id,
+        "transactions": transactions,
+    }
+    return render(
+        request,
+        "lipila/transaction_history.html",
+        context,
+    )
 
 
 @login_required
 def help_view(request):
-    # Logic for the help page (FAQs, contact form, etc.)
+    business_name = request.session.get("business_name")
+    business_id = request.session.get("business_id")
     context = {
-        'page_title': 'Help'
+        "business_name": business_name,
+        "store_number": business_id,
     }
-    return render(request, 'lipila/help.html', context)
+
+    return render(request, "lipila/help.html", context)
 
 
 def logout_view(request):
     # Logout the user and redirect to the login page
     logout(request)
-    return redirect(reverse('lipila:login'))
+    return redirect(reverse("lipila:login"))
 
 
 def terms_view(request):
-    context = {
-        'page_title': 'Terms'
-    }
-    return render(request, 'lipila/terms.html', context)
+    return render(request, "lipila/terms.html")
 
 
 def privacy_policy_view(request):
-    context = {
-        'page_title': 'Privacy'
-    }
-    return render(request, 'lipila/privacy.html', context)
+    return render(request, "lipila/privacy.html")
 
 
 @login_required
 def bill_collection_view(request):
+    business_name = request.session.get("business_name")
+    business_id = request.session.get("business_id")
     owner = request.user
-    context = {"owner": owner}
+
+    context = {
+        "business_name": business_name,
+        "store_number": business_id,
+        "owner": owner,
+    }
+
     return render(request, "lipila/bill_collection.html", context)
 
 
@@ -229,7 +263,7 @@ def qr_bill_payment_view(request, store_code):
     business = Businesse.objects.get(business_id=store_code)
     context = {
         "store_code": business.business_id,
-        "business_name": business.business_name
+        "business_name": business.business_name,
     }
     return render(request, "lipila/bill_collection_2.html", context)
 
@@ -250,10 +284,12 @@ def submit_bill_collection_view(request):
                 owner = Businesse.objects.get(business_id=store_code).owner
                 api_user = User.objects.get(username=owner)
             except (User.DoesNotExist, Businesse.DoesNotExist):
-                return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
+                return JsonResponse(
+                    {"status": "error", "message": "User not found"}, status=404
+                )
 
         # Determine the endpoint to call
-        api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
+        api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         transaction = Transaction.objects.create(
             owner=api_user,
@@ -265,25 +301,28 @@ def submit_bill_collection_view(request):
         )
 
         # Make the POST request to the API endpoint
-        response = requests.post(api_url + '?transaction=payment', json={
-            "payer": mobile_number,
-            "amount": amount,
-            "reference": description,
-            "wallet_type": provider.upper(),
-            "user_reference_id": user_reference_id,
-            "api_user": api_user.pk,
-        })
+        response = requests.post(
+            api_url + "?transaction=payment",
+            json={
+                "payer": mobile_number,
+                "amount": amount,
+                "reference": description,
+                "wallet_type": provider.upper(),
+                "user_reference_id": user_reference_id,
+                "api_user": api_user.pk,
+            },
+        )
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = 'PROCESSING'
+            transaction.status = "PROCESSING"
             transaction.save()
-            messages.success(request, 'Payment successful.')
-            return render(request, 'lipila/success.html')
+            messages.success(request, "Payment successful.")
+            return render(request, "success.html")
         else:
-            transaction.status = 'FAILED'
+            transaction.status = "FAILED"
             transaction.save()
-            return render(request, 'lipila/failed.html')
+            return render(request, "failed.html")
 
 
 @login_required
@@ -315,10 +354,11 @@ def generate_pdf(request, store_code):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.100:8000/biz/bill/pay/{store_code}/?business={business.business_name}")
+        f"http://192.168.8.100:8000/biz/bill/pay/{store_code}/?business={business.business_name}"
+    )
     qr.add_data(payment_url)
     qr.make(fit=True)
-    img = qr.make_image(fill='black', back_color='white')
+    img = qr.make_image(fill="black", back_color="white")
 
     # Save the QR code image to a buffer
     qr_buffer = io.BytesIO()
@@ -337,4 +377,6 @@ def generate_pdf(request, store_code):
 
     # Get the value of the BytesIO buffer and write it to the response
     buffer.seek(0)
-    return FileResponse(buffer, as_attachment=True, filename=f'{business.business_name}_store_info.pdf')
+    return FileResponse(
+        buffer, as_attachment=True, filename=f"{business.business_name}_store_info.pdf"
+    )

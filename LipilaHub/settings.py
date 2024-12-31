@@ -15,12 +15,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100"]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://lipila.tech'
+    'https://lipila.tech', "http://192.168.8.100", "http://localhost"
 ]
 
 # Airtel and MTN API Config
