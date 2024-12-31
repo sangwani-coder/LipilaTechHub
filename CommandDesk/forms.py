@@ -4,4 +4,8 @@ from .models import Bill
 class BillForm(forms.ModelForm):
     class Meta:
         model = Bill
-        fields = ['client', 'amount', 'due_date', 'reference']
+        fields = ['business', 'discount', 'amount']  # Include 'amount' for prepopulating
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['amount'].widget.attrs['readonly'] = True  # Make 'amount' read-only
