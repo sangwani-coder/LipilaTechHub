@@ -1,11 +1,37 @@
 {% extends 'layout_lipila.html' %}
 {% load custom_filters %}
 {% block title %}Transaction History | Lipila{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 
 {% block content %}
-<div class="lipila-dashboard">
+<div class="lipila-dashboard container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
     <div class="dashboard-header">
-        <h1>{{ request.user }} Transaction History</h1>
+        <h1>Transaction History</h1>
         <p>View and manage all your transactions in one place.</p>
     </div>
 
@@ -40,7 +66,7 @@
     </div>
 
     <!-- Transaction Table -->
-    <div class="transaction-table-wrapper">
+    <div class="table-container">
         <table class="transaction-table">
             <thead>
                 <tr>

@@ -265,7 +265,7 @@ def qr_bill_payment_view(request, store_code):
         "store_code": business.business_id,
         "business_name": business.business_name,
     }
-    return render(request, "lipila/bill_collection_2.html", context)
+    return render(request, "lipila/qr_bill_payment.html", context)
 
 
 def submit_bill_collection_view(request):

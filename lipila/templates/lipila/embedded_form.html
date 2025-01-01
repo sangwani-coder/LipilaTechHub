@@ -18,7 +18,7 @@
         </div>
         <h1>Pay {{client}}</h1>
         <p id="provider-text">No Provider Selected</p>
-        <img id="provider-logo" src="{% static 'img/logos/default.png' %}" alt="Default logo">
+        <img id="provider-logo" src="{% static 'images/logos/default.png' %}" alt="Default logo">
         <br>
 
         <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection_view' %}">
@@ -64,15 +64,15 @@
 
                 if (selectedProvider === 'mtn') {
                     providerText.textContent = 'using MTN';
-                    providerLogo.src = "{% static 'img/logos/mtn.png' %}";
+                    providerLogo.src = "{% static 'images/logos/mtn.png' %}";
                     hiddenProviderInput.value = 'mtn';
                 } else if (selectedProvider === 'airtel') {
                     providerText.textContent = 'using Airtel';
-                    providerLogo.src = "{% static 'img/logos/airtel.png' %}";
+                    providerLogo.src = "{% static 'images/logos/airtel.png' %}";
                     hiddenProviderInput.value = 'airtel';
                 } else {
                     providerText.textContent = 'No Provider Selected';
-                    providerLogo.src = "{% static 'img/logos/default.png' %}";
+                    providerLogo.src = "{% static 'images/logos/default.png' %}";
                     hiddenProviderInput.value = 'none';
                 }
             });

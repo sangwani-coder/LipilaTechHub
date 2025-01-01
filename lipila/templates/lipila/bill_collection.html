@@ -2,7 +2,9 @@
 
 {% block title %}Bill Collection | Lipila{% endblock %}
 {% load static %}
-
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
     <div class="message-container">
@@ -53,12 +55,14 @@
             const hiddenProvider = document.getElementById('hidden-provider');
 
             if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-                providerLogo.src = '/static/img/logos/mtn.png'; // Update with the correct path to the MTN logo
+                providerLogo.src = '/static/lipila/images/logos/mtn.png';
+                providerLogo.alt = 'MTN Mobile Money logo';
                 providerLogo.style.display = 'block';
                 providerLogoLabel.style.display = 'block';
                 hiddenProvider.value = 'mtn';
             } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-                providerLogo.src = '/static/img/logos/airtel.png'; // Update with the correct path to the Airtel logo
+                providerLogo.src = '/static/lipila/images/logos/airtel.png';
+                providerLogo.alt = 'Airtel Money logo';
                 providerLogo.style.display = 'block';
                 providerLogoLabel.style.display = 'block';
                 hiddenProvider.value = 'airtel';

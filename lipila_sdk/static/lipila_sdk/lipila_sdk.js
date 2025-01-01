@@ -58,29 +58,28 @@ class LipilaSDK {
                     background-color: #007BFF;
                     color: white;
                     border: none;
-                    padding: 12px;
-                    font-size: 16px;
+                    padding: 10px;
                     border-radius: 4px;
                     cursor: pointer;
-                    transition: background-color 0.3s;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
                 }
 
-                #lipila-form button:disabled {
-                    background-color: #cccccc;
-                    cursor: not-allowed;
+                #lipila-form button:hover {
+                    background-color: #0056b3;
                 }
 
-                #lipila-form button .loader {
-                    border: 2px solid #f3f3f3;
-                    border-top: 2px solid #007BFF;
+                .loader {
+                    border: 4px solid #f3f3f3;
                     border-radius: 50%;
-                    width: 14px;
-                    height: 14px;
-                    margin-left: 10px;
-                    animation: spin 1s linear infinite;
+                    border-top: 4px solid #3498db;
+                    width: 12px;
+                    height: 12px;
+                    -webkit-animation: spin 2s linear infinite;
+                    animation: spin 2s linear infinite;
+                }
+
+                @-webkit-keyframes spin {
+                    0% { -webkit-transform: rotate(0deg); }
+                    100% { -webkit-transform: rotate(360deg); }
                 }
 
                 @keyframes spin {
@@ -94,14 +93,10 @@ class LipilaSDK {
                 <h3>Checkout with Lipila</h3>
                 <form id="lipila-form">
                     <label for="mobile_number">Mobile Number:</label>
-                    <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344" pattern="^0(7|9)\\d{8}$">
-
-                    <label for="provider">Provider:</label>
-                    <select id="provider" name="provider" required>
-                        <option value="mtn">MTN</option>
-                        <option value="airtel">Airtel</option>
-                    </select>
-
+                    <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
+                    pattern="^0(7|9)\\d{8}$">
+                    <label id="provider-logo-label" for="provider-logo" style="display: none;">Wallet Provider:</label>
+                    <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
                     <label for="amount">Amount:</label>
                     <input type="number" id="amount" name="amount" required placeholder="Enter amount">
 
@@ -109,8 +104,9 @@ class LipilaSDK {
                     <input type="text" id="description" name="description" required placeholder="Payment description">
 
                     <label for="store">Store Code:</label>
-                    <input type="text" id="store" name="store" required placeholder="Enter store code">
-
+                    <input type="text" id="store" name="store" required placeholder="Enter store code" readonly>
+                    <input type="hidden" id="hidden-provider" name="provider" value="none" required>
+                    
                     <button type="submit">
                         Submit
                         <span class="loader" style="display: none;"></span>
@@ -120,6 +116,33 @@ class LipilaSDK {
         `;
 
         document.getElementById('lipila-form').addEventListener('submit', this.handleSubmit.bind(this));
+        document.getElementById('mobile_number').addEventListener('input', this.updateProvider.bind(this));
+    }
+
+    updateProvider() {
+        const mobileNumber = document.getElementById('mobile_number').value;
+        const providerLogo = document.getElementById('provider-logo');
+        const providerLogoLabel = document.getElementById('provider-logo-label');
+        const hiddenProvider = document.getElementById('hidden-provider');
+        
+
+        if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+            providerLogo.src = './images/logos/mtn.png';
+            providerLogo.alt = 'MTN Mobile Money logo';
+            providerLogo.style.display = 'block';
+            providerLogoLabel.style.display = 'block';
+            hiddenProvider.value = 'mtn';
+        } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+            providerLogo.src = './images/logos/airtel.png';
+            providerLogo.alt = 'Airtel Money logo';
+            providerLogo.style.display = 'block';
+            providerLogoLabel.style.display = 'block';
+            hiddenProvider.value = 'airtel';
+        } else {
+            providerLogo.style.display = 'none';
+            providerLogoLabel.style.display = 'none';
+            hiddenProvider.value = 'none';
+        }
     }
 
     async handleSubmit(event) {
@@ -129,9 +152,8 @@ class LipilaSDK {
         const submitButton = form.querySelector('button');
         const loader = submitButton.querySelector('.loader');
 
-        // Disable the button and show the loader
-        submitButton.disabled = true;
         loader.style.display = 'inline-block';
+        submitButton.disabled = true;
 
         try {
             const response = await fetch(this.apiUrl, {
@@ -149,9 +171,8 @@ class LipilaSDK {
             console.error('Error submitting payment:', error);
             alert('Error submitting payment');
         } finally {
-            // Re-enable the button and hide the loader
-            submitButton.disabled = false;
             loader.style.display = 'none';
+            submitButton.disabled = false;
         }
     }
 }
