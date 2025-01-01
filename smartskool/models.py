@@ -25,6 +25,11 @@ class LoanVendor(BusinessEntity):
     max_amount = models.IntegerField()
     interest_rate = models.DecimalField(max_digits=5, decimal_places=2)
 
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = LoanVendor.objects.generate_unique_id()
+        super().save(*args, **kwargs)
+
     
 class Loan(models.Model):
     borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loans")
@@ -106,6 +111,11 @@ class School(BusinessEntity):
     )
     school_category = models.CharField(
         max_length=50, choices=SCHOOL_CATEGORIES, default="primary")
+
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = School.objects.generate_unique_id()
+        super().save(*args, **kwargs)
     
 
 class SchoolTeacherSponsor(models.Model):

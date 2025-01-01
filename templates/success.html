@@ -2,6 +2,9 @@
 
 {% block title %}Success | Lipila{% endblock %}
 {% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 
 {% block content %}
 <div class="success-body">

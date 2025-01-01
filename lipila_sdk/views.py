@@ -78,7 +78,7 @@ def submit_bill_collection(request):
             owner = request.user
         else:
             try:
-                owner = User.objects.get(business_id=store_code).owner
+                owner = User.objects.get(unique_id=store_code).owner
             except User.DoesNotExist:
                 return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
 

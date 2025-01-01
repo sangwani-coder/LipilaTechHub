@@ -26,9 +26,9 @@
                         <div class="inner">
                             
                             <h1>
-                                {% if business_name %}
+                                {% if name %}
                                 <a href="{% url 'lipila:dashboard' request.user %}" id="logo">
-                                    <span class="lipila">{{business_name}}</span>
+                                    <span class="lipila">{{name}}</span>
                                 </a>
                                 {% else %}
                                 <a href="{% url 'index' %}" id="logo">
@@ -45,6 +45,7 @@
                                     <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'lipila:billing' request.user  %}">Billing</a></li>
+                                    <li><a href="{% url 'dashboard' %}">SDK</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
                                     <li><a href="{% url 'about' %}">About</a></li>

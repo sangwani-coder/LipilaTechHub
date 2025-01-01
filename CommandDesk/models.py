@@ -7,10 +7,18 @@ import random
 
 User = get_user_model()
 
+class BaseEntityManager(models.Manager):
+    def generate_unique_id(self):
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not self.model.objects.filter(unique_id=unique_id).exists():
+                return unique_id
+            
 class BusinessEntity(models.Model):
     """
     Abstract base model for entities like School, Business, and AppRegistration.
     """
+    objects = BaseEntityManager()
     unique_id = models.CharField(max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
     name = models.CharField(max_length=255)
     address = models.TextField()
@@ -24,21 +32,10 @@ class BusinessEntity(models.Model):
 
     class Meta:
         abstract = True
-
-    def save(self, *args, **kwargs):
-        if not self.unique_id:
-            self.unique_id = self.generate_unique_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_id():
-        while True:
-            unique_id = f"{random.randint(100000, 999999)}"
-            if not BusinessEntity.objects.filter(unique_id=unique_id).exists():
-                return unique_id
-
+    
     def __str__(self):
         return f"{self.name} - {self.unique_id}"
+
 
 class Transaction(models.Model):
     TRANSACTION_STATUS = (
