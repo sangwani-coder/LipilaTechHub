@@ -12,7 +12,7 @@ from lipila_sdk.models import AppRegistration
 
 @admin.register(AppRegistration)
 class AppRegistrationAdmin(admin.ModelAdmin):
-    list_display = ["name", "owner", "created_at", "is_authorized"]
+    list_display = ["name", "app_id", "owner", "created_at", "is_authorized"]
     search_fields = ("name", "owner__username")
 
 
