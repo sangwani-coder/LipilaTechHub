@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 import random
-
+from CommandDesk.models import BusinessEntity
 
 UNPAID = 'unpaid'
 PARTIALLY_PAID = 'partially_paid'
@@ -12,35 +12,20 @@ PAYMENT_STATUS_CHOICES = [
         (FULLY_PAID, 'Fully Paid'),
     ]
 
-class LoanVendor(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loan_vendor")
-    vendor_id = models.CharField(
-        max_length=6, unique=True, editable=False)
-    name = models.CharField(max_length=255)
+class LoanVendor(BusinessEntity):
+    VENDOR_CATEGORY = (
+        ("salary_advance", "Salary Advance"),
+        ("tuition", "Tuition"),
+        ("payroll", "Payroll"),
+        ("supplies", "Supplies"),
+    )
+
     a_t_a_t = models.CharField(max_length=255)
     min_amount = models.IntegerField()
     max_amount = models.IntegerField()
-    email = models.EmailField()
-    phone = models.CharField(max_length=15)
-    address = models.TextField(blank=True, null=True)
-    website = models.URLField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    interest_rate = models.DecimalField(max_digits=5, decimal_places=2)
 
-    def save(self, *args, **kwargs):
-        if not self.vendor_id:
-            self.vendor_id = self.generate_unique_vendor_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_vendor_id():
-        while True:
-            vendor_id = f"{random.randint(100000, 999999)}"
-            if not LoanVendor.objects.filter(vendor_id=vendor_id).exists():
-                return vendor_id
-
-    def __str__(self):
-        return self.name
-
+    
 class Loan(models.Model):
     borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loans")
     lendor = models.ForeignKey(LoanVendor, on_delete=models.SET_NULL, null=True, related_name="loans")
@@ -110,33 +95,18 @@ class LoanRepayment(models.Model):
             return "fully_paid"
             
 # School admin models
-class School(models.Model):
-    school_id = models.CharField(
-        max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
-    school_name = models.CharField(max_length=255)
-    school_address = models.TextField()
-    school_phone = models.CharField(max_length=15)
-    school_email = models.EmailField()
-    # The main admin/owner of the school
-    owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="schools", verbose_name="Administrator")
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.school_name} - {self.school_id}"
-
-    def save(self, *args, **kwargs):
-        if not self.school_id:
-            self.school_id = self.generate_unique_school_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_school_id():
-        while True:
-            school_id = f"{random.randint(100000, 999999)}"
-            if not School.objects.filter(school_id=school_id).exists():
-                return school_id
-
+class School(BusinessEntity):
+    SCHOOL_CATEGORIES = (
+        ("primary", "Primary"),
+        ("secondary", "Secondary"),
+        ("tertiary", "Tertiary"),
+        ("vocational", "Vocational"),
+        ("special_needs", "Special Needs"),
+        ("combined", "Combined"),
+    )
+    school_category = models.CharField(
+        max_length=50, choices=SCHOOL_CATEGORIES, default="primary")
+    
 
 class SchoolTeacherSponsor(models.Model):
     user = models.ForeignKey(
