@@ -4,7 +4,8 @@ from api.utils import generate_reference
 import requests
 from django.conf import settings
 from django.contrib.auth.models import User
-
+from django.contrib import messages
+from lipila.models import Businesse
 from CommandDesk.models import Transaction
 from CommandDesk.utils import update_transaction_status
 
@@ -18,50 +19,73 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from .models import AppRegistration
 from .forms import AppRegistrationForm
-
+from django.urls import reverse
+from django.contrib.auth import logout
 
 def docs_view(request):
-    return render(request, 'lipila_sdk/docs.html')
+    return render(request, "lipila_sdk/docs.html")
+
 
 def signup_view(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('dashboard')
+            return redirect("dashboard")
     else:
         form = UserCreationForm()
-    return render(request, 'lipila_sdk/signup.html', {'form': form})
+    return render(request, "lipila_sdk/signup.html", {"form": form})
 
 
 def login_view(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
             # Redirect to 'next' if provided, otherwise to a default page
-            next_url = request.GET.get('next', 'dashboard')
+            next_url = request.GET.get("next", "dashboard")
             return redirect(next_url)
     else:
         form = AuthenticationForm()
-    return render(request, 'lipila_sdk/login.html', {'form': form})
+    return render(request, "lipila_sdk/login.html", {"form": form})
 
 
 @login_required
 def dashboard_view(request):
-    if request.method == 'POST':
+    try:
+        business = (
+            request.user.businesse_entities.first()
+        )  # Access the related Businesse instance
+        if business:
+            # Set business information in the session
+            request.session["business_name"] = business.name
+            request.session["store_number"] = business.unique_id
+        else:
+            messages.info(request, "You do not have a business account.")
+            return redirect("lipila:register_business")
+    except Businesse.DoesNotExist:
+        request.session["business_name"] = request.user.username
+
+    if request.method == "POST":
         form = AppRegistrationForm(request.POST)
         if form.is_valid():
             app = form.save(commit=False)
             app.owner = request.user
             app.save()
-            return redirect('dashboard')
+            return redirect("dashboard")
     else:
         form = AppRegistrationForm()
     apps = AppRegistration.objects.filter(owner=request.user)
-    return render(request, 'lipila_sdk/dashboard.html', {'form': form, 'apps': apps})
+    context = {
+            "business_name": business.name,
+            "store_number": business.unique_id,
+            "form": form,
+            "apps": apps,
+        }
+    return render(request, "lipila_sdk/dashboard.html", context)
+
 
 @csrf_exempt
 def submit_bill_collection(request):
@@ -80,9 +104,11 @@ def submit_bill_collection(request):
             try:
                 owner = User.objects.get(unique_id=store_code).owner
             except User.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'User not found'}, status=404)
+                return JsonResponse(
+                    {"status": "error", "message": "User not found"}, status=404
+                )
 
-        api_url = MTN_API_URL if provider == 'mtn' else AIRTEL_API_URL
+        api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         transaction = Transaction.objects.create(
             owner=owner,
@@ -94,30 +120,53 @@ def submit_bill_collection(request):
         )
 
         # Make the POST request to the API endpoint
-        response = requests.post(api_url + '?transaction=payment', json={
-            "payer": mobile_number,
-            "amount": amount,
-            "reference": description,
-            "wallet_type": provider.upper(),
-            "user_reference_id": user_reference_id,
-            "api_user": owner.pk,
-        })
+        response = requests.post(
+            api_url + "?transaction=payment",
+            json={
+                "payer": mobile_number,
+                "amount": amount,
+                "reference": description,
+                "wallet_type": provider.upper(),
+                "user_reference_id": user_reference_id,
+                "api_user": owner.pk,
+            },
+        )
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = 'PROCESSING'
+            transaction.status = "PROCESSING"
             transaction.save()
 
             # Check the payment status
-            payment_status_response = requests.get(f'check_payment_status/{transaction.reference}')
+            payment_status_response = requests.get(
+                f"check_payment_status/{transaction.reference}"
+            )
             if payment_status_response.status_code == 200:
                 status_update = payment_status_response.json().get("status")
-                response_data, response_status = update_transaction_status(transaction.reference, status_update)
+                response_data, response_status = update_transaction_status(
+                    transaction.reference, status_update
+                )
                 return JsonResponse(response_data, status=response_status)
             else:
-                return JsonResponse(payment_status_response.json(), status=payment_status_response.status_code)
+                return JsonResponse(
+                    payment_status_response.json(),
+                    status=payment_status_response.status_code,
+                )
         else:
-            transaction.status = 'FAILED'
+            transaction.status = "FAILED"
             transaction.save()
-            return JsonResponse({'status': 'failed', 'message': 'Payment failed. Please try again later'}, status=500)
-    return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
+            return JsonResponse(
+                {
+                    "status": "failed",
+                    "message": "Payment failed. Please try again later",
+                },
+                status=500,
+            )
+    return JsonResponse(
+        {"status": "error", "message": "Invalid request method"}, status=400
+    )
+
+
+def logout_view(request):
+    logout(request)
+    return redirect(reverse("login"))

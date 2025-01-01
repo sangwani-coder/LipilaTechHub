@@ -25,10 +25,10 @@
                     <nav>            
                         <ul>
                             {% if request.user.is_authenticated %}
-                            <li>Welcome: {{ request.user }}</li>
-                            <li><a href="{% url 'dashboard' %}">Dashboad</a></li>
+                            <li>Welcome: {{ business_name }} {{store_number}}</li>
+                            <li><a href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
+                            <li><a href="{% url 'console' %}">Console</a></li>
                             <li><a href="{% url 'docs' %}">Docs</a></li>
-                            <li><a href="{% url 'lipila:dashboard' request.user %}">Collections</a></li>
                             <li><a href="{% url 'logout' %}">Log Out</a></li>
                             {% else %}
                             <li><a href="{% url 'index' %}">Home</a></li>
