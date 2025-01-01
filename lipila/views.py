@@ -327,6 +327,9 @@ def submit_bill_collection_view(request):
 
 @login_required
 def generate_pdf(request, store_code):
+    """
+    Generates a store's QR Code in PDF format with centered content and larger QR code.
+    """
     # Fetch the business from the database
     try:
         business = Businesse.objects.get(business_id=store_code)
@@ -340,11 +343,26 @@ def generate_pdf(request, store_code):
     p = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
 
-    # Draw the store number and business name
-    p.drawString(100, height - 100, "Lipila Online Payment")
-    p.drawString(100, height - 120, f"Store Number: {business.business_id}")
-    p.drawString(100, height - 140, f"Business Name: {business.business_name}")
-    p.drawString(100, height - 320, f"http://192.168.8.100:8000/biz/bill/pay/")
+    # Define vertical offsets and calculate center positions
+    text_y_offset = 50
+    qr_size = 4 * inch  # Increase QR code size
+    qr_x = (width - qr_size) / 2
+    qr_y = height / 2 - qr_size / 2
+
+    # Draw the header text
+    header_y = height - 100
+    p.drawCentredString(width / 2, header_y, "SCAN Me")
+    p.drawCentredString(
+        width / 2, header_y - text_y_offset, f"Pay with Momo"
+    )
+    p.drawCentredString(
+        width / 2,
+        header_y - 2 * text_y_offset,
+        f"{business.business_name} {business.store_code}",
+    )
+    p.drawCentredString(
+        width / 2, header_y - 3 * text_y_offset, "lipila.tech/biz"
+    )
 
     # Generate the QR code
     qr = qrcode.QRCode(
@@ -369,7 +387,7 @@ def generate_pdf(request, store_code):
     qr_image = ImageReader(qr_buffer)
 
     # Draw the QR code on the PDF
-    p.drawImage(qr_image, 100, height - 300, 2 * inch, 2 * inch)
+    p.drawImage(qr_image, qr_x, qr_y, qr_size, qr_size)
 
     # Close the PDF object cleanly
     p.showPage()
