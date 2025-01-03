@@ -25,7 +25,7 @@ class GetUserBusinessTests(TestCase):
             owner=self.user2,
             vendor_category='tuition',
             min_loan_amount=1000,
-            max_loan_amount=10000,
+            max_loan_amount=10000
         )
 
         self.business = Businesse.objects.create(
