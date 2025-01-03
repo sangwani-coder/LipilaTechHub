@@ -85,7 +85,7 @@ def get_client_name(request):
 
 
 @login_required
-def billing_view(request, user):
+def billing_view(request):
     name = request.session.get("business_name")
     unique_id = request.session.get("unique_id")
     # Get total collections for the current user
