@@ -11,6 +11,7 @@ from CommandDesk.utils import (
     total_amount_collected_for_user,
     total_withdrawn_for_user,
     total_collected_for_user,
+    create_transaction,
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
@@ -104,7 +105,7 @@ def billing_view(request, user):
         "platform_fee": platform_fee,
         "total_bill": total_bill,
         "name": name,
-        "store_number": unique_id,
+        "store_code": unique_id,
     }
     return render(request, "lipila/billing.html", context)
 
@@ -152,18 +153,19 @@ def login_view(request):
 @login_required
 def dashboard_view(request, user):
     from .utils import get_user_business
+
     business = get_user_business(request.user)
-    
+
     if business:
         # Set business information in the session
         request.session["name"] = business.name
-        request.session["store_number"] = business.unique_id
+        request.session["store_code"] = business.unique_id
     else:
         messages.info(request, "You do not have a business account.")
         return redirect("lipila:register_business")
 
     transactions_list = Transaction.objects.filter(
-        owner=request.user, status="SUCCESSFUL"
+        owner=request.user, status="successful"
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -191,7 +193,7 @@ def dashboard_view(request, user):
         "available_balance": available_balance,
         "withdrawable": withdrawable,
         "total_costs": total_bill,
-        "store_number": business.unique_id,
+        "store_code": business.unique_id,
         "name": business.name,
     }
     return render(request, "lipila/dashboard.html", context)
@@ -210,7 +212,7 @@ def transaction_history_view(request):
     transactions = paginator.get_page(page_number)
     context = {
         "name": name,
-        "store_number": unique_id,
+        "store_code": unique_id,
         "transactions": transactions,
     }
     return render(
@@ -226,7 +228,7 @@ def help_view(request):
     unique_id = request.session.get("unique_id")
     context = {
         "name": name,
-        "store_number": unique_id,
+        "store_code": unique_id,
     }
 
     return render(request, "lipila/help.html", context)
@@ -254,7 +256,7 @@ def bill_collection_view(request):
 
     context = {
         "name": name,
-        "store_number": unique_id,
+        "store_code": unique_id,
         "owner": owner,
     }
 
@@ -276,30 +278,26 @@ def submit_bill_collection_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        store_code = request.POST.get("store")
+        store_code = request.POST.get("store_code")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
-        if request.user.is_authenticated:
-            api_user = User.objects.get(username=request.user)
-        else:
-            try:
-                owner = Businesse.objects.get(unique_id=store_code).owner
-                api_user = User.objects.get(username=owner)
-            except (User.DoesNotExist, Businesse.DoesNotExist):
-                return JsonResponse(
-                    {"status": "error", "message": "User not found"}, status=404
-                )
+        
+        # Get the owner of the store
+        try:
+            owner = Businesse.objects.get(unique_id=store_code).owner
+            transaction_owner = User.objects.get(username=owner)
+        except (User.DoesNotExist, Businesse.DoesNotExist):
+            return JsonResponse(
+                {"status": "error", "message": "User not found"}, status=404
+            )
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
-        transaction = Transaction.objects.create(
-            owner=api_user,
-            amount=amount,
-            description=description,
-            reference=user_reference_id,
-            wallet_type=provider,
-            payer_msisdn=mobile_number,
+        owner = transaction_owner
+        related_entity = Businesse.objects.get(unique_id=store_code)
+        transaction = create_transaction(
+            owner, related_entity, amount, mobile_number, description
         )
 
         # Make the POST request to the API endpoint
@@ -311,18 +309,18 @@ def submit_bill_collection_view(request):
                 "reference": description,
                 "wallet_type": provider.upper(),
                 "user_reference_id": user_reference_id,
-                "api_user": api_user.pk,
+                "api_user": transaction_owner.pk,
             },
         )
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "PROCESSING"
+            transaction.status = "processing"
             transaction.save()
             messages.success(request, "Payment successful.")
             return render(request, "success.html")
         else:
-            transaction.status = "FAILED"
+            transaction.status = "failed"
             transaction.save()
             return render(request, "failed.html")
 
@@ -354,17 +352,13 @@ def generate_pdf(request, store_code):
     # Draw the header text
     header_y = height - 100
     p.drawCentredString(width / 2, header_y, "SCAN Me")
-    p.drawCentredString(
-        width / 2, header_y - text_y_offset, f"Pay with Momo"
-    )
+    p.drawCentredString(width / 2, header_y - text_y_offset, f"Pay with Momo")
     p.drawCentredString(
         width / 2,
         header_y - 2 * text_y_offset,
         f"{business.name} {business.store_code}",
     )
-    p.drawCentredString(
-        width / 2, header_y - 3 * text_y_offset, "lipila.tech/biz"
-    )
+    p.drawCentredString(width / 2, header_y - 3 * text_y_offset, "lipila.tech/biz")
 
     # Generate the QR code
     qr = qrcode.QRCode(

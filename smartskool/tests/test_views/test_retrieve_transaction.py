@@ -1,7 +1,8 @@
 from rest_framework.test import APITestCase
 from rest_framework import status
 from decimal import Decimal
-from smartskool.models import Payment, Transaction, School, Student, User, SchoolTeacherSponsor
+from smartskool.models import PrimaryPayment,  School, PrimaryStudent, Sponsor
+from CommandDesk.models import Transaction, User
 from django.urls import reverse
 
 class PaymentHistoryTests(APITestCase):
@@ -12,15 +13,15 @@ class PaymentHistoryTests(APITestCase):
         self.sponsor_user = User.objects.create_user(username="sponsor", password="2609992992")
         self.school = School.objects.create(school_name="Test School", school_address="123 Street", school_id=123400,
                                             school_phone="1234567890", school_email="school@example.com", owner=self.school_user)
-        self.sponsor = SchoolTeacherSponsor.objects.create(user=self.sponsor_user, school=self.school, role="sponsor")
-        self.sponsor2 = SchoolTeacherSponsor.objects.create(user=self.school_user, school=self.school, role="sponsor")
+        self.sponsor = Sponsor.objects.create(user=self.sponsor_user, school=self.school, role="sponsor")
+        self.sponsor2 = Sponsor.objects.create(user=self.school_user, school=self.school, role="sponsor")
 
-        self.student = Student.objects.create(
+        self.student = PrimaryStudent.objects.create(
             first_name="John", last_name="Doe", school=self.school, sponsor=self.sponsor, student_id=120033
         )
         
         
-        self.payment1 = Payment.objects.create(
+        self.payment1 = PrimaryPayment.objects.create(
             payment_number=123456,
             school=self.school,
             student=self.student,
@@ -29,7 +30,7 @@ class PaymentHistoryTests(APITestCase):
             term="one",
             description="Tuition for Term 1",
         )
-        self.payment2 = Payment.objects.create(
+        self.payment2 = PrimaryPayment.objects.create(
             payment_number=654321,
             school=self.school,
             student=self.student,
@@ -45,7 +46,7 @@ class PaymentHistoryTests(APITestCase):
             reference="REF123",
             payer_msisdn="2609992992",
             wallet_type="MTN",
-            status="SUCCESSFUL",
+            status="successful",
             payer=self.sponsor.user.username,
         )
         self.transaction2 = Transaction.objects.create(
@@ -54,7 +55,7 @@ class PaymentHistoryTests(APITestCase):
             reference="REF456",
             payer_msisdn="2609992992",
             wallet_type="AIRTEL",
-            status="SUCCESSFUL",
+            status="successful",
             payer='agent',
         )
 
@@ -63,7 +64,7 @@ class PaymentHistoryTests(APITestCase):
         response = self.client.get(f"{self.url}?sponsor-id={self.sponsor.user.id}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
-        payment = Payment.objects.get(pk=response.data[0]["payment"])
+        payment = PrimaryPayment.objects.get(pk=response.data[0]["payment"])
         self.assertEqual(payment.payment_number, self.payment1.payment_number)
 
     def test_retrieve_payment_history_by_school(self):
@@ -71,7 +72,7 @@ class PaymentHistoryTests(APITestCase):
         response = self.client.get(f"{self.url}?school-id={self.school.school_id}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 2)
-        payment = Payment.objects.get(pk=response.data[0]["payment"])
+        payment = PrimaryPayment.objects.get(pk=response.data[0]["payment"])
         self.assertEqual(payment.payment_number, 123456)
         self.assertEqual(payment.student.sponsor, self.sponsor)
         self.assertEqual(payment.school, self.school)
@@ -83,7 +84,7 @@ class PaymentHistoryTests(APITestCase):
         self.assertEqual(len(response.data), 2)
         self.assertIn("payment", response.data[0])
         self.assertEqual(response.data[0]["payment"], 1)
-        payment = Payment.objects.get(pk=response.data[1]["payment"])
+        payment = PrimaryPayment.objects.get(pk=response.data[1]["payment"])
         self.assertEqual(payment.payment_number, 654321)
         self.assertNotEqual(payment.student.sponsor, 'agent')
         self.assertEqual(payment.school, self.school)

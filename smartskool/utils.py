@@ -1,4 +1,4 @@
-from .models import SchoolTeacherSponsor, Payment
+from .models import School, Teacher, Sponsor, PrimaryPayment
 from CommandDesk.models import Transaction
 from django.db import models
 import requests
@@ -12,7 +12,7 @@ def calculate_total_outstanding_amount(school):
     Calculate the total outstanding amount for a specific school, considering payments without transactions.
     """
 
-    outstanding_payments = Payment.objects.filter(school=school).annotate(
+    outstanding_payments = PrimaryPayment.objects.filter(school=school).annotate(
         # Default to 0 if no transactions
         total_paid=Sum('transactions__amount', default=0),
         calculated_status=Case(
@@ -63,12 +63,12 @@ def send_payment_request_to_api(amount, reference, payment_details):
 
 
 def get_all_sponsors(self, school):
-    sponsors = SchoolTeacherSponsor.objects.filter(
+    sponsors = Sponsor.objects.filter(
         school=school, role="sponsor")
     return sponsors
 
 
 def get_student_sponsored(self, sponsor):
-    sponsored_students = SchoolTeacherSponsor.objects.get(
+    sponsored_students = Sponsor.objects.get(
         user=sponsor, role="sponsor").sponsored_students.all()
     return sponsored_students

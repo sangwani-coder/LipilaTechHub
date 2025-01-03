@@ -82,7 +82,7 @@ class TestAirtelTransactionRequestViewSet(TestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("status", response.data)
-        self.assertEqual(response.data['status'], "PROCESSING")
+        self.assertEqual(response.data['status'], "processing")
 
     @patch("api.views.AirtelMomo")
     def test_create_payment_request_failure(self, mock_airtel_momo):

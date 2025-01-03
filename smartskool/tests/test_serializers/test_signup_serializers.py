@@ -11,7 +11,7 @@ class CreateaSchoolSerializerTests(TestCase):
         self.school = School.objects.create(school_name="Test School", school_address="123 Street", school_id=123400,
                                             school_phone="1234567890", school_email="school@example.com", owner=self.user)
 
-    @patch("smartskool.models.School.generate_unique_school_id", return_value='123456')
+    @patch("smartskool.models.School.generate_unique_id", return_value='123456')
     def test_valid_school_signup(self, mock_sch_id):
         data = {
             "username": "newuser",

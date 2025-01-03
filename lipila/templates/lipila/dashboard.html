@@ -32,10 +32,10 @@
     </div>
     <!-- Header Section -->
     <div class="dashboard-header">
-        <h1>Store#: {{store_number}}</h1>
+        <h1>Store#: {{store_code}}</h1>
         <p>User: {{ request.user }}</p>
         <p>SUMMARY</p>
-        <a href="{% url 'lipila:generate_pdf' store_number %}">Generate QR Code</a>
+        <a href="{% url 'lipila:generate_pdf' store_code %}">Generate QR Code</a>
     </div>
 
     <!-- Summary Section -->

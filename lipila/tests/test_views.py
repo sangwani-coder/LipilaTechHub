@@ -6,11 +6,18 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from unittest.mock import patch
 from django.conf import settings
+from lipila.models import Businesse
 
 class CollectBillsTestCase(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='test_user', password='password')
+        self.business = Businesse.objects.create(
+            name="Test Business",
+            address="Test Address",
+            phone="260971234567",
+            owner=self.user
+        )
         self.mtn_api_url = settings.MTN_API_URL
         self.airtel_api_url = settings.AIRTEL_API_URL
         self.payment_url = reverse('lipila:submit_bill_collection')
@@ -20,7 +27,7 @@ class CollectBillsTestCase(TestCase):
         # Ensure the bill_collection_view renders the correct template with correct context
         response = self.client.get(reverse('lipila:bill_collection'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'bill_collection.html')
+        self.assertTemplateUsed(response, 'lipila/bill_collection.html')
         
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")
@@ -31,8 +38,8 @@ class CollectBillsTestCase(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "260971234567",
             "provider": "mtn",
+            "store_code": self.business.unique_id,
             "amount": "250",
-            "owner": "test_user",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -55,7 +62,7 @@ class CollectBillsTestCase(TestCase):
             "mobile_number": "260971234567",
             "provider": "airtel",
             "amount": "250",
-            "owner": "test_user",
+            "store_code": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -77,7 +84,7 @@ class CollectBillsTestCase(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "owner": "test_user",
+            "store_code": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -90,7 +97,7 @@ class CollectBillsTestCase(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "owner": "unknown_user",
+            "store_code": "unknownstore",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)

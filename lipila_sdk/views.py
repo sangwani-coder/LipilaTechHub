@@ -61,7 +61,7 @@ def dashboard_view(request):
         if business:
             # Set business information in the session
             request.session["business_name"] = business.name
-            request.session["store_number"] = business.unique_id
+            request.session["store_code"] = business.unique_id
         else:
             messages.info(request, "You do not have a business account.")
             return redirect("lipila:register_business")
@@ -80,7 +80,7 @@ def dashboard_view(request):
     apps = AppRegistration.objects.filter(owner=request.user)
     context = {
             "business_name": business.name,
-            "store_number": business.unique_id,
+            "store_code": business.unique_id,
             "form": form,
             "apps": apps,
         }
@@ -134,7 +134,7 @@ def submit_bill_collection(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "PROCESSING"
+            transaction.status = "processing"
             transaction.save()
 
             # Check the payment status
@@ -153,7 +153,7 @@ def submit_bill_collection(request):
                     status=payment_status_response.status_code,
                 )
         else:
-            transaction.status = "FAILED"
+            transaction.status = "failed"
             transaction.save()
             return JsonResponse(
                 {

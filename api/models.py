@@ -2,10 +2,10 @@ from django.db import models
 from django.conf import settings
 
 TRANSACTION_STATUS = (
-    ('PROCESSING', 'PROCESSING'),
-    ('PENDING', 'PENDING'),
-    ('SUCCESSFUL', 'SUCCESSFUL'),
-    ('FAILED', 'FAILED'),
+    ('processing', 'processing'),
+    ('pending', 'pending'),
+    ('successful', 'successful'),
+    ('failed', 'failed'),
     ('UNKNOWN', 'UNKNOWN'),
 )
 
@@ -28,7 +28,7 @@ class PaymentRequest(models.Model):
     user_reference_id = models.CharField(max_length=100, unique=False)
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
-        max_length=10, choices=TRANSACTION_STATUS, default='PENDING')
+        max_length=10, choices=TRANSACTION_STATUS, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -47,6 +47,6 @@ class DisbursementRequest(models.Model):
     user_reference_id = models.CharField(max_length=100, unique=False)
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
-        max_length=20, choices=TRANSACTION_STATUS, default='PENDING')
+        max_length=20, choices=TRANSACTION_STATUS, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

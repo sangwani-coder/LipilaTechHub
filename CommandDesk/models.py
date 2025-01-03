@@ -36,13 +36,12 @@ class BusinessEntity(models.Model):
     def __str__(self):
         return f"{self.name} - {self.unique_id}"
 
-
 class Transaction(models.Model):
     TRANSACTION_STATUS = (
-        ('PENDING', 'Pending'),
-        ('PROCESSING', 'Processing'),
-        ('SUCCESSFUL', 'SUCCESSFUL'),
-        ('FAILED', 'FAILED'),
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('successful', 'Successful'),
+        ('failed', 'Failed'),
     )
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions')
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
@@ -53,7 +52,7 @@ class Transaction(models.Model):
     reference = models.CharField(max_length=100, editable=False)
     payer_msisdn = models.CharField(max_length=10)
     description = models.CharField(max_length=250, null=True)
-    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='PROCESSING')
+    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='processing')
 
     def __str__(self):
         return f"{self.owner} - {self.related_entity} - {self.amount}"
@@ -61,17 +60,17 @@ class Transaction(models.Model):
 
 class Withdrawal(models.Model):
     STATUS_CHOICES = [
-        ('PENDING', 'Pending'),
-        ('PROCESSING', 'Processing'),
-        ('SUCCESSFUL', 'Successful'),
-        ('FAILED', 'Failed'),
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('successful', 'Successful'),
+        ('failed', 'Failed'),
     ]
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='withdrawals')
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
     object_id = models.PositiveIntegerField()
     related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
     reference = models.CharField(max_length=50, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

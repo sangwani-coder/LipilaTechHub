@@ -21,7 +21,7 @@ def update_transaction_status(transaction_id, status_update):
     )
 
     if transaction:
-        transaction.status = "SUCCESSFUL" if status_update == "SUCCESSFUL" else "FAILED"
+        transaction.status = "successful" if status_update == "successful" else "failed"
         transaction.save()
         return {"message": status_update}, 200
     else:

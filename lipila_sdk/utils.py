@@ -5,7 +5,7 @@ def update_transaction_status(reference, status_update):
     transaction = Transaction.objects.filter(reference=reference).first()
 
     if transaction:
-        transaction.status = "SUCCESSFUL" if status_update == "SUCCESSFUL" else "FAILED"
+        transaction.status = "successful" if status_update == "successful" else "failed"
         transaction.save()
         return {"message": "Transaction status updated successfully."}, 200
     else:
