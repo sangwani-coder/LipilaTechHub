@@ -81,6 +81,21 @@
     }
 }
 
+.statement span {
+    font-size: smaller;
+}
+
+.statement .revenue{
+    color: orange
+}
+.statement .costs{
+    color: red
+}
+
+.statement .balance{
+    color: green
+}
+
 .status {
     font-weight: bold;
     padding: 5px 10px;

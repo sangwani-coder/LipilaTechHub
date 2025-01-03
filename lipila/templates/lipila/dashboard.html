@@ -105,17 +105,20 @@
     <!-- Withdraw Funds -->
     <div class="dashboard-section">
         <h3>Withdraw Funds</h3>
-        <form action="#" method="post">
+        <div class="statement">
+            <span class="revenue">Total Collected: K{{ total_collected | comma_format }}</span>
+            <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
+            <span class="balance">Withdrawable Balance: K{{ withdrawable | comma_format }}</span>
+        </div>
+        <form  method="post" action="{% url 'lipila:withdraw' %}">
             {% csrf_token %}
             <label for="withdraw-amount">Amount to Withdraw (K):</label>
-            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}" required>
-            <label for="withdraw-amount">Account to Number:</label>
+            
+            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}" value="{{ withdrawable }}" readonly>
+            <label for="withdraw-amount">Enter Your Bank or Mobile Account Number:</label>
             <input type="text" name="account" id="account-number" required>
-            <button type="submit" class="btn btn-primary" disabled>Withdraw</button>
-        </form>
-        <p>Available Balance: K{{ available_balance | comma_format }}</p>
-        <p>Total Platform Costs: K{{ total_costs | comma_format }}</p>
-        <p>withdrawable Balance: K{{ withdrawable | comma_format }}</p>
+            <button type="submit" class="btn btn-primary">Withdraw</button>
+        </form>      
     </div>
 
     <!-- Reports Section -->

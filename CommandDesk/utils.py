@@ -10,6 +10,20 @@ import random
 from django.contrib.contenttypes.models import ContentType
 
 
+def create_withdraw(owner, related_entity, amount, account):
+    content_type = ContentType.objects.get_for_model(related_entity)
+    reference = f"TXN{random.randint(100000, 999999)}"
+    transaction = Withdrawal.objects.create(
+        owner=owner,
+        content_type=content_type,
+        amount = amount,
+        object_id=related_entity.id,
+        account=account,
+        reference=reference,
+        status='processing'
+    )
+    return transaction
+
 def create_transaction(owner, related_entity, amount, payer_msisdn, description=None):
     """
     Create a transaction for a given user.

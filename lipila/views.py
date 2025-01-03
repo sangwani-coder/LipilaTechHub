@@ -12,7 +12,7 @@ from CommandDesk.utils import (
     total_amount_collected_for_user,
     total_withdrawn_for_user,
     total_collected_for_user,
-    create_transaction,
+    create_transaction, create_withdraw
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
@@ -174,7 +174,7 @@ def dashboard_view(request, user):
     total_withdrawn = total_withdrawn_for_user(request.user, "all")
     total_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
-    available_balance = float(total_collections) - float(total_withdrawn)
+    total_collected = float(total_collections)
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
 
@@ -183,14 +183,14 @@ def dashboard_view(request, user):
 
     # Total bill
     total_bill = processing_fee + platform_fee
-    withdrawable = available_balance - total_bill
+    withdrawable = total_collected - (total_bill + float(total_withdrawn))
     context = {
         "transactions": transactions,
         "total_collected": total_collections,
         "total_withdrawn": total_withdrawn,
         "total_today": total_today,
         "total_bills": total_bills,
-        "available_balance": available_balance,
+        "total_collected": total_collected,
         "withdrawable": withdrawable,
         "total_costs": total_bill,
         "store_code": business.unique_id,
@@ -389,3 +389,17 @@ def generate_pdf(request, store_code):
     return FileResponse(
         buffer, as_attachment=True, filename=f"{business.name}_store_info.pdf"
     )
+
+
+def withdraw(request):
+    if request.method == "POST":
+        account = request.POST.get("account")
+        amount = request.POST.get("amount")             
+        
+        related_entity = Businesse.objects.get(owner=request.user)
+        transaction = create_withdraw(
+            request.user, related_entity, amount, account
+        )
+        messages.success(request, "Withdraw Request Received Please Await transfer.")
+        return render(request, "success.html")
+       

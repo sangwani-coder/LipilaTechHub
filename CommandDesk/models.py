@@ -71,6 +71,7 @@ class Withdrawal(models.Model):
     related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    account = models.CharField(max_length=10)
     reference = models.CharField(max_length=50, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -6,6 +6,7 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('', views.index, name='index'),
     path('bill/collect/', views.bill_collection_view, name='bill_collection'),
+    path('withdraw/', views.withdraw, name='withdraw'),
     path('bill/pay/<int:store_code>/', views.qr_bill_payment_view, name='bill_payment'),
     path('get_client_name/', views.get_client_name, name='get_client_name'),
     path('billing/', views.billing_view, name='billing'),
