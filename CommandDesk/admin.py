@@ -87,10 +87,11 @@ class LoanVendorAdmin(admin.ModelAdmin):
         "owner",
         "name",
         "unique_id",
-        "min_amount",
-        "max_amount",
+        "min_loan_amount",
+        "max_loan_amount",
         "a_t_a_t",
         "phone",
+        "vendor_category",
     ]
     search_fields = ("user", "name")
 

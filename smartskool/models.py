@@ -37,10 +37,12 @@ class LoanVendor(BusinessEntity):
         ("supplies", "Supplies"),
     )
 
-    a_t_a_t = models.CharField(max_length=255)
-    min_amount = models.IntegerField()
-    max_amount = models.IntegerField()
-    interest_rate = models.DecimalField(max_digits=5, decimal_places=2)
+    a_t_a_t = models.CharField(max_length=255, null=True, blank=True, verbose_name="A.T.A.T")
+    min_loan_amount = models.IntegerField()
+    max_loan_amount = models.IntegerField(null=True, blank=True)
+    interest_rate = models.DecimalField(max_digits=5, decimal_places=2,null=True, blank=True)
+    vendor_category = models.CharField(
+        max_length=50, choices=VENDOR_CATEGORY, default="tuition")
 
     def save(self, *args, **kwargs):
         if not self.unique_id:
