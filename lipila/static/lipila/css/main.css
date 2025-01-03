@@ -88,11 +88,11 @@
     color: #fff;
 }
 
-.status.completed {
+.status.successful {
     background: #2ecc71;
 }
 
-.status.pending {
+.status.processing {
     background: #f1c40f;
 }
 

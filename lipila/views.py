@@ -201,9 +201,8 @@ def dashboard_view(request, user):
 
 @login_required
 def transaction_history_view(request):
-    name = request.session.get("business_name")
-    unique_id = request.session.get("unique_id")
-
+    business = get_user_business(request.user)
+    
     transactions_list = Transaction.objects.filter(owner=request.user).order_by(
         "-created_at"
     )
@@ -211,8 +210,8 @@ def transaction_history_view(request):
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
     context = {
-        "name": name,
-        "store_code": unique_id,
+        "business_name": business.name,
+        "store_code": business.unique_id,
         "transactions": transactions,
     }
     return render(

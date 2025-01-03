@@ -71,14 +71,14 @@
             <thead>
                 <tr>
                     <th>#</th>
+                    <th>App</th>
                     <th>Date</th>
                     <th>Time</th>
                     <th>Amount</th>
                     <th>Payer</th>
-                    <th>Provider</th>
-                    <th>Status</th>
                     <th>Description</th>
                     <th>Reference</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -86,17 +86,18 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
+                    <td>{{ transaction.related_entity }}</td>
                     <td>{{ transaction.created_at.date | date:"d-m-Y" }}</td>
                     <td>{{ transaction.created_at.time | time:"H:i:s" }}</td>
                     <td>K{{ transaction.amount | comma_format }}</td>
-                    <td>{{ transaction.payer }}</td>
-                    <td>{{ transaction.wallet_type }}</td>
-                    <td>
-                        <span class="status {{ transaction.status }}">{{ transaction.status|title }}</span>
-                    </td>
+                    <td>{{ transaction.payer_msisdn }}</td>                    
                     <td>{{ transaction.description }}</td>
                     <td>{{ transaction.reference }}</td>
+                    <td>
+                        <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
+                    </td>
                 </tr>
+
                 {% endfor %}
                 {% else %}
                 <tr>

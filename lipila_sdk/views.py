@@ -7,7 +7,8 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from lipila.models import Businesse
 from CommandDesk.models import Transaction
-from CommandDesk.utils import update_transaction_status
+from CommandDesk.utils import update_transaction_status, create_transaction
+from .models import AppRegistration
 
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -45,7 +46,7 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             # Redirect to 'next' if provided, otherwise to a default page
-            next_url = request.GET.get("next", "dashboard")
+            next_url = request.GET.get("next", "console")
             return redirect(next_url)
     else:
         form = AuthenticationForm()
@@ -74,7 +75,7 @@ def dashboard_view(request):
             app = form.save(commit=False)
             app.owner = request.user
             app.save()
-            return redirect("dashboard")
+            return redirect("console")
     else:
         form = AppRegistrationForm()
     apps = AppRegistration.objects.filter(owner=request.user)
@@ -94,7 +95,7 @@ def submit_bill_collection(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        store_code = request.POST.get("store")
+        app_id = request.POST.get("appId")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -102,20 +103,25 @@ def submit_bill_collection(request):
             owner = request.user
         else:
             try:
-                owner = User.objects.get(unique_id=store_code).owner
-            except User.DoesNotExist:
+                app = AppRegistration.objects.get(api_key=app_id)
+            except AppRegistration.DoesNotExist:
                 return JsonResponse(
-                    {"status": "error", "message": "User not found"}, status=404
+                    {"status": "error", "message": "App not found"}, status=404
                 )
 
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
+
+        owner = app.owner
+        related_entity = AppRegistration.objects.get(unique_id=app.unique_id)
+        transaction = create_transaction(
+            owner, related_entity, amount, mobile_number, description
+        )
 
         transaction = Transaction.objects.create(
             owner=owner,
             amount=amount,
             description=description,
             reference=user_reference_id,
-            wallet_type=provider,
             payer_msisdn=mobile_number,
         )
 

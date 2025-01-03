@@ -103,8 +103,7 @@ class LipilaSDK {
                     <label for="description">Description:</label>
                     <input type="text" id="description" name="description" required placeholder="Payment description">
 
-                    <label for="store">Store Code:</label>
-                    <input type="text" id="store" name="store" required placeholder="Enter store code" readonly>
+                    <input type="text" id="appId" name="appId" required readonly>
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     
                     <button type="submit">
