@@ -1,5 +1,5 @@
 from django.test import TestCase
-from smartskool.models import PrimaryPayment, Transaction, School, User
+from smartskool.models import PrimaryPayment, Collection, School, User
 from smartskool.utils import calculate_total_outstanding_amount
 
 class OutstandingAmountTestCase(TestCase):
@@ -12,13 +12,13 @@ class OutstandingAmountTestCase(TestCase):
         self.payment1 = PrimaryPayment.objects.create(school=self.school, amount_due=100)
         self.payment2 = PrimaryPayment.objects.create(school=self.school, amount_due=200)
 
-        Transaction.objects.create(payment=self.payment1, amount=50)
-        Transaction.objects.create(payment=self.payment2, amount=150)
+        Collection.objects.create(payment=self.payment1, amount=50)
+        Collection.objects.create(payment=self.payment2, amount=150)
 
     def test_fully_paid_payment(self):
         # Create a fully paid payment
-        Transaction.objects.create(payment=self.payment1, amount=50)
-        Transaction.objects.create(payment=self.payment2, amount=50)
+        Collection.objects.create(payment=self.payment1, amount=50)
+        Collection.objects.create(payment=self.payment2, amount=50)
 
         total_outstanding = calculate_total_outstanding_amount(self.school)
         self.assertEqual(int(total_outstanding), 0)
@@ -29,7 +29,7 @@ class OutstandingAmountTestCase(TestCase):
 
     def test_unpaid_payment(self):
         # Delete all transactions for payment1
-        Transaction.objects.filter(payment=self.payment1).delete()
+        Collection.objects.filter(payment=self.payment1).delete()
 
         total_outstanding = calculate_total_outstanding_amount(self.school)
         self.assertEqual(int(total_outstanding), 150)

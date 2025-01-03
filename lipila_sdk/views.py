@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib import messages
 from lipila.models import Businesse
-from CommandDesk.models import Transaction
+from CommandDesk.models import Collection
 from CommandDesk.utils import update_transaction_status, create_transaction
 from .models import AppRegistration
 
@@ -117,7 +117,7 @@ def submit_bill_collection(request):
             owner, related_entity, amount, mobile_number, description
         )
 
-        transaction = Transaction.objects.create(
+        transaction = Collection.objects.create(
             owner=owner,
             amount=amount,
             description=description,

@@ -2,19 +2,19 @@ from django.test import TestCase
 from unittest.mock import patch, MagicMock
 from rest_framework.test import APIRequestFactory, force_authenticate
 from rest_framework import status
-from api.views import AirtelTransactionRequestViewSet
+from api.views import AirtelCollectionRequestViewSet
 from api.models import PaymentRequest, DisbursementRequest
 from django.contrib.auth.models import User
 from django.urls import reverse
 
 
-class TestAirtelTransactionRequestViewSet(TestCase):
+class TestAirtelCollectionRequestViewSet(TestCase):
     def setUp(self):
         """Set up the test environment."""
         self.factory = APIRequestFactory()
         self.payment_url = reverse('api:airtel-transactions-list')
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.view = AirtelTransactionRequestViewSet.as_view({'post': 'create'})
+        self.view = AirtelCollectionRequestViewSet.as_view({'post': 'create'})
         self.payment_data = {
             'api_user': self.user.pk,
             'wallet_type': 'AIRTEL',

@@ -25,7 +25,7 @@ def update_transaction_status(transaction_id, status_update):
         transaction.save()
         return {"message": status_update}, 200
     else:
-        return {"error": "Transaction not found."}, 404
+        return {"error": "Collection not found."}, 404
     
 
 def generate_reference():

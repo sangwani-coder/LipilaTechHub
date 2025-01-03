@@ -1,5 +1,5 @@
 from .models import School, Teacher, Sponsor, PrimaryPayment
-from CommandDesk.models import Transaction
+from CommandDesk.models import Collection
 from django.db import models
 import requests
 import json

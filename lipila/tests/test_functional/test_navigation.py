@@ -42,7 +42,7 @@ class NavigationLinksSeleniumTests(FunctionalTest):
         nav_links = [
             ('Home', 'Dashboard'),
             ('Collect', 'Bill Collection'),
-            ('Transactions', 'Transaction History'),
+            ('Collections', 'Collection History'),
             ('Contact us', 'Contact Us'),
             ('Billing', 'Billing'),
             ('SDK', 'SDK Console'),

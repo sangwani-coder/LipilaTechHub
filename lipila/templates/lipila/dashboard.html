@@ -71,9 +71,9 @@
     </div>
 
 
-    <!-- Transaction Log -->
+    <!-- Collection Log -->
     <div class="table-container">
-        <h3>Recent Transactions</h3>
+        <h3>Recent Collections</h3>
         <table class="transaction-table">
             <thead>
                 <tr>
@@ -110,15 +110,16 @@
             <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
             <span class="balance">Withdrawable Balance: K{{ withdrawable | comma_format }}</span>
         </div>
-        <form  method="post" action="{% url 'lipila:withdraw' %}">
+        <form method="post" action="{% url 'lipila:withdraw' %}">
             {% csrf_token %}
             <label for="withdraw-amount">Amount to Withdraw (K):</label>
-            
-            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}" value="{{ withdrawable }}" readonly>
+
+            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}"
+                value="{{ withdrawable }}" readonly>
             <label for="withdraw-amount">Enter Your Bank or Mobile Account Number:</label>
             <input type="text" name="account" id="account-number" required>
             <button type="submit" class="btn btn-primary">Withdraw</button>
-        </form>      
+        </form>
     </div>
 
     <!-- Reports Section -->
@@ -138,4 +139,21 @@
         <p>Last updated: <strong>{{ last_updated }}</strong></p>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const withdrawableBalanceElement = document.querySelector(".balance");
+        const withdrawButton = document.querySelector("form button[type='submit']");
+
+        // Extract the withdrawable balance from the text
+        const balanceText = withdrawableBalanceElement.textContent;
+        const withdrawableBalance = parseFloat(balanceText.replace(/[^0-9.]/g, ""));
+
+        // Disable the button if balance is less than 100
+        if (withdrawableBalance < 100) {
+            withdrawButton.disabled = true;
+            withdrawButton.classList.add("disabled"); // Optional: Add styling for disabled state
+        }
+    });
+
+</script>
 {% endblock content %}

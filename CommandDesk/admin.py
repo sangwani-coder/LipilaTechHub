@@ -15,9 +15,14 @@ from smartskool.models import (
 )
 from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import Businesse
-from .models import Transaction, Withdrawal
+from .models import Collection, Withdrawal, Balance
 from lipila_sdk.models import AppRegistration
 
+
+@admin.register(Balance)
+class BalanceAdmin(admin.ModelAdmin):
+    list_display = ('user', 'available_balance', 'total_collections', 'last_updated')
+    search_fields = ('user__username',)
 
 @admin.register(AppRegistration)
 class AppRegistrationAdmin(admin.ModelAdmin):
@@ -39,8 +44,8 @@ class WithdrawalAdmin(admin.ModelAdmin):
     search_fields = ("owner", "status")
 
 
-@admin.register(Transaction)
-class TransactionAdmin(admin.ModelAdmin):
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
     list_display = [
         "owner",
         "amount",

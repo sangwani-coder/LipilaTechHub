@@ -36,7 +36,7 @@ class BusinessEntity(models.Model):
     def __str__(self):
         return f"{self.name} - {self.unique_id}"
 
-class Transaction(models.Model):
+class Collection(models.Model):
     TRANSACTION_STATUS = (
         ('pending', 'Pending'),
         ('processing', 'Processing'),
@@ -56,6 +56,16 @@ class Transaction(models.Model):
 
     def __str__(self):
         return f"{self.owner} - {self.related_entity} - {self.amount}"
+    
+    def save(self, *args, **kwargs):
+        # Check if the collection status is 'successful'
+        if self.status == 'successful':
+            # Update user's balance
+            balance, created = Balance.objects.get_or_create(user=self.owner)
+            balance.total_collections += self.amount
+            balance.available_balance += self.amount
+            balance.save()
+        super().save(*args, **kwargs)
 
 
 class Withdrawal(models.Model):
@@ -78,3 +88,24 @@ class Withdrawal(models.Model):
 
     def __str__(self):
         return f"Withdrawal of {self.amount} by {self.owner.username} ({self.get_status_display()})"
+    
+    def save(self, *args, **kwargs):
+        if self.status == 'successful':
+            balance = Balance.objects.get(user=self.owner)
+            if balance.available_balance < self.amount:
+                raise ValueError("Insufficient balance for withdrawal.")
+            
+            # Deduct the amount from the available balance
+            balance.available_balance -= self.amount
+            balance.save()
+        super().save(*args, **kwargs)
+
+
+class Balance(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
+    total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    available_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username}: Available {self.available_balance}, Total {self.total_collections}"

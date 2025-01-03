@@ -16,7 +16,7 @@ from CommandDesk.utils import (
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
-from CommandDesk.models import Transaction
+from CommandDesk.models import Collection, Withdrawal, Balance
 from .models import Businesse
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
@@ -29,6 +29,8 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
 
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -164,7 +166,7 @@ def dashboard_view(request, user):
         messages.info(request, "You do not have a business account.")
         return redirect("lipila:register_business")
 
-    transactions_list = Transaction.objects.filter(
+    transactions_list = Collection.objects.filter(
         owner=request.user, status="successful"
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
@@ -172,6 +174,7 @@ def dashboard_view(request, user):
     transactions = paginator.get_page(page_number)
     total_collections = total_amount_collected_for_user(request.user, "all")
     total_withdrawn = total_withdrawn_for_user(request.user, "all")
+    total_withdrawn_today = total_withdrawn_for_user(request.user, "today")
     total_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
     total_collected = float(total_collections)
@@ -183,7 +186,7 @@ def dashboard_view(request, user):
 
     # Total bill
     total_bill = processing_fee + platform_fee
-    withdrawable = total_collected - (total_bill + float(total_withdrawn))
+    withdrawable = float(total_today)- (total_bill + float(total_withdrawn_today))
     context = {
         "transactions": transactions,
         "total_collected": total_collections,
@@ -203,7 +206,7 @@ def dashboard_view(request, user):
 def transaction_history_view(request):
     business = get_user_business(request.user)
     
-    transactions_list = Transaction.objects.filter(owner=request.user).order_by(
+    transactions_list = Collection.objects.filter(owner=request.user).order_by(
         "-created_at"
     )
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
@@ -391,15 +394,21 @@ def generate_pdf(request, store_code):
     )
 
 
-def withdraw(request):
-    if request.method == "POST":
-        account = request.POST.get("account")
-        amount = request.POST.get("amount")             
-        
-        related_entity = Businesse.objects.get(owner=request.user)
-        transaction = create_withdraw(
-            request.user, related_entity, amount, account
+@transaction.atomic
+def withdraw(user, amount, account, reference):
+    try:
+        balance = Balance.objects.get(user=user)
+        if balance.available_balance < amount:
+            raise ValidationError("Insufficient funds for withdrawal.")
+
+        # Create a withdrawal request
+        withdrawal = Withdrawal.objects.create(
+            owner=user,
+            amount=amount,
+            account=account,
+            reference=reference,
+            status='pending'
         )
-        messages.success(request, "Withdraw Request Received Please Await transfer.")
-        return render(request, "success.html")
-       
+        return withdrawal
+    except Balance.DoesNotExist:
+        raise ValidationError("User balance not found.")

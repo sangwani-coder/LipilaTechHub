@@ -6,7 +6,7 @@ from api.models import PaymentRequest, DisbursementRequest
 from django.contrib.auth.models import User
 
 
-class MtnTransactionRequestViewSetTests(APITestCase):
+class MtnCollectionRequestViewSetTests(APITestCase):
     def setUp(self):
         self.payment_url = reverse('api:mtn-transactions-list')
         self.api_user = User.objects.create_user(
