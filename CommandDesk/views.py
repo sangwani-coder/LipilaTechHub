@@ -6,7 +6,7 @@ from django.conf import settings
 
 def contact_us_view(request):
     if request.method == "POST":
-        name = request.POST.get("name")
+        name = request.POST.get("business_name")
         email = request.POST.get("email")
         subject = request.POST.get("subject")
         message = request.POST.get("message")

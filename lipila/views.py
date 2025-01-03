@@ -5,6 +5,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
 from django.http import FileResponse
+from .utils import get_user_business
 import io
 from .forms import UserRegistrationForm, BusinesseForm
 from CommandDesk.utils import (
@@ -85,7 +86,7 @@ def get_client_name(request):
 
 @login_required
 def billing_view(request, user):
-    name = request.session.get("name")
+    name = request.session.get("business_name")
     unique_id = request.session.get("unique_id")
     # Get total collections for the current user
     total_collections = total_amount_collected_for_user(request.user, "all")
@@ -152,7 +153,6 @@ def login_view(request):
 
 @login_required
 def dashboard_view(request, user):
-    from .utils import get_user_business
 
     business = get_user_business(request.user)
 
@@ -201,7 +201,7 @@ def dashboard_view(request, user):
 
 @login_required
 def transaction_history_view(request):
-    name = request.session.get("name")
+    name = request.session.get("business_name")
     unique_id = request.session.get("unique_id")
 
     transactions_list = Transaction.objects.filter(owner=request.user).order_by(
@@ -224,7 +224,7 @@ def transaction_history_view(request):
 
 @login_required
 def help_view(request):
-    name = request.session.get("name")
+    name = request.session.get("business_name")
     unique_id = request.session.get("unique_id")
     context = {
         "name": name,
@@ -250,11 +250,10 @@ def privacy_policy_view(request):
 
 @login_required
 def bill_collection_view(request):
-    business_name = request.user.businesse_entities.all().first().name
-    unique_id = request.user.businesse_entities.all().first().unique_id
+    business = get_user_business(request.user)
     context = {
-        "business_name": business_name,
-        "store_code": unique_id,
+        "business_name": business.name,
+        "store_code": business.unique_id,
     }
    
     return render(request, "lipila/bill_collection.html", context)
