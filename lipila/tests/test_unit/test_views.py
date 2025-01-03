@@ -133,3 +133,4 @@ class BillCollectionViewPostTests(TestCase):
             'status': 'error',
             'message': 'User not found',
         })
+    
