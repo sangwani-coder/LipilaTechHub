@@ -158,7 +158,7 @@ def dashboard_view(request, user):
 
     if business:
         # Set business information in the session
-        request.session["name"] = business.name
+        request.session["business_name"] = business.name
         request.session["store_code"] = business.unique_id
     else:
         messages.info(request, "You do not have a business account.")
@@ -250,16 +250,13 @@ def privacy_policy_view(request):
 
 @login_required
 def bill_collection_view(request):
-    name = request.session.get("name")
-    unique_id = request.session.get("unique_id")
-    owner = request.user
-
+    business_name = request.user.businesse_entities.all().first().name
+    unique_id = request.user.businesse_entities.all().first().unique_id
     context = {
-        "name": name,
+        "business_name": business_name,
         "store_code": unique_id,
-        "owner": owner,
     }
-
+   
     return render(request, "lipila/bill_collection.html", context)
 
 

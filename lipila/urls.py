@@ -20,5 +20,5 @@ urlpatterns = [
     path('terms/', views.terms_view, name='terms'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     path('payment/', views.submit_bill_collection_view, name='submit_bill_collection'),
-     path('generate_qr_code_pdf/<str:store_code>/', views.generate_pdf, name='generate_pdf'),
+    path('generate_qr_code_pdf/<str:store_code>/', views.generate_pdf, name='generate_pdf'),
 ]

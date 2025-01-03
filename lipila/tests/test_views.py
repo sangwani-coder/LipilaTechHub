@@ -8,7 +8,35 @@ from unittest.mock import patch
 from django.conf import settings
 from lipila.models import Businesse
 
-class CollectBillsTestCase(TestCase):
+
+class BillCollectionViewGetTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username='testuser', password='testpassword')
+        self.business = Businesse.objects.create(
+            name='Test Business',
+            unique_id='123456',
+            owner=self.user,
+            business_category='retail'
+        )
+        
+    def test_bill_collection_view(self):
+        self.client.login(username='testuser', password='testpassword')
+        response = self.client.get(reverse('lipila:bill_collection'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'lipila/bill_collection.html')
+        self.assertContains(response, 'Test Business')
+        self.assertContains(response, '123456')
+
+    def test_qr_bill_payment_view(self):
+        response = self.client.get(reverse('lipila:bill_payment', args=['123456']))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'lipila/qr_bill_payment.html')
+        self.assertContains(response, 'Test Business')
+        self.assertContains(response, '123456')
+
+
+class BillCollectionViewPostTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='test_user', password='password')
