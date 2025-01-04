@@ -71,8 +71,8 @@ class LipilaSDK {
                     border: 4px solid #f3f3f3;
                     border-radius: 50%;
                     border-top: 4px solid #3498db;
-                    width: 12px;
-                    height: 12px;
+                    width: 20px;
+                    height: 20px;
                     -webkit-animation: spin 2s linear infinite;
                     animation: spin 2s linear infinite;
                 }
@@ -153,6 +153,7 @@ class LipilaSDK {
 
         loader.style.display = 'inline-block';
         submitButton.disabled = true;
+        submitButton.innerHTML = 'Processing...';
 
         try {
             const response = await fetch(this.apiUrl, {
@@ -172,6 +173,7 @@ class LipilaSDK {
         } finally {
             loader.style.display = 'none';
             submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit';
         }
     }
 }

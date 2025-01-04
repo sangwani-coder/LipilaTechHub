@@ -16,6 +16,7 @@ urlpatterns = [
     path('register/', views.register_user, name='register'),
     path('register/business/', views.register_business, name='register_business'),
     path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
+    path('failure/', TemplateView.as_view(template_name="failed.html"), name='fail'), 
     path('help/', views.help_view, name='help'),
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('terms/', views.terms_view, name='terms'),

@@ -34,6 +34,7 @@ def initiate_withdrawal(user, amount, account, reference):
     except Balance.DoesNotExist:
         raise ValidationError("User balance not found.")
 
+@transaction.atomic
 def create_transaction(owner, related_entity, amount, payer_msisdn, description=None):
     """
     Create a transaction for a given user.

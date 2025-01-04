@@ -330,13 +330,13 @@ def submit_bill_collection_view(request):
             transaction.status = "processing"
             transaction.save()
             messages.success(request, "Payment successful.")
-            return JsonResponse({'success': True, 'success_url': success_url}, status=201)
+            return JsonResponse({'success': True, 'success_url': success_url}, status=200)
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return JsonResponse({'success': False, 'fail_url': fail_url}, status=400)   
-    return JsonResponse({'success': False, 'fail_url': '/fail/'}, status=403)
+            return JsonResponse({'success': False, 'fail_url': fail_url}, status=200)   
+    return JsonResponse({'success': False, 'fail_url': '/fail/'}, status=400)
 
 
 

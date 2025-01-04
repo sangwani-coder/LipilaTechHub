@@ -37,7 +37,9 @@
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
         <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}" readonly>
-        <button type="submit">Submit</button>
+        <button type="submit">Submit
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
 </div>
 
@@ -82,6 +84,7 @@
 
         loader.style.display = 'inline-block';
         submitButton.disabled = true;
+        submitButton.innerHTML = 'Processing...';
 
         try {
             const response = await fetch(form.action, {
@@ -94,6 +97,7 @@
 
             loader.style.display = 'none';
             submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit';
 
             if (response.ok) {
                 const data = await response.json();
@@ -108,6 +112,7 @@
         } catch (error) {
             loader.style.display = 'none';
             submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit';
             console.error('Error:', error);
             alert('An error occurred. Please try again later.');
         }
