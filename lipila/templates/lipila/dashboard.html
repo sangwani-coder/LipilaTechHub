@@ -44,28 +44,28 @@
             <div class="card-icon balance-icon">
                 <i class="fas fa-wallet"></i>
             </div>
-            <h3>K{{ total_collected | comma_format }}</h3>
+            <h3 class="collections">K{{ total_collected | comma_format }}</h3>
             <p>Total Collected</p>
         </div>
         <div class="summary-card">
             <div class="card-icon withdrawals-icon">
                 <i class="fas fa-hand-holding-usd"></i>
             </div>
-            <h3>K{{ total_withdrawn | comma_format }}</h3>
-            <p>Total Withdrawn</p>
+            <h3 class="balance">K{{ available_balance | comma_format }}</h3>
+            <p>Balance</p>
         </div>
         <div class="summary-card">
             <div class="card-icon daily-icon">
                 <i class="fas fa-calendar-day"></i>
             </div>
-            <h3>K{{ total_today | comma_format }}</h3>
+            <h3 class="balance">K{{ collected_today | comma_format }}</h3>
             <p>Collected Today</p>
         </div>
         <div class="summary-card">
             <div class="card-icon bills-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3>K{{ total_costs | comma_format }}</h3>
+            <h3 class="bills">K{{ total_costs | comma_format }}</h3>
             <p>Total Platform Costs</p>
         </div>
     </div>
@@ -78,7 +78,6 @@
             <thead>
                 <tr>
                     <th>Date</th>
-                    <th>Bill ID</th>
                     <th>Amount (K)</th>
                     <th>Status</th>
                 </tr>
@@ -87,7 +86,6 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
-                    <td>{{ transaction.reference }}</td>
                     <td>{{ transaction.amount | comma_format }}</td>
                     <td>
                         {{ transaction.status|lower }}
@@ -108,14 +106,14 @@
         <div class="statement">
             <span class="revenue">Total Collected: K{{ total_collected | comma_format }}</span>
             <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
-            <span class="balance">Withdrawable Balance: K{{ withdrawable | comma_format }}</span>
+            <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span>
         </div>
         <form method="post" action="{% url 'lipila:withdraw' %}">
             {% csrf_token %}
             <label for="withdraw-amount">Amount to Withdraw (K):</label>
 
-            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ withdrawable }}"
-                value="{{ withdrawable }}" readonly>
+            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ available_balance }}"
+                value="{{ available_balance }}">
             <label for="withdraw-amount">Enter Your Bank or Mobile Account Number:</label>
             <input type="text" name="account" id="account-number" required>
             <button type="submit" class="btn btn-primary">Withdraw</button>
@@ -141,15 +139,15 @@
 </div>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const withdrawableBalanceElement = document.querySelector(".balance");
+        const available_balanceBalanceElement = document.querySelector(".balance");
         const withdrawButton = document.querySelector("form button[type='submit']");
 
-        // Extract the withdrawable balance from the text
-        const balanceText = withdrawableBalanceElement.textContent;
-        const withdrawableBalance = parseFloat(balanceText.replace(/[^0-9.]/g, ""));
+        // Extract the available_balance balance from the text
+        const balanceText = available_balanceBalanceElement.textContent;
+        const available_balanceBalance = parseFloat(balanceText.replace(/[^0-9.]/g, ""));
 
         // Disable the button if balance is less than 100
-        if (withdrawableBalance < 100) {
+        if (available_balanceBalance < 100) {
             withdrawButton.disabled = true;
             withdrawButton.classList.add("disabled"); // Optional: Add styling for disabled state
         }

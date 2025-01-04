@@ -42,9 +42,22 @@
     min-width: 200px; /* Ensures cards don’t shrink too small */
 }
 
-.summary-card h3 {
+
+.summary-card .collections {
+    font-size: 24px;
+    color: #541fcf;
+    margin-bottom: 10px;
+}
+
+.summary-card .balance {
     font-size: 24px;
     color: #2ecc71;
+    margin-bottom: 10px;
+}
+
+.summary-card .bills {
+    font-size: 24px;
+    color: #f42419;
     margin-bottom: 10px;
 }
 

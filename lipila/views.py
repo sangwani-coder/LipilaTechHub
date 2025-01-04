@@ -12,7 +12,7 @@ from CommandDesk.utils import (
     total_amount_collected_for_user,
     total_withdrawn_for_user,
     total_collected_for_user,
-    create_transaction, create_withdraw
+    create_transaction, initiate_withdrawal
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
@@ -29,8 +29,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
-from django.db import transaction
-from rest_framework.exceptions import ValidationError
+
 
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -172,12 +171,15 @@ def dashboard_view(request, user):
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
-    total_collections = total_amount_collected_for_user(request.user, "all")
+    # Get total collections and balance for the current user
+    total_collections = Balance.objects.get(user=request.user).total_collections
+    available_balance = Balance.objects.get(user=request.user).available_balance
+
     total_withdrawn = total_withdrawn_for_user(request.user, "all")
     total_withdrawn_today = total_withdrawn_for_user(request.user, "today")
-    total_today = total_amount_collected_for_user(request.user, "today")
+    collected_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
-    total_collected = float(total_collections)
+    
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
 
@@ -186,15 +188,13 @@ def dashboard_view(request, user):
 
     # Total bill
     total_bill = processing_fee + platform_fee
-    withdrawable = float(total_today)- (total_bill + float(total_withdrawn_today))
+    
     context = {
         "transactions": transactions,
         "total_collected": total_collections,
-        "total_withdrawn": total_withdrawn,
-        "total_today": total_today,
+        "collected_today": collected_today,
         "total_bills": total_bills,
-        "total_collected": total_collected,
-        "withdrawable": withdrawable,
+        "available_balance": available_balance,
         "total_costs": total_bill,
         "store_code": business.unique_id,
         "name": business.name,
@@ -394,21 +394,16 @@ def generate_pdf(request, store_code):
     )
 
 
-@transaction.atomic
-def withdraw(user, amount, account, reference):
-    try:
-        balance = Balance.objects.get(user=user)
-        if balance.available_balance < amount:
-            raise ValidationError("Insufficient funds for withdrawal.")
+def withdraw(request):
+    if request.method == "POST":
+        user = request.user
+        amount = request.POST.get('amount')
+        account = request.POST.get('account')
+        reference = generate_reference()
 
-        # Create a withdrawal request
-        withdrawal = Withdrawal.objects.create(
-            owner=user,
-            amount=amount,
-            account=account,
-            reference=reference,
-            status='pending'
-        )
-        return withdrawal
-    except Balance.DoesNotExist:
-        raise ValidationError("User balance not found.")
+        withdrawal = initiate_withdrawal(user, amount, account, reference)
+        if withdrawal:
+            messages.success(request, "Withdrawal initiated successfully.")
+            return render(request, "success.html")
+        messages.error(request, "Transaction failed")
+        return render(request, "failed.html")

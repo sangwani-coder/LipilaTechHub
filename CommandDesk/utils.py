@@ -2,27 +2,37 @@
 from django.db.models import Sum
 from django.contrib.auth.models import User
 
-from .models import Collection, Withdrawal
+from .models import Collection, Withdrawal, Balance
 from django.utils.timezone import now
 # Get today's date
 today = now().date()
 import random
 from django.contrib.contenttypes.models import ContentType
 
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
 
-def create_withdraw(owner, related_entity, amount, account):
-    content_type = ContentType.objects.get_for_model(related_entity)
-    reference = f"TXN{random.randint(100000, 999999)}"
-    transaction = Withdrawal.objects.create(
-        owner=owner,
-        content_type=content_type,
-        amount = amount,
-        object_id=related_entity.id,
-        account=account,
-        reference=reference,
-        status='processing'
-    )
-    return transaction
+@transaction.atomic
+def initiate_withdrawal(user, amount, account, reference):
+    try:
+        balance = Balance.objects.get(user=user)
+        if balance.available_balance < amount:
+            raise ValidationError("Insufficient funds for withdrawal.")
+
+        # Create a withdrawal
+        withdrawal = Withdrawal.objects.create(
+            owner=user,
+            amount=amount,
+            account=account,
+            reference=reference,
+            status='pending'
+        )
+        # Deduct the balance
+        # balance.available_balance -= amount
+        # balance.save()
+        return withdrawal
+    except Balance.DoesNotExist:
+        raise ValidationError("User balance not found.")
 
 def create_transaction(owner, related_entity, amount, payer_msisdn, description=None):
     """

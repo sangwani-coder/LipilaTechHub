@@ -68,6 +68,18 @@ class Collection(models.Model):
         super().save(*args, **kwargs)
 
 
+
+
+class Balance(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
+    total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    available_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username}: Available {self.available_balance}, Total {self.total_collections}"
+
+
 class Withdrawal(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -94,18 +106,7 @@ class Withdrawal(models.Model):
             balance = Balance.objects.get(user=self.owner)
             if balance.available_balance < self.amount:
                 raise ValueError("Insufficient balance for withdrawal.")
-            
             # Deduct the amount from the available balance
             balance.available_balance -= self.amount
             balance.save()
         super().save(*args, **kwargs)
-
-
-class Balance(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
-    total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    available_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    last_updated = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.user.username}: Available {self.available_balance}, Total {self.total_collections}"
