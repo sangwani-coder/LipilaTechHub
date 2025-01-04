@@ -297,9 +297,8 @@ def submit_bill_collection_view(request):
             owner = Businesse.objects.get(unique_id=unique_id).owner
             transaction_owner = User.objects.get(username=owner)
         except (User.DoesNotExist, Businesse.DoesNotExist):
-            return JsonResponse(
-                {"status": "error", "message": "User not found"}, status=404
-            )
+            messages.error(request, "Store not found.")
+            return render(request, "failed.html")
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
@@ -323,16 +322,22 @@ def submit_bill_collection_view(request):
             },
         )
 
+        success_url = reverse("lipila:success")
+        fail_url = reverse("lipila:fail")
+
         # Check if the API response was successful
         if response.status_code == 201:
             transaction.status = "processing"
             transaction.save()
             messages.success(request, "Payment successful.")
-            return render(request, "success.html")
+            return JsonResponse({'success': True, 'success_url': success_url}, status=201)
         else:
+            messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return render(request, "failed.html")
+            return JsonResponse({'success': False, 'fail_url': fail_url}, status=400)   
+    return JsonResponse({'success': False, 'fail_url': '/fail/'}, status=403)
+
 
 
 @login_required
