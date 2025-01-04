@@ -66,7 +66,7 @@ class BillCollectionViewPostTests(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "260971234567",
             "provider": "mtn",
-            "store_code": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "amount": "250",
             "description": "Test Payment",
         })
@@ -90,7 +90,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "airtel",
             "amount": "250",
-            "store_code": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -112,7 +112,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store_code": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -125,7 +125,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store_code": "unknownstore",
+            "unique_id": "unknownstore",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)

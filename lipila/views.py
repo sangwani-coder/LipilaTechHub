@@ -75,9 +75,9 @@ def get_client_name(request):
         JsonResponse: A JSON response containing the client name or an empty string if not found.
     """
     if request.method == "GET":
-        store_code = request.GET.get("store_code")
+        unique_id = request.GET.get("unique_id")
         try:
-            client = Businesse.objects.get(unique_id=store_code)
+            client = Businesse.objects.get(unique_id=unique_id)
             return JsonResponse(client.owner.username, safe=False)
         except Businesse.DoesNotExist:
             return JsonResponse("Invalid Store Id", safe=False, status=404)
@@ -107,7 +107,7 @@ def billing_view(request):
         "platform_fee": platform_fee,
         "total_bill": total_bill,
         "name": name,
-        "store_code": unique_id,
+        "unique_id": unique_id,
     }
     return render(request, "lipila/billing.html", context)
 
@@ -160,7 +160,7 @@ def dashboard_view(request, user):
     if business:
         # Set business information in the session
         request.session["business_name"] = business.name
-        request.session["store_code"] = business.unique_id
+        request.session["unique_id"] = business.unique_id
     else:
         messages.info(request, "You do not have a business account.")
         return redirect("lipila:register_business")
@@ -196,7 +196,7 @@ def dashboard_view(request, user):
         "total_bills": total_bills,
         "available_balance": available_balance,
         "total_costs": total_bill,
-        "store_code": business.unique_id,
+        "unique_id": business.unique_id,
         "name": business.name,
     }
     return render(request, "lipila/dashboard.html", context)
@@ -214,7 +214,7 @@ def transaction_history_view(request):
     transactions = paginator.get_page(page_number)
     context = {
         "business_name": business.name,
-        "store_code": business.unique_id,
+        "unique_id": business.unique_id,
         "transactions": transactions,
     }
     return render(
@@ -230,7 +230,7 @@ def help_view(request):
     unique_id = request.session.get("unique_id")
     context = {
         "name": name,
-        "store_code": unique_id,
+        "unique_id": unique_id,
     }
 
     return render(request, "lipila/help.html", context)
@@ -255,16 +255,16 @@ def bill_collection_view(request):
     business = get_user_business(request.user)
     context = {
         "business_name": business.name,
-        "store_code": business.unique_id,
+        "unique_id": business.unique_id,
     }
    
     return render(request, "lipila/bill_collection.html", context)
 
 
-def qr_bill_payment_view(request, store_code):
-    business = Businesse.objects.get(unique_id=store_code)
+def qr_bill_payment_view(request, unique_id):
+    business = Businesse.objects.get(unique_id=unique_id)
     context = {
-        "store_code": business.unique_id,
+        "unique_id": business.unique_id,
         "name": business.name,
     }
     return render(request, "lipila/qr_bill_payment.html", context)
@@ -276,13 +276,13 @@ def submit_bill_collection_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        store_code = request.POST.get("store_code")
+        unique_id = request.POST.get("unique_id")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
         
         # Get the owner of the store
         try:
-            owner = Businesse.objects.get(unique_id=store_code).owner
+            owner = Businesse.objects.get(unique_id=unique_id).owner
             transaction_owner = User.objects.get(username=owner)
         except (User.DoesNotExist, Businesse.DoesNotExist):
             return JsonResponse(
@@ -293,7 +293,7 @@ def submit_bill_collection_view(request):
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         owner = transaction_owner
-        related_entity = Businesse.objects.get(unique_id=store_code)
+        related_entity = Businesse.objects.get(unique_id=unique_id)
         transaction = create_transaction(
             owner, related_entity, amount, mobile_number, description
         )
@@ -324,13 +324,13 @@ def submit_bill_collection_view(request):
 
 
 @login_required
-def generate_pdf(request, store_code):
+def generate_pdf(request, unique_id):
     """
     Generates a store's QR Code in PDF format with centered content and larger QR code.
     """
     # Fetch the business from the database
     try:
-        business = Businesse.objects.get(unique_id=store_code)
+        business = Businesse.objects.get(unique_id=unique_id)
     except Businesse.DoesNotExist:
         return HttpResponse("Store not found", status=404)
 
@@ -354,7 +354,7 @@ def generate_pdf(request, store_code):
     p.drawCentredString(
         width / 2,
         header_y - 2 * text_y_offset,
-        f"{business.name} {business.store_code}",
+        f"{business.name} {business.unique_id}",
     )
     p.drawCentredString(width / 2, header_y - 3 * text_y_offset, "lipila.tech/biz")
 
@@ -366,7 +366,7 @@ def generate_pdf(request, store_code):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.100:8000/biz/bill/pay/{store_code}/?business={business.name}"
+        f"http://192.168.8.100:8000/biz/bill/pay/{unique_id}/?business={business.name}"
     )
     qr.add_data(payment_url)
     qr.make(fit=True)

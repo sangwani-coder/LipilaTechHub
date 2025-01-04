@@ -25,7 +25,7 @@
                     <nav>            
                         <ul>
                             {% if request.user.is_authenticated %}
-                            <li>Welcome: {{ business_name }} {{store_code}}</li>
+                            <li>Welcome: {{ business_name }} {{unique_id}}</li>
                             <li><a href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
                             <li><a href="{% url 'console' %}">Console</a></li>
                             <li><a href="{% url 'docs' %}">Docs</a></li>

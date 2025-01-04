@@ -4,6 +4,7 @@
 {% load static %}
 {% load custom_filters %}
 {% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
 <link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 {% endblock extrastylesheets %}
@@ -32,10 +33,14 @@
     </div>
     <!-- Header Section -->
     <div class="dashboard-header">
-        <h1>Store#: {{store_code}}</h1>
-        <p>User: {{ request.user }}</p>
-        <p>SUMMARY</p>
-        <a href="{% url 'lipila:generate_pdf' store_code %}">Generate QR Code</a>
+        <h1>Dashboard</h1>
+        <div class="dashboard-actions-btns">
+            <a class="btn-create-pdf" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
+            <button class="btn-withdraw" type="button" data-toggle="modal"
+                data-target="#withdrawModal">
+                Withdraw Funds
+            </button>
+        </div>
     </div>
 
     <!-- Summary Section -->
@@ -100,24 +105,38 @@
         </table>
     </div>
 
-    <!-- Withdraw Funds -->
-    <div class="dashboard-section">
-        <h3>Withdraw Funds</h3>
-        <div class="statement">
-            <span class="revenue">Total Collected: K{{ total_collected | comma_format }}</span>
-            <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
-            <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span>
+    <!-- Withdraw Modal -->
+    <div class="modal fade" id="withdrawModal" tabindex="-1" role="dialog" aria-labelledby="withdrawModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="withdrawModalLabel">Withdraw Funds</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="statement">
+                    <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span><br>
+                    <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'lipila:withdraw' %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="withdraw-amount">Amount to Withdraw (K):</label>
+                            <input type="number" class="form-control" name="amount" id="withdraw-amount" min="1000"
+                                max="{{ available_balance }}" value="{{ available_balance }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-number">Enter Your Bank or Mobile Account Number:</label>
+                            <input type="text" class="form-control" name="account" id="account-number" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Withdraw</button>
+                    </form>
+                </div>
+            </div>
         </div>
-        <form method="post" action="{% url 'lipila:withdraw' %}">
-            {% csrf_token %}
-            <label for="withdraw-amount">Amount to Withdraw (K):</label>
-
-            <input type="number" name="amount" id="withdraw-amount" min="1000" max="{{ available_balance }}"
-                value="{{ available_balance }}">
-            <label for="withdraw-amount">Enter Your Bank or Mobile Account Number:</label>
-            <input type="text" name="account" id="account-number" required>
-            <button type="submit" class="btn btn-primary">Withdraw</button>
-        </form>
     </div>
 
     <!-- Reports Section -->
@@ -128,30 +147,17 @@
             <label for="report-date">Select Date Range:</label>
             <input type="date" name="start_date" required>
             <input type="date" name="end_date" required>
-            <button type="submit" class="btn btn-secondary" disabled>Generate Report</button>
         </form>
     </div>
+
+    <!-- Include Bootstrap JS and jQuery -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 
     <!-- Footer -->
     <div class="dashboard-footer">
         <p>Last updated: <strong>{{ last_updated }}</strong></p>
     </div>
 </div>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const available_balanceBalanceElement = document.querySelector(".balance");
-        const withdrawButton = document.querySelector("form button[type='submit']");
-
-        // Extract the available_balance balance from the text
-        const balanceText = available_balanceBalanceElement.textContent;
-        const available_balanceBalance = parseFloat(balanceText.replace(/[^0-9.]/g, ""));
-
-        // Disable the button if balance is less than 100
-        if (available_balanceBalance < 100) {
-            withdrawButton.disabled = true;
-            withdrawButton.classList.add("disabled"); // Optional: Add styling for disabled state
-        }
-    });
-
-</script>
 {% endblock content %}
