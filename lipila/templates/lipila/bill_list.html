@@ -1,7 +1,10 @@
 {% extends 'layout_lipila.html' %}
 
 {% block title %}My Bills{% endblock %}
-
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
     <h1>My Bills</h1>
