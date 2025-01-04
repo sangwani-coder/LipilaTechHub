@@ -110,3 +110,21 @@ class Withdrawal(models.Model):
             balance.available_balance -= self.amount
             balance.save()
         super().save(*args, **kwargs)
+
+class Bill(BusinessEntity):
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    reference = models.CharField(max_length=50, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    from_date = models.DateField()
+    to_date = models.DateField()
+    status = models.CharField(max_length=10, choices=[('pending', 'Pending'), ('paid', 'Paid')], default='pending')
+
+    def __str__(self):
+        return f"{self.name} - {self.amount}"
+    
+    def save(self, *args, **kwargs):
+        if not self.reference:
+            self.reference = f"BL{random.randint(100000, 999999)}"
+        super().save(*args, **kwargs)
