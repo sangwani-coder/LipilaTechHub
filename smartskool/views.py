@@ -2,8 +2,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
-    Payment, Student, Classroom, Communication, School,
-    SchoolTeacherSponsor)
+    PrimaryPayment, PrimaryStudent, Classroom, Communication, School,
+    Teacher, Sponsor)
 from .serializers import (
     StudentProgressSerializer,
     CommunicationSerializer,
@@ -23,9 +23,9 @@ class AdminDashboardView(APIView):
         
     def get(self, request, school_id):
         school = self.get_object(school_id)
-        students = Student.objects.filter(school=school)
-        teachers = SchoolTeacherSponsor.objects.filter(school=school, role="teacher")
-        sponsors = SchoolTeacherSponsor.objects.filter(school=school, role="sponsor")
+        students = PrimaryStudent.objects.filter(school=school)
+        teachers = Teacher.objects.filter(school=school, role="teacher")
+        sponsors = Sponsor.objects.filter(school=school, role="sponsor")
         classrooms = Classroom.objects.filter(school=school)
        
         total_outstanding_amount = calculate_total_outstanding_amount(school)
@@ -44,11 +44,11 @@ class AdminDashboardView(APIView):
 
 class SponsorDashboardView(APIView):
     def get(self, request):
-        sponsor = SchoolTeacherSponsor.objects.get(user=request.user)
+        sponsor = Sponsor.objects.get(user=request.user)
         # Example dashboard data
         data = {
             "students": [{"id": student.id, "name": student.name} for student in sponsor.students.all()],
-            "total_paid": Payment.objects.filter(sponsor=sponsor).aggregate(total_paid=Sum("amount"))["total_paid"] or 0,
+            "total_paid": PrimaryPayment.objects.filter(sponsor=sponsor).aggregate(total_paid=Sum("amount"))["total_paid"] or 0,
         }
         return Response(data, status=status.HTTP_200_OK)
 
@@ -58,18 +58,18 @@ class SponsorDashboardView(APIView):
 class StudentProgressView(APIView):
     def get(self, request, student_id):
         try:
-            student = Student.objects.get(
+            student = PrimaryStudent.objects.get(
                 id=student_id, sponsor__user=request.user)
             serializer = StudentProgressSerializer(student)
             return Response(serializer.data, status=status.HTTP_200_OK)
-        except Student.DoesNotExist:
+        except PrimaryStudent.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
 
 
 # Communication
 class CommunicationView(APIView):
     def get(self, request):
-        sponsor = SchoolTeacherSponsor.objects.get(user=request.user, role="sponsor")
+        sponsor = Sponsor.objects.get(user=request.user, role="sponsor")
         communications = Communication.objects.filter(sponsor=sponsor)
         serializer = CommunicationSerializer(communications, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

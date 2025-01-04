@@ -6,15 +6,15 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from smartskool.models import (
-    Payment, Student, Classroom, School)
+    PrimaryPayment, PrimaryStudent, Classroom, School)
 
-from .serializers import PaymentSerializer, ClassPaymentSerializer
+from .serializers import PrimayPaymentSerializer, ClassPrimayPaymentSerializer
 from django.http import Http404
 
 
 class CreateClassPaymentsView(APIView):
     def post(self, request):
-        serializer = ClassPaymentSerializer(data=request.data)
+        serializer = ClassPrimayPaymentSerializer(data=request.data)
         if serializer.is_valid():
             validated_data = serializer.validated_data
             class_id = validated_data['class_id']
@@ -31,7 +31,7 @@ class CreateClassPaymentsView(APIView):
 
             # Retrieve all students in the class
             try:
-                students = Student.objects.filter(classroom__id=class_id)
+                students = PrimaryStudent.objects.filter(classroom__id=class_id)
             except Classroom.DoesNotExist:
                 return Response({"error": "Class not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -41,7 +41,7 @@ class CreateClassPaymentsView(APIView):
             # Create payments for all students
             payments = []
             for student in students:
-                payment = Payment.objects.create(
+                payment = PrimaryPayment.objects.create(
                     student=student,
                     school=student.school,
                     amount_due=amount,
@@ -70,7 +70,7 @@ class CreateClassPaymentsView(APIView):
 
 class CreatePaymentView(APIView):
     def post(self, request):
-        serializer = PaymentSerializer(data=request.data)
+        serializer = PrimayPaymentSerializer(data=request.data)
         if serializer.is_valid():
             payment = serializer.save()
             return Response({
@@ -94,11 +94,11 @@ class ListPaymentsView(APIView):
     def get_object(self, school_id):
         try:
             school = School.objects.get(school_id=school_id)
-            return Payment.objects.filter(school=school)
+            return PrimaryPayment.objects.filter(school=school)
         except School.DoesNotExist:
             raise Http404
 
     def get(self, request, school_id):
         payments = self.get_object(school_id)
-        serializer = PaymentSerializer(payments, many=True)
+        serializer = PrimayPaymentSerializer(payments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

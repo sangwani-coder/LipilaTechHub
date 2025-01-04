@@ -2,7 +2,9 @@
 
 {% block title %}Make Payment | Lipila {% endblock %}
 {% load static %}
-
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
     <div class="message-container">
@@ -15,13 +17,14 @@
     </div>
     {% endif %}
     <div id="branding">
-        <h1>{{ business_name }}</h1>
+        <h1>{{ name }}</h1>
         <p>Store Code: {{ store_code }}</p>
+        <h3>Make a Payment </h3>
     </div>
 
     <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
         {% csrf_token %}
-        <label for="mobile_number">Mobile Number:</label>
+        <label for="mobile_number">Enter Your Mobile Number:</label>
         <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
             pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
         <label id="provider-logo-label" for="provider-logo" style="display: none;">Wallet Provider:</label>
@@ -45,12 +48,14 @@
             const hiddenProvider = document.getElementById('hidden-provider');
 
             if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-                providerLogo.src = '/static/img/logos/mtn.png'; // Update with the correct path to the MTN logo
+                providerLogo.src = '/static/lipila/images/logos/mtn.png';
+                providerLogo.alt = 'MTN Mobile Money logo';
                 providerLogo.style.display = 'block';
                 providerLogoLabel.style.display = 'block';
                 hiddenProvider.value = 'mtn';
             } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-                providerLogo.src = '/static/img/logos/airtel.png'; // Update with the correct path to the Airtel logo
+                providerLogo.src = '/static/lipila/images/logos/airtel.png';
+                providerLogo.alt = 'Airtel Money logo';
                 providerLogo.style.display = 'block';
                 providerLogoLabel.style.display = 'block';
                 hiddenProvider.value = 'airtel';

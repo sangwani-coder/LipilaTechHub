@@ -112,7 +112,7 @@ class TestMakeRequest(TestCase):
         self.assertEqual(response.data, {'reason': 'Generic Error'})
 
 
-class TestGenerateTransactionId(TestCase):
+class TestGenerateCollectionId(TestCase):
     
     def test_generate_transaction_id(self):
         transaction_id = generate_transaction_id()

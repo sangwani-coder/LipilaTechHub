@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
-from smartskool.models import School, SchoolTeacherSponsor, Student, Payment
+from smartskool.models import School, Sponsor, PrimaryStudent, PrimaryPayment
 from decimal import Decimal
 
 
@@ -154,35 +154,35 @@ class MyBaseTestCase(APITestCase):
             username="testuser", password="password123", email="testuser@example.com")
         self.school = School.objects.create(school_name="Test School", school_address="123 Street", school_id=123400,
                                             school_phone="1234567890", school_email="school@example.com", owner=self.user)
-        self.sponsor = SchoolTeacherSponsor.objects.create(
+        self.sponsor = Sponsor.objects.create(
             school=self.school,
             user=self.user,
             role="sponsor"
         )
-        self.student = Student.objects.create(
+        self.student = PrimaryStudent.objects.create(
             first_name='test1',
             last_name='test1',
             date_of_birth='2020-10-10',
             school=self.school
         )
-        self.payment = Payment.objects.create(
+        self.payment = PrimaryPayment.objects.create(
             school=self.school,
             student=self.student,
             payment_number=123456,
-            description="Test Payment",
+            description="Test PrimaryPayment",
             amount_due=Decimal("500.00"),
         )
-        self.payment1 = Payment.objects.create(
+        self.payment1 = PrimaryPayment.objects.create(
             school=self.school,
             student=self.student,
             payment_number=123400,
-            description="Test Payment",
+            description="Test PrimaryPayment",
             amount_due=Decimal("150.00"),
         )
-        self.payment2 = Payment.objects.create(
+        self.payment2 = PrimaryPayment.objects.create(
             school=self.school,
             student=self.student,
             payment_number=123401,
-            description="Test Payment",
+            description="Test PrimaryPayment",
             amount_due=Decimal("100.00"),
         )

@@ -1,6 +1,6 @@
 from rest_framework.test import APITestCase
 from rest_framework import status
-from smartskool.models import Student, School, Payment, Classroom
+from smartskool.models import PrimaryStudent, School, PrimaryPayment, Classroom
 from django.urls import reverse
 from django.contrib.auth.models import User
 
@@ -16,10 +16,10 @@ class CreateClassPaymentsViewTests(APITestCase):
         self.student_class = Classroom.objects.create(name="Grade 5", school=self.school, tuition_fee=100)
 
         # Create test students
-        self.student1 = Student.objects.create(
+        self.student1 = PrimaryStudent.objects.create(
             first_name="John", last_name="Doe", classroom=self.student_class, school=self.school
         )
-        self.student2 = Student.objects.create(
+        self.student2 = PrimaryStudent.objects.create(
             first_name="Jane", last_name="Smith", classroom=self.student_class, school=self.school
         )
 
@@ -34,7 +34,7 @@ class CreateClassPaymentsViewTests(APITestCase):
             "amount": 100.0,
             "purpose": "tuition",
             "term": "two",
-            "description": "Payment for second term"
+            "description": "PrimaryPayment for second term"
         }
         response = self.client.post(self.url, data, format="json")
         
@@ -46,7 +46,7 @@ class CreateClassPaymentsViewTests(APITestCase):
         self.assertEqual(len(response.data["payments"]), 2)  # 2 students in the class
 
         # Check if payments were created in the database
-        payments = Payment.objects.filter(school=self.school)
+        payments = PrimaryPayment.objects.filter(school=self.school)
         self.assertEqual(payments.count(), 2)
 
         # Verify details of the first payment
@@ -54,7 +54,7 @@ class CreateClassPaymentsViewTests(APITestCase):
         self.assertEqual(payment1.amount_due, 100.0)
         self.assertEqual(payment1.purpose, "tuition")
         self.assertEqual(payment1.term, "two")
-        self.assertEqual(payment1.description, "Payment for second term")
+        self.assertEqual(payment1.description, "PrimaryPayment for second term")
 
     def test_create_payments_class_not_found(self):
         """Test error when the specified class does not exist."""

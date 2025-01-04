@@ -14,8 +14,8 @@ def check_pending_transactions():
     """Periodic task to check the status of pending transactions."""
 
     # Get all pending PaymentRequests and DisbursementRequests
-    pending_payments = PaymentRequest.objects.filter(status="PENDING")
-    pending_disbursements = DisbursementRequest.objects.filter(status="PENDING")
+    pending_payments = PaymentRequest.objects.filter(status="pending")
+    pending_disbursements = DisbursementRequest.objects.filter(status="pending")
 
     for transaction in pending_payments:
         check_transaction_status(transaction, is_disbursement=False)
@@ -37,5 +37,5 @@ def check_transaction_status(transaction, is_disbursement):
     # Update transaction status based on MTN response
     if response.status_code == 200:
         transaction_status = response.json().get('status', 'UNKNOWN')
-        transaction.status = "SUCCESS" if transaction_status == 'SUCCESSFUL' else "FAILED"
+        transaction.status = "SUCCESS" if transaction_status == 'successful' else "failed"
         transaction.save()

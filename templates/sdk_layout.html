@@ -22,19 +22,19 @@
                         </a>
                     </h1>
                    
-                    <nav>
+                    <nav>            
                         <ul>
-                            <li>Welcome: {{ request.user }}</li>
-                        </ul>
-            
-                        <ul>
-                            {%  if request.user %}
-                            <li><a href="{% url 'dashboard' %}">Dashboad</a></li>
+                            {% if request.user.is_authenticated %}
+                            <li>Welcome: {{ business_name }} {{store_code}}</li>
+                            <li><a href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
+                            <li><a href="{% url 'console' %}">Console</a></li>
+                            <li><a href="{% url 'docs' %}">Docs</a></li>
                             <li><a href="{% url 'logout' %}">Log Out</a></li>
                             {% else %}
                             <li><a href="{% url 'index' %}">Home</a></li>
+                            <li><a href="{% url 'docs' %}">Documentation</a></li>
                             <li><a href="{% url 'about' %}">About</a></li>
-                            <li><a href="{% url 'contact_us' %}">Contact Us</a></li>
+                            <li><a href="{% url 'contact_us' %}">Support</a></li>
                             <li><a href="{% url 'login' %}">Login</a></li>
                             <li><a href="{% url 'signup' %}">Sign Up</a></li>
                             {% endif %}

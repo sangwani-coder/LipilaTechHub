@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="dashboard-container">
-    <h1>Dashboard</h1>
+    <h1>Manage Apps</h1>
 
     <div class="register-app-section">
         <h2>Register a New App</h2>
@@ -23,17 +23,28 @@
             <thead>
                 <tr>
                     <th>App Name</th>
+                    <th>App ID</th>
+                    <th>Creation Date</th>
                     <th>API Key</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
                 {% for app in apps %}
                 <tr>
                     <td>{{ app.name }}</td>
+                    <td>{{ app.app_id }}</td>
+                    <td>{{ app.created_at }}</td>
                     <td>
                         <span class="api-key" id="api-key-{{ forloop.counter }}">{{ app.api_key }}</span>
                         <button class="copy-btn" onclick="copyApiKey('api-key-{{ forloop.counter }}')">Copy</button>
                     </td>
+                    {% if app.is_verified %}
+                    <td>Development</td>
+                    {% else %}
+                    <td>Live</td>
+                    {% endif %}
+
                 </tr>
                 {% endfor %}
             </tbody>

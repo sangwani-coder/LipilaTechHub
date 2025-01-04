@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
     <link rel="stylesheet" href="{% static 'css/main.css' %}" />
     {% block extrastylesheets %}
-    <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
     {% endblock extrastylesheets %}
 </head>
 
@@ -47,9 +46,13 @@
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Home</a></li>
                                     <li><a href="{% url 'lipila:bill_collection' %}">Collect</a></li>
-                                    <li><a href="{% url 'lipila:transaction_history' %}">Transactions</a></li>
+                                    {% if request.user.is_staff %}
+                                    <li><a href="">Disburse</a></li>
+                                    {% endif %}
+                                    <li><a href="{% url 'lipila:transaction_history' %}">Collections</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
-                                    <li><a href="{% url 'bill_list' %}">Billing</a></li>
+                                    <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
+                                    <li><a href="{% url 'console' %}">SDK</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
                                     <li><a href="{% url 'about' %}">About</a></li>

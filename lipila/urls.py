@@ -6,11 +6,12 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('', views.index, name='index'),
     path('bill/collect/', views.bill_collection_view, name='bill_collection'),
+    path('withdraw/', views.withdraw, name='withdraw'),
     path('bill/pay/<int:store_code>/', views.qr_bill_payment_view, name='bill_payment'),
     path('get_client_name/', views.get_client_name, name='get_client_name'),
-    path('billing/<str:user>/', views.billing_view, name='billing'),
+    path('billing/', views.billing_view, name='billing'),
     path('login/', views.login_view, name='login'),
-    path('dashboard/<str:user>/', views.dashboard_view, name='dashboard'),
+    path('collections/<str:user>/', views.dashboard_view, name='dashboard'),
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_user, name='register'),
     path('register/business/', views.register_business, name='register_business'),
@@ -20,5 +21,5 @@ urlpatterns = [
     path('terms/', views.terms_view, name='terms'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     path('payment/', views.submit_bill_collection_view, name='submit_bill_collection'),
-     path('generate_qr_code_pdf/<str:store_code>/', views.generate_pdf, name='generate_pdf'),
+    path('generate_qr_code_pdf/<str:store_code>/', views.generate_pdf, name='generate_pdf'),
 ]

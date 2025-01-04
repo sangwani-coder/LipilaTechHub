@@ -71,10 +71,10 @@ urlpatterns = [
          views_school_billing.ListPaymentsView.as_view(), name='list_payments'),
 
     # Manage transactions endpoints
-    path("transaction/payment/batch/", views_transactions.BatchTransactionCreateView.as_view(),
+    path("transaction/payment/batch/", views_transactions.BatchCollectionCreateView.as_view(),
          name="create_batch_transaction"),
     path("transaction/history/",
-         views_transactions.TransactionHistory.as_view(), name="transaction_history"),
+         views_transactions.CollectionHistory.as_view(), name="transaction_history"),
     # Student progress
     path("student-progress/<int:student_id>/",
          views.StudentProgressView.as_view(), name="student-progress"),

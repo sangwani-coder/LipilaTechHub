@@ -2,7 +2,9 @@
 
 {% block title %}Login | Lipila{% endblock %}
 {% load static %}
-
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
     <h2>Login</h2>

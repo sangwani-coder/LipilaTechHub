@@ -1,7 +1,6 @@
 from django.db import models
-from django.contrib.auth.models import User
 import random
-
+from CommandDesk.models import BusinessEntity
 
 UNPAID = 'unpaid'
 PARTIALLY_PAID = 'partially_paid'
@@ -12,35 +11,45 @@ PAYMENT_STATUS_CHOICES = [
         (FULLY_PAID, 'Fully Paid'),
     ]
 
-class LoanVendor(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loan_vendor")
-    vendor_id = models.CharField(
-        max_length=6, unique=True, editable=False)
-    name = models.CharField(max_length=255)
-    a_t_a_t = models.CharField(max_length=255)
-    min_amount = models.IntegerField()
-    max_amount = models.IntegerField()
-    email = models.EmailField()
-    phone = models.CharField(max_length=15)
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+class SchoolMember(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_schools")
+    school = models.ForeignKey('School', on_delete=models.CASCADE, related_name="%(class)s_schools")
+    role = models.CharField(max_length=50)
+    date_joined = models.DateTimeField(auto_now_add=True)
+    phone = models.CharField(max_length=15, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
-    website = models.URLField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
 
-    def save(self, *args, **kwargs):
-        if not self.vendor_id:
-            self.vendor_id = self.generate_unique_vendor_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_vendor_id():
-        while True:
-            vendor_id = f"{random.randint(100000, 999999)}"
-            if not LoanVendor.objects.filter(vendor_id=vendor_id).exists():
-                return vendor_id
+    class Meta:
+        abstract = True
 
     def __str__(self):
-        return self.name
+        return f"{self.user.username} ({self.role}) - {self.school.name}"
 
+class LoanVendor(BusinessEntity):
+    VENDOR_CATEGORY = (
+        ("salary_advance", "Salary Advance"),
+        ("tuition", "Tuition"),
+        ("payroll", "Payroll"),
+        ("supplies", "Supplies"),
+    )
+
+    a_t_a_t = models.CharField(max_length=255, null=True, blank=True, verbose_name="A.T.A.T")
+    min_loan_amount = models.IntegerField()
+    max_loan_amount = models.IntegerField(null=True, blank=True)
+    interest_rate = models.DecimalField(max_digits=5, decimal_places=2,null=True, blank=True)
+    vendor_category = models.CharField(
+        max_length=50, choices=VENDOR_CATEGORY, default="tuition")
+
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = LoanVendor.objects.generate_unique_id()
+        super().save(*args, **kwargs)
+
+    
 class Loan(models.Model):
     borrower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="loans")
     lendor = models.ForeignKey(LoanVendor, on_delete=models.SET_NULL, null=True, related_name="loans")
@@ -84,6 +93,7 @@ class Loan(models.Model):
         elif self.total_paid >= self.amount_due:
             return "fully_paid"
 
+
 class LoanRepayment(models.Model):
     loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="repayments")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -110,57 +120,97 @@ class LoanRepayment(models.Model):
             return "fully_paid"
             
 # School admin models
-class School(models.Model):
-    school_id = models.CharField(
-        max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
-    school_name = models.CharField(max_length=255)
-    school_address = models.TextField()
-    school_phone = models.CharField(max_length=15)
-    school_email = models.EmailField()
-    # The main admin/owner of the school
-    owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="schools", verbose_name="Administrator")
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.school_name} - {self.school_id}"
+class School(BusinessEntity):
+    SCHOOL_CATEGORIES = (
+        ("primary", "Primary"),
+        ("secondary", "Secondary"),
+        ("tertiary", "Tertiary"),
+        ("vocational", "Vocational"),
+        ("special_needs", "Special Needs"),
+        ("combined", "Combined"),
+    )
+    school_category = models.CharField(
+        max_length=50, choices=SCHOOL_CATEGORIES, default="primary")
 
     def save(self, *args, **kwargs):
-        if not self.school_id:
-            self.school_id = self.generate_unique_school_id()
+        if not self.unique_id:
+            self.unique_id = School.objects.generate_unique_id()
+        super().save(*args, **kwargs)
+
+
+class CollegeStudent(SchoolMember):
+    unique_id = models.CharField(max_length=6, unique=False, editable=False, null=True, blank=True)
+    sex = models.CharField(max_length=100)
+    major = models.CharField(max_length=50, blank=True, null=True)
+    index_number = models.CharField(max_length=50, blank=True, null=True)
+    tuition_fee = models.DecimalField(max_digits=10, decimal_places=2)
+    date_of_birth = models.DateField()
+    classroom = models.ForeignKey('Classroom', on_delete=models.SET_NULL, null=True, blank=True, related_name="college_students")
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.unique_id})"
+    
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = self.generate_unique_id()
         super().save(*args, **kwargs)
 
     @staticmethod
-    def generate_unique_school_id():
+    def generate_unique_id():
         while True:
-            school_id = f"{random.randint(100000, 999999)}"
-            if not School.objects.filter(school_id=school_id).exists():
-                return school_id
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not CollegeStudent.objects.filter(unique_id=unique_id).exists():
+                return unique_id
 
 
-class SchoolTeacherSponsor(models.Model):
-    user = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="user_schools")
-    school = models.ForeignKey(
-        School, on_delete=models.CASCADE, related_name="user_schools")
-    role = models.CharField(
-        max_length=50,
-        choices=(
-            ("admin", "Admin"),
-            ("teacher", "Teacher"),
-            ("staff", "Staff"),
-            ("sponsor", "Sponsor"),
-        ),
-    )
-    date_joined = models.DateTimeField(auto_now_add=True)
+class Sponsor(SchoolMember):
+    sponsor_details = models.TextField(blank=True, null=True)
 
-    # Role-specific fields
-    phone = models.CharField(max_length=15, blank=True, null=True)
-    address = models.TextField(blank=True, null=True)
+    def __str__(self):
+        return f"{self.user.username} (Sponsor) - {self.school.name}"
+
+
+class PrimaryStudent(models.Model):
+    unique_id = models.CharField(max_length=6, unique=False, editable=False, null=True, blank=True)  # 6-digit unique ID
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    school = models.ForeignKey('School', on_delete=models.CASCADE, related_name="primary_students")
+    sex = models.CharField(max_length=100)
+    tuition_fee = models.DecimalField(max_digits=10, decimal_places=2)
+    date_of_birth = models.DateField()
+    grade = models.CharField(max_length=50, blank=True, null=True)  # e.g., "Grade 5"
+    classroom = models.ForeignKey('Classroom', on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
+    sponsor = models.ForeignKey(
+        Sponsor, on_delete=models.CASCADE, related_name="students")
+    
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.unique_id})"
+    
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = self.generate_unique_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_id():
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not PrimaryStudent.objects.filter(unique_id=unique_id).exists():
+                return unique_id
+
+
+class Teacher(SchoolMember):
     teacher_subject = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):
-        return f"{self.user.username} ({self.role}) - {self.school.school_name}"
+        return f"{self.user.username} (Teacher) - {self.school.name}"
+
+
+class Staff(SchoolMember):
+    staff_position = models.CharField(max_length=100, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.user.username} (Staff) - {self.school.name}"
 
 
 class Classroom(models.Model):
@@ -169,64 +219,23 @@ class Classroom(models.Model):
     name = models.CharField(max_length=100)  # e.g., "Peacock"
     grade = models.CharField(max_length=50)  # e.g., "Grade 5"
     teacher = models.ForeignKey(
-        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
+        Teacher, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="assigned_classrooms", limit_choices_to={"role": "teacher"}
     )
     created_at = models.DateTimeField(auto_now=True)
-    updated_at = models.DateTimeField(auto_now=True)
     tuition_fee = models.IntegerField(null=True, blank=True)
     capacity = models.IntegerField(null=True, blank=True)
 
     def __str__(self):
         return self.name
+    
 
-
-class Student(models.Model):
-    student_id = models.CharField(
-        max_length=6, unique=False, editable=False, null=True, blank=True)  # 6-digit unique ID
-    first_name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100)
-    sex = models.CharField(max_length=100)
-    date_of_birth = models.DateField(null=True)
-    school = models.ForeignKey(
-        School, on_delete=models.CASCADE, related_name="students")
-    sponsor = models.ForeignKey(
-        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="sponsored_students", limit_choices_to={"role": "sponsor"}
-    )
-    classroom = models.ForeignKey(
-        Classroom, on_delete=models.SET_NULL, null=True, blank=True, related_name="students")
-    tuition_fee = models.IntegerField(null=True, blank=True)
-
-    def get_full_name(self):
-        return f"{self.first_name} {self.last_name}"
-
-    def __str__(self):
-        return f"{self.get_full_name()} - {self.school}"
-
-    def save(self, *args, **kwargs):
-        if not self.student_id:
-            self.student_id = self.generate_unique_student_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_student_id():
-        while True:
-            student_id = f"{random.randint(100000, 999999)}"
-            if not Student.objects.filter(student_id=student_id).exists():
-                return student_id
-
-
-class Payment(models.Model):
+class PrimaryPayment(models.Model):
     """
     Represents the total amount due for a specific fee.
     """
-        
     payment_number = models.IntegerField(editable=False)
-    school = models.ForeignKey(
-        School, on_delete=models.SET_NULL, null=True, related_name="payments")
-    student = models.ForeignKey(
-        Student, on_delete=models.SET_NULL, null=True, related_name="payments")
+    payee = models.ForeignKey(PrimaryStudent, on_delete=models.SET_NULL, null=True, related_name="payments")
     amount_due = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     purpose = models.CharField(max_length=20, choices=[
@@ -267,17 +276,70 @@ class Payment(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.payment_number:
-            self.payment_number = self.generate_unique_payment_id()
+            self.payment_number = self.generate_unique_id()
         super().save(*args, **kwargs)
 
     @staticmethod
-    def generate_unique_payment_id():
+    def generate_unique_id():
         while True:
             payment_id = f"{random.randint(100000, 999999)}"
-            if not Payment.objects.filter(payment_number=payment_id).exists():
+            if not PrimaryPayment.objects.filter(payment_number=payment_id).exists():
                 return payment_id
 
 
+
+class CollegePayment(models.Model):
+    """
+    Represents the total amount due for a specific fee.
+    """
+    payment_number = models.IntegerField(editable=False)
+    payee = models.ForeignKey(
+        CollegeStudent, on_delete=models.CASCADE, related_name="payments")
+    amount_due = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    purpose = models.CharField(max_length=20, choices=[
+        ("tuition", "Tuition"),
+        ("application", "application"),
+        ("library", "Library"),
+        ("penalty", "Penalty"),
+        ("hostel", "Hostel"),
+        ("other", "Other"),
+    ])
+    description = models.TextField(blank=True, null=True)
+    status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default=UNPAID,
+    )
+
+    @property
+    def total_paid(self):
+        return sum(transaction.amount for transaction in self.transactions.all())
+
+    @property
+    def status(self):
+        if self.total_paid == 0:
+            return "unpaid"
+        elif self.total_paid < self.amount_due:
+            return "partially_paid"
+        elif self.total_paid >= self.amount_due:
+            return "fully_paid"
+
+    def __str__(self):
+        return f"{self.student.get_full_name()} - {self.payment_number} ({self.status})"
+
+    def save(self, *args, **kwargs):
+        if not self.payment_number:
+            self.payment_number = self.generate_unique_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_id():
+        while True:
+            payment_id = f"{random.randint(100000, 999999)}"
+            if not CollegePayment.objects.filter(payment_number=payment_id).exists():
+                return payment_id
+            
 class Announcement(models.Model):
     school = models.ForeignKey(
         School, on_delete=models.CASCADE, related_name="announcements")  # Link to school
@@ -293,8 +355,8 @@ class Announcement(models.Model):
 
 class Communication(models.Model):
     sponsor = models.ForeignKey(
-        SchoolTeacherSponsor, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="communication", limit_choices_to={"role": "sponsor"}
+        School, on_delete=models.CASCADE,
+        related_name="communication",
     )
     title = models.CharField(max_length=255)
     message = models.TextField()

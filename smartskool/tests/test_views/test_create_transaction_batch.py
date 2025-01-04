@@ -3,7 +3,7 @@ from decimal import Decimal
 from ..base_test_case import MyBaseTestCase
 
 
-class BatchTransactionCreateViewTests(MyBaseTestCase):
+class BatchCollectionCreateViewTests(MyBaseTestCase):
 
     def test_create_transaction_successful_batch(self):
         # Mock the API call
@@ -40,7 +40,7 @@ class BatchTransactionCreateViewTests(MyBaseTestCase):
         response = self.client.post(self.transaction_batch_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"],
-                         "Transactions created successfully.")
+                         "Collections created successfully.")
         self.assertEqual(response.data["Total_paid"], 200.00)
        
     def test_create_transaction_successful_single(self):
@@ -71,7 +71,7 @@ class BatchTransactionCreateViewTests(MyBaseTestCase):
         response = self.client.post(self.transaction_batch_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"],
-                         "Transactions created successfully.")
+                         "Collections created successfully.")
         self.assertEqual(response.data["Total_paid"], 50.00)
 
     def test_create_transaction_successful_agent(self):
@@ -100,7 +100,7 @@ class BatchTransactionCreateViewTests(MyBaseTestCase):
         response = self.client.post(self.transaction_batch_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["message"],
-                         "Transactions created successfully.")
+                         "Collections created successfully.")
         self.assertEqual(response.data["Total_paid"], 50.00)
 
     def test_create_transaction_invalid_payer(self):

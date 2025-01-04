@@ -29,7 +29,7 @@ def check_payment_status(request, reference_id):
         try:
             transaction_id = PaymentRequest.objects.get(user_reference_id=reference_id).transaction_id
         except PaymentRequest.DoesNotExist:
-            return JsonResponse({'status': 'error', 'message': 'Transaction not found.'}, status=404)
+            return JsonResponse({'status': 'error', 'message': 'Collection not found.'}, status=404)
         response = MtnMomoService.get_payment_status(transaction_id)
         if response.status_code == 200:
             status_update = response.json().get("status")
@@ -47,7 +47,7 @@ def mtn_callback(request):
         try:
             # Parse the JSON payload
             data = json.loads(request.body)
-            transaction_id = data.get("financialTransactionId")
+            transaction_id = data.get("financialCollectionId")
             status_update = data.get("status")
 
             # Update the transaction status
@@ -61,7 +61,7 @@ def mtn_callback(request):
     return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
 
-class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
+class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via MTN MoMo API."""
     
     mtn_momo = MtnMomo()
@@ -107,13 +107,13 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
 
         # Check response from MTN API
         if response.status_code == 202:
-            # Save transaction with PROCESSING status
-            serializer.save(status="PROCESSING")
+            # Save transaction with processing status
+            serializer.save(status="processing")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         elif response.status_code in (401, 403, 500):
             return Response({'api': 'unknown error'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         else:
-            serializer.save(status="FAILED")
+            serializer.save(status="failed")
             return Response(serializer.data, status=response.status_code)
 
         return Response({"detail": response.data}, status=response.status_code)
@@ -124,14 +124,14 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
         transaction_id = request.query_params.get('transaction_id')
 
         if not transaction_id:
-            return Response({"detail": "Transaction ID is required."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Collection ID is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         # Use get_queryset to dynamically fetch the correct model and then filter by transaction_id
         queryset = self.get_queryset()
         try:
             instance = queryset.get(transaction_id=transaction_id)
         except queryset.model.DoesNotExist:
-            return Response({"detail": "Transaction not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Collection not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Determine whether to check payment or disbursement status
         if transaction_type == 'disbursement':
@@ -151,7 +151,7 @@ class MtnTransactionRequestViewSet(viewsets.ModelViewSet):
         return Response({"detail": response.data}, status=response.status_code)
 
 
-class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
+class AirtelCollectionRequestViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via Airtel MoMo API."""
 
     def get_queryset(self):
@@ -195,12 +195,12 @@ class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
             try:
                 response = airtel_momo.disburse(pin, reference, payee, transaction=transaction)
                 if response.status_code == 202:
-                    serializer.save(status="PROCESSING")
+                    serializer.save(status="processing")
                     return Response(serializer.data, status=status.HTTP_201_CREATED)
                 return Response({"detail": response.data}, status=response.status_code)
                 
             except requests.RequestException as e:
-                return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
+                return Response({'error': f'Request to Airtel Momo API failed: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
             
         # Handle Disbursement Request
         elif transaction_type == 'payment':
@@ -218,14 +218,14 @@ class AirtelTransactionRequestViewSet(viewsets.ModelViewSet):
                     response_json = response.json()
                     if response_json.get('status') == 'success':
                         transaction = self.perform_create(serializer)
-                        transaction.status = 'PROCESSING'
+                        transaction.status = 'processing'
                         transaction.save()
                         return Response({'message': 'Payment request initiated successfully', 'transaction': serializer.data}, status=status.HTTP_201_CREATED)
-                    return Response({'error': response_json.get('message', 'FAILED to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)
-                return Response({'error': 'FAILED to initiate payment: Invalid response from Airtel Momo'}, status=status.HTTP_502_BAD_GATEWAY)
+                    return Response({'error': response_json.get('message', 'failed to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': 'failed to initiate payment: Invalid response from Airtel Momo'}, status=status.HTTP_502_BAD_GATEWAY)
 
             except requests.RequestException as e:
-                return Response({'error': f'Request to Airtel Momo API FAILED: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
+                return Response({'error': f'Request to Airtel Momo API failed: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
         else:
             return JsonResponse({"error": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
             
@@ -241,7 +241,7 @@ class TransationHistoryView(views.APIView):
         transaction_id = request.query_params.get('transaction_id')
 
         if not transaction_id:
-            return Response({"error": "Transaction_id is missing"}, status=400)
+            return Response({"error": "Collection_id is missing"}, status=400)
 
         try:
             payment = PaymentRequest.objects.get(transaction_id=transaction_id)

@@ -3,7 +3,10 @@
 {% load custom_filters %}
 
 {% block title %}Billing{% endblock title %}
-
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="billing-container">
     <h1>Billing Details</h1>

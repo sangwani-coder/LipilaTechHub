@@ -8,6 +8,7 @@
     height: 50vh;
     text-align: center;
     padding: 0 20px; /* Add some padding for smaller screens */
+    background-color: white;
 }
 
 .error-page h1 {

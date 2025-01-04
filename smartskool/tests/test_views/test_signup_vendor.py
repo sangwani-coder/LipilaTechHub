@@ -23,7 +23,7 @@ class SignupVendorUserTest(APITestCase):
                                             vendor_phone="1234567890", vendor_email="seller@example.com", owner=self.user2)
         
 
-    @patch("smartskool.models.LoanVendor.generate_unique_vendor_id", return_value='123456')
+    @patch("smartskool.models.LoanVendor.generate_unique_id", return_value='123456')
     def test_signup_a_finance_vendor_valid(self, mock_generate_sch_id):
         response = self.client.post(
             self.signup_vendor, self.valid_school_data, format="json")
@@ -37,7 +37,7 @@ class SignupVendorUserTest(APITestCase):
         self.assertTrue(LoanVendor.objects.count(), 2)
         self.assertTrue(LoanVendor.objects.get(pk=1).vendor_id, 123400)
 
-    @patch("smartskool.models.LoanVendor.generate_unique_vendor_id", return_value='123456')
+    @patch("smartskool.models.LoanVendor.generate_unique_id", return_value='123456')
     def test_signup_a_supply_vendor_valid(self, mock_generate_sch_id):
         response = self.client.post(
             self.signup_vendor, self.valid_school_data, format="json")
@@ -50,7 +50,7 @@ class SignupVendorUserTest(APITestCase):
         self.assertEqual(response.data['vendor']['role'], 'seller')
         self.assertTrue(LoanVendor.objects.get(pk=2).vendor_id, 123401)
 
-    @patch("smartskool.models.LoanVendor.generate_unique_vendor_id", return_value='123456')
+    @patch("smartskool.models.LoanVendor.generate_unique_id", return_value='123456')
     def test_signup_a_vendor_fail_vendorname_exists(self, mock_generate_sch_id):
         response = self.client.post(
             self.signup_vendor, self.duplicate_school_data, format="json")

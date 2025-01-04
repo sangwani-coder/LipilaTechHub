@@ -1,11 +1,37 @@
 {% extends 'layout_lipila.html' %}
 {% load custom_filters %}
-{% block title %}Transaction History | Lipila{% endblock %}
+{% block title %}Collection History | Lipila{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
 
 {% block content %}
-<div class="lipila-dashboard">
+<div class="lipila-dashboard container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
     <div class="dashboard-header">
-        <h1>{{ request.user }} Transaction History</h1>
+        <h1>Collection History</h1>
         <p>View and manage all your transactions in one place.</p>
     </div>
 
@@ -39,20 +65,20 @@
         </form>
     </div>
 
-    <!-- Transaction Table -->
-    <div class="transaction-table-wrapper">
+    <!-- Collection Table -->
+    <div class="table-container">
         <table class="transaction-table">
             <thead>
                 <tr>
                     <th>#</th>
+                    <th>App</th>
                     <th>Date</th>
                     <th>Time</th>
                     <th>Amount</th>
                     <th>Payer</th>
-                    <th>Provider</th>
-                    <th>Status</th>
                     <th>Description</th>
                     <th>Reference</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -60,17 +86,18 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
+                    <td>{{ transaction.related_entity }}</td>
                     <td>{{ transaction.created_at.date | date:"d-m-Y" }}</td>
                     <td>{{ transaction.created_at.time | time:"H:i:s" }}</td>
                     <td>K{{ transaction.amount | comma_format }}</td>
-                    <td>{{ transaction.payer }}</td>
-                    <td>{{ transaction.wallet_type }}</td>
-                    <td>
-                        <span class="status {{ transaction.status }}">{{ transaction.status|title }}</span>
-                    </td>
+                    <td>{{ transaction.payer_msisdn }}</td>                    
                     <td>{{ transaction.description }}</td>
                     <td>{{ transaction.reference }}</td>
+                    <td>
+                        <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
+                    </td>
                 </tr>
+
                 {% endfor %}
                 {% else %}
                 <tr>

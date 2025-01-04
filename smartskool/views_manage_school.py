@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from smartskool.models import Student, Classroom,School, SchoolTeacherSponsor
+from smartskool.models import PrimaryStudent, Classroom,School, Teacher, Sponsor
 from .serializers import StudentSerializer, ClassroomSerializer, AssignUserToSchoolSerializer
 from django.http import Http404
 
@@ -31,7 +31,7 @@ class ManageStudentsView(APIView):
     def get(self, request, school_id):
         try:
             school = School.objects.get(school_id=school_id)
-            students = Student.objects.filter(school=school.pk)
+            students = PrimaryStudent.objects.filter(school=school.pk)
         except School.DoesNotExist:
             raise Http404
 
@@ -54,16 +54,16 @@ class ManageStudentsView(APIView):
 
     def delete(self, request, student_id):
         try:
-            student = Student.objects.get(id=student_id)
+            student = PrimaryStudent.objects.get(id=student_id)
             student.delete()
             return Response({"message": "Student deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
-        except Student.DoesNotExist:
+        except PrimaryStudent.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
 
     def put(self, request, student_id):
         try:
-            student = Student.objects.get(id=student_id)
-        except Student.DoesNotExist:
+            student = PrimaryStudent.objects.get(id=student_id)
+        except PrimaryStudent.DoesNotExist:
             return Response({"error": "Student not found"}, status=status.HTTP_404_NOT_FOUND)
 
         data = request.data
@@ -83,9 +83,9 @@ class ManageStudentsView(APIView):
         sponsor_id = data.get("sponsor")
         if sponsor_id:
             try:
-                sponsor = SchoolTeacherSponsor.objects.get(id=sponsor_id)
+                sponsor = Sponsor.objects.get(id=sponsor_id)
                 student.sponsor = sponsor
-            except SchoolTeacherSponsor.DoesNotExist:
+            except Sponsor.DoesNotExist:
                 return Response({"error": "Sponsor not found"}, status=status.HTTP_404_NOT_FOUND)
 
         student.save()
@@ -125,7 +125,7 @@ class ClassManagementView(APIView):
                 "tuition_fee": classroom.tuition_fee,
                 "capacity": classroom.capacity,
                 "teacher": classroom.teacher.user.username if classroom.teacher else None,
-                "enrolled": len(Student.objects.filter(classroom=classroom.pk)),
+                "enrolled": len(PrimaryStudent.objects.filter(classroom=classroom.pk)),
              }
             for classroom in classes
         ]
@@ -153,7 +153,7 @@ class UserManagementView(APIView):
     def get_object(self, school_id, role):
         try:
             school = School.objects.get(school_id=school_id)
-            return SchoolTeacherSponsor.objects.filter(school=school, role=role)
+            return Sponsor.objects.filter(school=school, role=role)
         except School.DoesNotExist:
             raise Http404
 

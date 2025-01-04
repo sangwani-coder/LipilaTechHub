@@ -1,101 +1,112 @@
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
-from django.contrib.auth.models import User
-from smartskool.models import Payment, Loan
-from django.db import models
-from django.conf import settings
-from lipila.models import Businesse
 
-class Bill(models.Model):
-    STATUS_CHOICES = [
-        ('PENDING', 'Pending'),
-        ('PAID', 'Paid'),
-        ('OVERDUE', 'Overdue'),
-    ]
+from django.contrib.auth import get_user_model
+import random
 
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    discount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
-    due_date = models.DateField()
-    platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+User = get_user_model()
+
+class BaseEntityManager(models.Manager):
+    def generate_unique_id(self):
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not self.model.objects.filter(unique_id=unique_id).exists():
+                return unique_id
+            
+class BusinessEntity(models.Model):
+    """
+    Abstract base model for entities like School, Business, and AppRegistration.
+    """
+    objects = BaseEntityManager()
+    unique_id = models.CharField(max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
+    name = models.CharField(max_length=255)
+    address = models.TextField()
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    website = models.URLField(blank=True, null=True)
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="%(class)s_entities", verbose_name="Administrator"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    reference = models.CharField(max_length=50, unique=True)  # Unique bill reference
-
-    def __str__(self):
-        return f"Bill of {self.amount} for {self.client.username} ({self.get_status_display()})"
 
     class Meta:
-        ordering = ['-created_at']
+        abstract = True
+    
+    def __str__(self):
+        return f"{self.name} - {self.unique_id}"
 
-
-class Transaction(models.Model):
-    """
-    Records individual payments made towards a Payment.
-    """
+class Collection(models.Model):
     TRANSACTION_STATUS = (
-        ('PENDING', 'Pending'),
-        ('PROCESSING', 'Processing'),
-        ('SUCCESSFUL', 'SUCCESSFUL'),
-        ('FAILED', 'FAILED'),
-        )
-    owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='transactions')
-    smartskool_payment = models.ForeignKey(
-        Payment, on_delete=models.SET_NULL, null=True, related_name='transactions')
-    smartskool_loan = models.ForeignKey(
-        Loan, on_delete=models.SET_NULL, null=True, related_name='transactions')
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('successful', 'Successful'),
+        ('failed', 'Failed'),
+    )
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
+    object_id = models.PositiveIntegerField()
+    related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    # e.g., Receipt or Transaction ID
     reference = models.CharField(max_length=100, editable=False)
+    payer_msisdn = models.CharField(max_length=10)
     description = models.CharField(max_length=250, null=True)
-    payer_msisdn = models.CharField(max_length=100)
-    payer = models.CharField(max_length=100, null=True)
-    wallet_type = models.CharField(max_length=100)
-    status = models.CharField(
-        max_length=10, choices=TRANSACTION_STATUS, default='PROCESSING')
+    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='processing')
 
     def __str__(self):
-        return f"{self.owner} - {self.payer} - {self.amount}"
+        return f"{self.owner} - {self.related_entity} - {self.amount}"
     
-    def get_formatted_date(self):
-        """
-        Returns the DateTimeField formatted as 'YYYY-MM-DD', matching the regex /^\d{4}-\d{2}-\d{2}$/
-        """
-        if self.date:
-            return self.date.strftime("%Y-%m-%d")
-        return None
-
     def save(self, *args, **kwargs):
-        if int(self.amount) <= 20:
-            raise ValueError("Transaction amount must be greater than 20.")
-
+        # Check if the collection status is 'successful'
+        if self.status == 'successful':
+            # Update user's balance
+            balance, created = Balance.objects.get_or_create(user=self.owner)
+            balance.total_collections += self.amount
+            balance.available_balance += self.amount
+            balance.save()
         super().save(*args, **kwargs)
+
+
+
+
+class Balance(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
+    total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    available_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username}: Available {self.available_balance}, Total {self.total_collections}"
 
 
 class Withdrawal(models.Model):
     STATUS_CHOICES = [
-        ('PENDING', 'Pending'),
-        ('PROCESSING', 'Processing'),
-        ('SUCCESSFUL', 'Successful'),
-        ('FAILED', 'Failed'),
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('successful', 'Successful'),
+        ('failed', 'Failed'),
     ]
-
-    owner = models.ForeignKey(
-        User, 
-        on_delete=models.CASCADE, 
-        related_name='withdrawals'
-    )
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='withdrawals')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
+    object_id = models.PositiveIntegerField()
+    related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
-    reference = models.CharField(max_length=50, unique=True)  # Unique transaction ID/reference
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    account = models.CharField(max_length=10)
+    reference = models.CharField(max_length=50, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    processed_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Withdrawal of {self.amount} by {self.owner.username} ({self.get_status_display()})"
-
-    class Meta:
-        ordering = ['-created_at']
+    
+    def save(self, *args, **kwargs):
+        if self.status == 'successful':
+            balance = Balance.objects.get(user=self.owner)
+            if balance.available_balance < self.amount:
+                raise ValueError("Insufficient balance for withdrawal.")
+            # Deduct the amount from the available balance
+            balance.available_balance -= self.amount
+            balance.save()
+        super().save(*args, **kwargs)

@@ -21,11 +21,11 @@ def update_transaction_status(transaction_id, status_update):
     )
 
     if transaction:
-        transaction.status = "SUCCESSFUL" if status_update == "SUCCESSFUL" else "FAILED"
+        transaction.status = "successful" if status_update == "successful" else "failed"
         transaction.save()
         return {"message": status_update}, 200
     else:
-        return {"error": "Transaction not found."}, 404
+        return {"error": "Collection not found."}, 404
     
 
 def generate_reference():

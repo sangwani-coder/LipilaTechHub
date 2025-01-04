@@ -5,12 +5,12 @@ from .models import LoanVendor, Loan, LoanRepayment
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .serializers import LoanSerializer, LoanVendorSerializer, LoanRepaymentSerializer
+from .serializers import LoanSerializer, LoanVendorSerializer, LoanRePrimayPaymentSerializer
 
 
 class LoanRepaymentView(APIView):
     queryset = LoanRepayment.objects.all()
-    serializer_class = LoanRepaymentSerializer
+    serializer_class = LoanRePrimayPaymentSerializer
 
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
@@ -18,7 +18,7 @@ class LoanRepaymentView(APIView):
             repayment = serializer.save()
             return Response({
                 "message": "Repayment successful.",
-                "data": LoanRepaymentSerializer(repayment).data
+                "data": LoanRePrimayPaymentSerializer(repayment).data
             }, status=status.HTTP_201_CREATED)
         return Response({
             "message": "Loan repayment failed.",

@@ -23,5 +23,4 @@ class UserRegistrationForm(forms.ModelForm):
 class BusinesseForm(forms.ModelForm):
     class Meta:
         model = Businesse
-        fields = ['business_name', 'business_address',
-                  'business_phone', 'business_email']
+        fields = ['name', 'address', 'phone', 'email']
