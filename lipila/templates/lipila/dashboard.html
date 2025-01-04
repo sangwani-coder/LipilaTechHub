@@ -35,15 +35,13 @@
     <div class="dashboard-header">
         <h1>Dashboard</h1>
         <div class="dashboard-actions-btns">
-            <a class="btn-create-pdf" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
-            <button class="btn-withdraw" type="button" data-toggle="modal"
-                data-target="#withdrawModal">
+            <button class="btn-withdraw" type="button" data-toggle="modal" data-target="#paymentModal">
+                Collect Payment
+            </button>
+            <button class="btn-withdraw" type="button" data-toggle="modal" data-target="#withdrawModal">
                 Withdraw Funds
             </button>
-            <button class="btn-withdraw" type="button" data-toggle="modal"
-                data-target="#reportModal">
-                Generate Report
-            </button>
+            <a class="btn-create-pdf" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
         </div>
     </div>
 
@@ -112,8 +110,8 @@
         </table>
     </div>
 
-     <!-- Wihdraw Log -->
-     <div class="table-container">
+    <!-- Wihdraw Log -->
+    <div class="table-container">
         <h5>Recent Withdrawals</h5>
         <a>
             <li><a href="{% url 'lipila:transaction_history' %}">Details</a></li>
@@ -203,28 +201,42 @@
             </div>
         </div>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            var availableBalance = document.getElementById("available-balance").innerText;
-            var totalBills = document.getElementById("total-bills").innerText;
-            var amountInput = document.getElementById("withdraw-amount");
-
-            var maxAmount = availableBalance - totalBills;
-            amountInput.value = maxAmount;
-            amountInput.max = maxAmount;
-
-            amountInput.addEventListener("input", function() {
-                if (parseFloat(amountInput.value) > maxAmount) {
-                    amountInput.value = maxAmount;
-                }
-            });
-        });
-    </script>
-
-    <!-- Include Bootstrap JS and jQuery -->
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" role="dialog" aria-labelledby="paymentModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paymentModalLabel">Collect Payment</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+                        {% csrf_token %}
+                        <label for="mobile_number">Customer Mobile Number:</label>
+                        <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
+                            pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
+                        <label id="provider-logo-label" for="provider-logo" style="display:none;">Wallet
+                            Provider:</label>
+                        <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
+                        <label for="amount">Amount:</label>
+                        <input type="number" name="amount" value="{{ amount }}" required>
+                        <input type="hidden" name="owner" value="{{ owner }}">
+                        <label for="description">Reference:</label>
+                        <input type="text" name="description" value="{{ description }}" required>
+                        <input id="api_user" type="hidden" name="owner">
+                        <input type="hidden" id="hidden-provider" name="provider" value="none" required>
+                        <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}" readonly>
+                        <button type="submit">Submit
+                            <span class="loader" style="display: none;"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <div class="dashboard-footer">
@@ -232,3 +244,99 @@
     </div>
 </div>
 {% endblock content %}
+{% block extrascripts %}
+<script>
+    function updateProvider() {
+        const mobileNumber = document.getElementById('mobile_number').value;
+        const providerLogo = document.getElementById('provider-logo');
+        const providerLogoLabel = document.getElementById('provider-logo-label');
+        const hiddenProvider = document.getElementById('hidden-provider');
+
+        if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+            providerLogo.src = '/static/lipila/images/logos/mtn.png';
+            providerLogo.alt = 'MTN Mobile Money logo';
+            providerLogo.style.display = 'block';
+            providerLogoLabel.style.display = 'block';
+            hiddenProvider.value = 'mtn';
+        } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+            providerLogo.src = '/static/lipila/images/logos/airtel.png';
+            providerLogo.alt = 'Airtel Money logo';
+            providerLogo.style.display = 'block';
+            providerLogoLabel.style.display = 'block';
+            hiddenProvider.value = 'airtel';
+        } else {
+            providerLogo.style.display = 'none';
+            hiddenProvider.value = 'none';
+        }
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault(); // Prevent default form submission
+        const form = event.target;
+        const formData = new FormData(form);
+        const submitButton = form.querySelector('button');
+        const loader = submitButton.querySelector('.loader');
+
+        loader.style.display = 'inline-block';
+        submitButton.disabled = true;
+        submitButton.innerHTML = 'Processing...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+                },
+            });
+
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit';
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = data.success_url; // Redirect to success URL
+                } else {
+                    window.location.href = data.fail_url; // Redirect to failure URL
+                }
+            } else {
+                alert('Something went wrong. Please try again.');
+            }
+        } catch (error) {
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit';
+            console.error('Error:', error);
+            alert('An error occurred. Please try again later.');
+        }
+    }
+
+    // Attach the event listener to the form
+    document.getElementById('momo-form').addEventListener('submit', handleSubmit);
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var availableBalance = document.getElementById("available-balance").innerText;
+        var totalBills = document.getElementById("total-bills").innerText;
+        var amountInput = document.getElementById("withdraw-amount");
+
+        var maxAmount = availableBalance - totalBills;
+        amountInput.value = maxAmount;
+        amountInput.max = maxAmount;
+
+        amountInput.addEventListener("input", function () {
+            if (parseFloat(amountInput.value) > maxAmount) {
+                amountInput.value = maxAmount;
+            }
+        });
+    });
+</script>
+
+<!-- Include Bootstrap JS and jQuery -->
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+{% endblock extrascripts %}

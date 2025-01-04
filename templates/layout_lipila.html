@@ -57,9 +57,8 @@
                                     {% if request.user.is_authenticated %}
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Home</a></li>
-                                    <li><a href="{% url 'lipila:bill_collection' %}">Collect</a></li>
-                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
+                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'console' %}">SDK</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
@@ -94,6 +93,8 @@
     <script src="{% static 'js/breakpoints.min.js' %}"></script>
     <script src="{% static 'js/util.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+    {% block extrascripts %}
+    {% endblock extrascripts %}
 </body>
 
 </html>
