@@ -12,9 +12,9 @@ Installation
 
 Include the SDK in your project by adding the following script:
     
-    ```
-        <script src="path/to/lipila-sdk.js"></script>
-    '''
+    
+        <script src="https://lipila.tech/static/lipila_sdk/lipila_sdk.js"></script>
+    
 
 ## Setup
 

@@ -28,7 +28,7 @@
                             <li>Welcome: {{ business_name }} {{unique_id}}</li>
                             <li><a href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
                             <li><a href="{% url 'console' %}">Console</a></li>
-                            <li><a href="{% url 'docs' %}">Docs</a></li>
+                            <li><a href="https://github.com/Lipila-tech/LipilaHub/tree/SDK/lipila_sdk">Docs</a></li>
                             <li><a href="{% url 'logout' %}">Log Out</a></li>
                             {% else %}
                             <li><a href="{% url 'index' %}">Home</a></li>
