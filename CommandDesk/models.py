@@ -52,7 +52,7 @@ class Collection(models.Model):
     reference = models.CharField(max_length=100, editable=False)
     payer_msisdn = models.CharField(max_length=10)
     description = models.CharField(max_length=250, null=True)
-    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='processing')
+    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='pending')
 
     def __str__(self):
         return f"{self.owner} - {self.related_entity} - {self.amount}"

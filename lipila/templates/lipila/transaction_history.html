@@ -34,37 +34,16 @@
         <h1>Collection History</h1>
         <p>View and manage all your transactions in one place.</p>
     </div>
-
-    <!-- Filters Section -->
-    <div class="filters-section">
-        <form method="get" action="{% url 'lipila:transaction_history' %}">
-            <div class="filters">
-                <div class="filter-item">
-                    <label for="start-date">Start Date</label>
-                    <input type="date" id="start-date" name="start_date" value="{{ request.GET.start_date }}">
-                </div>
-                <div class="filter-item">
-                    <label for="end-date">End Date</label>
-                    <input type="date" id="end-date" name="end_date" value="{{ request.GET.end_date }}">
-                </div>
-                <div class="filter-item">
-                    <label for="status">Status</label>
-                    <select id="status" name="status">
-                        <option value="">All</option>
-                        <option value="completed" {% if request.GET.status == "successful" %}selected{% endif %}>Completed
-                        </option>
-                        <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending
-                        </option>
-                        <option value="failed" {% if request.GET.status == "failed" %}selected{% endif %}>Failed</option>
-                    </select>
-                </div>
-                <div class="filter-item">
-                    <button type="submit" class="btn-filter">Filter</button>
-                </div>
-            </div>
-        </form>
+    <div class="dashboard-header">
+        <div class="dashboard-actions-btns">
+            <button class="btn-withdraw" type="button" data-toggle="modal"
+                data-target="#reportModal">
+                Generate Full Report
+            </button>
+        </div>
     </div>
 
+    
     <!-- Collection Table -->
     <div class="table-container">
         <table class="transaction-table">

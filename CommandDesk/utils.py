@@ -35,7 +35,7 @@ def initiate_withdrawal(user, amount, account, reference):
         raise ValidationError("User balance not found.")
 
 @transaction.atomic
-def create_transaction(owner, related_entity, amount, payer_msisdn, description=None):
+def create_transaction(owner, related_entity, amount, payer_msisdn, reference, description=None):
     """
     Create a transaction for a given user.
     args:
@@ -48,7 +48,6 @@ def create_transaction(owner, related_entity, amount, payer_msisdn, description=
         The created Collection instance.       
     """
     content_type = ContentType.objects.get_for_model(related_entity)
-    reference = f"TXN{random.randint(100000, 999999)}"
     transaction = Collection.objects.create(
         owner=owner,
         content_type=content_type,
@@ -66,11 +65,11 @@ def update_transaction_status(reference, status_update):
     transaction = Collection.objects.filter(reference=reference).first()
 
     if transaction:
-        transaction.status = "successful" if status_update == "successful" else "failed"
+        transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
         transaction.save()
         return {"message": "Collection status updated successfully."}, 200
     else:
-        return {"error": "Collection not found."}, 404
+        return {"message": "Collection not found."}, 404
 
 
 def total_collected_for_user(user: User)-> int:

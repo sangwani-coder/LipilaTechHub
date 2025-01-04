@@ -143,6 +143,8 @@ class PaymentRequestAdmin(admin.ModelAdmin):
     list_display = (
         "api_user",
         "payer",
+        "created_at",
+        "updated_at",
         "amount",
         "status",
         "transaction_id",

@@ -36,7 +36,7 @@ def check_payment_status(request, reference_id):
             response_data, response_status = update_transaction_status(transaction_id, status_update)
             return JsonResponse(response_data, status=response_status)
         else:
-            return JsonResponse({'status': 'error'}, status=response.status_code)
+            return JsonResponse({'status': response.data['reason']}, status=response.status_code)
     return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
 

@@ -14,6 +14,7 @@ from CommandDesk.utils import (
     total_collected_for_user,
     create_transaction,
     initiate_withdrawal,
+    update_transaction_status,
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
@@ -35,6 +36,7 @@ from django.db.models import Q
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
+STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
 def register_user(request):
@@ -168,7 +170,8 @@ def dashboard_view(request, user):
 
     transactions_list = Collection.objects.filter(
         Q(owner=request.user) & Q(status="successful")
-        | Q(status="processing") | Q(status="pending")
+        | Q(status="processing")
+        | Q(status="pending")
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -177,7 +180,8 @@ def dashboard_view(request, user):
     # Toal Withdraw
     withdraw_list = Withdrawal.objects.filter(
         Q(owner=request.user) & Q(status="successful")
-        | Q(status="processing") | Q(status="pending")
+        | Q(status="processing")
+        | Q(status="pending")
     ).order_by("-created_at")
     paginator = Paginator(withdraw_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -218,12 +222,27 @@ def dashboard_view(request, user):
 def transaction_history_view(request):
     business = get_user_business(request.user)
 
-    transactions_list = Collection.objects.filter(owner=request.user).order_by(
-        "-created_at"
-    )
+    transactions_list = Collection.objects.filter(
+        Q(owner=request.user) & Q(status="successful")
+        | Q(status="processing")
+        | Q(status="pending")
+    ).order_by("-created_at")
+
+    pending_transactions_list = Collection.objects.filter(
+        Q(owner=request.user) & Q(status="processing") | Q(status="failed")
+    ).order_by("-created_at")
+
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
+
+    # Check the status of each transaction
+    for transaction in pending_transactions_list:
+        payment_status_response = requests.get(f"{STATUS_URL}/{transaction.reference}/")
+        if payment_status_response.status_code == 200:
+            status_update = payment_status_response.json().get("message")
+            update_transaction_status(transaction.reference, status_update)
+
     context = {
         "business_name": business.name,
         "unique_id": business.unique_id,
@@ -306,7 +325,7 @@ def submit_bill_collection_view(request):
         owner = transaction_owner
         related_entity = Businesse.objects.get(unique_id=unique_id)
         transaction = create_transaction(
-            owner, related_entity, amount, mobile_number, description
+            owner, related_entity, amount, mobile_number, user_reference_id, description
         )
 
         # Make the POST request to the API endpoint
@@ -329,15 +348,26 @@ def submit_bill_collection_view(request):
         if response.status_code == 201:
             transaction.status = "processing"
             transaction.save()
-            messages.success(request, "Payment successful.")
-            return JsonResponse({'success': True, 'success_url': success_url}, status=200)
+            messages.success(request, "Payment Received Successfully.")
+            # Check the payment status
+
+            payment_status_response = requests.get(
+                f"{STATUS_URL}/{transaction.reference}/"
+            )
+            
+            status_update = payment_status_response.json().get("message")
+            update_transaction_status(
+                transaction.reference, status_update
+            )
+            return JsonResponse(
+                {"success": True, "success_url": success_url}, status=200
+            )
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return JsonResponse({'success': False, 'fail_url': fail_url}, status=200)   
-    return JsonResponse({'success': False, 'fail_url': '/fail/'}, status=400)
-
+            return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
+    return JsonResponse({"success": False, "fail_url": "/fail/"}, status=400)
 
 
 @login_required

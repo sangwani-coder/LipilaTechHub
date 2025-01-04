@@ -12,7 +12,7 @@ from .models import AppRegistration
 
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
-
+STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
@@ -145,10 +145,10 @@ def submit_bill_collection(request):
 
             # Check the payment status
             payment_status_response = requests.get(
-                f"check_payment_status/{transaction.reference}"
+                f"{STATUS_URL}/{transaction.reference}/"
             )
             if payment_status_response.status_code == 200:
-                status_update = payment_status_response.json().get("status")
+                status_update = payment_status_response.json().get("message")
                 response_data, response_status = update_transaction_status(
                     transaction.reference, status_update
                 )
@@ -163,10 +163,10 @@ def submit_bill_collection(request):
             transaction.save()
             return JsonResponse(
                 {
-                    "status": "failed",
-                    "message": "Payment failed. Please try again later",
+                    "success": False,
+                    "message": "Payment failed.",
                 },
-                status=500,
+                status=200,
             )
     return JsonResponse(
         {"status": "error", "message": "Invalid request method"}, status=400
