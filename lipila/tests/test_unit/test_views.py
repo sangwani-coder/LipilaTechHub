@@ -20,13 +20,6 @@ class BillCollectionViewGetTests(TestCase):
             business_category='retail'
         )
         
-    def test_bill_collection_view(self):
-        self.client.login(username='testuser', password='testpassword')
-        response = self.client.get(reverse('lipila:bill_collection'))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'lipila/bill_collection.html')
-        self.assertContains(response, 'Test Business')
-        self.assertContains(response, '123456')
 
     def test_qr_bill_payment_view(self):
         response = self.client.get(reverse('lipila:bill_payment', args=['123456']))
@@ -50,12 +43,6 @@ class BillCollectionViewPostTests(TestCase):
         self.airtel_api_url = settings.AIRTEL_API_URL
         self.payment_url = reverse('lipila:submit_bill_collection')
         self.client.force_login(self.user)
-
-    def test_bill_collection_view_view(self):
-        # Ensure the bill_collection_view renders the correct template with correct context
-        response = self.client.get(reverse('lipila:bill_collection'))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'lipila/bill_collection.html')
         
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")

@@ -120,9 +120,7 @@ def index(request):
 
 
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect("lipila:bill_collection")
-
+    
     if request.method == "POST":
         username_or_email = request.POST.get("username_or_email")
         password = request.POST.get("password")
@@ -279,17 +277,6 @@ def terms_view(request):
 
 def privacy_policy_view(request):
     return render(request, "lipila/privacy.html")
-
-
-@login_required
-def bill_collection_view(request):
-    business = get_user_business(request.user)
-    context = {
-        "business_name": business.name,
-        "unique_id": business.unique_id,
-    }
-
-    return render(request, "lipila/bill_collection.html", context)
 
 
 def qr_bill_payment_view(request, unique_id):

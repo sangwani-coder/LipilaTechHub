@@ -29,7 +29,7 @@
 <div class="success-body">
     <div class="message-box">
         {% if request.user.is_authenticated %}
-        <a href="{% url 'lipila:bill_collection' %}">Go Back</a>
+        <a href="{% url 'lipila:dashboard' request.user %}">Go Back</a>
         {% else %}
         <a href="{% url 'index' %}">Home</a>
         {% endif %}
