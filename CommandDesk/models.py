@@ -88,9 +88,6 @@ class Withdrawal(models.Model):
         ('failed', 'Failed'),
     ]
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='withdrawals')
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
-    object_id = models.PositiveIntegerField()
-    related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
     account = models.CharField(max_length=10)

@@ -39,7 +39,6 @@ class WithdrawalAdmin(admin.ModelAdmin):
         "status",
         "created_at",
         "reference",
-        "related_entity",
     ]
     search_fields = ("owner", "status")
 

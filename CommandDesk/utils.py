@@ -8,7 +8,7 @@ from django.utils.timezone import now
 today = now().date()
 import random
 from django.contrib.contenttypes.models import ContentType
-
+import uuid
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -16,7 +16,7 @@ from rest_framework.exceptions import ValidationError
 def initiate_withdrawal(user, amount, account, reference):
     try:
         balance = Balance.objects.get(user=user)
-        if balance.available_balance < amount:
+        if float(balance.available_balance) < float(amount):
             raise ValidationError("Insufficient funds for withdrawal.")
 
         # Create a withdrawal

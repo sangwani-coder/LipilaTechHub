@@ -12,7 +12,8 @@ from CommandDesk.utils import (
     total_amount_collected_for_user,
     total_withdrawn_for_user,
     total_collected_for_user,
-    create_transaction, initiate_withdrawal
+    create_transaction,
+    initiate_withdrawal,
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
@@ -29,7 +30,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
-
+from django.db.models import Q
 
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -166,11 +167,21 @@ def dashboard_view(request, user):
         return redirect("lipila:register_business")
 
     transactions_list = Collection.objects.filter(
-        owner=request.user, status="successful"
+        Q(owner=request.user) & Q(status="successful")
+        | Q(status="processing") | Q(status="pending")
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
+
+    # Toal Withdraw
+    withdraw_list = Withdrawal.objects.filter(
+        Q(owner=request.user) & Q(status="successful")
+        | Q(status="processing") | Q(status="pending")
+    ).order_by("-created_at")
+    paginator = Paginator(withdraw_list, 10)  # 10 transactions per page
+    page_number = request.GET.get("page")
+    withdraws = paginator.get_page(page_number)
     # Get total collections and balance for the current user
     total_collections = Balance.objects.get(user=request.user).total_collections
     available_balance = Balance.objects.get(user=request.user).available_balance
@@ -179,7 +190,7 @@ def dashboard_view(request, user):
     total_withdrawn_today = total_withdrawn_for_user(request.user, "today")
     collected_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
-    
+
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
 
@@ -188,9 +199,10 @@ def dashboard_view(request, user):
 
     # Total bill
     total_bill = processing_fee + platform_fee
-    
+
     context = {
         "transactions": transactions,
+        "withdraws": withdraws,
         "total_collected": total_collections,
         "collected_today": collected_today,
         "total_bills": total_bills,
@@ -205,7 +217,7 @@ def dashboard_view(request, user):
 @login_required
 def transaction_history_view(request):
     business = get_user_business(request.user)
-    
+
     transactions_list = Collection.objects.filter(owner=request.user).order_by(
         "-created_at"
     )
@@ -257,7 +269,7 @@ def bill_collection_view(request):
         "business_name": business.name,
         "unique_id": business.unique_id,
     }
-   
+
     return render(request, "lipila/bill_collection.html", context)
 
 
@@ -279,7 +291,7 @@ def submit_bill_collection_view(request):
         unique_id = request.POST.get("unique_id")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
-        
+
         # Get the owner of the store
         try:
             owner = Businesse.objects.get(unique_id=unique_id).owner
@@ -397,8 +409,8 @@ def generate_pdf(request, unique_id):
 def withdraw(request):
     if request.method == "POST":
         user = request.user
-        amount = request.POST.get('amount')
-        account = request.POST.get('account')
+        amount = request.POST.get("amount")
+        account = request.POST.get("account")
         reference = generate_reference()
 
         withdrawal = initiate_withdrawal(user, amount, account, reference)
