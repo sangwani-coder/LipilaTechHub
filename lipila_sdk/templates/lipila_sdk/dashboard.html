@@ -33,7 +33,7 @@
                 {% for app in apps %}
                 <tr>
                     <td>{{ app.name }}</td>
-                    <td>{{ app.app_id }}</td>
+                    <td>{{ app.unique_id }}</td>
                     <td>{{ app.created_at }}</td>
                     <td>
                         <span class="api-key" id="api-key-{{ forloop.counter }}">{{ app.api_key }}</span>

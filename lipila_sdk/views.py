@@ -3,12 +3,11 @@ from django.views.decorators.csrf import csrf_exempt
 from api.utils import generate_reference
 import requests
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.contrib import messages
 from lipila.models import Businesse
-from CommandDesk.models import Collection
 from CommandDesk.utils import update_transaction_status, create_transaction
 from .models import AppRegistration
+from django.db.models import Q
 
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -96,6 +95,7 @@ def submit_bill_collection(request):
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
         app_id = request.POST.get("appId")
+        api_key = request.POST.get("apiKey")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -103,7 +103,7 @@ def submit_bill_collection(request):
             owner = request.user
         else:
             try:
-                app = AppRegistration.objects.get(api_key=app_id)
+                related_entity = AppRegistration.objects.get(Q(api_key=api_key) & Q(unique_id=app_id))
             except AppRegistration.DoesNotExist:
                 return JsonResponse(
                     {"status": "error", "message": "App not found"}, status=404
@@ -111,18 +111,9 @@ def submit_bill_collection(request):
 
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
-        owner = app.owner
-        related_entity = AppRegistration.objects.get(unique_id=app.unique_id)
+        owner = related_entity.owner
         transaction = create_transaction(
-            owner, related_entity, amount, mobile_number, description
-        )
-
-        transaction = Collection.objects.create(
-            owner=owner,
-            amount=amount,
-            description=description,
-            reference=user_reference_id,
-            payer_msisdn=mobile_number,
+            owner, related_entity, amount, mobile_number, user_reference_id, description
         )
 
         # Make the POST request to the API endpoint

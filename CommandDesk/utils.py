@@ -67,9 +67,9 @@ def update_transaction_status(reference, status_update):
     if transaction:
         transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
         transaction.save()
-        return {"message": "Collection status updated successfully."}, 200
+        return {"success": True}, 200
     else:
-        return {"message": "Collection not found."}, 404
+        return {"success": False}, 404
 
 
 def total_collected_for_user(user: User)-> int:

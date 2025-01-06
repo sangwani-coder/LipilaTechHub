@@ -90,7 +90,7 @@ class LipilaSDK {
 
             <div id="lipila-form-container">
                 <img src="https://via.placeholder.com/120x50.png?text=Lipila+Logo" alt="Lipila Logo">
-                <h3>Checkout with Lipila</h3>
+                <h3 id="title">Checkout with Lipila</h3>
                 <form id="lipila-form">
                     <label for="mobile_number">Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
@@ -103,7 +103,8 @@ class LipilaSDK {
                     <label for="description">Description:</label>
                     <input type="text" id="description" name="description" required placeholder="Payment description">
 
-                    <input type="text" id="appId" name="appId" required readonly>
+                    <input type="hidden" id="appId" name="appId" required readonly>
+                    <input type="hidden" id="apiKey" name="apiKey" required readonly>
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     
                     <button type="submit">
@@ -111,6 +112,7 @@ class LipilaSDK {
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
+            <a href="#" target=_blank>Lipila Terms of Service</a>
             </div>
         `;
 
@@ -126,13 +128,13 @@ class LipilaSDK {
         
 
         if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-            providerLogo.src = './images/logos/mtn.png';
+            providerLogo.src = '../images/logos/mtn.png';
             providerLogo.alt = 'MTN Mobile Money logo';
             providerLogo.style.display = 'block';
             providerLogoLabel.style.display = 'block';
             hiddenProvider.value = 'mtn';
         } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-            providerLogo.src = './images/logos/airtel.png';
+            providerLogo.src = '../images/logos/airtel.png';
             providerLogo.alt = 'Airtel Money logo';
             providerLogo.style.display = 'block';
             providerLogoLabel.style.display = 'block';
@@ -153,7 +155,7 @@ class LipilaSDK {
 
         loader.style.display = 'inline-block';
         submitButton.disabled = true;
-        submitButton.innerHTML = 'Processing...';
+        // submitButton.innerHTML = 'Processing...';
 
         try {
             const response = await fetch(this.apiUrl, {
@@ -162,18 +164,17 @@ class LipilaSDK {
             });
 
             const result = await response.json();
-            if (result.status === 'success') {
+            if (result.success) {
                 alert('Payment submitted successfully');
             } else {
                 alert(`Error: ${result.message}`);
             }
         } catch (error) {
-            console.error('Error submitting payment:', error);
             alert('Error submitting payment');
         } finally {
             loader.style.display = 'none';
             submitButton.disabled = false;
-            submitButton.innerHTML = 'Submit';
+            // submitButton.innerHTML = 'Submit';
         }
     }
 }
