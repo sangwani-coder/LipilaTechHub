@@ -159,20 +159,22 @@
     function updateProvider() {
         const mobileNumber = document.getElementById('mobile_number').value;
         const providerLogo = document.getElementById('provider-logo');
-        const providerLogoLabel = document.getElementById('provider-logo-label');
+        const providerText = document.getElementById('provider-text');
         const hiddenProvider = document.getElementById('hidden-provider');
 
         if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
             providerLogo.src = '/static/lipila/images/logos/mtn.png';
             providerLogo.alt = 'MTN Mobile Money logo';
             providerLogo.style.display = 'block';
-            providerLogoLabel.style.display = 'block';
+            providerText.style.display = 'block';
+            providerText.innerHTML = "MTN Momo"
             hiddenProvider.value = 'mtn';
         } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
             providerLogo.src = '/static/lipila/images/logos/airtel.png';
             providerLogo.alt = 'Airtel Money logo';
             providerLogo.style.display = 'block';
-            providerLogoLabel.style.display = 'block';
+            providerText.style.display = 'block';
+            providerText.innerHTML = "Airtel Money"
             hiddenProvider.value = 'airtel';
         } else {
             providerLogo.style.display = 'none';

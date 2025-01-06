@@ -128,7 +128,7 @@ class LipilaSDK {
         
 
         if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-            providerLogo.src = '../images/logos/mtn.png';
+            providerLogo.src = '/static/lipila/images/logos/mtn.png';
             providerLogo.alt = 'MTN Mobile Money logo';
             providerLogo.style.display = 'block';
             providerLogoLabel.style.display = 'block';
