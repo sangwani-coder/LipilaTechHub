@@ -27,8 +27,8 @@
         <label for="mobile_number">Enter Your Mobile Number:</label>
         <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
             pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
-        <label id="provider-logo-label" for="provider-logo" style="display: none;">Wallet Provider:</label>
         <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
+        <span id="provider-text" style="display: none;"></span>
         <label for="amount">Amount:</label>
         <input type="number" name="amount" value="{{ amount }}" required>
         <input type="hidden" name="owner" value="{{ owner }}">
@@ -44,25 +44,28 @@
         function updateProvider() {
             const mobileNumber = document.getElementById('mobile_number').value;
             const providerLogo = document.getElementById('provider-logo');
-            const providerLogoLabel = document.getElementById('provider-logo-label');
             const hiddenProvider = document.getElementById('hidden-provider');
+            const providerText = document.getElementById('provider-text');
 
             if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
                 providerLogo.src = '/static/lipila/images/logos/mtn.png';
                 providerLogo.alt = 'MTN Mobile Money logo';
                 providerLogo.style.display = 'block';
-                providerLogoLabel.style.display = 'block';
+                providerText.style.display = 'block';
+                providerText.innerHTML = "MTN Momo"
                 hiddenProvider.value = 'mtn';
             } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
                 providerLogo.src = '/static/lipila/images/logos/airtel.png';
                 providerLogo.alt = 'Airtel Money logo';
                 providerLogo.style.display = 'block';
-                providerLogoLabel.style.display = 'block';
+                providerText.style.display = 'block';
+                providerText.innerHTML = "Airtel Money"
                 hiddenProvider.value = 'airtel';
             } else {
                 providerLogo.style.display = 'none';
                 hiddenProvider.value = 'none';
+                providerText.style.display = 'none';
             }
         }
     </script>
-{% endblock content %}
+    {% endblock content %}

@@ -23,6 +23,16 @@ class LipilaSDK {
                     background-color: #f9f9f9;
                     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
                 }
+                
+                #provider-logo {
+                        width: 30px;
+                        height: auto;
+                    }
+
+                #provider-text {
+                        font-size: 14px;
+                        color: #333;
+                }
 
                 #lipila-form-container img {
                     display: block;
@@ -95,7 +105,7 @@ class LipilaSDK {
                     <label for="mobile_number">Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
                     pattern="^0(7|9)\\d{8}$">
-                    <label id="provider-logo-label" for="provider-logo" style="display: none;">Wallet Provider:</label>
+                    <span id="provider-text" style="display: none;"></span>
                     <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
                     <label for="amount">Amount:</label>
                     <input type="number" id="amount" name="amount" required placeholder="Enter amount">
@@ -123,26 +133,29 @@ class LipilaSDK {
     updateProvider() {
         const mobileNumber = document.getElementById('mobile_number').value;
         const providerLogo = document.getElementById('provider-logo');
-        const providerLogoLabel = document.getElementById('provider-logo-label');
+        const providerText = document.getElementById('provider-text');
         const hiddenProvider = document.getElementById('hidden-provider');
-        
+
 
         if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
             providerLogo.src = '/static/lipila/images/logos/mtn.png';
-            providerLogo.alt = 'MTN Mobile Money logo';
+            providerLogo.alt = 'logo';
             providerLogo.style.display = 'block';
-            providerLogoLabel.style.display = 'block';
+            providerText.style.display = 'block';
+            providerText.innerHTML = "MTN Momo"
             hiddenProvider.value = 'mtn';
         } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
             providerLogo.src = '../images/logos/airtel.png';
-            providerLogo.alt = 'Airtel Money logo';
+            providerLogo.alt = 'logo';
             providerLogo.style.display = 'block';
-            providerLogoLabel.style.display = 'block';
+            providerText.style.display = 'block';
+            providerText.innerHTML = "Airtel Money"
             hiddenProvider.value = 'airtel';
         } else {
             providerLogo.style.display = 'none';
-            providerLogoLabel.style.display = 'none';
+            providerText.style.display = 'none';
             hiddenProvider.value = 'none';
+            providerText.style.display = 'none';
         }
     }
 

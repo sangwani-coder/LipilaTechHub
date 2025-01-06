@@ -159,8 +159,8 @@
     function updateProvider() {
         const mobileNumber = document.getElementById('mobile_number').value;
         const providerLogo = document.getElementById('provider-logo');
-        const providerText = document.getElementById('provider-text');
         const hiddenProvider = document.getElementById('hidden-provider');
+        const providerText = document.getElementById('provider-text');
 
         if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
             providerLogo.src = '/static/lipila/images/logos/mtn.png';
@@ -179,6 +179,7 @@
         } else {
             providerLogo.style.display = 'none';
             hiddenProvider.value = 'none';
+            providerText.style.display = 'none';
         }
     }
 
