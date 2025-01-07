@@ -135,9 +135,9 @@ class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
 
         # Determine whether to check payment or disbursement status
         if transaction_type == 'disbursement':
-            response = self.mtn_momo.get_transaction_status(transaction_id, 'transfer')
+            response = MtnMomoService.get_transaction_status(transaction_id, 'transfer')
         elif transaction_type == 'payment':
-            response = self.mtn_momo.get_payment_status(transaction_id)
+            response = MtnMomoService.get_payment_status(transaction_id)
         else:
             return Response({"detail": "Invalid transaction type."}, status=status.HTTP_400_BAD_REQUEST)
 
