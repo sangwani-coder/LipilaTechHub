@@ -1,9 +1,9 @@
-
 from django.db.models import Sum
 from django.contrib.auth.models import User
 
-from .models import Collection, Withdrawal, Balance
+from .models import Collection, Withdrawal, Balance, Disbursement
 from django.utils.timezone import now
+
 # Get today's date
 today = now().date()
 import random
@@ -11,6 +11,7 @@ from django.contrib.contenttypes.models import ContentType
 import uuid
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
+
 
 @transaction.atomic
 def initiate_withdrawal(user, amount, account, reference):
@@ -25,7 +26,7 @@ def initiate_withdrawal(user, amount, account, reference):
             amount=amount,
             account=account,
             reference=reference,
-            status='pending'
+            status="pending",
         )
         # Deduct the balance
         # balance.available_balance -= amount
@@ -34,31 +35,58 @@ def initiate_withdrawal(user, amount, account, reference):
     except Balance.DoesNotExist:
         raise ValidationError("User balance not found.")
 
+
 @transaction.atomic
-def create_transaction(owner, related_entity, amount, payer_msisdn, reference, description=None):
+def create_transaction(
+    request,
+    owner,
+    related_entity,
+    amount,
+    payer_msisdn,
+    reference,
+    description=None,
+    transaction_type="payment",
+):
     """
     Create a transaction for a given user.
     args:
+        request: The request object.
         owner: The User instance.
         related_entity: The entity the transaction is related to.
         amount: The amount of the transaction.
         payer_msisdn: The payer's mobile number.
         description: The description of the transaction.
+        transaction_type: The type of transaction. options [payment, disbursement]
     returns:
-        The created Collection instance.       
+        The created Collection instance.
     """
-    content_type = ContentType.objects.get_for_model(related_entity)
-    transaction = Collection.objects.create(
-        owner=owner,
-        content_type=content_type,
-        amount = amount,
-        object_id=related_entity.id,
-        payer_msisdn=payer_msisdn,
-        description=description,
-        reference=reference,
-        status='processing'
-    )
+    if transaction_type == "payment":
+        content_type = ContentType.objects.get_for_model(related_entity)
+        transaction = Collection.objects.create(
+            owner=owner,
+            content_type=content_type,
+            amount=amount,
+            object_id=related_entity.id,
+            payer_msisdn=payer_msisdn,
+            description=description,
+            reference=reference,
+            status="processing",
+        )
+    elif transaction_type == "disbursement":
+        transaction = Disbursement.objects.create(
+            payer=owner,
+            payee = related_entity,
+            amount=amount,
+            account=payer_msisdn,
+            description=description,
+            reference=reference,
+            status="processing",
+        )
+    else:
+        raise ValueError("Invalid transaction type. Must be 'payment' or 'disbursement'.")
+    
     return transaction
+
 
 def update_transaction_status(reference, status_update):
     """Update the status of a transaction based on the reference and status update."""
@@ -72,7 +100,7 @@ def update_transaction_status(reference, status_update):
         return {"success": False}, 404
 
 
-def total_collected_for_user(user: User)-> int:
+def total_collected_for_user(user: User) -> int:
     """
     Calculates the total transactions for a given user.
 
@@ -83,12 +111,12 @@ def total_collected_for_user(user: User)-> int:
     Returns:
         The total number of successful transactions for the user.
     """
-    total = Collection.objects.filter(owner=user, status='successful').count()
+    total = Collection.objects.filter(owner=user, status="successful").count()
 
     return total or 0
 
 
-def total_amount_collected_for_user(user: User, period: str)-> int:
+def total_amount_collected_for_user(user: User, period: str) -> int:
     """
     Calculates the total amount of transactions for a given user.
 
@@ -100,22 +128,20 @@ def total_amount_collected_for_user(user: User, period: str)-> int:
         The total amount of successful  transactions for the user.
     """
 
-    if period == 'all':
-        total_amount = Collection.objects.filter(owner=user, status='successful').aggregate(
-            total=Sum('amount')
-        )['total']
-    elif period == 'today':
+    if period == "all":
+        total_amount = Collection.objects.filter(
+            owner=user, status="successful"
+        ).aggregate(total=Sum("amount"))["total"]
+    elif period == "today":
         # Filter transactions for today
         total_amount = Collection.objects.filter(
-            owner=user,
-            status='successful',
-            created_at__date=today
-        ).aggregate(total=Sum('amount'))['total']
+            owner=user, status="successful", created_at__date=today
+        ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0
 
 
-def total_withdrawn_for_user(user: User, period: str)-> int:
+def total_withdrawn_for_user(user: User, period: str) -> int:
     """
     Calculates the total amount withdrawn for a given user.
 
@@ -127,16 +153,14 @@ def total_withdrawn_for_user(user: User, period: str)-> int:
         The total amount of transactions for the user.
     """
 
-    if period == 'all':
-        total_amount = Withdrawal.objects.filter(owner=user, status='successful').aggregate(
-            total=Sum('amount')
-        )['total']
-    elif period == 'today':
+    if period == "all":
+        total_amount = Withdrawal.objects.filter(
+            owner=user, status="successful"
+        ).aggregate(total=Sum("amount"))["total"]
+    elif period == "today":
         # Filter transactions for today
         total_amount = Withdrawal.objects.filter(
-            owner=user,
-            status='successful',
-            created_at__date=today
-        ).aggregate(total=Sum('amount'))['total']
+            owner=user, status="successful", created_at__date=today
+        ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0

@@ -14,7 +14,7 @@ class MtnDisbursementTests(APITestCase):
        
         self.valid_disbursement_data = {
             'api_user': self.api_user.pk,
-            'wallet_type': 'MTN',
+            'wallet_type': 'mtn',
             'reference': 'deposit',
             'amount': '100',
             'user_reference_id': 'txn456',
@@ -98,7 +98,7 @@ class MtnCollectionTests(APITestCase):
             username="test_user", email="test@io.com")
         self.valid_payment_data = {
             'api_user': self.api_user.pk,
-            'wallet_type': 'MTN',
+            'wallet_type': 'mtn',
             'amount': 100,
             'reference': 'random',
             'user_reference_id': 'txn123',

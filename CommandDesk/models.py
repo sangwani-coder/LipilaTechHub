@@ -125,3 +125,24 @@ class Bill(BusinessEntity):
         if not self.reference:
             self.reference = f"BL{random.randint(100000, 999999)}"
         super().save(*args, **kwargs)
+
+
+class Disbursement(models.Model):
+    TRANSACTION_STATUS = (
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('successful', 'Successful'),
+        ('failed', 'Failed'),
+    )
+    payer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='paidout')
+    payee = models.ForeignKey(User, on_delete=models.CASCADE, related_name='payouts')
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reference = models.CharField(max_length=100, editable=False)
+    account = models.CharField(max_length=10)
+    description = models.CharField(max_length=250, null=True)
+    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='pending')
+
+    def __str__(self):
+        return f"{self.owner} - {self.account} - {self.amount}"
+    

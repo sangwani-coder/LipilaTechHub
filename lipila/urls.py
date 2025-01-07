@@ -1,9 +1,12 @@
 from django.urls import path
-from . import views
+from . import views, views2
 from django.views.generic import TemplateView
 
 
 urlpatterns = [
+    path('disbursements/', views2.disbursement_view, name='disbursement'),
+    path('disbursements/mtn/', views2.mtn_disbursement_view, name='mtn_disbursement_form'),
+    path('disbursements/airtel', views2.AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     path('', views.index, name='index'),
     path('withdraw/', views.withdraw, name='withdraw'),
     path('bill/pay/<int:unique_id>/', views.qr_bill_payment_view, name='bill_payment'),
