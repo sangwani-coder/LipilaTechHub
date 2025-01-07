@@ -29,8 +29,8 @@ Configuration
 
 The following parameters must be dynamically injected into your HTML:
 
-    api_key: Your application's API key.
-    app_id: Your application's unique identifier.
+    apikey: Your application's API key.
+    appId: Your application's unique identifier.
 
 ## Example:
 
