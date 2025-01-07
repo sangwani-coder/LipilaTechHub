@@ -99,18 +99,15 @@ def submit_bill_collection(request):
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
-        if request.user.is_authenticated:
-            owner = request.user
-        else:
-            try:
-                related_entity = AppRegistration.objects.get(Q(api_key=api_key) & Q(unique_id=app_id))
-            except AppRegistration.DoesNotExist:
-                return JsonResponse(
-                    {"status": "error", "message": "App not found"}, status=404
-                )
+        # Check if the app exists and the API key is valid
+        try:
+            related_entity = AppRegistration.objects.get(Q(api_key=api_key) & Q(unique_id=app_id))
+        except AppRegistration.DoesNotExist:
+            return JsonResponse(
+                {"status": "error", "message": "App not found"}, status=404
+            )
 
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
-
         owner = related_entity.owner
         transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, description
