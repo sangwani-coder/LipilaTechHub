@@ -5,7 +5,7 @@ from rest_framework import status
 import requests
 from api.utils import generate_transaction_id, generate_reference
 from django.shortcuts import render
-from CommandDesk.models import Disbursement
+from CommandDesk.models import Withdrawal
 from lipila.models import Businesse
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -19,7 +19,23 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
 def disbursement_view(request):
-    return render(request, "lipila/disbursement.html")
+    withdrawal_requests = Withdrawal.objects.filter(
+            status='pending'
+        )
+    return render(request, "lipila/disbursement.html", {"withdrawal_requests": withdrawal_requests})
+
+
+def approve_withdrawal(request, pk):
+    obj = Withdrawal.objects.get(pk=pk)
+    messages.success(request, f"{obj} Approved")
+    return render(request, "success.html")
+
+
+def reject_withdrawal(request, pk):
+    obj = Withdrawal.objects.get(pk=pk)
+    reason = request.POST.get("reason")
+    messages.success(request, f"{obj} Rejected: {reason}")
+    return render(request, "success.html")
 
 
 def mtn_disbursement_view(request):
@@ -87,8 +103,13 @@ def mtn_disbursement_view(request):
             transaction.status = "failed"
             transaction.save()
             return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
-    return JsonResponse({"success": False, "fail_url": "/fail/"}, status=400)
-
+    
+    if request.method == "GET":
+        withdrawal_requests = Withdrawal.objects.filter(
+            status='pending'
+        )
+        return render(request, "lipila/disbursement.html", {"withdrawal_requests": withdrawal_requests})
+        
 
 class AirtelDisbursementView(APIView):
     def get(self, request):

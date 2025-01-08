@@ -9,9 +9,10 @@ class Businesse(BusinessEntity):
         ("retail", "Retail"),
         ("service", "Service"),
         ("grocery", "Grocery"),
+        ("finance", "Finance"),
         ("other", "Other"),
     )
-    business_category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
+    category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
     
     def save(self, *args, **kwargs):
         if not self.unique_id:

@@ -17,8 +17,8 @@
     </div>
     {% endif %}
     <div id="branding">
-        <h1>{{ name }}</h1>
-        <p>Store Code: {{ unique_id }}</p>
+        <h1>{{ request.session.business_name }}</h1>
+        <p>Store Code: {{ request.session.unique_id }}</p>
         <h3>Make a Payment </h3>
     </div>
 

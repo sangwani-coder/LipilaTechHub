@@ -41,7 +41,7 @@ class LoanVendor(BusinessEntity):
     min_loan_amount = models.IntegerField()
     max_loan_amount = models.IntegerField(null=True, blank=True)
     interest_rate = models.DecimalField(max_digits=5, decimal_places=2,null=True, blank=True)
-    vendor_category = models.CharField(
+    category = models.CharField(
         max_length=50, choices=VENDOR_CATEGORY, default="tuition")
 
     def save(self, *args, **kwargs):
@@ -129,7 +129,7 @@ class School(BusinessEntity):
         ("special_needs", "Special Needs"),
         ("combined", "Combined"),
     )
-    school_category = models.CharField(
+    category = models.CharField(
         max_length=50, choices=SCHOOL_CATEGORIES, default="primary")
 
     def save(self, *args, **kwargs):

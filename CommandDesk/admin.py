@@ -66,6 +66,7 @@ class BusinessAdmin(admin.ModelAdmin):
         "address",
         "phone",
         "email",
+        "category",
         "owner",
         "created_at",
     )
@@ -96,7 +97,7 @@ class LoanVendorAdmin(admin.ModelAdmin):
         "max_loan_amount",
         "a_t_a_t",
         "phone",
-        "vendor_category",
+        "category",
     ]
     search_fields = ("user", "name")
 
@@ -108,7 +109,7 @@ class LoanRepaymentAdmin(admin.ModelAdmin):
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "id", "address", "phone", "email", "owner", "created_at")
+    list_display = ("name", "id", "address", "phone", "email", "category", "owner", "created_at")
     search_fields = ("name", "owner__username")
 
 

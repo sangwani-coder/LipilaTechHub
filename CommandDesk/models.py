@@ -1,7 +1,7 @@
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
-
+from api.models import WALLET_TYPE
 from django.contrib.auth import get_user_model
 import random
 
@@ -68,8 +68,6 @@ class Collection(models.Model):
         super().save(*args, **kwargs)
 
 
-
-
 class Balance(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
     total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -92,6 +90,8 @@ class Withdrawal(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
     account = models.CharField(max_length=10)
     reference = models.CharField(max_length=50, unique=True)
+    wallet_type = models.CharField(
+        max_length=10, choices=WALLET_TYPE) # airtel  or mtn, in future visa etc
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

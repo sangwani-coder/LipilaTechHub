@@ -2,33 +2,86 @@
 {% load static %}
 {% block title %} Disbursement {% endblock title %}
 {% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+
 {% endblock extrastylesheets %}
 
 {% block content %}
-<div class="container">
-    <h1>Disbursement Options</h1>
-    <p>Please choose your preferred disbursement method:</p>
-    <h1>Create a Disbursement (MTN) </h1>
-    <form method="post" action="{% url 'lipila:mtn_disbursement_form' %}">
-        {% csrf_token %}
-        <label for="wallet_type">Wallet Type:</label>
-        <input type="text" id="wallet_type" name="wallet_type" required><br>
-        
-        <label for="reference">Reference:</label>
-        <input type="text" id="reference" name="reference" required><br>
-        
-        <label for="amount">Amount:</label>
-        <input type="number" id="amount" name="amount" required><br>
-        
-        <label for="payee">Payee:</label>
-        <input type="text" id="payee" name="payee" required><br>
-        
-        <button type="submit">Submit</button>
-    </form>
-    <ul>
-        <li><a href="{% url 'lipila:mtn_disbursement_form' %}">MTN Disbursement Form</a></li>
-        <li><a href="{% url 'lipila:airtel_disbursement_form' %}">Airtel Disbursement Form</a></li>
-    </ul>
-</div>
+<div class="container">    
+    <div class="table-container">
+     {% if withdrawal_requests %}
+     <h3>Pending Disbursements</h3>
+     <table class="transaction-table">
+         <thead>
+             <tr>
+                 <th>Amount</th>
+                 <th>Owner</th>
+                 <th>Account</th>
+                 <th>Wallet Type</th>
+                 <th>Reference</th>
+                 <th>Created At</th>
+                 <th>Actions</th>
+             </tr>
+         </thead>
+         <tbody>
+             {% for withdraw in withdrawal_requests %}
+             <tr>
+                 <td>{{ withdraw.amount }}</td>
+                 <td>{{ withdraw.owner }}</td>
+                 <td>{{ withdraw.account }}</td>
+                 <td>{{ withdraw.wallet_type }}</td>
+                 <td>{{ withdraw.reference }}</td>
+                 <td>{{ withdraw.created_at }}</td>
+                 <td>
+                     <!-- Approve Action -->
+                     <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}" style="display: inline;">
+                        <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}" style="display: inline;">
+                         {% csrf_token %}
+                         <button type="submit" class="btn-approve">Approve</button>
+                     </form>
+ 
+                     <!-- Reject Action -->
+                     <button class="btn-reject" type="button" data-toggle="modal" data-target="#rejectModal-{{ withdraw.id }}">
+                         Reject
+                     </button>
+ 
+                     <!-- Reject Modal -->
+                     <div class="modal fade" id="rejectModal-{{ withdraw.id }}" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+                         <div class="modal-dialog">
+                             <div class="modal-content">
+                                 <div class="modal-header">
+                                     <h5 class="modal-title" id="rejectModalLabel">Reject Disbursement</h5>
+                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                 </div>
+                                 <form method="post" action="{% url 'lipila:reject_withdrawal' withdraw.id %}">
+                                     {% csrf_token %}
+                                     <div class="modal-body">
+                                         <label for="reason" class="form-label">Reason for Rejection:</label>
+                                         <textarea id="reason" name="reason" class="form-control" required></textarea>
+                                     </div>
+                                     <div class="modal-footer">
+                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                         <button type="submit" class="btn btn-secondary btn-danger">Reject</button>
+                                     </div>
+                                 </form>
+                             </div>
+                         </div>
+                     </div>
+                 </td>
+             </tr>
+             {% endfor %}
+         </tbody>
+     </table>
+     {% else %}
+     <p>No pending disbursements found.</p>
+     {% endif %}
+    </div>
+ </div>
+ 
+{% endblock %}
+{% block extrascripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 {% endblock %}

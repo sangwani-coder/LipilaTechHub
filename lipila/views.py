@@ -39,6 +39,20 @@ AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
+def register_consumer(request):
+    if request.method == "POST":
+        form = UserRegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data["password"])
+            user.save()
+            login(request, user)
+            return redirect("lipila:consumer_dashboard", user=request.user)
+    else:
+        form = UserRegistrationForm()
+    return render(request, "lipila/register_user.html", {"form": form})
+
+
 def register_user(request):
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
@@ -162,6 +176,7 @@ def dashboard_view(request, user):
         # Set business information in the session
         request.session["business_name"] = business.name
         request.session["unique_id"] = business.unique_id
+        request.session['business_category'] = business.category
     else:
         messages.info(request, "You do not have a business account.")
         return redirect("lipila:register_business")
@@ -211,7 +226,7 @@ def dashboard_view(request, user):
         "available_balance": available_balance,
         "total_costs": total_bill,
         "unique_id": business.unique_id,
-        "name": business.name,
+        "business_category": business.category,
     }
     return render(request, "lipila/dashboard.html", context)
 
@@ -242,7 +257,6 @@ def transaction_history_view(request):
             update_transaction_status(transaction.reference, status_update)
 
     context = {
-        "business_name": business.name,
         "unique_id": business.unique_id,
         "transactions": transactions,
     }
@@ -255,14 +269,8 @@ def transaction_history_view(request):
 
 @login_required
 def help_view(request):
-    name = request.session.get("business_name")
-    unique_id = request.session.get("unique_id")
-    context = {
-        "name": name,
-        "unique_id": unique_id,
-    }
-
-    return render(request, "lipila/help.html", context)
+    
+    return render(request, "lipila/help.html")
 
 
 def logout_view(request):
@@ -281,11 +289,10 @@ def privacy_policy_view(request):
 
 def qr_bill_payment_view(request, unique_id):
     business = Businesse.objects.get(unique_id=unique_id)
-    context = {
-        "unique_id": business.unique_id,
-        "name": business.name,
-    }
-    return render(request, "lipila/qr_bill_payment.html", context)
+    request.session["business_name"] = business.name
+    request.session["unique_id"] = business.unique_id
+
+    return render(request, "lipila/qr_bill_payment.html")
 
 
 def submit_bill_collection_view(request):
@@ -300,17 +307,15 @@ def submit_bill_collection_view(request):
 
         # Get the owner of the store
         try:
-            owner = Businesse.objects.get(unique_id=unique_id).owner
-            transaction_owner = User.objects.get(username=owner)
-        except (User.DoesNotExist, Businesse.DoesNotExist):
+            related_entity = Businesse.objects.get(unique_id=unique_id)
+        except (Businesse.DoesNotExist):
             messages.error(request, "Store not found.")
             return render(request, "failed.html")
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
-        owner = transaction_owner
-        related_entity = Businesse.objects.get(unique_id=unique_id)
+        owner = related_entity.owner
         transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, description
         )
@@ -324,7 +329,7 @@ def submit_bill_collection_view(request):
                 "reference": description,
                 "wallet_type": provider.upper(),
                 "user_reference_id": user_reference_id,
-                "api_user": transaction_owner.pk,
+                "api_user": owner.pk,
             },
         )
 
@@ -424,7 +429,7 @@ def generate_pdf(request, unique_id):
     # Get the value of the BytesIO buffer and write it to the response
     buffer.seek(0)
     return FileResponse(
-        buffer, as_attachment=True, filename=f"{business.name}_store_info.pdf"
+        buffer, as_attachment=True, filename=f"{business.name}_qr_code.pdf"
     )
 
 

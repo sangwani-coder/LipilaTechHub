@@ -4,6 +4,9 @@ from django.views.generic import TemplateView
 
 
 urlpatterns = [
+    # approve and reject withdraw requests
+    path('withdrawals/<int:pk>/approve/', views2.approve_withdrawal, name='approve_withdrawal'),
+    path('withdrawals/<int:pk>/reject/', views2.reject_withdrawal, name='reject_withdrawal'),
     path('disbursements/', views2.disbursement_view, name='disbursement'),
     path('disbursements/mtn/', views2.mtn_disbursement_view, name='mtn_disbursement_form'),
     path('disbursements/airtel', views2.AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
@@ -15,7 +18,8 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('collections/<str:user>/', views.dashboard_view, name='dashboard'),
     path('logout/', views.logout_view, name='logout'),
-    path('register/', views.register_user, name='register'),
+    path('register/', views.register_consumer, name='register_consumer'),
+    path('register/admin/', views.register_user, name='register'),
     path('register/business/', views.register_business, name='register_business'),
     path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
     path('failure/', TemplateView.as_view(template_name="failed.html"), name='fail'), 
