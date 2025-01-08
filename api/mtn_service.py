@@ -15,6 +15,7 @@ class MtnMomoService:
     BASE_URL = "https://sandbox.momodeveloper.mtn.com"  # Update with the correct base URL
     x_target_environment = "sandbox"  # Update with the correct target environment
     col_subscription_key = settings.MTN_COLLECTIONS_KEY
+    dis_subscription_key = settings.MTN_DISBURSEMENT_KEY
 
     @staticmethod
     def get_payment_status(transaction_id: str) -> Response:
@@ -33,3 +34,20 @@ class MtnMomoService:
             'Authorization': redis_client.get('mtn_api_token_collection')
         }
         return make_request('GET', url, headers)
+    
+   
+    @staticmethod
+    def get_transaction_status(self, transaction_id:str, transaction: str) -> Response:
+        """Gets the status of a disbursement transaction.
+            Args:
+                transaction_id(str): unique uuid4 str
+                transaction(str): transfer or deposit
+        """
+        url = f"{MtnMomoService.BASE_URL}/disbursement/v1_0/{transaction}/{transaction_id}"
+        headers = {
+            'X-Target-Environment': self.x_target_environment,
+            'Ocp-Apim-Subscription-Key': self.dis_subscription_key,
+            'Authorization': redis_client.get('mtn_api_token_disbursement'),
+        }
+        return make_request('GET', url, headers)
+        

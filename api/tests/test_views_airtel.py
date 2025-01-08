@@ -17,7 +17,7 @@ class TestAirtelCollectionRequestViewSet(TestCase):
         self.view = AirtelCollectionRequestViewSet.as_view({'post': 'create'})
         self.payment_data = {
             'api_user': self.user.pk,
-            'wallet_type': 'AIRTEL',
+            'wallet_type': airtel',
             'amount': 100,
             'reference': 'random',
             'user_reference_id': 'txn123',
@@ -25,7 +25,7 @@ class TestAirtelCollectionRequestViewSet(TestCase):
         }
         self.disbursement_data = {
             'api_user': self.user.pk,
-            'wallet_type': 'AIRTEL',
+            'wallet_type': airtel',
             'reference': 'deposit',
             'user_reference_id': 'txn456',
             "amount": 150.0,

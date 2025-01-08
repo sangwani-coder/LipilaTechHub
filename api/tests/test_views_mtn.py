@@ -6,61 +6,20 @@ from api.models import PaymentRequest, DisbursementRequest
 from django.contrib.auth.models import User
 
 
-class MtnCollectionRequestViewSetTests(APITestCase):
+class MtnDisbursementTests(APITestCase):
     def setUp(self):
         self.payment_url = reverse('api:mtn-transactions-list')
         self.api_user = User.objects.create_user(
             username="test_user", email="test@io.com")
-        self.valid_payment_data = {
-            'api_user': self.api_user.pk,
-            'wallet_type': 'MTN',
-            'amount': 100,
-            'reference': 'random',
-            'user_reference_id': 'txn123',
-            'payer': '0966554433'
-        }
-        self.invalid_payment_data = {
-            'api': self.api_user.pk,
-            'wallet_type': 'MTN',
-            'amount': 100,
-            'reference': 'random',
-            'payer': '0966554433'
-        }
+       
         self.valid_disbursement_data = {
             'api_user': self.api_user.pk,
-            'wallet_type': 'MTN',
+            'wallet_type': 'mtn',
             'reference': 'deposit',
             'amount': '100',
             'user_reference_id': 'txn456',
             'payee': '0966554433'
         }
-
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.request_to_pay')
-    def test_create_payment_request_success(self, mock_request_to_pay, mock_transaction_id):
-        """Test successful creation of a payment request with MTN API response."""
-        # Mocking MTN API responses
-        mock_request_to_pay.return_value.status_code = 202
-        mock_transaction_id.return_value = 'txn123'
-        
-        response = self.client.post(
-            self.payment_url + '?transaction=payment', self.valid_payment_data, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(PaymentRequest.objects.get(
-            transaction_id='txn123').status, 'processing')
-
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.request_to_pay')
-    def test_create_payment_request_failed_400(self, mock_request_to_pay, mock_transaction_id):
-        """Test failing request."""
-        # Mocking MTN API responses
-        mock_request_to_pay.return_value.status_code = 202
-        mock_transaction_id.return_value = 'txn123'
-       
-        response = self.client.post(
-            self.payment_url + '?transaction=payments', self.valid_payment_data, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        
 
     @patch('api.views.generate_transaction_id')
     @patch('api.views.MtnMomo.transfer')
@@ -89,44 +48,7 @@ class MtnCollectionRequestViewSetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         
 
-    @patch('api.views.MtnMomo.get_payment_status')
-    def test_retrieve_payment_status_success(self, mock_get_status):
-        """Test retrieval of disbursement status."""
-        # Create a disbursement transaction for retrieval
-        disbursement = DisbursementRequest.objects.create(
-            amount=100, transaction_id='txn456', payee='payee_msisdn', status='successful')
-
-        # Mock MTN API response
-        mock_get_status.return_value.status_code = 200
-        mock_get_status.return_value.json.return_value = {
-            'status': 'successful'}
-        payment = PaymentRequest.objects.create(
-            amount=100, transaction_id='txn123', payer='0966443322', status='processing')
-
-        response = self.client.get(
-            self.payment_url + f'?transaction_id={payment.transaction_id}&transaction=payment')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        payment.refresh_from_db()
-        self.assertEqual(payment.status, 'successful')
-
-    @patch('api.views.MtnMomo.get_payment_status')
-    def test_retrieve_payment_status_failed(self, mock_get_status):
-        """Test retrieval of payment status."""
-        # Create a payment transaction for retrieval
-        payment = PaymentRequest.objects.create(
-            amount=100, transaction_id='txn123', payer='0966443322', status='failed')
-
-        # Mock MTN API response
-        mock_get_status.return_value.status_code = 200
-        mock_get_status.return_value.json.return_value = {'status': 'failed'}
-
-        response = self.client.get(
-            self.payment_url + f'?transaction_id={payment.transaction_id}&transaction=payment')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        payment.refresh_from_db()
-        self.assertEqual(payment.status, 'failed')
-
-    @patch('api.views.MtnMomo.get_transaction_status')
+    @patch('api.views.MtnMomoService.get_transaction_status')
     def test_retrieve_disbursement_status_success(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -144,7 +66,7 @@ class MtnCollectionRequestViewSetTests(APITestCase):
         disbursement.refresh_from_db()
         self.assertEqual(disbursement.status, 'successful')
 
-    @patch('api.views.MtnMomo.get_transaction_status')
+    @patch('api.views.MtnMomoService.get_transaction_status')
     def test_retrieve_disbursement_status_failed(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -161,6 +83,87 @@ class MtnCollectionRequestViewSetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         disbursement.refresh_from_db()
         self.assertEqual(disbursement.status, 'failed')
+
+    def test_retrieve_invalid_transaction(self):
+        """Test retrieval with an invalid transaction ID."""
+        response = self.client.get(
+            self.payment_url + '?transaction_id=invalid_id&transaction=payment')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class MtnCollectionTests(APITestCase):
+    def setUp(self):
+        self.payment_url = reverse('api:mtn-transactions-list')
+        self.api_user = User.objects.create_user(
+            username="test_user", email="test@io.com")
+        self.valid_payment_data = {
+            'api_user': self.api_user.pk,
+            'wallet_type': 'mtn',
+            'amount': 100,
+            'reference': 'random',
+            'user_reference_id': 'txn123',
+            'payer': '0966554433'
+        }
+                
+    @patch('api.views.generate_transaction_id')
+    @patch('api.views.MtnMomo.request_to_pay')
+    def test_create_payment_request_success(self, mock_request_to_pay, mock_transaction_id):
+        """Test successful creation of a payment request with MTN API response."""
+        # Mocking MTN API responses
+        mock_request_to_pay.return_value.status_code = 202
+        mock_transaction_id.return_value = 'txn123'
+        
+        response = self.client.post(
+            self.payment_url + '?transaction=payment', self.valid_payment_data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(PaymentRequest.objects.get(
+            transaction_id='txn123').status, 'processing')
+
+    @patch('api.views.generate_transaction_id')
+    @patch('api.views.MtnMomo.request_to_pay')
+    def test_create_payment_request_failed_400(self, mock_request_to_pay, mock_transaction_id):
+        """Test failing request."""
+        # Mocking MTN API responses
+        mock_request_to_pay.return_value.status_code = 202
+        mock_transaction_id.return_value = 'txn123'
+       
+        response = self.client.post(
+            self.payment_url + '?transaction=payments', self.valid_payment_data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+               
+
+    @patch('api.views.MtnMomoService.get_payment_status')
+    def test_retrieve_payment_status_success(self, mock_get_status):
+        """Test retrieval of disbursement status."""
+        # Mock MTN API response
+        mock_get_status.return_value.status_code = 200
+        mock_get_status.return_value.json.return_value = {
+            'status': 'successful'}
+        payment = PaymentRequest.objects.create(
+            amount=100, transaction_id='txn123', payer='0966443322', status='processing')
+
+        response = self.client.get(
+            self.payment_url + f'?transaction_id={payment.transaction_id}&transaction=payment')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, 'successful')
+
+    @patch('api.views.MtnMomoService.get_payment_status')
+    def test_retrieve_payment_status_failed(self, mock_get_status):
+        """Test retrieval of payment status."""
+        # Create a payment transaction for retrieval
+        payment = PaymentRequest.objects.create(
+            amount=100, transaction_id='txn123', payer='0966443322', status='failed')
+
+        # Mock MTN API response
+        mock_get_status.return_value.status_code = 200
+        mock_get_status.return_value.json.return_value = {'status': 'failed'}
+
+        response = self.client.get(
+            self.payment_url + f'?transaction_id={payment.transaction_id}&transaction=payment')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, 'failed')
 
     def test_retrieve_invalid_transaction(self):
         """Test retrieval with an invalid transaction ID."""

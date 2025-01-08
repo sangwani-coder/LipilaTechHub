@@ -79,7 +79,6 @@ def dashboard_view(request):
         form = AppRegistrationForm()
     apps = AppRegistration.objects.filter(owner=request.user)
     context = {
-            "business_name": business.name,
             "unique_id": business.unique_id,
             "form": form,
             "apps": apps,

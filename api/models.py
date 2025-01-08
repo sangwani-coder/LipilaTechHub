@@ -10,8 +10,8 @@ TRANSACTION_STATUS = (
 )
 
 WALLET_TYPE = (
-    ('AIRTEL', 'AIRTEL'),
-    ('MTN', 'MTN')
+    ('airtel', 'Airtel'),
+    ('mtn', 'MTN')
 )
 
 

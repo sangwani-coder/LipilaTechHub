@@ -348,20 +348,6 @@ class MtnMomo(MTNBase):
         }
         return make_request('POST', url, headers, payload)
 
-    def get_transaction_status(self, transaction_id:str, transaction: str) -> Response:
-        """Gets the status of a disbursement transaction.
-            Args:
-                transaction_id(str): unique uuid4 str
-                transaction(str): transfer or transfer
-        """
-        url = f"{self.BASE_URL}/disbursement/v1_0/{transaction}/{transaction_id}"
-        headers = {
-            'X-Target-Environment': self.x_target_environment,
-            'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': redis_client.get('mtn_api_token_disbursement'),
-        }
-        return make_request('GET', url, headers)
-
     def get_account_balance(self) -> Response:
         """Retrieves the account balance from MTN MoMo."""
         url = f"{self.BASE_URL}/disbursement/v1_0/account/balance"

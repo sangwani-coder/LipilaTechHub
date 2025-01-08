@@ -17,8 +17,8 @@
     </div>
     {% endif %}
     <div id="branding">
-        <h1>{{ name }}</h1>
-        <p>Store Code: {{ unique_id }}</p>
+        <h1>{{ request.session.business_name }}</h1>
+        <p>Store Code: {{ request.session.unique_id }}</p>
         <h3>Make a Payment </h3>
     </div>
 
@@ -36,7 +36,7 @@
         <input type="text" name="description" value="{{ description }}" required>
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <input id="store" type="hidden" name="store" value="{{ unique_id }}" readonly>
+        <input id="store" type="hidden" name="store" value="{{ request.session.unique_id }}" readonly>
         <button type="submit">Submit</button>
     </form>
 
@@ -49,7 +49,7 @@
 
             if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
                 providerLogo.src = '/static/lipila/images/logos/mtn.png';
-                providerLogo.alt = 'MTN Mobile Money logo';
+                providerLogo.alt = 'mtn Mobile Money logo';
                 providerLogo.style.display = 'block';
                 providerText.style.display = 'block';
                 providerText.innerHTML = "MTN Momo"

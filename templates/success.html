@@ -32,7 +32,8 @@
         {% if request.user.is_authenticated %}
         <a href="{% url 'lipila:dashboard' request.user %}">Go Back to Dashbord</a>
         {% else %}
-        <a href="{% url 'index' %}">Home</a>
+        <p>Create an account to receive discounts on more purchases.</p>
+        <a href="{% url 'lipila:register_consumer' %}">Sign up </a>
         {% endif %}
     </div>
 </div>
