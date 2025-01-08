@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from unittest.mock import patch
 from django.conf import settings
 from lipila.models import Businesse
+from CommandDesk.models import Collection
 
 
 class BillCollectionViewGetTests(TestCase):
@@ -17,7 +18,7 @@ class BillCollectionViewGetTests(TestCase):
             name='Test Business',
             unique_id='123456',
             owner=self.user,
-            business_category='retail'
+            category='retail'
         )
         
 
@@ -46,38 +47,51 @@ class BillCollectionViewPostTests(TestCase):
         
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('requests.get')
     @patch('requests.post')
-    def test_submit_bill_collection_view_success_mtn(self, mock_post, mock_generate_reference):
+    def test_submit_bill_collection_view_success_mtn(self, mock_post, mock_get, mock_ref):
         # Simulate a successful API request
         mock_post.return_value.status_code = 201
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {
+            "message": "SUCCESSFUL"
+        }
         response = self.client.post(self.payment_url, {
-            "mobile_number": "260971234567",
+            "mobile_number": "0961234567",
             "provider": "mtn",
-            "unique_id": self.business.unique_id,
+            "store": self.business.unique_id,
             "amount": "250",
             "description": "Test Payment",
         })
+        transaction = Collection.objects.all()
+        self.assertEqual(len(transaction), 1)
+        self.assertEqual(transaction[0].status, 'successful')
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'success.html')
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
-            "payer": "260971234567",
+            "payer": "0961234567",
             "amount": "250",
             "reference": "Test Payment",
-            "wallet_type": "MTN",
+            "wallet_type": "mtn",
             "user_reference_id": "mock_ref_123",
             "api_user": self.user.pk,
         })
+        self.assertTemplateUsed(response, 'success.html')
 
     @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('requests.get')
     @patch('requests.post')
-    def test_submit_bill_collection_view_success_airtel(self, mock_post, mock_generate_reference):
+    def test_submit_bill_collection_view_success_airtel(self, mock_post, mock_get, mock_ref):
         # Simulate a successful API request
         mock_post.return_value.status_code = 201
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {
+            "message": "SUCCESSFUL"
+        }
         response = self.client.post(self.payment_url, {
             "mobile_number": "260971234567",
             "provider": "airtel",
             "amount": "250",
-            "unique_id": self.business.unique_id,
+            "store": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -86,7 +100,7 @@ class BillCollectionViewPostTests(TestCase):
             "payer": "260971234567",
             "amount": "250",
             "reference": "Test Payment",
-            "wallet_type": "AIRTEL",
+            "wallet_type": "airtel",
             "user_reference_id": "mock_ref_123",
             "api_user": self.user.pk,
         })       
@@ -99,7 +113,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "unique_id": self.business.unique_id,
+            "store": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -112,12 +126,9 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "unique_id": "unknownstore",
+            "store": "unknownstore",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)
-        self.assertJSONEqual(response.content, {
-            'status': 'error',
-            'message': 'User not found',
-        })
+        self.assertTemplateUsed(response, 'failed.html')
     

@@ -301,7 +301,7 @@ def submit_bill_collection_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        unique_id = request.POST.get("unique_id")
+        unique_id = request.POST.get("store")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -310,16 +310,15 @@ def submit_bill_collection_view(request):
             related_entity = Businesse.objects.get(unique_id=unique_id)
         except (Businesse.DoesNotExist):
             messages.error(request, "Store not found.")
-            return render(request, "failed.html")
+            return render(request, "failed.html", status=404)
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         owner = related_entity.owner
-        transaction = create_transaction(
+        transaction = create_transaction(request,
             owner, related_entity, amount, mobile_number, user_reference_id, description
         )
-
         # Make the POST request to the API endpoint
         response = requests.post(
             api_url + "?transaction=payment",
@@ -327,15 +326,12 @@ def submit_bill_collection_view(request):
                 "payer": mobile_number,
                 "amount": amount,
                 "reference": description,
-                "wallet_type": provider.upper(),
+                "wallet_type": provider,
                 "user_reference_id": user_reference_id,
                 "api_user": owner.pk,
             },
         )
-
-        success_url = reverse("lipila:success")
-        fail_url = reverse("lipila:fail")
-
+        
         # Check if the API response was successful
         if response.status_code == 201:
             transaction.status = "processing"
@@ -346,20 +342,18 @@ def submit_bill_collection_view(request):
             payment_status_response = requests.get(
                 f"{STATUS_URL}/{transaction.reference}/"
             )
-            
             status_update = payment_status_response.json().get("message")
             update_transaction_status(
                 transaction.reference, status_update
             )
-            return JsonResponse(
-                {"success": True, "success_url": success_url}, status=200
-            )
+            return render(request, "success.html")
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
-    return JsonResponse({"success": False, "fail_url": "/fail/"}, status=400)
+            return render(request, "failed.html")
+    messages.error(request, "Method not allowed")
+    return render(request, "failed.html")
 
 
 @login_required

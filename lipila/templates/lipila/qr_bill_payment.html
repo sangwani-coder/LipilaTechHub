@@ -36,7 +36,7 @@
         <input type="text" name="description" value="{{ description }}" required>
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <input id="store" type="hidden" name="store" value="{{ unique_id }}" readonly>
+        <input id="store" type="hidden" name="store" value="{{ request.session.unique_id }}" readonly>
         <button type="submit">Submit</button>
     </form>
 
