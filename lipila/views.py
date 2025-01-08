@@ -251,7 +251,7 @@ def transaction_history_view(request):
 
     # Check the status of each transaction
     for transaction in pending_transactions_list:
-        payment_status_response = requests.get(f"{STATUS_URL}/{transaction.reference}/")
+        payment_status_response = requests.get(f"{STATUS_URL}/{transaction.reference}/payment/")
         if payment_status_response.status_code == 200:
             status_update = payment_status_response.json().get("message")
             update_transaction_status(transaction.reference, status_update)
@@ -340,12 +340,13 @@ def submit_bill_collection_view(request):
             # Check the payment status
 
             payment_status_response = requests.get(
-                f"{STATUS_URL}/{transaction.reference}/"
+                f"{STATUS_URL}/{transaction.reference}/payment/"
             )
-            status_update = payment_status_response.json().get("message")
-            update_transaction_status(
-                transaction.reference, status_update
-            )
+            if payment_status_response.status_code == 200:
+                status_update = payment_status_response.json().get("message")
+                update_transaction_status(
+                    transaction.reference, status_update
+                )
             return render(request, "success.html")
         else:
             messages.error(request, "Payment failed! Try again later.")

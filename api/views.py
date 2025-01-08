@@ -23,16 +23,16 @@ cache = settings.REDIS_CACHE
 from .utils import update_transaction_status
 
 @csrf_exempt
-def check_payment_status(request, reference_id, trnsaction_type):
+def check_payment_status(request, reference_id, transaction_type):
     """Endpoint to manually check the status of a payment transaction."""
     if request.method == "GET":
         try:
             transaction_id = PaymentRequest.objects.get(user_reference_id=reference_id).transaction_id
         except PaymentRequest.DoesNotExist:
             return JsonResponse({'status': 'error', 'message': 'Collection not found.'}, status=404)
-        if trnsaction_type == "disbursement":
+        if transaction_type == "disbursement":
             response = MtnMomoService.get_transaction_status(transaction_id, 'transfer')
-        elif trnsaction_type == "payment":
+        elif transaction_type == "payment":
             response = MtnMomoService.get_payment_status(transaction_id)
         else:
             return JsonResponse({'status': 'error', "message": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
