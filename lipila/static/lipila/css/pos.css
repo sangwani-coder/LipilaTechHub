@@ -1,0 +1,106 @@
+.pos-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    background-color: #f9f9f9;
+}
+
+@media (min-width: 768px) {
+    .pos-container {
+        flex-direction: row;
+    }
+}
+
+.product-list {
+    flex: 1;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* Raised appearance */
+}
+
+.product-list h2 {
+    margin-top: 0;
+    font-size: 1.5em;
+    color: #333;
+}
+
+.product-list ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.product-list li {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.product-list li:hover {
+    background-color: #9b9898;
+}
+
+.pos-main {
+    flex: 2;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* Sunken appearance */
+}
+
+.pos-main h2 {
+    margin-top: 0;
+    font-size: 1.5em;
+    color: #333;
+}
+
+.selected-items {
+    margin-bottom: 20px;
+}
+
+.selected-items h3 {
+    font-size: 1.2em;
+    color: #333;
+}
+
+.selected-items ol {
+    list-style-type: decimal;
+    /* Numbered list */
+    padding-left: 20px;
+}
+
+.selected-items ol li {
+    padding: 5px 0;
+    font-size: 1em;
+    color: #555;
+}
+
+.total {
+    margin-bottom: 20px;
+}
+
+.total h3 {
+    font-size: 1.2em;
+    color: #333;
+}
+
+#momo-checkout-button, #cash-checkout-button {
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1em;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#checkout-button:hover {
+    background-color: #218838;
+}
+
+

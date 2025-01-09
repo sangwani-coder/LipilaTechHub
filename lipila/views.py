@@ -170,7 +170,10 @@ def login_view(request):
 
 @login_required
 def dashboard_view(request, user):
-
+    from django.utils import timezone
+    now = timezone.localtime(timezone.now())
+    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
+    
     business = get_user_business(request.user)
 
     if business:
@@ -235,7 +238,7 @@ def dashboard_view(request, user):
         "total_costs": total_bill,
         "unique_id": business.unique_id,
         "business_category": business.category,
-        "payment_url": payment_url,
+        "payment_link": payment_url,
     }
     return render(request, "lipila/dashboard.html", context)
 

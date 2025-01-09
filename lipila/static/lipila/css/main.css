@@ -176,40 +176,38 @@ button.disabled {
 }
 
 /* Base button styles for both buttons and links */
-.dashboard-actions-btns .btn-create-pdf,
-.dashboard-actions-btns .btn-withdraw {
+.dashboard-actions-btns .btn,
+.dashboard-actions-btns .btn {
     display: inline-block;
     padding: 10px 20px;
     background-color: #3498db;
     color: #fff;
-    font-size: 16px;
     font-weight: bold;
     text-align: center;
     text-decoration: none;
     border: none;
-    border-radius: 5px;
     cursor: pointer;
     margin: 5px; /* Add margin to ensure spacing */
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Hover effect for both elements */
-.dashboard-actions-btns .btn-create-pdf:hover,
-.dashboard-actions-btns .btn-withdraw:hover {
+.dashboard-actions-btns .btn:hover,
+.dashboard-actions-btns .btn:hover {
     background-color: #2980b9;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 /* Active state for both */
-.dashboard-actions-btns .btn-create-pdf:active,
-.dashboard-actions-btns .btn-withdraw:active {
+.dashboard-actions-btns .btn:active,
+.dashboard-actions-btns .btn:active {
     background-color: #1c5985;
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Focus state */
-.dashboard-actions-btns .btn-create-pdf:focus,
-.dashboard-actions-btns .btn-withdraw:focus {
+.dashboard-actions-btns .btn:focus,
+.dashboard-actions-btns .btn:focus {
     outline: none;
     box-shadow: 0 0 4px #5dade2;
 }
@@ -223,8 +221,8 @@ button.disabled {
         gap: 10px; /* Add spacing between stacked buttons */
     }
 
-    .dashboard-actions-btns .btn-create-pdf,
-    .dashboard-actions-btns .btn-withdraw {
+    .dashboard-actions-btns .btn,
+    .dashboard-actions-btns .btn {
         width: 100%; /* Make buttons take full width */
         text-align: center; /* Ensure centered text */
     }

@@ -31,20 +31,47 @@
         </ul>
         {% endif %}
     </div>
-    <!-- Header Section -->
-    <div class="dashboard-header">
-        <h1>Dashboard</h1>
-        <div class="dashboard-actions-btns">
-            <button class="btn-withdraw" type="button" data-toggle="modal" data-target="#paymentModal">
-                Collect Payment
+    <!--Quick actions -->
+    <div class="dashboard-actions-btns">
+        <!-- Collect Payment button-->
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
+            Collect Payment
+        </button>
+         <!-- Share Payment Link Dropdown -->
+         <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+                aria-expanded="false">
+                Share Payment Link
             </button>
-            <button class="btn-withdraw" type="button" data-toggle="modal" data-target="#withdrawModal">
-                Withdraw Funds
-            </button>
-            <a class="btn-create-pdf" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
+            <div class="dropdown-menu">
+                <a class="dropdown-item"
+                    href="mailto:?subject=Payment Link&body=Here is your payment link: {{ payment_link }}"
+                    target="_blank">
+                    <i class="fas fa-envelope"></i> Share via Email
+                </a>
+                <a class="dropdown-item" href="sms:?body=Here is your payment link: {{ payment_link }}" target="_blank">
+                    <i class="fas fa-sms"></i> Share via SMS
+                </a>
+                <a class="dropdown-item"
+                    href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                </a>
+                <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">
+                    <i class="fas fa-copy"></i> Copy Link
+                </button>
+            </div>
         </div>
+        <!-- Withdraw Funds button-->
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawModal">
+            Withdraw Funds
+        </button>
+        <!-- Generate QR Code button-->
+        <a class="btn btn-primary" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
+        <!-- POS button-->
+        <a class="btn btn-primary" href="{% url 'lipila:pos' %}">POS</a>
     </div>
 
+    <h1 class="summary-header">Summary</h1>
     <!-- Summary Section -->
     <div class="dashboard-summary">
         <div class="summary-card">
@@ -76,7 +103,6 @@
             <p>Total Platform Costs</p>
         </div>
     </div>
-
 
     <!-- Collection Log -->
     <div class="table-container">
@@ -147,42 +173,27 @@
     </div>
 
     <!-- Import modal templates -->
-     {% include 'lipila/_modal.html' %}
+    {% include 'lipila/_modal.html' %}
     <!-- Footer -->
     <div class="dashboard-footer">
-        <p>Last updated: <strong>{{ last_updated }}</strong></p>
+        <p>Last updated: <strong>{{ request.session.last_login }}</strong></p>
     </div>
 </div>
 {% endblock content %}
 {% block extrascripts %}
 <script>
-    function updateProvider() {
-        const mobileNumber = document.getElementById('mobile_number').value;
-        const providerLogo = document.getElementById('provider-logo');
-        const hiddenProvider = document.getElementById('hidden-provider');
-        const providerText = document.getElementById('provider-text');
-
-        if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-            providerLogo.src = '/static/lipila/images/logos/mtn.png';
-            providerLogo.alt = 'mtn Mobile Money logo';
-            providerLogo.style.display = 'block';
-            providerText.style.display = 'block';
-            providerText.innerHTML = "MTN Momo"
-            hiddenProvider.value = 'mtn';
-        } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-            providerLogo.src = '/static/lipila/images/logos/airtel.png';
-            providerLogo.alt = 'Airtel Money logo';
-            providerLogo.style.display = 'block';
-            providerText.style.display = 'block';
-            providerText.innerHTML = "Airtel Money"
-            hiddenProvider.value = 'airtel';
-        } else {
-            providerLogo.style.display = 'none';
-            hiddenProvider.value = 'none';
-            providerText.style.display = 'none';
-        }
+    function copyToClipboard(link) {
+        navigator.clipboard.writeText(link).then(() => {
+            alert("Payment link copied to clipboard!");
+        }).catch(err => {
+            alert("Failed to copy the link. Please try again.");
+            console.error("Error copying to clipboard:", err);
+        });
     }
+</script>
 
+<script>
+    
     async function handleSubmit(event) {
         event.preventDefault(); // Prevent default form submission
         const form = event.target;
@@ -193,7 +204,7 @@
         loader.style.display = 'inline-block';
         submitButton.innerHTML = 'Processing...';
         submitButton.disabled = true;
-        
+
 
         try {
             const response = await fetch(form.action, {
@@ -248,9 +259,4 @@
         });
     });
 </script>
-
-<!-- Include Bootstrap JS and jQuery -->
-<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 {% endblock extrascripts %}

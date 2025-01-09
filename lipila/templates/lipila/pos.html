@@ -1,0 +1,138 @@
+{% extends "layout_lipila.html" %}
+{% load static %}
+{% block title %}POS{% endblock %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pos-container">
+    <!-- POS submenu -->
+    <nav class="pos-submenu">
+        <ul>
+            <li><a href="{% url 'lipila:pos' %}">POS</a></li>
+            <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
+            <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
+        </ul>
+    </nav>
+    <aside class="product-list">
+        <h2>Products</h2>
+        <ul>
+            {% for product in products %}
+            <li data-name="{{ product.name }}" data-price="{{ product.price }}">{{ product.name }} -
+                {{product.currency}} {{ product.price }}</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <main class="pos-main">
+        {% include 'lipila/_modal.html' %}
+        <form id="pos-form" method="post" action="#">
+            {% csrf_token %}
+            <div class="selected-items">
+                <h3>Selected Items</h3>
+                <ol id="selected-items-list">
+                    <!-- Selected items will appear here -->
+                </ol>
+            </div>
+            <div class="total">
+                <h3>Total: K<span id="totalAmount">0.00</span></h3>
+                <input type="hidden" name="total" id="total-amount">
+            </div>
+            <button type="button" id="cash-checkout-button" value="cash_payment" data-toggle="modal"
+                data-target="#cashPaymentModal">Cash Payment</button>
+            <button type="button" id="momo-checkout-button" value="momo_payment" data-toggle="modal"
+                data-target="#paymentModal">Momo Payment</button>
+        </form>
+    </main>
+</div>
+
+<script>
+    function updateCustomerChange() {
+
+        const totalAmount = parseFloat(document.getElementById('total-cash-amount').value);
+        const cashAmount = parseFloat(document.getElementById('cash-amount').value);
+        const customerChange = cashAmount - totalAmount;
+        document.getElementById('customer-change').value = customerChange.toFixed(2);
+    }
+
+    function updatePaymentButtons() {
+        const selectedItemsList = document.getElementById('selected-items-list');
+        const cashCheckoutButton = document.getElementById('cash-checkout-button');
+        const momoCheckoutButton = document.getElementById('momo-checkout-button');
+
+        if (selectedItemsList.children.length === 0) {
+            cashCheckoutButton.disabled = true;
+            momoCheckoutButton.disabled = true;
+        } else {
+            cashCheckoutButton.disabled = false;
+            momoCheckoutButton.disabled = false;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const productItems = document.querySelectorAll('.product-list li');
+        const selectedItemsList = document.getElementById('selected-items-list');
+        const totalAmountSpan = document.getElementById('totalAmount');
+        const totalInput = document.getElementById('total-amount');
+        const totalCashInput = document.getElementById('total-cash-amount');
+
+        let total = 0;
+
+        productItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const name = item.getAttribute('data-name');
+                const price = parseFloat(item.getAttribute('data-price'));
+
+                const quantity = prompt(`Enter quantity for ${name}:`, 1);
+                if (quantity && !isNaN(quantity) && quantity > 0) {
+                    const itemTotal = price * quantity;
+
+                    // Add to selected items list
+                    const li = document.createElement('li');
+                    li.textContent = `${name} - K${price.toFixed(2)} x ${quantity} = K${itemTotal.toFixed(2)}`;
+                    li.setAttribute('data-item-total', itemTotal); // Store item total
+                    selectedItemsList.appendChild(li);
+
+                    updatePaymentButtons();
+
+                    // Update total
+                    total += itemTotal;
+                    updateTotalDisplay();
+                }
+            });
+        });
+
+        selectedItemsList.addEventListener('click', function (event) {
+            if (event.target.tagName === 'LI') {
+                const itemTotal = parseFloat(event.target.getAttribute('data-item-total'));
+
+                // Subtract the item total from the overall total
+                total -= itemTotal;
+                updateTotalDisplay();
+
+                selectedItemsList.removeChild(event.target);
+                updatePaymentButtons();
+            }
+        });
+
+        function updateTotalDisplay() {
+            totalAmountSpan.textContent = total.toFixed(2);
+            totalInput.value = total.toFixed(2);
+            totalCashInput.value = total.toFixed(2);
+        }
+
+        updatePaymentButtons();
+    });
+</script>
+<script>
+    window.addEventListener("beforeunload", function (event) {
+        // Customize the message shown to the user
+        const confirmationMessage = "Refreshing the page will reset your selected items. Are you sure you want to proceed?";
+        event.preventDefault(); // Prevents the default navigation behavior
+        event.returnValue = confirmationMessage; // Required for the browser to show the prompt
+        return confirmationMessage; // Older browsers may use this value
+    });
+</script>
+{% endblock %}

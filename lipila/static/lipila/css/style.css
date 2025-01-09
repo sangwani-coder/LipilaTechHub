@@ -212,6 +212,13 @@ button[class="close"] {
     transition: background-color 0.3s;
     text-decoration: line-through;
 }
+.summary-header {
+    font-size: 1.2rem;
+    color: #007bff;
+    margin-top: 10px;
+    text-align: center;
+    font-weight: bold;
+}
 
 button[type="submit"]:hover {
     background-color: #616972;
@@ -273,7 +280,7 @@ input:invalid {
 }
 
 
-#provider-logo {
+#provider-logo, #mtn-logo, #airtel-logo {
     width: 30px;
     height: auto;
 }

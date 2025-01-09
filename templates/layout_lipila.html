@@ -26,20 +26,20 @@
                 <div class="container">
                     <!-- Header -->
                     <header id="lipila-header">
-                         <!-- Staff Nav -->
-                         {% if request.user.is_staff %}
-                         <nav class="nav staff-nav">
-                             <ul class="nav justify-content-end">
-                                 <li class="nav-item">
-                                     <a class="nav-link" href="{% url 'bill_create' %}">Invoice</a></a>
-                                 </li>
-                                 <li class="nav-item">
-                                     <a class="nav-link" href="{% url 'lipila:disbursement' %}">Disburse</a>
-                                 </li>
-                                 <p>{{ request.session.business_category }}</p>
-                             </ul>
-                         </nav>
-                         {% endif %}
+                        <!-- Staff Nav -->
+                        {% if request.user.is_staff %}
+                        <nav class="nav staff-nav">
+                            <ul class="nav justify-content-end">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'bill_create' %}">Invoice</a></a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'lipila:disbursement' %}">Disburse</a>
+                                </li>
+                                <p>{{ request.session.business_category }}</p>
+                            </ul>
+                        </nav>
+                        {% endif %}
                         <div class="inner">
                             <h1>
                                 {% if request.user.is_authenticated %}
@@ -88,12 +88,54 @@
         <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'lipila:terms' %}">Terms of
                 Service</a></p>
     </footer>
+    <script>
+        function updateProvider() {
+            const mobileNumber = document.getElementById('mobile_number').value;
+            const providerLogo = document.getElementById('provider-logo');
+            const hiddenProvider = document.getElementById('hidden-provider');
+            const providerText = document.getElementById('provider-text');
+            const mtnLogo = document.getElementById('mtn-logo');
+            const airtelLogo = document.getElementById('airtel-logo');
+
+            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+                providerLogo.src = '/static/lipila/images/logos/mtn.png';
+                providerLogo.alt = 'mtn Mobile Money logo';
+                providerLogo.style.display = 'block';
+                providerText.style.display = 'block';
+                providerText.innerHTML = "MTN Momo"
+                hiddenProvider.value = 'mtn';
+                mtnLogo.style.display = 'none';
+                airtelLogo.style.display = 'none';
+            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+                providerLogo.src = '/static/lipila/images/logos/airtel.png';
+                providerLogo.alt = 'Airtel Money logo';
+                providerLogo.style.display = 'block';
+                providerText.style.display = 'block';
+                providerText.innerHTML = "Airtel Money"
+                hiddenProvider.value = 'airtel';
+                mtnLogo.style.display = 'none';
+                airtelLogo.style.display = 'none';
+            } else {
+                providerLogo.style.display = 'none';
+                hiddenProvider.value = 'none';
+                providerText.style.display = 'none';
+                mtnLogo.style.display = 'block';
+                airtelLogo.style.display = 'block';
+            }
+        }
+
+    </script>
     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/jquery.dropotron.min.js' %}"></script>
     <script src="{% static 'js/browser.min.js' %}"></script>
     <script src="{% static 'js/breakpoints.min.js' %}"></script>
     <script src="{% static 'js/util.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- Include Bootstrap JS and jQuery -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
     {% block extrascripts %}
     {% endblock extrascripts %}
 </body>

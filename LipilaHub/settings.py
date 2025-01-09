@@ -11,12 +11,11 @@ environ.Env.read_env()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100"]
 
@@ -189,7 +188,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Lusaka'
 
 USE_I18N = True
 
@@ -242,8 +241,6 @@ CORS_ORIGIN_ALLOW_ALL = True
 #     'x-csrftoken',
 # ]
 
-
-TIME_ZONE = 'Africa/Lusaka'
 USE_TZ = True  # Enables timezone support
 
 LOGIN_URL = 'login'  # Adjust this to your actual login URL

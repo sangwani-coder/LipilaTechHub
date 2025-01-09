@@ -4,6 +4,12 @@ from django.views.generic import TemplateView
 
 
 urlpatterns = [
+    # POS view
+    path('pos/', views2.pos_view, name='pos'),
+    path('products/add/', views2.add_product, name='add_product'),
+    path('products/list/', views2.list_products, name='list_products'),
+    path('products/edit/<int:pk>/', views2.edit_product, name='edit_product'),
+    path('products/delete/<int:pk>/', views2.delete_product, name='delete_product'),
     # approve and reject withdraw requests
     path('withdrawals/<int:pk>/approve/', views2.approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', views2.reject_withdrawal, name='reject_withdrawal'),
