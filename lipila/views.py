@@ -32,6 +32,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -183,8 +184,8 @@ def dashboard_view(request, user):
 
     transactions_list = Collection.objects.filter(
         Q(owner=request.user) & Q(status="successful")
-        | Q(status="processing")
-        | Q(status="pending")
+        & Q(status="processing")
+        & Q(status="pending")
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -193,20 +194,27 @@ def dashboard_view(request, user):
     # Toal Withdraw
     withdraw_list = Withdrawal.objects.filter(
         Q(owner=request.user) & Q(status="successful")
-        | Q(status="processing")
-        | Q(status="pending")
+        & Q(status="processing")
+        & Q(status="pending")
     ).order_by("-created_at")
     paginator = Paginator(withdraw_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     withdraws = paginator.get_page(page_number)
     # Get total collections and balance for the current user
-    total_collections = Balance.objects.get(user=request.user).total_collections
-    available_balance = Balance.objects.get(user=request.user).available_balance
+    try:
+        total_collections = Balance.objects.get(user=request.user).total_collections
+        available_balance = Balance.objects.get(user=request.user).available_balance
+    except Balance.DoesNotExist:
+        total_collections = 0
+        available_balance = 0
 
     total_withdrawn = total_withdrawn_for_user(request.user, "all")
     total_withdrawn_today = total_withdrawn_for_user(request.user, "today")
     collected_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
+    payment_url = request.build_absolute_uri(
+        f"http://192.168.8.100:8000/biz/bill/pay/{business.unique_id}/?business={business.name}"
+    )
 
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
@@ -227,6 +235,7 @@ def dashboard_view(request, user):
         "total_costs": total_bill,
         "unique_id": business.unique_id,
         "business_category": business.category,
+        "payment_url": payment_url,
     }
     return render(request, "lipila/dashboard.html", context)
 
@@ -237,12 +246,12 @@ def transaction_history_view(request):
 
     transactions_list = Collection.objects.filter(
         Q(owner=request.user) & Q(status="successful")
-        | Q(status="processing")
-        | Q(status="pending")
+        & Q(status="processing")
+        & Q(status="pending")
     ).order_by("-created_at")
 
     pending_transactions_list = Collection.objects.filter(
-        Q(owner=request.user) & Q(status="processing") | Q(status="failed")
+        Q(owner=request.user) & Q(status="processing") & Q(status="failed")
     ).order_by("-created_at")
 
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
