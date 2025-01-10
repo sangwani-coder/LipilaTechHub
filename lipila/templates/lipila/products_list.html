@@ -45,7 +45,7 @@
                     <th>Name</th>
                     <th>Price</th>
                     <th>Stock</th>
-                    <th>Description</th>
+                    <th>Discount</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -56,10 +56,25 @@
                     <td>{{ product.name }}</td>
                     <td>{{product.currency}} {{ product.price }}</td>
                     <td>{{ product.stock }}</td>
-                    <td>{{ product.description }}</td>
                     <td>
-                        <a href="{% url 'lipila:edit_product' product.id %}">Edit</a>
-                        <a href="{% url 'lipila:delete_product' product.id %}">Delete</a>
+                        {% with product.discounts.all as discounts %}
+                        {% if discounts %}
+                        {% for discount in discounts %}
+                        {% if discount.discount_type == 'PERCENTAGE' %}
+                        {{ discount.value }}%
+                        {% else %}
+                        {{ product.currency }} {{ discount.value }}
+                        {% endif %}
+                        {% endfor %}
+                        {% else %}
+                        -
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'lipila:add_discount' product.id %}">Detail</a>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

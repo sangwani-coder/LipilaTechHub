@@ -9,6 +9,7 @@ urlpatterns = [
     path('pos/process/transact/', views2.process_pos_cash_transaction, name='process_cash_transaction'),
     path('pos/', views2.pos_view, name='pos'),
     path('products/add/', views2.add_product, name='add_product'),
+    path('products/add/discount/<int:pk>/', views2.add_discount, name='add_discount'),
     path('products/list/', views2.list_products, name='list_products'),
     path('products/edit/<int:pk>/', views2.edit_product, name='edit_product'),
     path('products/delete/<int:pk>/', views2.delete_product, name='delete_product'),

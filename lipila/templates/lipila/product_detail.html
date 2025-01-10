@@ -1,0 +1,71 @@
+{% extends 'layout_lipila.html' %}
+{% load static %}
+{% block title %}
+Product Detail
+{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pos-container">
+     <!-- POS submenu -->
+     <nav class="pos-submenu">
+        <ul>
+            <li><a href="{% url 'lipila:pos' %}">POS</a></li>
+            <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
+            <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
+        </ul>
+    </nav>
+    <div class="table-container">
+        <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message}}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <!-- Product detail -->
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Discount</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{product.currency}} {{ product.price }}</td>
+                    <td>{{ product.stock }}</td>
+                    <td>
+                        {% if discount %}
+                                {% if discount.discount_type == 'PERCENTAGE' %}
+                                    {{ discount.start_date }}
+                                     {{ discount.value }}%
+                                {% else %}
+                                    {{ discount.start_date }}
+                                    {{ product.currency }} {{ discount.value }}
+                                {% endif %}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>{{ product.description }}</td>
+                    <td>
+                        <a href="{% url 'lipila:edit_product' product.id %}">Edit</a>
+                        <a href="{% url 'lipila:delete_product' product.id %}">Delete</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

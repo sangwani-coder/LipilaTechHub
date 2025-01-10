@@ -6,7 +6,7 @@ import requests
 from api.utils import  generate_reference
 from django.shortcuts import render
 from CommandDesk.models import Withdrawal
-from lipila.models import Businesse, Product, PosTransaction
+from lipila.models import Businesse, Product, PosTransaction, Discount
 from django.urls import reverse
 from django.http import JsonResponse
 from django.contrib import messages
@@ -16,6 +16,10 @@ from django.shortcuts import redirect
 from .utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
+
+from django.utils.timezone import now
+
+
 # Get the API URLs from the settings
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -166,7 +170,7 @@ def add_product(request):
 @login_required
 def list_products(request):
     business = Businesse.objects.get(owner=request.user)
-    products = Product.objects.filter(business=business)
+    products = Product.objects.filter(business=business).prefetch_related('discounts')
     context = {
         "products": products,
     }
@@ -175,17 +179,26 @@ def list_products(request):
 @login_required
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
+    start_time = now()
+    discount, created = Discount.objects.get_or_create(
+        product=product, defaults={'value': 0, 'discount_type': 'PERCENTAGE', 'start_time':start_time})
+
     if request.method == "POST":
         product.name = request.POST.get("product_name")
         product.price = request.POST.get("price")
         product.stock = request.POST.get("quantity")
         product.description = request.POST.get("description")
         product.currency = request.POST.get("currency")
+        discount.value = request.POST.get("discount")
+        discount.discount_type = request.POST.get("discount-type")
+        discount.start_date = request.POST.get("start_date")
         product.save()
+        discount.save()
         messages.success(request, f"Product {product.name} updated successfully")
         return redirect("lipila:list_products")
     context = {
         "product": product,
+        'discount': discount if discount else created,
     }
     return render(request, "lipila/product_edit.html", context)
 
@@ -207,6 +220,7 @@ def pos_view(request):
         "products": products,
     }
     return render(request, "lipila/pos.html", context)
+
 
 @login_required
 def process_pos_cash_transaction(request):
@@ -237,3 +251,27 @@ def generate_receipt(request, pk):
     return response       
     
 
+def add_discount(request, pk):
+    product = get_object_or_404(Product, id=pk)
+    discounts = product.discounts.filter(start_time__lte=now())
+    applicable_discounts = [d for d in discounts if d.is_active()]
+    discounted_price = product.price
+
+    if applicable_discounts:
+        discount = applicable_discounts[0]  # Choose the first active discount
+        if discount.discount_type == 'PERCENTAGE':
+            discounted_price = product.price * (1 - discount.value / 100)
+        elif discount.discount_type == 'FIXED':
+            discounted_price = max(product.price - discount.value, 0)
+        discount.usage_count += 1
+        discount.save()
+
+    return render(
+        request,
+        'lipila/product_detail.html',
+        {
+            'product': product,
+            'discounted_price': discounted_price,
+            'discount': discount if applicable_discounts else None,
+        },
+    )
