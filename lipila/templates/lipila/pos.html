@@ -7,7 +7,28 @@
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
 {% endblock extrastylesheets %}
 {% block content %}
+<div class="message-container">
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">
+            {% if message.tags == "success" %}
+            <i class="fa fa-check-circle"></i>
+            {% elif message.tags == "error" %}
+            <i class="fa fa-exclamation-circle"></i>
+            {% elif message.tags == "warning" %}
+            <i class="fa fa-exclamation-triangle"></i>
+            {% elif message.tags == "info" %}
+            <i class="fa fa-info-circle"></i>
+            {% endif %}
+            {{message.tags}}: {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
 <div class="pos-container">
+
     <!-- POS submenu -->
     <nav class="pos-submenu">
         <ul>
@@ -28,8 +49,7 @@
 
     <main class="pos-main">
         {% include 'lipila/_modal.html' %}
-        <form id="pos-form" method="post" action="#">
-            {% csrf_token %}
+        <div id="pos-form">
             <div class="selected-items">
                 <h3>Selected Items</h3>
                 <ol id="selected-items-list">
@@ -38,15 +58,50 @@
             </div>
             <div class="total">
                 <h3>Total: K<span id="totalAmount">0.00</span></h3>
-                <input type="hidden" name="total" id="total-amount">
             </div>
-            <button type="button" id="cash-checkout-button" value="cash_payment" data-toggle="modal"
+            <button type="button" id="cash-checkout-button" data-toggle="modal"
                 data-target="#cashPaymentModal">Cash Payment</button>
-            <button type="button" id="momo-checkout-button" value="momo_payment" data-toggle="modal"
+            <button type="button" id="momo-checkout-button" data-toggle="modal"
                 data-target="#paymentModal">Momo Payment</button>
-        </form>
+        </div>
     </main>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectedItemsList = document.getElementById('selected-items-list');
+        const momoItemsJsonInput = document.getElementById('momo-items-json');
+        const cashItemsJsonInput = document.getElementById('cash-items-json');
+        const itemsTotalCost = document.getElementById('total-item-cost');
+
+        function gatherSelectedItems() {
+            const items = [];
+            selectedItemsList.querySelectorAll('li').forEach(item => {
+                const itemText = item.textContent;
+                const [name, priceAndQuantity] = itemText.split(' - K');
+                const [price, quantity] = priceAndQuantity.split(' x ');
+                const itemTotal = parseFloat(price) * parseInt(quantity);
+
+                items.push({
+                    name: name.trim(),
+                    price: parseFloat(price.trim()),
+                    quantity: parseInt(quantity.trim()),
+                    itemTotal: itemTotal
+                });
+            });
+            return items;
+        }
+
+        // Add event listeners for checkout buttons
+        document.getElementById('cash-checkout-button').addEventListener('click', () => {
+            cashItemsJsonInput.value = JSON.stringify(gatherSelectedItems());
+        });
+
+        document.getElementById('momo-checkout-button').addEventListener('click', () => {
+            momoItemsJsonInput.value = JSON.stringify(gatherSelectedItems());
+        });
+    });
+</script>
 
 <script>
     function updateCustomerChange() {
@@ -126,13 +181,5 @@
         updatePaymentButtons();
     });
 </script>
-<script>
-    window.addEventListener("beforeunload", function (event) {
-        // Customize the message shown to the user
-        const confirmationMessage = "Refreshing the page will reset your selected items. Are you sure you want to proceed?";
-        event.preventDefault(); // Prevents the default navigation behavior
-        event.returnValue = confirmationMessage; // Required for the browser to show the prompt
-        return confirmationMessage; // Older browsers may use this value
-    });
-</script>
+
 {% endblock %}

@@ -1,6 +1,7 @@
 from django.db import models
 from CommandDesk.models import BusinessEntity
 import random
+from django.core.exceptions import ValidationError
 
 class Businesse(BusinessEntity):
     BUSINESS_CATEGORY = (
@@ -42,27 +43,36 @@ class Product(models.Model):
 class PosTransaction(models.Model):
     receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    currency = models.CharField(max_length=3, choices=Product.CURRENCY, default="ZMW")
     created_at = models.DateTimeField(auto_now_add=True)
-    item = models.jsonfield.JSONField(blank=True, null=True)
+    item = models.JSONField()
+    cost = models.DecimalField(max_digits=10, decimal_places=2)
+    cash = models.DecimalField(max_digits=10, decimal_places=2)
+    change = models.DecimalField(max_digits=10, decimal_places=2)
     
     def save(self, *args, **kwargs):
         if not self.business:
             raise ValueError("Transaction must belong to a business")
+        if not self.receipt_number:
+            self.receipt_number = self.generate_receipt_number()
         
         super().save(*args, **kwargs)
     
     def __str__(self):
-        return f"{self.business.name} - {self.amount} {self.currency}"
+        return f"{self.business.name} - {self.cost} {self.created_at}"
     
     class Meta:
         ordering = ["-created_at"]
 
-
     # Generate random receipt
-    def generate_receipt_number(self):
+    @staticmethod
+    def generate_receipt_number():
         while True:
             receipt_number = f"{random.randint(100000, 999999)}"
-            if not self.PosTransaction.objects.filter(receipt_number=receipt_number).exists():
+            if not PosTransaction.objects.filter(receipt_number=receipt_number).exists():
                 return receipt_number
+
+    def clean(self):
+        if self.item:
+            for i in self.item:
+                if not all(k in i for k in ("name", "quantity", "itemTotal", "cost", "cash", "change", "price")):
+                    raise ValidationError("Each item must include 'name', 'quantity', and 'price'.")

@@ -5,6 +5,8 @@ from django.views.generic import TemplateView
 
 urlpatterns = [
     # POS view
+    path('pos/generate/receipt/<int:pk>/', views2.generate_receipt, name='generate_receipt'),
+    path('pos/process/transact/', views2.process_pos_cash_transaction, name='process_cash_transaction'),
     path('pos/', views2.pos_view, name='pos'),
     path('products/add/', views2.add_product, name='add_product'),
     path('products/list/', views2.list_products, name='list_products'),

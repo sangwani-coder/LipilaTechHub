@@ -85,6 +85,7 @@
                     <input id="api_user" type="hidden" name="owner">
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
+                    <input type="hidden" name="items" id="momo-items-json">
                     <button type="submit" value="momo_paymentubmit">
                         <span class="loader" style="display: none;"></span>
                     </button>
@@ -106,19 +107,19 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="cash-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+                <form id="cash-form" method="post" action="{% url 'lipila:process_cash_transaction' %}">
                     {% csrf_token %}
-                    <label for="amount">Amount:</label>
-                    <input type="number" name="amount" value="{{ amount }}" id="total-cash-amount" required>
-                    <input type="hidden" name="owner" value="{{ owner }}">
+                    <input type="hidden" name="items" id="cash-items-json">
+                    <label for="cost">Total Cost:</label>
+                    <input type="number" name="cost" value="{{ amount }}" id="total-cash-amount" required>
                     <label for="cash">Cash:</label>
-                    <input id="cash-amount" type="text" name="cash" oninput="updateCustomerChange()">
+                    <input id="cash-amount" type="number" name="cash" oninput="updateCustomerChange()">                   
                     <label for="change">Change:</label>
-                    <input id="customer-change" type="text" name="change" value="{{ change }}" required readonly>
-                    <input id="api_user" type="hidden" name="owner">
-                    <input type="hidden" name="provider" value="cash" required>
-                    <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
+                    <input id="customer-change" type="number" name="change" value="{{ change }}" required readonly>
                     <button type="submit" value="cash_payment">Submit
+                        <span class="loader" style="display: none;"></span>
+                    </button>
+                    <button type="submit" name="action" value="cash_payment_receipt">Save & Print Receipt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>

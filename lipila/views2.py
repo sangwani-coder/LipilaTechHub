@@ -3,24 +3,25 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 import requests
-from api.utils import generate_transaction_id, generate_reference
+from api.utils import  generate_reference
 from django.shortcuts import render
 from CommandDesk.models import Withdrawal
 from lipila.models import Businesse, Product, PosTransaction
-from django.contrib.auth.models import User
 from django.urls import reverse
 from django.http import JsonResponse
 from django.contrib import messages
 from django.conf import settings
 from CommandDesk.utils import create_transaction, update_transaction_status
 from django.shortcuts import redirect
-
+from .utils import generate_pdf_receipt, get_user_business, save_pos_transaction
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 # Get the API URLs from the settings
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
-
+@login_required
 def disbursement_view(request):
     withdrawal_requests = Withdrawal.objects.filter(status="pending")
     return render(
@@ -29,20 +30,20 @@ def disbursement_view(request):
         {"withdrawal_requests": withdrawal_requests},
     )
 
-
+@login_required
 def approve_withdrawal(request, pk):
     obj = Withdrawal.objects.get(pk=pk)
     messages.success(request, f"{obj} Approved")
     return render(request, "success.html")
 
-
+@login_required
 def reject_withdrawal(request, pk):
     obj = Withdrawal.objects.get(pk=pk)
     reason = request.POST.get("reason")
     messages.success(request, f"{obj} Rejected: {reason}")
     return render(request, "success.html")
 
-
+@login_required
 def mtn_disbursement_view(request):
     if request.method == "POST":
         # Get data from the form submission
@@ -135,19 +136,7 @@ class AirtelDisbursementView(APIView):
             {"message": "Airtel disbursement view"}, status=status.HTTP_200_OK
         )
 
-
-def pos_view(request):
-    business = Businesse.objects.get(owner=request.user)
-    try:
-        products = Product.objects.filter(business=business)
-    except Product.DoesNotExist:
-        products = None
-    context = {
-        "products": products,
-    }
-    return render(request, "lipila/pos.html", context)
-
-
+@login_required
 def add_product(request):
     if request.method == "POST":
         business = Businesse.objects.get(owner=request.user)
@@ -174,7 +163,7 @@ def add_product(request):
         return redirect("lipila:list_products")
     return render(request, "lipila/product_add.html")
 
-
+@login_required
 def list_products(request):
     business = Businesse.objects.get(owner=request.user)
     products = Product.objects.filter(business=business)
@@ -183,7 +172,7 @@ def list_products(request):
     }
     return render(request, "lipila/products_list.html", context)
 
-
+@login_required
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":
@@ -200,24 +189,51 @@ def edit_product(request, pk):
     }
     return render(request, "lipila/product_edit.html", context)
 
+@login_required
 def delete_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     product.delete()
     messages.success(request, "Product deleted successfully")
     return redirect("lipila:list_products")
 
+@login_required
+def pos_view(request):
+    business = Businesse.objects.get(owner=request.user)
+    try:
+        products = Product.objects.filter(business=business)
+    except Product.DoesNotExist:
+        products = None
+    context = {
+        "products": products,
+    }
+    return render(request, "lipila/pos.html", context)
 
-def pos_transaction(request):
+@login_required
+def process_pos_cash_transaction(request):
     if request.method == "POST":
-        business = Businesse.objects.get(owner=request.user)
-        product_id = request.POST.get("product")
-        amount = request.POST.get("amount")
-        currency = request.POST.get("currency")
-        product = Product.objects.get(pk=product_id)
-        transaction = PosTransaction.objects.create(
-            business=business, amount=amount, currency=currency
-        )
-        transaction.save()
-        messages.success(request, f"Transaction for {product.name} added successfully")
-        return redirect("lipila:pos")
+        business = get_user_business(request.user)
+        items = request.POST.get("items")
+        cost = request.POST.get("cost")
+        cash = request.POST.get("cash")
+        change = request.POST.get("change")
+        transaction = save_pos_transaction(business, items, cost, cash, change)
+        messages.success(request, f"Transaction {transaction} added successfully")
+
+        if request.POST.get("action") == "cash_payment_receipt":
+            return redirect(reverse('lipila:generate_receipt', kwargs={'pk': transaction.id}))
+        else:
+            return redirect("lipila:pos")  
+        
     return render(request, "lipila/pos.html")
+
+
+# @login_required
+def generate_receipt(request, pk):
+    transaction = get_object_or_404(PosTransaction, id=pk)
+    pdf = generate_pdf_receipt(transaction)
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="receipt_{pk}.pdf"'
+    
+    return response       
+    
+
