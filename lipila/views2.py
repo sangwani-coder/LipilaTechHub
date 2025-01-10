@@ -6,7 +6,7 @@ import requests
 from api.utils import generate_transaction_id, generate_reference
 from django.shortcuts import render
 from CommandDesk.models import Withdrawal
-from lipila.models import Businesse, Product
+from lipila.models import Businesse, Product, PosTransaction
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.http import JsonResponse
@@ -183,6 +183,7 @@ def list_products(request):
     }
     return render(request, "lipila/products_list.html", context)
 
+
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":
@@ -204,3 +205,19 @@ def delete_product(request, pk):
     product.delete()
     messages.success(request, "Product deleted successfully")
     return redirect("lipila:list_products")
+
+
+def pos_transaction(request):
+    if request.method == "POST":
+        business = Businesse.objects.get(owner=request.user)
+        product_id = request.POST.get("product")
+        amount = request.POST.get("amount")
+        currency = request.POST.get("currency")
+        product = Product.objects.get(pk=product_id)
+        transaction = PosTransaction.objects.create(
+            business=business, amount=amount, currency=currency
+        )
+        transaction.save()
+        messages.success(request, f"Transaction for {product.name} added successfully")
+        return redirect("lipila:pos")
+    return render(request, "lipila/pos.html")

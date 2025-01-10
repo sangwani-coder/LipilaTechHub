@@ -80,6 +80,10 @@
     color: #555;
 }
 
+.selected-items li:hover {
+   background-color: #563939;
+}
+
 .total {
     margin-bottom: 20px;
 }

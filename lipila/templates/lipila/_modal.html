@@ -55,7 +55,7 @@
         </div>
     </div>
 </div>
-<!-- Mobil money Payment Modal -->
+<!-- Mobile money Payment Modal -->
 <div class="modal fade" id="paymentModal" tabindex="-1" role="dialog" aria-labelledby="paymentModalLabel"
     aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -74,7 +74,7 @@
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
-                        pattern="^0(7|9)\d{8}$" oninput="updateProvider()"> 
+                        pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
                     <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
                     <span id="provider-text" style="display: none;"></span>
                     <label for="amount">Amount:</label>
@@ -85,7 +85,7 @@
                     <input id="api_user" type="hidden" name="owner">
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
-                    <button type="submit">Submit
+                    <button type="submit" value="momo_paymentubmit">
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
@@ -118,7 +118,7 @@
                     <input id="api_user" type="hidden" name="owner">
                     <input type="hidden" name="provider" value="cash" required>
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
-                    <button type="submit">Submit
+                    <button type="submit" value="cash_payment">Submit
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
