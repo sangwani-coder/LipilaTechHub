@@ -17,10 +17,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100", "4a8e-165-58-129-164.ngrok-free.app"]
+ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100", "e8cb-102-212-183-11.ngrok-free.app"]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://lipila.tech', "http://192.168.8.100", "http://localhost"
+    'https://lipila.tech', "http://192.168.8.100", "http://localhost", "https://e8cb-102-212-183-11.ngrok-free.app"
 ]
 
 # Airtel and MTN API Config

@@ -132,7 +132,7 @@ def billing_view(request):
 
 def index(request):
     request.session.clear()
-    return render(request, "lipila/make_payment.html")
+    return render(request, "lipila/index.html")
 
 
 def login_view(request):
