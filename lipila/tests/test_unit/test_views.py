@@ -25,7 +25,7 @@ class BillCollectionViewGetTests(TestCase):
     def test_qr_bill_payment_view(self):
         response = self.client.get(reverse('lipila:bill_payment', args=['123456']))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'lipila/qr_bill_payment.html')
+        self.assertTemplateUsed(response, 'lipila/payment_checkout.html')
         self.assertContains(response, 'Test Business')
         self.assertContains(response, '123456')
 

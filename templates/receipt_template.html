@@ -63,12 +63,13 @@
         <div class="receipt-header">
             <h1>{{ business }}</h1>
             <p>{{ business_address }}</p>
-            <p>-----------------------------------------------</p>
+            {% if tpin %}  <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+            <hr>
         </div>
         <div class="receipt-details">
             <p><strong>Invoice Number:</strong> {{ receipt_number }}</p>
             <p><strong></strong> {{ created_at }}</p>
-            <p>--------------------------------------------------------------------------------------------------------------</p>
+            <hr>
         </div>
         <div class="receipt-items">
             <h2>Cash Sale</h2>
@@ -92,7 +93,7 @@
                     {% endfor %}
                 </tbody>
             </table>
-            <p>--------------------------------------------------------------------------------------------------------------</p>
+            <hr>
         </div>
         <div class="receipt-details">
             <p><strong>Total:</strong> {{ cost }}</p>

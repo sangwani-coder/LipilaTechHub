@@ -131,7 +131,8 @@ def billing_view(request):
 
 
 def index(request):
-    return render(request, "lipila/index.html")
+    request.session.clear()
+    return render(request, "lipila/make_payment.html")
 
 
 def login_view(request):
@@ -230,6 +231,7 @@ def dashboard_view(request, user):
 
     context = {
         "transactions": transactions,
+        "tpin": business.tax_id_number,
         "withdraws": withdraws,
         "total_collected": total_collections,
         "collected_today": collected_today,
@@ -300,11 +302,22 @@ def privacy_policy_view(request):
 
 
 def qr_bill_payment_view(request, unique_id):
-    business = Businesse.objects.get(unique_id=unique_id)
-    request.session["business_name"] = business.name
-    request.session["unique_id"] = business.unique_id
+    if request.method == "GET":
+        try:
+            business = Businesse.objects.get(unique_id=unique_id)
+        except Businesse.DoesNotExist:
+            messages.error(request, "Store not found. Please check the code and try again.")
+            return render(request, "lipila/make_payment.html")
+        request.session["business_name"] = business.name
+        request.session["unique_id"] = business.unique_id
 
-    return render(request, "lipila/qr_bill_payment.html")
+    return render(request, "lipila/payment_checkout.html")
+
+
+def bill_payment_view(request):
+    if request.method == "POST":
+        payment_code = request.POST.get('payment_code')
+        return redirect(reverse("lipila:bill_payment", kwargs={"unique_id": payment_code}))
 
 
 def submit_bill_collection_view(request):

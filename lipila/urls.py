@@ -22,6 +22,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('withdraw/', views.withdraw, name='withdraw'),
     path('bill/pay/<int:unique_id>/', views.qr_bill_payment_view, name='bill_payment'),
+    path('bill/pay/', views.bill_payment_view, name='user_bill_payment'),
     path('get_client_name/', views.get_client_name, name='get_client_name'),
     path('billing/', views.billing_view, name='billing'),
     path('login/', views.login_view, name='login'),

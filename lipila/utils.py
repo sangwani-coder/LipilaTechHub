@@ -51,6 +51,7 @@ def generate_pdf_receipt(transaction):
     """
     context = {
         "receipt_number": transaction.receipt_number,
+        "tpin": transaction.business.tax_id_number,
         "business": transaction.business.name,
         "cash": transaction.cash,
         "change": transaction.change,

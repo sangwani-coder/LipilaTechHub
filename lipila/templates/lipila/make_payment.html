@@ -1,0 +1,33 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Make Payment | Lipila {% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="form-container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div id="branding">
+        <h1>{{ request.session.business_name }}</h1>
+        <h3>Lipila Cloud Payment</h3>
+    </div>
+
+    <form id="momo-form" method="post" action="{% url 'lipila:user_bill_payment' %}">
+        {% csrf_token %}
+        <label for="payment_code">Enter Store Payment Code:</label>
+      
+        <input id="payment_code" type="text" name="payment_code" required autofocus>
+        <button type="submit">Submit</button>
+    </form>
+   <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+</div>
+    {% endblock content %}

@@ -72,6 +72,9 @@
     </div>
 
     <h1 class="summary-header">Summary</h1>
+    {% if tpin %}  <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+    {% if unique_id%}  <p><strong>Pay Code:</strong> {{ unique_id}}</p> {% endif %}
+
     <!-- Summary Section -->
     <div class="dashboard-summary">
         <div class="summary-card">

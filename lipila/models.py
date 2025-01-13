@@ -16,6 +16,7 @@ class Businesse(BusinessEntity):
         ("other", "Other"),
     )
     category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
+    tax_id_number = models.CharField(max_length=100, blank=True, null=True)
     
     def save(self, *args, **kwargs):
         if not self.unique_id:
@@ -78,6 +79,7 @@ class Discount(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.discount_type} ({self.value})"
+
 
 class PosTransaction(models.Model):
     receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)

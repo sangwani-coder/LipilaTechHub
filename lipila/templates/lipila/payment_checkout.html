@@ -19,7 +19,6 @@
     <div id="branding">
         <h1>{{ request.session.business_name }}</h1>
         <p>Store Code: {{ request.session.unique_id }}</p>
-        <h3>Make a Payment </h3>
     </div>
 
     <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
@@ -36,9 +35,11 @@
         <input type="text" name="description" value="{{ description }}" required>
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-        <input id="store" type="hidden" name="store" value="{{ request.session.unique_id }}" readonly>
+
         <button type="submit">Submit</button>
     </form>
+    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+</div>
 
     <script>
         function updateProvider() {

@@ -69,9 +69,6 @@ def create_bill_view(request):
     }
     return render(request, 'lipila/bill_create.html', context)
 
-
-
-
 @login_required
 def bill_list_view(request):
     bills = Bill.objects.filter(client=request.user).order_by('-created_at')
@@ -113,7 +110,8 @@ def contact_us_view(request):
 
 
 def index(request):
-    return render(request, "commanddesk/index.html")
+    request.session.clear()
+    return render(request, "lipila/make_payment.html")
 
 
 def about(request):
