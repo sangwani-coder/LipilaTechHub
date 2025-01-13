@@ -102,13 +102,14 @@ class PosTransaction(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-    # Generate random receipt
+    # Generate sequential receipt number
     @staticmethod
     def generate_receipt_number():
-        while True:
-            receipt_number = f"{random.randint(100000, 999999)}"
-            if not PosTransaction.objects.filter(receipt_number=receipt_number).exists():
-                return receipt_number
+        last_transaction = PosTransaction.objects.order_by('-id').first()
+        if last_transaction and last_transaction.receipt_number.isdigit():
+            return str(int(last_transaction.receipt_number) + 1).zfill(6)  # Zero-pad to maintain uniform length
+        return "000001"  # Start with 000001 if no transactions exist
+
 
     def clean(self):
         if self.item:
