@@ -35,7 +35,7 @@ class WithdrawalAdmin(admin.ModelAdmin):
     list_display = [
         "owner",
         "amount",
-        "account",
+        "account_number",
         "status",
         "created_at",
         "reference",

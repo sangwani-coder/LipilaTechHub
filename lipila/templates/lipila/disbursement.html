@@ -22,6 +22,7 @@
                  <th>Wallet Type</th>
                  <th>Reference</th>
                  <th>Created At</th>
+                 <th>Status</th>
                  <th>Actions</th>
              </tr>
          </thead>
@@ -34,16 +35,40 @@
                  <td>{{ withdraw.wallet_type }}</td>
                  <td>{{ withdraw.reference }}</td>
                  <td>{{ withdraw.created_at }}</td>
+                 <td>{{ withdraw.status }}</td>
                  <td>
                      <!-- Approve Action -->
-                     <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}" style="display: inline;">
-                        <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}" style="display: inline;">
-                         {% csrf_token %}
-                         <button type="submit" class="btn-approve">Approve</button>
-                     </form>
+                     <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#approveModal-{{ withdraw.id }}">Approve</button>
+                     <!-- Approve modal -->
+                    <div class="modal fade" id="approveModal-{{ withdraw.id }}" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="approveModalLabel">Approve Disbursement</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Are you sure you want to approve this disbursement?</p>
+                                </div>
+                                <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-body">
+                                        <label for="reason" class="form-label">Comment:</label>
+                                        <textarea id="reason" name="reason" class="form-control" required></textarea>
+                                    </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                    <button type="submit" class="btn btn-primary">Approve</button>
+                                </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
  
                      <!-- Reject Action -->
-                     <button class="btn-reject" type="button" data-toggle="modal" data-target="#rejectModal-{{ withdraw.id }}">
+                     <button class="btn btn-danger" type="button" data-toggle="modal" data-target="#rejectModal-{{ withdraw.id }}">
                          Reject
                      </button>
  
@@ -63,7 +88,7 @@
                                      </div>
                                      <div class="modal-footer">
                                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                         <button type="submit" class="btn btn-secondary btn-danger">Reject</button>
+                                         <button type="submit" class="btn btn-danger">Reject</button>
                                      </div>
                                  </form>
                              </div>

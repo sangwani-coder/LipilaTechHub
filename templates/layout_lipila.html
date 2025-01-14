@@ -36,7 +36,10 @@
                                 <li class="nav-item">
                                     <a class="nav-link" href="{% url 'lipila:disbursement' %}">Disburse</a>
                                 </li>
-                                <p>{{ request.session.business_category }}</p>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'lipila:transactions' %}">Transactions</a>
+                                </li>
+                                
                             </ul>
                         </nav>
                         {% endif %}

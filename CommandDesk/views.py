@@ -6,9 +6,8 @@ from django.conf import settings
 from lipila.models import Businesse
 from .models import Bill
 from .forms import BillForm
-from .utils import total_amount_collected_for_user, total_withdrawn_for_user
+from .utils import total_amount_collected_for_user
 
-from django.http import JsonResponse
 
 @login_required
 def create_bill_view(request):

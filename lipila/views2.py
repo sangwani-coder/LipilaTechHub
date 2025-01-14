@@ -3,9 +3,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 import requests
-from api.utils import  generate_reference
+from api.utils import generate_reference
 from django.shortcuts import render
-from CommandDesk.models import Withdrawal
+from CommandDesk.models import Withdrawal, Disbursement
 from lipila.models import Businesse, Product, PosTransaction, Discount
 from django.urls import reverse
 from django.http import JsonResponse
@@ -25,6 +25,12 @@ MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
+
+@login_required
+def disbursement_transactions(request):
+    transactions = Disbursement.objects.all()
+    return render(request, "lipila/disbursement_transactions.html", {"transactions": transactions})
+
 @login_required
 def disbursement_view(request):
     withdrawal_requests = Withdrawal.objects.filter(status="pending")
@@ -34,18 +40,75 @@ def disbursement_view(request):
         {"withdrawal_requests": withdrawal_requests},
     )
 
+
 @login_required
 def approve_withdrawal(request, pk):
-    obj = Withdrawal.objects.get(pk=pk)
-    messages.success(request, f"{obj} Approved")
-    return render(request, "success.html")
+
+    if request.method == "POST":
+        withdraw = Withdrawal.objects.get(pk=pk)
+        amount = withdraw.amount
+        account_number = withdraw.account_number
+        reference = withdraw.reference
+        wallet_type = withdraw.wallet_type.lower()
+        description = f"Payment to {account_number}" 
+       
+        transaction = create_transaction(
+            request,
+            request.user,
+            withdraw,     
+            amount,
+            account_number,
+            reference,
+            description,
+            transaction_type="disbursement",
+        )
+
+        api_url = MTN_API_URL if wallet_type == "mtn" else AIRTEL_API_URL
+
+        # Make the POST request to the API endpoint
+        response = requests.post(
+            api_url + "?transaction=disbursement",
+            json={
+                "payee": account_number,
+                "amount": amount,
+                "reference": description,
+                "wallet_type": wallet_type,
+                "user_reference_id": reference,
+                "api_user": request.user.id,
+            },
+        )
+
+        # Check if the API response was successful
+        if response.status_code == 201:
+            transaction.status = "processing"
+            transaction.save()
+            messages.success(request, f"Payment to  {account_number} Sent Successfully.")
+            # Check the payment status
+
+            payment_status_response = requests.get(
+                f"{STATUS_URL}/{transaction.reference}/"
+            )
+
+            status_update = payment_status_response.json().get("message")
+            update_transaction_status(transaction.reference, status_update)
+            return redirect("lipila:disbursement")
+        else:
+            messages.error(request, "Payment failed! Try again later.")
+            transaction.status = "failed"
+            transaction.save()
+            return redirect("lipila:disbursement")
+    messages.error(request, "Method not allowed")
+    return render(request, "failed.html")
+
 
 @login_required
 def reject_withdrawal(request, pk):
-    obj = Withdrawal.objects.get(pk=pk)
-    reason = request.POST.get("reason")
-    messages.success(request, f"{obj} Rejected: {reason}")
-    return render(request, "success.html")
+    if request.method == "POST":
+        obj = Withdrawal.objects.get(pk=pk)
+        reason = request.POST.get("reason")
+        messages.success(request, f"{obj} Rejected: {reason}")
+        return render(request, "success.html")
+
 
 @login_required
 def mtn_disbursement_view(request):
@@ -140,6 +203,7 @@ class AirtelDisbursementView(APIView):
             {"message": "Airtel disbursement view"}, status=status.HTTP_200_OK
         )
 
+
 @login_required
 def add_product(request):
     if request.method == "POST":
@@ -167,21 +231,25 @@ def add_product(request):
         return redirect("lipila:list_products")
     return render(request, "lipila/product_add.html")
 
+
 @login_required
 def list_products(request):
     business = Businesse.objects.get(owner=request.user)
-    products = Product.objects.filter(business=business).prefetch_related('discounts')
+    products = Product.objects.filter(business=business).prefetch_related("discounts")
     context = {
         "products": products,
     }
     return render(request, "lipila/products_list.html", context)
+
 
 @login_required
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     start_time = now()
     discount, created = Discount.objects.get_or_create(
-        product=product, defaults={'value': 0, 'discount_type': 'PERCENTAGE', 'start_time':start_time})
+        product=product,
+        defaults={"value": 0, "discount_type": "PERCENTAGE", "start_time": start_time},
+    )
 
     if request.method == "POST":
         product.name = request.POST.get("product_name")
@@ -198,9 +266,10 @@ def edit_product(request, pk):
         return redirect("lipila:list_products")
     context = {
         "product": product,
-        'discount': discount if discount else created,
+        "discount": discount if discount else created,
     }
     return render(request, "lipila/product_edit.html", context)
+
 
 @login_required
 def delete_product(request, pk):
@@ -208,6 +277,7 @@ def delete_product(request, pk):
     product.delete()
     messages.success(request, "Product deleted successfully")
     return redirect("lipila:list_products")
+
 
 @login_required
 def pos_view(request):
@@ -234,10 +304,12 @@ def process_pos_cash_transaction(request):
         messages.success(request, f"Transaction {transaction} added successfully")
 
         if request.POST.get("action") == "cash_payment_receipt":
-            return redirect(reverse('lipila:generate_receipt', kwargs={'pk': transaction.id}))
+            return redirect(
+                reverse("lipila:generate_receipt", kwargs={"pk": transaction.id})
+            )
         else:
-            return redirect("lipila:pos")  
-        
+            return redirect("lipila:pos")
+
     return render(request, "lipila/pos.html")
 
 
@@ -245,11 +317,11 @@ def process_pos_cash_transaction(request):
 def generate_receipt(request, pk):
     transaction = get_object_or_404(PosTransaction, id=pk)
     pdf = generate_pdf_receipt(transaction)
-    response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="receipt_{pk}.pdf"'
-    
-    return response       
-    
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
+
 
 def add_discount(request, pk):
     product = get_object_or_404(Product, id=pk)
@@ -259,19 +331,19 @@ def add_discount(request, pk):
 
     if applicable_discounts:
         discount = applicable_discounts[0]  # Choose the first active discount
-        if discount.discount_type == 'PERCENTAGE':
+        if discount.discount_type == "PERCENTAGE":
             discounted_price = product.price * (1 - discount.value / 100)
-        elif discount.discount_type == 'FIXED':
+        elif discount.discount_type == "FIXED":
             discounted_price = max(product.price - discount.value, 0)
         discount.usage_count += 1
         discount.save()
 
     return render(
         request,
-        'lipila/product_detail.html',
+        "lipila/product_detail.html",
         {
-            'product': product,
-            'discounted_price': discounted_price,
-            'discount': discount if applicable_discounts else None,
+            "product": product,
+            "discounted_price": discounted_price,
+            "discount": discount if applicable_discounts else None,
         },
     )

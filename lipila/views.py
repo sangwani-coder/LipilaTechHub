@@ -327,11 +327,14 @@ def submit_payment_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        unique_id = request.POST.get("store")
+        unique_id = request.POST.get("unique_id")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
         # Get the owner of the store
+
+        success_url = request.build_absolute_uri(reverse("lipila:success"))
+        failure_url = request.build_absolute_uri(reverse("lipila:fail"))
         try:
             related_entity = Businesse.objects.get(unique_id=unique_id)
         except (Businesse.DoesNotExist):
@@ -359,7 +362,6 @@ def submit_payment_view(request):
                 "api_user": owner.pk,
             },
         )
-        
         # Check if the API response was successful
         if response.status_code == 201:
             transaction.status = "processing"
@@ -375,12 +377,22 @@ def submit_payment_view(request):
                 update_transaction_status(
                     transaction.reference, status_update
                 )
-            return render(request, "success.html")
+                data = {
+                    "message": "Payment received successfully.",
+                    "success": True,
+                    "success_url": success_url,
+                }
+            return JsonResponse(data)
         else:
-            messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return render(request, "failed.html")
+            messages.error(request, "Payment failed! Try again later.")
+            data = {
+                "message": "Payment failed! Try again later.",
+                "success": False,
+                "fail_url": failure_url,
+            }
+            return JsonResponse(data)
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 

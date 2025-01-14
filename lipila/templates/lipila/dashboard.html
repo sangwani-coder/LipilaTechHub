@@ -205,10 +205,7 @@
         const loader = submitButton.querySelector('.loader');
 
         loader.style.display = 'inline-block';
-        submitButton.innerHTML = 'Processing...';
         submitButton.disabled = true;
-
-
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -230,7 +227,7 @@
                     window.location.href = data.fail_url; // Redirect to failure URL
                 }
             } else {
-                alert('Something went wrong. Please try again.');
+                alert(data.message);
             }
         } catch (error) {
             loader.style.display = 'none';
