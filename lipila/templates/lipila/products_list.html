@@ -8,6 +8,8 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="pos-container">
+    <!--Quick actions -->
+    {% include 'lipila/_pos_menu.html' %}
     <div class="table-container">
         <div class="message-container">
             {% if messages %}
@@ -29,15 +31,8 @@
             </ul>
             {% endif %}
         </div>
-        <!-- POS submenu -->
-        <nav class="pos-submenu">
-            <ul>
-                <li><a href="{% url 'lipila:pos' %}">POS</a></li>
-                <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
-                <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
-            </ul>
-        </nav>
-        <h5>Products</h5>
+       
+        <h3>Products</h3>
         <table class="transaction-table">
             <thead>
                 <tr>

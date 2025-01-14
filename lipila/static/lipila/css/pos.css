@@ -108,3 +108,22 @@
 }
 
 
+/* Align pos aside elemen to left */
+.pos-container aside {
+    width: 20%;
+    padding: 15px;
+    float: right;
+    font-style: italic;
+    background-color: lightgray;
+}
+
+.pos-menu a {
+    display: block;
+    padding: 10px 0;
+    text-decoration: none;
+    color: #333;
+}
+
+.pos-menu a:hover {
+    background-color: #f9f9f9;
+}

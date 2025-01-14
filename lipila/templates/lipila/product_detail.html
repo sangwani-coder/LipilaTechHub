@@ -10,14 +10,8 @@ Product Detail
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="pos-container">
-     <!-- POS submenu -->
-     <nav class="pos-submenu">
-        <ul>
-            <li><a href="{% url 'lipila:pos' %}">POS</a></li>
-            <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
-            <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
-        </ul>
-    </nav>
+     <!--Quick actions -->
+     {% include 'lipila/_pos_menu.html' %}
     <div class="table-container">
         <div class="message-container">
             {% if messages %}
@@ -28,6 +22,7 @@ Product Detail
             </ul>
             {% endif %}
         </div>
+        <h3>Product Details</h3>
         <!-- Product detail -->
         <table class="transaction-table">
             <thead>

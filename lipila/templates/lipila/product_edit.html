@@ -8,16 +8,10 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="pos-container">
-    <!-- POS submenu -->
-    <nav class="pos-submenu">
-        <ul>
-            <li><a href="{% url 'lipila:pos' %}">POS</a></li>
-            <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
-            <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
-        </ul>
-    </nav>
+     <!--Quick actions -->
+     {% include 'lipila/_pos_menu.html' %}
     <form action="{% url 'lipila:edit_product' product.id %}" method="post">
-        <h2>Edit Product</h2>
+        <h3>Edit Product</h3>
         {% csrf_token %}
         <div>
             <label for="product_name">Product Name:</label>

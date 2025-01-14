@@ -28,15 +28,11 @@
     {% endif %}
 </div>
 <div class="pos-container">
+     <!--Quick actions -->
+    
+        {% include 'lipila/_pos_menu.html' %}        
+    
 
-    <!-- POS submenu -->
-    <nav class="pos-submenu">
-        <ul>
-            <li><a href="{% url 'lipila:pos' %}">POS</a></li>
-            <li><a href="{% url 'lipila:add_product' %}">Add Product</a></li>
-            <li><a href="{% url 'lipila:list_products' %}">List Products</a></li>
-        </ul>
-    </nav>
     <aside class="product-list">
         <h2>Products</h2>
         <ul>
