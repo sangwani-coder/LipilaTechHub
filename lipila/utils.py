@@ -3,6 +3,57 @@ from smartskool.models import School, LoanVendor
 from weasyprint import HTML
 from django.template.loader import render_to_string
 import json
+from decimal import Decimal
+from django.utils.timezone import now
+
+
+def apply_discount(customer, total_payment):
+    """
+    Calculates the discount for a customer during checkout.
+    
+    Parameters:
+        customer (Businesse): The customer for whom the discount is being applied.
+        total_payment (Decimal): The original total payment amount.
+    
+    Returns:
+        tuple: A tuple containing the updated total payment (after applying the discount),
+               the discount value, and a flag indicating whether the discount was applied.
+    """
+    # Get active discounts for the customer
+    active_discounts = customer.discounts.filter(
+        start_time__lte=now(),
+        end_time__gte=now() if now() else None,
+    )
+
+    for discount in active_discounts:
+        # Check if the discount is valid
+        if discount.is_active():
+            discount_value = Decimal(0)
+
+            if discount.discount_type == 'PERCENTAGE':
+                # Calculate percentage discount
+                discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
+            elif discount.discount_type == 'FIXED':
+                # Fixed amount discount
+                discount_value = discount.value
+
+            # Ensure the discount doesn't exceed the total payment
+            if discount_value > total_payment:
+                discount_value = total_payment
+
+            # Update the discount usage count
+            discount.usage_count += 1
+            discount.save()
+
+            # Calculate the customer's updated total payment
+            updated_total = total_payment - discount_value
+
+            # Return updated total payment, discount value, and flag
+            return updated_total, discount_value, True
+
+    # Return the original total payment if no discount is applied
+    return total_payment, Decimal(0), False
+
 
 def get_user_business(user):
     """

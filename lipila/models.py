@@ -53,7 +53,7 @@ class Discount(models.Model):
     value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
-    max_products = models.PositiveIntegerField(null=True, blank=True)  # e.g., 10 products
+    max_purchases = models.PositiveIntegerField(null=True, blank=True)  # e.g., 10 products
     active_days = models.CharField(
         max_length=100, 
         null=True, 
@@ -72,7 +72,7 @@ class Discount(models.Model):
                 days = [day.strip().lower() for day in self.active_days.split(',')]
                 if now.strftime("%A").lower() not in days:
                     return False
-            if self.max_products and self.usage_count >= self.max_products:
+            if self.max_purchases and self.usage_count >= self.max_purchases:
                 return False
             return True
         return False
@@ -119,3 +119,44 @@ class PosTransaction(models.Model):
                 if not all(k in i for k in ("name", "quantity", "itemTotal", "cost", "cash", "change", "price")):
                     raise ValidationError("Each item must include 'name', 'quantity', and 'price'.")
 
+
+
+class LipilaPromotionDiscount(models.Model):
+    """
+    Stores discount information for customers. Provied by lipila
+    """
+    DISCOUNT_TYPES = [
+        ('PERCENTAGE', 'Percentage'),
+        ('FIXED', 'Fixed Amount'),
+    ]
+    customer = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='discounts')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField(null=True, blank=True)
+    max_purchases = models.PositiveIntegerField(null=True, blank=True)  # e.g., 10 purchases
+    active_days = models.CharField(
+        max_length=100, 
+        null=True, 
+        blank=True, 
+        help_text="Comma-separated days e.g. Monday,Tuesday"
+    )
+    usage_count = models.PositiveIntegerField(default=0)
+
+    def is_active(self):
+        """
+        Check if the discount is currently valid.
+        """
+        now = timezone.now()
+        if self.start_time <= now and (not self.end_time or now <= self.end_time):
+            if self.active_days:
+                days = [day.strip().lower() for day in self.active_days.split(',')]
+                if now.strftime("%A").lower() not in days:
+                    return False
+            if self.max_purchases and self.usage_count >= self.max_purchases:
+                return False
+            return True
+        return False
+
+    def __str__(self):
+        return f"{self.customer.name} - {self.discount_type} ({self.value})"
