@@ -1,6 +1,5 @@
 from django.db import models
 from CommandDesk.models import BusinessEntity
-import random
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
