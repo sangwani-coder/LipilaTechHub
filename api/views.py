@@ -116,10 +116,10 @@ class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
             serializer.save(status="processing")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         elif response.status_code in (401, 403, 500):
-            return Response({'api': 'unknown error'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({'api': '3rd party error'}, status=response.status_code)
         else:
             serializer.save(status="failed")
-            return Response(serializer.data, status=response.status_code)
+            return Response(serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         return Response({"detail": response.data}, status=response.status_code)
 

@@ -75,9 +75,9 @@ def create_transaction(
     elif transaction_type == "disbursement":
         transaction = Disbursement.objects.create(
             payer=owner,
-            payee = related_entity,
+            withdraw = related_entity,
             amount=amount,
-            account=payer_msisdn,
+            account_number=payer_msisdn,
             description=description,
             reference=reference,
             status="processing",

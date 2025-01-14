@@ -70,7 +70,7 @@ def approve_withdrawal(request, pk):
             api_url + "?transaction=disbursement",
             json={
                 "payee": account_number,
-                "amount": amount,
+                "amount": str(amount),
                 "reference": description,
                 "wallet_type": wallet_type,
                 "user_reference_id": reference,
@@ -149,7 +149,7 @@ def mtn_disbursement_view(request):
             api_url + "?transaction=disbursement",
             json={
                 "payer": mobile_number,
-                "amount": amount,
+                "amount": str(amount),
                 "reference": description,
                 "wallet_type": provider,
                 "user_reference_id": user_reference_id,
