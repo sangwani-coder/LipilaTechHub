@@ -37,6 +37,6 @@ urlpatterns = [
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('terms/', views.terms_view, name='terms'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
-    path('payment/', views.submit_bill_collection_view, name='submit_bill_collection'),
+    path('payment/', views.submit_payment_view, name='submit_bill_collection'),
     path('generate_qr_code_pdf/<str:unique_id>/', views.generate_pdf, name='generate_pdf'),
 ]

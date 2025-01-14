@@ -33,7 +33,8 @@ from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-
+from .utils import apply_discount
+from decimal import Decimal
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -320,7 +321,7 @@ def bill_payment_view(request):
         return redirect(reverse("lipila:bill_payment", kwargs={"unique_id": payment_code}))
 
 
-def submit_bill_collection_view(request):
+def submit_payment_view(request):
     if request.method == "POST":
         # Get data from the form submission
         mobile_number = request.POST.get("mobile_number")
@@ -344,12 +345,14 @@ def submit_bill_collection_view(request):
         transaction = create_transaction(request,
             owner, related_entity, amount, mobile_number, user_reference_id, description
         )
+        # Apply discount if available
+        updated_total, discount_value, applied = apply_discount(related_entity, Decimal(amount))
         # Make the POST request to the API endpoint
         response = requests.post(
             api_url + "?transaction=payment",
             json={
                 "payer": mobile_number,
-                "amount": amount,
+                "amount": str(int(updated_total)),
                 "reference": description,
                 "wallet_type": provider,
                 "user_reference_id": user_reference_id,

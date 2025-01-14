@@ -21,7 +21,7 @@
         <img id="provider-logo" src="{% static 'images/logos/default.png' %}" alt="Default logo">
         <br>
 
-        <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection_view' %}">
+        <form id="momo-form" method="post" action="{% url 'lipila:submit_payment_view' %}">
             {% csrf_token %}
             <label for="cars">Choose Wallet Provider:</label>
 
