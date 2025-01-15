@@ -36,7 +36,9 @@
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
 
-        <button type="submit">Submit</button>
+        <button type="submit">Submit
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
     <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>

@@ -33,7 +33,9 @@
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Next</button>
+        <button type="submit">Next
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
     <p>Already registered? <a href="{% url 'lipila:login' %}">Sign in</a>.</p>
 </div>

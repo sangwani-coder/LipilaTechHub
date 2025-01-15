@@ -12,7 +12,9 @@
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit" class="register-btn">Register App</button>
+            <button type="submit" class="register-btn">Register App
+                <span class="loader" style="display: none;"></span>
+            </button>
         </form>
     </div>
 

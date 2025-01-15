@@ -29,13 +29,15 @@
         {% endif %}
     </div>
 
-    <form method="post" action="{% url 'lipila:login' %}">
+    <form id="post-form" method="post" action="{% url 'lipila:login' %}">
         {% csrf_token %}
         <label for="username_or_email">Username:</label>
         <input type="text" name="username_or_email" required>
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required>
-        <button type="submit">Login</button>
+        <button type="submit">Login
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
     <p>Don't have an account? <a href="{% url 'lipila:register' %}">Register here</a>.</p>
 </div>

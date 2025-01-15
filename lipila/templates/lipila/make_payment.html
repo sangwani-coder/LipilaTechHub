@@ -21,12 +21,14 @@
         <h3>Lipila Cloud Payment</h3>
     </div>
 
-    <form id="momo-form" method="post" action="{% url 'lipila:user_bill_payment' %}">
+    <form id="post-form" method="post" action="{% url 'lipila:user_bill_payment' %}">
         {% csrf_token %}
         <label for="payment_code">Enter Store Payment Code:</label>
       
         <input id="payment_code" type="text" name="payment_code" required autofocus>
-        <button type="submit">Submit</button>
+        <button type="submit">Submit
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>

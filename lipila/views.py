@@ -163,8 +163,19 @@ def login_view(request):
                 request,
                 "Successfully logged in. Welcome to Lipila online Bill Collection",
             )
-            return redirect(reverse("lipila:dashboard", kwargs={"user": user.username}))
+            success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
+            data = {
+                'success_url': success_url,
+                'success': True
+            }
+            return JsonResponse(data)
         else:
+            fail_url = requests.build_absolute_uri(reverse("lipila:login"))
+            data = {
+                'fail_url': fail_url,
+                'success': False
+            }
+            return JsonResponse(data)
             messages.error(request, "Invalid credentials. Please try again.")
 
     return render(request, "accounts/login.html")
@@ -304,21 +315,29 @@ def privacy_policy_view(request):
 
 def qr_bill_payment_view(request, unique_id):
     if request.method == "GET":
+        request.session.clear()
         try:
             business = Businesse.objects.get(unique_id=unique_id)
+            request.session["business_name"] = business.name
+            request.session["unique_id"] = business.unique_id
         except Businesse.DoesNotExist:
             messages.error(request, "Store not found. Please check the code and try again.")
             return render(request, "lipila/make_payment.html")
-        request.session["business_name"] = business.name
-        request.session["unique_id"] = business.unique_id
-
+       
     return render(request, "lipila/payment_checkout.html")
 
 
 def bill_payment_view(request):
     if request.method == "POST":
         payment_code = request.POST.get('payment_code')
-        return redirect(reverse("lipila:bill_payment", kwargs={"unique_id": payment_code}))
+        success_url = request.build_absolute_uri(reverse("lipila:bill_payment", kwargs={"unique_id": payment_code}))
+        fail_url = request.build_absolute_uri(reverse("lipila:index"))
+        data = {
+            'success': True,
+            'success_url': success_url
+        }
+
+        return JsonResponse(data)
 
 
 def submit_payment_view(request):

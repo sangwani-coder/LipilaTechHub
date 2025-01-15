@@ -18,7 +18,9 @@
         <label>
             <input type="checkbox" name="add_platforms" {% if add_platforms %}checked{% endif %}> Include platform fees
         </label>
-        <button type="submit">Create Bill</button>
+        <button type="submit">Create Bill
+            <span class="loader" style="display: none;"></span>
+        </button>
     </form>
 </div>
 
