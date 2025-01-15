@@ -18,25 +18,28 @@
     {% endif %}
     <div id="branding">
         <h1>{{ request.session.business_name }}</h1>
-        <p>Store Code: {{ request.session.unique_id }}</p>
+        <p>Payment Code: {{ request.session.unique_id }}</p>
     </div>
 
     <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
         {% csrf_token %}
-        <label for="mobile_number">Enter Your Mobile Number:</label>
-        <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
+        <label id="mobile_number_lbl" for="mobile_number">Mobile Money Payment:</label>
+        <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter Your Mobile Number"
             pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
         <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
-        <span id="provider-text" style="display: none;"></span>
-        <label for="amount">Amount:</label>
-        <input type="number" name="amount" value="{{ amount }}" required>
+        <div id="notice-text" class="notice-text" style="display: none;">
+            <p>1. You will a receive a prompt on: <span id="notice-m-id"></span>.</p>
+            <p>2. Enter your Mobile Money PIN to authorize payment.</p>
+        </div>
+        <label for="amount">Amount (K):</label>
+        <input type="number" name="amount" value="{{ amount }}" required placeholder="Ex. 35">
         <input type="hidden" name="owner" value="{{ owner }}">
         <label for="description">Reference:</label>
-        <input type="text" name="description" value="{{ description }}" required>
+        <input type="text" name="description" value="{{ description }}" required placeholder="Ex. Drinks and Chips">
         <input id="api_user" type="hidden" name="owner">
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
 
-        <button type="submit">Submit
+        <button type="submit">Send Prompt
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
@@ -44,31 +47,41 @@
 </div>
 
     <script>
+       document.addEventListener("DOMContentLoaded", function () {
         function updateProvider() {
             const mobileNumber = document.getElementById('mobile_number').value;
             const providerLogo = document.getElementById('provider-logo');
             const hiddenProvider = document.getElementById('hidden-provider');
-            const providerText = document.getElementById('provider-text');
+            const noticeText = document.getElementById('notice-text');
+            const noticeMomoNumber = document.getElementById('notice-m-id');
 
             if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
                 providerLogo.src = '/static/lipila/images/logos/mtn.png';
                 providerLogo.alt = 'mtn Mobile Money logo';
                 providerLogo.style.display = 'block';
-                providerText.style.display = 'block';
-                providerText.innerHTML = "MTN Momo"
                 hiddenProvider.value = 'mtn';
+
+                if (mobileNumber.length === 10) {
+                    noticeMomoNumber.innerText = mobileNumber;
+                    noticeText.style.display = 'block';    
+                }
+                
             } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
                 providerLogo.src = '/static/lipila/images/logos/airtel.png';
                 providerLogo.alt = 'Airtel Money logo';
+                noticeMomoNumber.innerText = mobileNumber;
                 providerLogo.style.display = 'block';
-                providerText.style.display = 'block';
-                providerText.innerHTML = "Airtel Money"
                 hiddenProvider.value = 'airtel';
+                if (mobileNumber.length === 10) {
+                    noticeText.style.display = 'block';    
+                }
             } else {
                 providerLogo.style.display = 'none';
                 hiddenProvider.value = 'none';
-                providerText.style.display = 'none';
+                noticeText.style.display = 'none';
             }
         }
+        document.getElementById('mobile_number').addEventListener('input', updateProvider);
+    });
     </script>
     {% endblock content %}

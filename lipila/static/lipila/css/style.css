@@ -289,3 +289,21 @@ input:invalid {
     font-size: 14px;
     color: #333;
 }
+
+
+.notice-text p {
+    color: green;
+    font-size: 0.9em;
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .notice-text p {
+        font-size: 0.73em;
+    }
+}
+
+#mobile_number_lbl {
+    margin-bottom: 0;
+    height: 10px;
+}

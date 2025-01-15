@@ -322,9 +322,9 @@ def qr_bill_payment_view(request, unique_id):
             request.session["unique_id"] = business.unique_id
         except Businesse.DoesNotExist:
             messages.error(request, "Store not found. Please check the code and try again.")
-            return render(request, "lipila/make_payment.html")
+            return render(request, "lipila/payment_start.html")
        
-    return render(request, "lipila/payment_checkout.html")
+    return render(request, "lipila/payment_complete.html")
 
 
 def bill_payment_view(request):
