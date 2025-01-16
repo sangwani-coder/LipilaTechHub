@@ -1,10 +1,48 @@
-from .models import Businesse, PosTransaction
+from .models import Businesse, PosTransaction, PayLaterTransaction
 from smartskool.models import School, LoanVendor
 from weasyprint import HTML
 from django.template.loader import render_to_string
 import json
 from decimal import Decimal
 from django.utils.timezone import now
+
+
+def can_business_offer_credit(business, amount):
+    settings = business.pay_later_settings
+    total_credit_used = PayLaterTransaction.objects.filter(
+        business=business,
+        status='PENDING'
+    ).aggregate(total=Sum('amount'))['total'] or 0
+    return total_credit_used + amount <= settings.max_credit_limit
+
+
+def can_user_purchase(user, amount):
+    account = user.pay_later_account
+    return account.available_credit >= amount
+
+
+def create_pay_later_transaction(user, business, amount):
+    if not can_user_purchase(user, amount):
+        raise ValueError("Insufficient credit limit.")
+    if not can_business_offer_credit(business, amount):
+        raise ValueError("Business credit limit exceeded.")
+
+    transaction = PayLaterTransaction.objects.create(
+        user=user,
+        business=business,
+        amount=amount
+    )
+    user.pay_later_account.outstanding_balance += amount
+    user.pay_later_account.save()
+    return transaction
+
+
+def repay_credit(user, amount):
+    account = user.pay_later_account
+    if amount > account.outstanding_balance:
+        raise ValueError("Repayment amount exceeds outstanding balance.")
+    account.outstanding_balance -= amount
+    account.save()
 
 
 def apply_discount(customer, total_payment):

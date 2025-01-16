@@ -253,6 +253,7 @@ def dashboard_view(request, user):
         "unique_id": business.unique_id,
         "business_category": business.category,
         "payment_link": payment_url,
+        "max_credit_limit": business.pay_later_settings.max_credit_limit,
     }
     return render(request, "lipila/dashboard.html", context)
 

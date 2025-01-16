@@ -60,7 +60,7 @@
                                 <ul>
                                     {% if request.user.is_authenticated %}
                                     <li class="current_page_item"><a
-                                            href="{% url 'lipila:dashboard' request.user %}">Home</a></li>
+                                            href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
                                     <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'console' %}">SDK</a></li>
@@ -68,6 +68,7 @@
                                     {% else %}
                                     <li><a href="{% url 'about' %}">About</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    <li><a href="{% url 'lipila:login' %}" class="btn">Login</a></li>
                                     {% endif %}
                                 </ul>
                             </nav>

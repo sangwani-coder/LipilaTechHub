@@ -14,15 +14,58 @@ from smartskool.models import (
     LoanRepayment,
 )
 from api.models import PaymentRequest, DisbursementRequest
-from lipila.models import Businesse
+from lipila.models import (
+    Businesse,
+    BusinessPayLaterSetting,
+    UserPayLaterAccount,
+    LipilaPromotionDiscount,
+    PayLaterTransaction,
+    PosTransaction,
+    PosTransaction,
+)
 from .models import Collection, Withdrawal, Balance
 from lipila_sdk.models import AppRegistration
 
 
+@admin.register(LipilaPromotionDiscount)
+class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
+    list_display = [
+        "customer",
+        "discount_type",
+        "value",
+        "start_time",
+        "end_time",
+        "max_purchases",
+        "active_days",
+        "usage_count",
+    ]
+    search_fields = ("customer__name",)
+
+@admin.register(BusinessPayLaterSetting)
+class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
+    list_display = ["business", "max_credit_limit", "max_purchases", "created_at", "updated_at"]
+    search_fields = ("business__name",)
+
+@admin.register(UserPayLaterAccount)
+class UserPayLaterAccountAdmin(admin.ModelAdmin):
+    list_display = ["user", "credit_limit", "outstanding_balance", "created_at", "updated_at"]
+    search_fields = ("user__username",)
+
+@admin.register(PayLaterTransaction)
+class PayLaterTransactionAdmin(admin.ModelAdmin):
+    list_display = ["user", "business", "amount", "created_at", "status"]
+    search_fields = ("user__username", "business__name")
+
+@admin.register(PosTransaction)
+class PosTransactionAdmin(admin.ModelAdmin):
+    list_display = ["business", "receipt_number", "cost", "cash", "created_at", "status"]
+    search_fields = ("business__name",)
+
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
-    list_display = ('user', 'available_balance', 'total_collections', 'last_updated')
-    search_fields = ('user__username',)
+    list_display = ("user", "available_balance", "total_collections", "last_updated")
+    search_fields = ("user__username",)
+
 
 @admin.register(AppRegistration)
 class AppRegistrationAdmin(admin.ModelAdmin):
@@ -109,7 +152,16 @@ class LoanRepaymentAdmin(admin.ModelAdmin):
 
 @admin.register(School)
 class SchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "id", "address", "phone", "email", "category", "owner", "created_at")
+    list_display = (
+        "name",
+        "id",
+        "address",
+        "phone",
+        "email",
+        "category",
+        "owner",
+        "created_at",
+    )
     search_fields = ("name", "owner__username")
 
 

@@ -85,7 +85,7 @@
             <p>Total Collected</p>
         </div>
         <div class="summary-card">
-            <div class="card-icon withdrawals-icon">
+            <div class="card-icon">
                 <i class="fas fa-hand-holding-usd"></i>
             </div>
             <h3 class="balance">K{{ available_balance | comma_format }}</h3>
@@ -99,11 +99,11 @@
             <p>Collected Today</p>
         </div>
         <div class="summary-card">
-            <div class="card-icon bills-icon">
+            <div class="card-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3 class="bills">K{{ total_costs | comma_format }}</h3>
-            <p>Total Platform Costs</p>
+            <h3 class="credit">K{{ max_credit_limit | comma_format }}</h3>
+            <p>Pay Later Credit</p>
         </div>
     </div>
 

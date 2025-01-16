@@ -2,6 +2,7 @@ from django.db import models
 from CommandDesk.models import BusinessEntity
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.conf import settings
 
 
 class Businesse(BusinessEntity):
@@ -88,6 +89,11 @@ class PosTransaction(models.Model):
     cost = models.DecimalField(max_digits=10, decimal_places=2)
     cash = models.DecimalField(max_digits=10, decimal_places=2)
     change = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(
+        max_length=20,
+        choices=[('PENDING', 'Pending'), ('PAID', 'Paid'), ('CANCELLED', 'Cancelled')],
+        default='PENDING'
+    )
     
     def save(self, *args, **kwargs):
         if not self.business:
@@ -117,7 +123,6 @@ class PosTransaction(models.Model):
             for i in self.item:
                 if not all(k in i for k in ("name", "quantity", "itemTotal", "cost", "cash", "change", "price")):
                     raise ValidationError("Each item must include 'name', 'quantity', and 'price'.")
-
 
 
 class LipilaPromotionDiscount(models.Model):
@@ -159,3 +164,35 @@ class LipilaPromotionDiscount(models.Model):
 
     def __str__(self):
         return f"{self.customer.name} - {self.discount_type} ({self.value})"
+
+
+class BusinessPayLaterSetting(models.Model):
+    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name="pay_later_settings")
+    max_credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Total credit available for the business
+    max_purchases = models.PositiveIntegerField(null=True, blank=True)  # Optional limit on total pay later purchases
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class UserPayLaterAccount(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_account")
+    credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Maximum amount the user can borrow
+    outstanding_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)  # Current unpaid amount
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def available_credit(self):
+        return self.credit_limit - self.outstanding_balance
+
+
+class PayLaterTransaction(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_transactions")
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name="pay_later_transactions")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(
+        max_length=20,
+        choices=[('PENDING', 'Pending'), ('PAID', 'Paid'), ('CANCELLED', 'Cancelled')],
+        default='PENDING'
+    )
