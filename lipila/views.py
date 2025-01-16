@@ -337,8 +337,11 @@ def pay_later_view(request, unique_id):
         except Businesse.DoesNotExist:
             messages.error(request, "Store not found. Please check the code and try again.")
             return render(request, "lipila/payment_start.html")
-       
-    return render(request, "lipila/payment_paylater.html")
+    limit = 150
+    context = {
+    'pay_later_limit': limit
+    }
+    return render(request, "lipila/payment_paylater.html", context)
 
 
 def bill_payment_view(request):
@@ -366,7 +369,7 @@ def submit_payment_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        unique_id = request.POST.get("unique_id")
+        unique_id = request.session["unique_id"]
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -421,7 +424,7 @@ def submit_payment_view(request):
                     "success": True,
                     "success_url": success_url,
                 }
-            return JsonResponse(data)
+            return JsonResponse(data, status=200)
         else:
             transaction.status = "failed"
             transaction.save()
@@ -431,7 +434,7 @@ def submit_payment_view(request):
                 "success": False,
                 "fail_url": failure_url,
             }
-            return JsonResponse(data)
+            return JsonResponse(data, status=200)
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 

@@ -297,6 +297,12 @@ input:invalid {
     text-align: left;
 }
 
+.limit-text p {
+    color: orangered;
+    font-size: 0.9em;
+    text-align: left;
+}
+
 @media (max-width: 768px) {
     .notice-text p {
         font-size: 0.73em;
@@ -306,4 +312,22 @@ input:invalid {
 #mobile_number_lbl {
     margin-bottom: 0;
     height: 10px;
+}
+
+.back-btn {
+    background-color: #007BFF;
+    color: white;
+    padding: 10px 20px;
+    border: none; 
+    border-radius: 5px;
+    cursor:pointer ;"
+}
+
+button:disabled {
+    background-color: #d6d6d6; /* Light gray to indicate it's disabled */
+    color: #7a7a7a;           /* Muted text color */
+    border: 1px solid #c1c1c1; /* Subtle border to match the background */
+    cursor: not-allowed;      /* Change cursor to 'not-allowed' */
+    opacity: 0.7;             /* Slightly transparent for a disabled effect */
+    box-shadow: none;         /* Remove any shadows */
 }

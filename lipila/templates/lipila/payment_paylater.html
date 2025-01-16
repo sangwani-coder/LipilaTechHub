@@ -16,26 +16,32 @@
         </ul>
     </div>
     {% endif %}
-    <div id="branding">
+    <div id="">
         <h1>{{ request.session.business_name }}</h1>
-        <p>Payment Code: {{ request.session.unique_id }}</p>
+        <p>{{ request.session.unique_id }}</p>
+        <h3>Pay later</h3>
+        <p>Your Limit: K{{ pay_later_limit }}</p>
     </div>
     <form id="pay-later-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
-        <h3>Pay later</h3>
+        <input id="pay_later_limit" type="hidden" name="pay_later" value="{{pay_later_limit}}">
         {% csrf_token %}
         <div id="notice-text" class="notice-text" style="display: none;">
             <p>1. You will receive a loan of: K<span id="notice-m-id"></span>.</p>
             <p>2. The loan will attract a k1 daily interest until repaid.</p>
             <p>2. Processing Fee K1.</p>
         </div>
+        <div class="limit-text" id="limit-text" style="display: none;">
+            <p>Amount must be between K10 and K<span id="limit-amount"></p>
+        </div>
         <label for="amount">Amount (K):</label>
         <input type="number" id="amount" name="amount" required placeholder="Ex. 35">
         <input type="hidden" name="owner" value="{{ owner }}">
         <label for="description">Reference:</label>
         <input type="text" name="description" required placeholder="Ex. Drinks and Chips">
-        <button type="submit">Pay Now
+        <button type="submit" id="pay-later-btn" disabled>Pay Now
             <span class="loader" style="display: none;"></span>
         </button>
+        <button onclick="goBack()" class="back-btn">Go Back</button>
     </form>
     <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
@@ -45,15 +51,76 @@
         function updateProvider() {
             const amount = document.getElementById('amount').value;
             const noticeText = document.getElementById('notice-text');
+            const limitText = document.getElementById('limit-text');
             const noticeMomoNumber = document.getElementById('notice-m-id');
-            if (Number(amount) >= 50 ) {
+            const payLaterLimit =  document.getElementById('pay_later_limit').value;
+            const limitAmount = document.getElementById('limit-amount');
+            const payLaterBtn = document.getElementById('pay-later-btn');
+
+            if (Number(amount) >= 20 && Number(amount) <= payLaterLimit) {
                     noticeMomoNumber.innerText = amount;
-                    noticeText.style.display = 'block';    
+                    noticeText.style.display = 'block';
+                    limitText.style.display = 'none'
+                    payLaterBtn.disabled = false;
             } else {
                 noticeText.style.display = 'none';
+                limitText.style.display = 'block';
+                limitAmount.innerText = payLaterLimit;
+                payLaterBtn.disabled = true;
             }
         }
         document.getElementById('amount').addEventListener('input', updateProvider);
     });
     </script>
+    <script>
+    async function handleSubmit(event) {
+        event.preventDefault(); // Prevent default form submission
+
+        const form = event.target;
+        const formData = new FormData(form);
+
+        // Get the clicked button
+        const submitButton = event.submitter;
+        const loader = submitButton.querySelector('.loader');
+
+        // Add the button's name and value to the form data
+        if (submitButton.name && submitButton.value) {
+            formData.append(submitButton.name, submitButton.value);
+        }
+
+        loader.style.display = 'inline-block';
+        submitButton.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+                },
+            });
+
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = data.success_url; // Redirect to success URL
+                } else {
+                    window.location.href = data.fail_url; // Redirect to failure URL
+                }
+            } else {
+                alert('An error occurred while processing your request.');
+            }
+        } catch (error) {
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+            alert('An error occurred. Please try again later.');
+        }
+    }
+
+        // Attach the event listener to the form
+        document.getElementById('pay-code-form').addEventListener('submit', handleSubmit);
+</script>
     {% endblock content %}
