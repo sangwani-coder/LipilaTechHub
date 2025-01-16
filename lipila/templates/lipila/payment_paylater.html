@@ -22,7 +22,7 @@
         <h3>Pay later</h3>
         <p>Your Limit: K{{ pay_later_limit }}</p>
     </div>
-    <form id="pay-later-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+    <form id="pay-later-form" method="post" action="{% url 'lipila:pay_later' request.session.unique_id %}">
         <input id="pay_later_limit" type="hidden" name="pay_later" value="{{pay_later_limit}}">
         {% csrf_token %}
         <div id="notice-text" class="notice-text" style="display: none;">
@@ -121,6 +121,6 @@
     }
 
         // Attach the event listener to the form
-        document.getElementById('pay-code-form').addEventListener('submit', handleSubmit);
+        document.getElementById('pay-later-form').addEventListener('submit', handleSubmit);
 </script>
     {% endblock content %}

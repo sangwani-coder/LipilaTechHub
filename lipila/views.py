@@ -328,18 +328,36 @@ def mobile_money_payment_view(request, unique_id):
 
 
 def pay_later_view(request, unique_id):
-    if request.method == "GET":
-        request.session.clear()
-        try:
-            business = Businesse.objects.get(unique_id=unique_id)
-            request.session["business_name"] = business.name
-            request.session["unique_id"] = business.unique_id
-        except Businesse.DoesNotExist:
-            messages.error(request, "Store not found. Please check the code and try again.")
-            return render(request, "lipila/payment_start.html")
-    limit = 150
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+    user_limit = 150
+    business_limit = 500
+    try:
+        business = Businesse.objects.get(unique_id=unique_id)
+    except Businesse.DoesNotExist:
+        messages.error(request, "Store not found. Please check the code and try again.")
+        return render(request, "lipila/payment_start.html")
+    if request.method == "POST":
+        amount = request.POST.get('amount')
+
+        if int(amount) <= user_limit and user_limit <= business_limit:
+            messages.success(request, "Payment Received Successfully.")
+            data = {
+                "message": "Payment received successfully.",
+                "success": True,
+                "success_url": success_url,
+            }
+        else:
+            messages.success(request, "Payment Failed.")
+            data = {
+                "message": "Payment received successfully.",
+                "success": False,
+                "fail_url": fail_url,
+            }
+        return JsonResponse(data)
+    request.session['unique_id'] = unique_id
     context = {
-    'pay_later_limit': limit
+    'pay_later_limit': user_limit
     }
     return render(request, "lipila/payment_paylater.html", context)
 
