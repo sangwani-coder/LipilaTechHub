@@ -1,0 +1,59 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Make Payment | Lipila {% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="form-container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div id="branding">
+        <h1>{{ request.session.business_name }}</h1>
+        <p>Payment Code: {{ request.session.unique_id }}</p>
+    </div>
+    <form id="pay-later-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+        <h3>Pay later</h3>
+        {% csrf_token %}
+        <div id="notice-text" class="notice-text" style="display: none;">
+            <p>1. You will receive a loan of: K<span id="notice-m-id"></span>.</p>
+            <p>2. The loan will attract a k1 daily interest until repaid.</p>
+            <p>2. Processing Fee K1.</p>
+        </div>
+        <label for="amount">Amount (K):</label>
+        <input type="number" id="amount" name="amount" required placeholder="Ex. 35">
+        <input type="hidden" name="owner" value="{{ owner }}">
+        <label for="description">Reference:</label>
+        <input type="text" name="description" required placeholder="Ex. Drinks and Chips">
+        <button type="submit">Pay Now
+            <span class="loader" style="display: none;"></span>
+        </button>
+    </form>
+    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+</div>
+
+    <script>
+       document.addEventListener("DOMContentLoaded", function () {
+        function updateProvider() {
+            const amount = document.getElementById('amount').value;
+            const noticeText = document.getElementById('notice-text');
+            const noticeMomoNumber = document.getElementById('notice-m-id');
+            if (Number(amount) >= 50 ) {
+                    noticeMomoNumber.innerText = amount;
+                    noticeText.style.display = 'block';    
+            } else {
+                noticeText.style.display = 'none';
+            }
+        }
+        document.getElementById('amount').addEventListener('input', updateProvider);
+    });
+    </script>
+    {% endblock content %}
