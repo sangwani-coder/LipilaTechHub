@@ -5,7 +5,18 @@ from django.template.loader import render_to_string
 import json
 from decimal import Decimal
 from django.utils.timezone import now
+from django.db.models import Sum
 
+
+def total_payments(user):
+    """
+    Get the total amount of payments made by a user.
+    Args:
+        user: User instance.
+    Returns:
+        Decimal.
+    """
+    return user.pay_outs.aggregate(total=Sum('amount'))['total'] or 0
 
 def can_business_offer_credit(business, amount):
     settings = business.pay_later_settings

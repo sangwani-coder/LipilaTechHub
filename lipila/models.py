@@ -3,7 +3,7 @@ from CommandDesk.models import BusinessEntity
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
-
+from django.db.models import Sum
 
 class Businesse(BusinessEntity):
     BUSINESS_CATEGORY = (
@@ -173,6 +173,10 @@ class BusinessPayLaterSetting(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def available_credit(self):
+        return self.max_credit_limit - self.pay_later_transactions.filter(status='PAID').aggregate(Sum('amount'))['amount__sum']
+        
 
 class UserPayLaterAccount(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_account")

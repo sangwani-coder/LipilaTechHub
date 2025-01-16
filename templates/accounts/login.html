@@ -39,7 +39,8 @@
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-    <p>Don't have an account? <a href="{% url 'lipila:register' %}">Register here</a>.</p>
+    <p>Don't have an account? <a href="{% url 'lipila:register_consumer' %}">Sign up</a>.</p>
+    <p><a href="{% url 'lipila:register' %}">Business Register here</a>.</p>
 </div>
 <script>
     async function handleCodeSubmit(event) {

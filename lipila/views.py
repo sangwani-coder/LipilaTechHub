@@ -19,7 +19,7 @@ from CommandDesk.utils import (
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from CommandDesk.models import Collection, Withdrawal, Balance
-from .models import Businesse
+from .models import Businesse, UserPayLaterAccount
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
@@ -33,7 +33,7 @@ from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from .utils import apply_discount
+from .utils import apply_discount, total_payments
 from decimal import Decimal
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -48,12 +48,34 @@ def register_consumer(request):
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
             user.save()
+            UserPayLaterAccount.objects.create(user=user, credit_limit=0)
             login(request, user)
+            messages.success(request, "Account created successfully.")
             return redirect("lipila:consumer_dashboard", user=request.user)
+        else:
+            messages.error(request, "Invalid form data. Please try again.")
+            form = UserRegistrationForm()
+            return render(request, "lipila/register.html", {"form": form})
     else:
         form = UserRegistrationForm()
-    return render(request, "lipila/register_user.html", {"form": form})
+    return render(request, "lipila/register.html", {"form": form})
 
+
+def consumer_dashboard_view(request, user):
+    user = User.objects.get(username=user)
+    payments_list = Collection.objects.filter(payer=user)
+    paginator = Paginator(payments_list, 10)  # 10 transactions per page
+    page_number = request.GET.get("page")
+    payments = paginator.get_page(page_number)
+    context =  {
+        'payments': payments,
+        'pay_later_limit': user.pay_later_account.credit_limit,
+        'available_credit': user.pay_later_account.available_credit,
+        'outstanding_balance': user.pay_later_account.outstanding_balance,
+        'total_payments': total_payments(user)
+    }
+    return render(request, "lipila/dashboard_consumer.html", context)
+    
 
 def register_user(request):
     if request.method == "POST":
@@ -163,7 +185,11 @@ def login_view(request):
                 request,
                 "Successfully logged in. Welcome to Lipila online Bill Collection",
             )
-            success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
+            try:
+                UserPayLaterAccount.objects.get(user=user)
+                success_url = request.build_absolute_uri(reverse("lipila:consumer_dashboard", kwargs={"user": user.username}))
+            except UserPayLaterAccount.DoesNotExist:
+                success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
             data = {
                 'success_url': success_url,
                 'success': True
@@ -195,8 +221,7 @@ def dashboard_view(request, user):
         request.session["unique_id"] = business.unique_id
         request.session['business_category'] = business.category
     else:
-        messages.info(request, "You do not have a business account.")
-        return redirect("lipila:register_business")
+        return redirect(reverse("lipila:consumer_dashboard", kwargs={'user': request.user}))
 
     transactions_list = Collection.objects.filter(
         Q(owner=request.user) & Q(status="successful")
@@ -328,17 +353,20 @@ def mobile_money_payment_view(request, unique_id):
     return render(request, "lipila/payment_complete.html")
 
 
+@login_required
 def pay_later_view(request, unique_id):
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
-    user_limit = 150
-    business_limit = 500
+    
+    user_limit = request.user.pay_later_account.credit_limit
+    
     try:
         business = Businesse.objects.get(unique_id=unique_id)
     except Businesse.DoesNotExist:
         messages.error(request, "Store not found. Please check the code and try again.")
         return render(request, "lipila/payment_start.html")
     if request.method == "POST":
+        business_limit = business.pay_later_settings.available_credit
         amount = request.POST.get('amount')
 
         if int(amount) <= user_limit and user_limit <= business_limit:
@@ -358,7 +386,9 @@ def pay_later_view(request, unique_id):
         return JsonResponse(data)
     request.session['unique_id'] = unique_id
     context = {
-    'pay_later_limit': user_limit
+    'pay_later_limit': user_limit,
+    'business_name': business.name,
+    'unique_id': business.unique_id,
     }
     return render(request, "lipila/payment_paylater.html", context)
 

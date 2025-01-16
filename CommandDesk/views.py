@@ -109,7 +109,6 @@ def contact_us_view(request):
 
 
 def index(request):
-    request.session.clear()
     return render(request, "lipila/payment_start.html")
 
 

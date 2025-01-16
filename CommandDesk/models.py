@@ -36,6 +36,7 @@ class BusinessEntity(models.Model):
     def __str__(self):
         return f"{self.name} - {self.unique_id}"
 
+
 class Collection(models.Model):
     TRANSACTION_STATUS = (
         ('pending', 'Pending'),
@@ -44,6 +45,7 @@ class Collection(models.Model):
         ('failed', 'Failed'),
     )
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions')
+    payer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='pay_outs')
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
     object_id = models.PositiveIntegerField()
     related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration

@@ -28,6 +28,7 @@ urlpatterns = [
     path('get_client_name/', views.get_client_name, name='get_client_name'),
     path('billing/', views.billing_view, name='billing'),
     path('login/', views.login_view, name='login'),
+    path('dashboard/<str:user>/', views.consumer_dashboard_view, name='consumer_dashboard'),
     path('collections/<str:user>/', views.dashboard_view, name='dashboard'),
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_consumer, name='register_consumer'),

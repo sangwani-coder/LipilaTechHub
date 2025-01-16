@@ -1,0 +1,117 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <!--Quick actions -->
+    <div class="dashboard-actions-btns">
+        <!-- Collect Payment button-->
+        <a class="btn btn-primary" href="{% url 'index' %}">
+            Make Payment
+        </a>
+    </div>
+
+    <h1 class="summary-header">Summary</h1>
+    <!-- Summary Section -->
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <div class="card-icon balance-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h3 class="collections">K{{ total_payments | comma_format }}</h3>
+            <p>Total Payments</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+            <h3 class="balance">K{{ pay_later_limit | comma_format }}</h3>
+            <p>Pay Later Limit</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon daily-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <h3 class="balance">K{{ available_credit | comma_format }}</h3>
+            <p>Pay Later Balance</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <h3 class="credit">K{{ outstanding_balance | comma_format }}</h3>
+            <p>Outstanding Payments</p>
+        </div>
+    </div>
+
+    <!-- Collection Log -->
+    <div class="table-container">
+        <h5>Recent Transactions</h5>
+        <a>
+            <li><a href="">Details</a></li>
+        </a>
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount (K)</th>
+                    <th>Status</th>
+                    <th>Transaction Id</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in payments %}
+                <tr>
+                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>
+                        {{ transaction.status }}
+                    </td>
+                    <td>{{ transaction.reference }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <!-- Import modal templates -->
+    {% include 'lipila/_modal.html' %}
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last updated: <strong>{{ request.session.last_login }}</strong></p>
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+{% endblock extrascripts %}

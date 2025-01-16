@@ -17,9 +17,8 @@
     </div>
     {% endif %}
     <div id="">
-        <h1>{{ request.session.business_name }}</h1>
-        <p>{{ request.session.unique_id }}</p>
         <h3>Pay later</h3>
+        <h6>{{ business_name }}: {{ unique_id }} </h6>
         <p>Your Limit: K{{ pay_later_limit }}</p>
     </div>
     <form id="pay-later-form" method="post" action="{% url 'lipila:pay_later' request.session.unique_id %}">
