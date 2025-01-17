@@ -37,7 +37,19 @@
                                 <ul>
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
-                                    <li><a href="{% url 'lipila:billing' %}">Pay Later</a></li>
+                                    <li>
+                                        <a href="#">Pay Later</a>
+                                        <ul>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paylater' %}" 
+                                                    data-description="Repay your outstanding Pay Later debt">Repay</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paylater' %}" 
+                                                    data-description="LPL: Buy now, pay later for customers">Details</a>
+                                            </li>
+                                        </ul>
+                                    </li>
                                     <li><a href="{% url 'console' %}">Deals</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>

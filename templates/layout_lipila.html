@@ -81,7 +81,7 @@
                                             </li>
                                         </ul>
                                     </li>
-                                    {% if request.user.is_authenticated %}
+                                    {% if request.session.business_name %}
                                     <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
                                     <li><a href="{% url 'console' %}">SDK</a></li>
                                     {% endif %}
