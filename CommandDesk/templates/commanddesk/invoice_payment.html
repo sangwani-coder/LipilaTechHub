@@ -17,7 +17,7 @@
     {% endif %}
     <h2>Pay Invoice</h2>
     <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
-    <p><strong>Business:</strong> {{ invoice.business_name }}</p>
+    <p><strong>Business:</strong> {{ invoice.name }}</p>
     <p><strong>Description:</strong> {{ invoice.description }}</p>
     <p><strong>Amount:</strong> {{ invoice.amount }}</p>
     <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>

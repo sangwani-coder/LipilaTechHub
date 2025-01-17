@@ -17,7 +17,7 @@ def pay_invoice(request, identifier):
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
      # Check if identifier matches a UUID or short invoice number
-    if len(identifier) > 8:  # UUID is longer than a typical short number
+    if len(identifier) > 12:  # UUID is longer than a typical short number
         invoice = get_object_or_404(Invoice, uuid=identifier)
     else:
         invoice = get_object_or_404(Invoice, invoice_number=identifier)

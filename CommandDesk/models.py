@@ -154,6 +154,11 @@ class Disbursement(models.Model):
     
 
 class Invoice(models.Model):
+    CURRENCY = (
+        ("USD", "USD"),
+        ("ZMW", "ZMW"),
+        ("ZAR", "ZAR"),
+    )
     class InvoiceStatus(models.TextChoices):
         PENDING = 'PENDING', _('Pending')
         PAID = 'PAID', _('Paid')
@@ -161,15 +166,17 @@ class Invoice(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     invoice_number = models.CharField(max_length=12, unique=True, editable=False)  # User-friendly number
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='invoices')
-    business_name = models.CharField(max_length=255)
+    bill_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='bills')
+    name = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     due_date = models.DateTimeField(blank=True, null=True)
     status = models.CharField(max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Invoice {self.invoice_number} - {self.business_name}"
+        return f"Invoice {self.invoice_number} - {self.name} - {self.amount} {self.currency}"
 
     @property
     def is_overdue(self):

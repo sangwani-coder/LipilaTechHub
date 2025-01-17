@@ -34,6 +34,7 @@ urlpatterns = [
     path('products/edit/<int:pk>/', views2.edit_product, name='edit_product'),
     path('products/delete/<int:pk>/', views2.delete_product, name='delete_product'),
     # Customer bill management URLS
+    path('bill/invoice/list/', views.list_user_invoices, name='list_user_invoices'),
     path('billing/', views.billing_view, name='billing'),
     path('bill/payment/momo/<int:unique_id>/', views.mobile_money_payment_view, name='mobile_money_payment'),
     path('bill/payment/paylater/<int:unique_id>/', views.pay_later_view, name='pay_later'),

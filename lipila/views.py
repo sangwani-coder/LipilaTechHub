@@ -322,6 +322,15 @@ def transaction_history_view(request):
 
 
 @login_required
+def list_user_invoices(request):
+    user = request.user
+    invoices = Invoice.objects.filter(bill_to=user)
+    context = {
+        "invoices": invoices,
+    }
+    return render(request, "lipila/regular/invoices_list.html", context)
+
+@login_required
 def help_view(request):
     
     return render(request, "lipila/info/help.html")
@@ -439,7 +448,7 @@ def start_invoice_payment(request):
             messages.error(request, "Invoice not found.")
             return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
 
-    return render(request, "lipila/regular/payment_invoice.html")
+    return render(request, "lipila/regular/invoice_search.html")
 
 def about_paylater_view(request):
     return render(request, "lipila/info/about_paylater.html")

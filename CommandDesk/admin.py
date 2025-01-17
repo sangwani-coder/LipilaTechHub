@@ -31,9 +31,10 @@ from lipila_sdk.models import AppRegistration
 class InvoiceAdmin(admin.ModelAdmin):
     list_display = [
         "invoice_number",
+        "bill_to",
         "uuid",
         "amount",
-        "business_name",
+        "name",
         "due_date",
         "status",
         "created_at",
