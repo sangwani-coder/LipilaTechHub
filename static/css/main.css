@@ -1343,11 +1343,11 @@ header h3 {
 
 header p {
 	display: block;
-	text-transform: uppercase;
-	font-weight: 700;
+	color: #002366; /* Royal Blue */
+	text-transform:capitalize;
+	font-weight: bold;
 	letter-spacing: 0.065em;
 	font-size: 0.9em;
-	color: #696969;
 	margin: 0;
 }
 

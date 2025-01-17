@@ -1,4 +1,4 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout_regular.html' %}
 
 {% block title %}Dashboard{% endblock %}
 {% load static %}
@@ -34,7 +34,7 @@
     <!--Quick actions -->
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
-        <a class="btn btn-primary" href="{% url 'index' %}">
+        <a class="btn btn-primary" href="{% url 'lipila:start_payment' %}">
             Make Payment
         </a>
     </div>

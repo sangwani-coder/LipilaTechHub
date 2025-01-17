@@ -29,14 +29,14 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 @login_required
 def disbursement_transactions(request):
     transactions = Disbursement.objects.all()
-    return render(request, "lipila/disbursement_transactions.html", {"transactions": transactions})
+    return render(request, "lipila/admin/disbursement_transactions.html", {"transactions": transactions})
 
 @login_required
 def disbursement_view(request):
     withdrawal_requests = Withdrawal.objects.filter(status="pending")
     return render(
         request,
-        "lipila/disbursement.html",
+        "lipila/admin/disbursement.html",
         {"withdrawal_requests": withdrawal_requests},
     )
 
@@ -186,7 +186,7 @@ def mtn_disbursement_view(request):
         withdrawal_requests = Withdrawal.objects.filter(status="pending")
         return render(
             request,
-            "lipila/disbursement.html",
+            "lipila/admin/disbursement.html",
             {"withdrawal_requests": withdrawal_requests},
         )
 
@@ -229,7 +229,7 @@ def add_product(request):
             return render(request, "lipila/add_product")
         # redirect to products_list view if save is clicked
         return redirect("lipila:list_products")
-    return render(request, "lipila/product_add.html")
+    return render(request, "lipila/admin/product_add.html")
 
 
 @login_required
@@ -239,7 +239,7 @@ def list_products(request):
     context = {
         "products": products,
     }
-    return render(request, "lipila/products_list.html", context)
+    return render(request, "lipila/admin/products_list.html", context)
 
 
 @login_required
@@ -268,7 +268,7 @@ def edit_product(request, pk):
         "product": product,
         "discount": discount if discount else created,
     }
-    return render(request, "lipila/product_edit.html", context)
+    return render(request, "lipila/admin/product_edit.html", context)
 
 
 @login_required
@@ -289,7 +289,7 @@ def pos_view(request):
     context = {
         "products": products,
     }
-    return render(request, "lipila/pos.html", context)
+    return render(request, "lipila/admin/pos.html", context)
 
 
 @login_required
@@ -310,7 +310,7 @@ def process_pos_cash_transaction(request):
         else:
             return redirect("lipila:pos")
 
-    return render(request, "lipila/pos.html")
+    return render(request, "lipila/admin/pos.html")
 
 
 # @login_required
@@ -340,7 +340,7 @@ def add_discount(request, pk):
 
     return render(
         request,
-        "lipila/product_detail.html",
+        "lipila/admin/product_detail.html",
         {
             "product": product,
             "discounted_price": discounted_price,

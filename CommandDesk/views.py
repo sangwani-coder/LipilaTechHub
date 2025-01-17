@@ -66,17 +66,17 @@ def create_bill_view(request):
         'total_bill': total_bill,
         'add_platforms': add_platforms,
     }
-    return render(request, 'lipila/bill_create.html', context)
+    return render(request, 'commanddesk/bill_create.html', context)
 
 @login_required
 def bill_list_view(request):
     bills = Bill.objects.filter(client=request.user).order_by('-created_at')
-    return render(request, 'lipila/bill_list.html', {'bills': bills})
+    return render(request, 'commanddesk/bill_list.html', {'bills': bills})
 
 @login_required
 def bill_detail_view(request, reference):
     bill = get_object_or_404(Bill, reference=reference, client=request.user)
-    return render(request, 'lipila/bill_detail.html', {'bill': bill})
+    return render(request, 'commanddesk/bill_detail.html', {'bill': bill})
 
 
 def contact_us_view(request):
@@ -109,7 +109,7 @@ def contact_us_view(request):
 
 
 def index(request):
-    return render(request, "lipila/payment_start.html")
+    return render(request, "commanddesk/index.html")
 
 
 def about(request):

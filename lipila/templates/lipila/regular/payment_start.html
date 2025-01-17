@@ -21,7 +21,7 @@
         <h3>Lipila Cloud Payment</h3>
     </div>
 
-    <form id="pay-code-form" method="post" action="{% url 'lipila:user_bill_payment' %}">
+    <form id="pay-code-form" method="post" action="{% url 'lipila:start_payment' %}">
         {% csrf_token %}
         <label for="payment_code">Enter Store Payment Code:</label>
       

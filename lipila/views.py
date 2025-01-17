@@ -35,6 +35,9 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from .utils import apply_discount, total_payments
 from decimal import Decimal
+from django.utils import timezone
+now = timezone.localtime(timezone.now())
+    
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -55,13 +58,14 @@ def register_consumer(request):
         else:
             messages.error(request, "Invalid form data. Please try again.")
             form = UserRegistrationForm()
-            return render(request, "lipila/register.html", {"form": form})
+            return render(request, "accounts/register.html", {"form": form})
     else:
         form = UserRegistrationForm()
-    return render(request, "lipila/register.html", {"form": form})
+    return render(request, "accounts/register.html", {"form": form})
 
 
 def consumer_dashboard_view(request, user):
+    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     user = User.objects.get(username=user)
     payments_list = Collection.objects.filter(payer=user)
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
@@ -74,7 +78,7 @@ def consumer_dashboard_view(request, user):
         'outstanding_balance': user.pay_later_account.outstanding_balance,
         'total_payments': total_payments(user)
     }
-    return render(request, "lipila/dashboard_consumer.html", context)
+    return render(request, "lipila/regular/dashboard.html", context)
     
 
 def register_user(request):
@@ -88,7 +92,7 @@ def register_user(request):
             return redirect("lipila:register_business")
     else:
         form = UserRegistrationForm()
-    return render(request, "lipila/register_user.html", {"form": form})
+    return render(request, "accounts/register_user.html", {"form": form})
 
 
 def register_business(request):
@@ -102,7 +106,7 @@ def register_business(request):
             return redirect("lipila:dashboard", user=request.user)
     else:
         form = BusinesseForm()
-    return render(request, "lipila/register_business.html", {"form": form})
+    return render(request, "accounts/register_business.html", {"form": form})
 
 
 def get_client_name(request):
@@ -150,7 +154,7 @@ def billing_view(request):
         "name": name,
         "unique_id": unique_id,
     }
-    return render(request, "lipila/billing.html", context)
+    return render(request, "lipila/admin/billing.html", context)
 
 
 def index(request):
@@ -209,8 +213,6 @@ def login_view(request):
 
 @login_required
 def dashboard_view(request, user):
-    from django.utils import timezone
-    now = timezone.localtime(timezone.now())
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     
     business = get_user_business(request.user)
@@ -280,7 +282,7 @@ def dashboard_view(request, user):
         "payment_link": payment_url,
         "max_credit_limit": business.pay_later_settings.max_credit_limit,
     }
-    return render(request, "lipila/dashboard.html", context)
+    return render(request, "lipila/admin/dashboard.html", context)
 
 
 @login_required
@@ -314,7 +316,7 @@ def transaction_history_view(request):
     }
     return render(
         request,
-        "lipila/transaction_history.html",
+        "lipila/admin/transaction_history.html",
         context,
     )
 
@@ -322,7 +324,7 @@ def transaction_history_view(request):
 @login_required
 def help_view(request):
     
-    return render(request, "lipila/help.html")
+    return render(request, "lipila/info/help.html")
 
 
 def logout_view(request):
@@ -332,11 +334,11 @@ def logout_view(request):
 
 
 def terms_view(request):
-    return render(request, "lipila/terms.html")
+    return render(request, "lipila/info/terms.html")
 
 
 def privacy_policy_view(request):
-    return render(request, "lipila/privacy.html")
+    return render(request, "lipila/info/privacy.html")
 
 
 def mobile_money_payment_view(request, unique_id):
@@ -348,9 +350,9 @@ def mobile_money_payment_view(request, unique_id):
             request.session["unique_id"] = business.unique_id
         except Businesse.DoesNotExist:
             messages.error(request, "Store not found. Please check the code and try again.")
-            return render(request, "lipila/payment_start.html")
+            return render(request, "lipila/regular/payment_start.html")
        
-    return render(request, "lipila/payment_complete.html")
+    return render(request, "lipila/regular/payment_complete.html")
 
 
 @login_required
@@ -420,10 +422,13 @@ def pay_later_view(request, unique_id):
         'business_available_credit': business_available_credit,
         'fee': fee,
     }
-    return render(request, "lipila/payment_paylater.html", context)
+    return render(request, "lipila/regular/payment_paylater.html", context)
 
 
-def bill_payment_view(request):
+def start_payment_view(request):
+    """
+    Handles the start of a payment transaction.
+    """
     if request.method == "POST":
         payment_code = request.POST.get('payment_code')
         
@@ -433,7 +438,6 @@ def bill_payment_view(request):
             success_url = request.build_absolute_uri(reverse("lipila:pay_later", kwargs={"unique_id": payment_code}))
 
         fail_url = request.build_absolute_uri(reverse("lipila:index"))
-        
         data = {
             'success': True,
             'success_url': success_url
@@ -441,6 +445,11 @@ def bill_payment_view(request):
 
         return JsonResponse(data)
 
+    if request.method == "GET":
+        if request.user.is_authenticated:
+            return render(request, "lipila/regular/payment_start_authenticated.html")
+        return render(request, "lipila/regular/payment_start.html")
+    
 
 def submit_payment_view(request):
     if request.method == "POST":

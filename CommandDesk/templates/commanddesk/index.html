@@ -1,16 +1,6 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% block title %} Lipila Technologies - Empowering Your Business  {% endblock title %}
-{% block banner %}
-<div id="banner">
-    <h2><strong>Lipila:</strong> Empowering Your Business
-        <br />
-        Simplifying Mobile Money Collections and Data Management
-    </h2>
-    <p>Transform your business operations with Lipila. Streamline your payment processes and manage your data effectively.</p>
-    <a href="{% url 'lipila:index' %}" class="button large icon solid fa-check-circle">Discover More</a>
-</div>
-{% endblock banner%}
 
 {% block main %}
 <!-- Main Wrapper -->
@@ -22,10 +12,12 @@
                 <div class="row">
                     <div class="col-12">
                         <header class="first major">
-                            <h2>Empowering Your Business, Driving Innovation</h2>
-                            <p>Discover how Lipila is transforming digital experiences for businesses across Zambia.</p>
-							<a href="{% url 'lipila:index' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
-                        </header>
+                            <h2>Empowering Businesses, Connecting Customers</h2>
+                            <p>Lipila provides cloud-based mobile money solutions for businesses. These solutions simplify payment acceptance, broaden customer reach, and enhance operational efficiency</p>
+                            <a href="{% url 'lipila:start_payment' %}" class="button icon solid fa-arrow-circle-right">Pay Now</a>
+                            <a href="{% url 'lipila:dashboard' request.user %}" class="button icon solid fa-arrow-circle-right">Collect Payments</a>
+                            <a href="{% url 'lipila:dashboard' request.user %}" class="button icon solid fa-arrow-circle-right">Pay Later</a>
+                        </header>                        
                     </div>
                 </div>
             </section>
