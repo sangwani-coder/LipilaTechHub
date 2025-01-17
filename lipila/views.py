@@ -425,6 +425,33 @@ def pay_later_view(request, unique_id):
     return render(request, "lipila/regular/payment_paylater.html", context)
 
 
+@login_required
+def invoice_payment(request):
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+
+    if request.method == "POST":
+        user = request.user
+        user_account = user.pay_later_account
+        amount = Decimal(request.POST.get("amount", "0"))
+
+        if amount <= 0:
+            messages.error(request, "Invalid amount provided.")
+            return JsonResponse({"success": False, "message": "Invalid amount provided.", "fail_url": fail_url})
+
+        if amount > user_account.available_credit:
+            messages.error(request, "Insufficient credit available for your account.")
+            return JsonResponse({"success": False, "message": "Insufficient user credit.", "fail_url": fail_url})
+
+        user_account.available_credit -= amount
+        user_account.outstanding_balance -= amount
+        user_account.save()
+
+        messages.success(request, "Payment received successfully.")
+        return JsonResponse({"success": True, "message": "Payment received successfully.", "success_url": success_url})
+
+    return render(request, "lipila/regular/repay_outstanding_balance.html")
+
 def about_paylater_view(request):
     return render(request, "lipila/info/about_paylater.html")
 
@@ -433,6 +460,9 @@ def about_paynow_view(request):
 
 def about_cloudbillcollection_view(request):
     return render(request, "lipila/info/about_cloudbillcollection.html")
+
+def about_debt_repayment_view(request):
+    return render(request, "lipila/info/about_debt_repayment.html")
 
 def start_payment_view(request):
     """

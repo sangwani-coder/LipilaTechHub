@@ -41,12 +41,16 @@
                                         <a href="#">Pay Later</a>
                                         <ul>
                                             <li>
-                                                <a href="{% url 'lipila:about_paylater' %}" 
-                                                    data-description="Repay your outstanding Pay Later debt">Repay</a>
+                                                <a href="{% url 'lipila:invoice_payment' %}" 
+                                                    data-description="Repay your outstanding debt">Repay</a>
                                             </li>
                                             <li>
                                                 <a href="{% url 'lipila:about_paylater' %}" 
-                                                    data-description="LPL: Buy now, pay later for customers">Details</a>
+                                                    data-description="Whats Lipila Pay Later?">About</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_debt_repayment' %}" 
+                                                    data-description="How to repay?">How to Repay</a>
                                             </li>
                                         </ul>
                                     </li>

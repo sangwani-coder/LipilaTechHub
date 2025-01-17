@@ -6,13 +6,15 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('', views.index, name='index'),
     # Info URLS - paylater, paynow, cloud bill collection, etc
-    path('info/paynow/', views.about_paynow_view, name='about_paynow'),
+    path('info/debt/repayment/', views.about_debt_repayment_view, name='about_debt_repayment'),
+    path('info/about/paynow/', views.about_paynow_view, name='about_paynow'),
     path('info/cloud/', views.about_cloudbillcollection_view, name='about_cloudbilling'),
-    path('info/paylater/', views.about_paylater_view, name='about_paylater'),
-    path('help/', views.help_view, name='help'),
-    path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
-    path('terms/', views.terms_view, name='terms'),
+    path('info/about/paylater/', views.about_paylater_view, name='about_paylater'),
+    path('info/help/', views.help_view, name='help'),
+    path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
+    path('info/terms/', views.terms_view, name='terms'),
     # Transaction URLS
+    path('transactions/bill/payment/', views.invoice_payment, name='invoice_payment'),
     path('transactions/', views2.disbursement_transactions, name='transactions'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     path('payment/', views.submit_payment_view, name='submit_bill_collection'),
