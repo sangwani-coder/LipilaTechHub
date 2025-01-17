@@ -13,7 +13,8 @@
     </title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <meta name="description" content="Lipila Technologies provides innovative platforms for Zambian businesses, including mobile money integration, billing solutions, and data management.">
+    <meta name="description"
+        content="Lipila Technologies provides innovative platforms for Zambian businesses, including mobile money integration, billing solutions, and data management.">
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
     <link rel="stylesheet" href="{% static 'css/main.css' %}" />
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
@@ -38,8 +39,17 @@
                                     <a href="#">Solutions</a>
                                     <ul>
                                         <li>
-                                            <a href="{% url 'lipila:index' %}" data-description="Lipila: Efficient bill collection using mobile money for businesses.">Lipila</a>
-                                        </li>                                       
+                                            <a href="{% url 'lipila:about_paynow' %}" 
+                                               data-description="LPN: Instant mobile money payments for businesses.">Pay Now</a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'lipila:about_paylater' %}" 
+                                               data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay Later</a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'lipila:about_cloudbilling' %}" 
+                                               data-description="LCBC: Automated mobile money bill collection.">Cloud Bill Collection</a>
+                                        </li>
                                     </ul>
                                 </li>
                                 <li><a href="{% url 'about' %}">About us</a></li>
@@ -53,7 +63,7 @@
                         </nav>
                     </div>
                 </header>
-              
+
                 <!-- Banner -->
                 {% block banner %}
                 {% endblock banner %}
@@ -62,8 +72,8 @@
         </div>
 
         <!-- Main Wrapper -->
-        {% block main %}
-        {% endblock main %}
+        {% block content %}
+        {% endblock content %}
 
         <!-- Footer Wrapper -->
         {% include 'commanddesk/reusables/_footer.html'%}

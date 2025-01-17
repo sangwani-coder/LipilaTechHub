@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %} Lipila Technologies - Empowering Your Business  {% endblock title %}
 
-{% block main %}
+{% block content %}
 <!-- Main Wrapper -->
 <div id="main-wrapper">
     <div class="wrapper style1">
@@ -15,8 +15,8 @@
                             <h2>Empowering Businesses, Connecting Customers</h2>
                             <p>Lipila provides cloud-based mobile money solutions for businesses. These solutions simplify payment acceptance, broaden customer reach, and enhance operational efficiency</p>
                             <a href="{% url 'lipila:start_payment' %}" class="button icon solid fa-arrow-circle-right">Pay Now</a>
-                            <a href="{% url 'lipila:dashboard' request.user %}" class="button icon solid fa-arrow-circle-right">Collect Payments</a>
-                            <a href="{% url 'lipila:dashboard' request.user %}" class="button icon solid fa-arrow-circle-right">Pay Later</a>
+                            <a href="{% url 'lipila:about_cloudbilling' %}" class="button icon solid fa-arrow-circle-right">Collect Payments</a>
+                            <a href="{% url 'lipila:about_paylater'%}" class="button icon solid fa-arrow-circle-right">Pay Later</a>
                         </header>                        
                     </div>
                 </div>
@@ -24,4 +24,4 @@
         </div>
     </div>
 </div>
-{% endblock main %}
+{% endblock content %}

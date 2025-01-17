@@ -58,16 +58,38 @@
                             <!-- Main Nav -->
                             <nav id="nav">
                                 <ul>
-                                    {% if request.user.is_authenticated %}
+                                {% if request.user.is_authenticated %}
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
+                                            {% else %}
+                                <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                                {% endif %}
+                                    <li>
+                                        <a href="#">Solutions</a>
+                                        <ul>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paynow' %}" 
+                                                   data-description="LPN: Instant mobile money payments for businesses.">Pay Now</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paylater' %}" 
+                                                   data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay Later</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_cloudbilling' %}" 
+                                                   data-description="LCBC: Automated mobile money bill collection.">Cloud Bill Collection</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    {% if request.user.is_authenticated %}
                                     <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
-                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     <li><a href="{% url 'console' %}">SDK</a></li>
-                                    <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
-                                    {% else %}
+                                    {% endif %}
                                     <li><a href="{% url 'about' %}">About</a></li>
                                     <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    {% if request.user.is_authenticated %}
+                                    <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
+                                    {% else %}
                                     <li><a href="{% url 'lipila:login' %}" class="btn">Login</a></li>
                                     {% endif %}
                                 </ul>

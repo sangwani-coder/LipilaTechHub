@@ -1,0 +1,43 @@
+{% extends 'layout_lipila.html' %}
+{% block title %}Pay Later | Lipila{% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pay-later-info">
+    <div class="container">
+        <header class="major">
+            <h2>Introducing Lipila's Pay Later Feature</h2>
+            <p>Empowering businesses and customers with flexible payment options.</p>
+        </header>
+        <section>
+            <h3>How Pay Later Works</h3>
+            <ol>
+                <li><strong>For Customers:</strong> 
+                    <p>Sign up for Lipila to gain access to our Pay Later feature. Each customer is assigned a credit limit they can use to make purchases at participating businesses.</p>
+                </li>
+                <li><strong>For Businesses:</strong> 
+                    <p>Businesses using Lipila can set a maximum credit amount they are willing to accept from customers. Lipila ensures that businesses receive full payment upfront while customers pay Lipila later.</p>
+                </li>
+                <li><strong>Flexible and Secure:</strong> 
+                    <p>Transactions are securely processed through Lipila’s platform, ensuring seamless payments for both customers and businesses.</p>
+                </li>
+            </ol>
+        </section>
+        <section>
+            <h3>Benefits of Using Pay Later</h3>
+            <ul>
+                <li>Increased purchasing power for customers, encouraging more sales for businesses.</li>
+                <li>Businesses receive payments upfront while Lipila handles the customer repayments.</li>
+                <li>Simple and transparent credit limits for both customers and businesses.</li>
+                <li>Helps customers manage cash flow while still accessing the products and services they need.</li>
+            </ul>
+        </section>
+        <footer class="call-to-action">
+            <p>Ready to experience the convenience of Pay Later? Sign up today and start enjoying flexible payments!</p>
+            <a href="{% url 'lipila:register_consumer' %}" class="button icon solid fa-check-circle">Sign Up Now</a>
+        </footer>
+    </div>
+</div>
+{% endblock content %}

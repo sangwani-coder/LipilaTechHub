@@ -425,6 +425,15 @@ def pay_later_view(request, unique_id):
     return render(request, "lipila/regular/payment_paylater.html", context)
 
 
+def about_paylater_view(request):
+    return render(request, "lipila/info/about_paylater.html")
+
+def about_paynow_view(request):
+    return render(request, "lipila/info/about_paynow.html")
+
+def about_cloudbillcollection_view(request):
+    return render(request, "lipila/info/about_cloudbillcollection.html")
+
 def start_payment_view(request):
     """
     Handles the start of a payment transaction.
