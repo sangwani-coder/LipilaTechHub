@@ -82,7 +82,7 @@
                                         </ul>
                                     </li>
                                     {% if request.session.business_name %}
-                                    <li><a href="{% url 'lipila:billing' %}">Billing</a></li>
+                                    <li><a href="{% url 'lipila:list_user_invoices' %}">Billing</a></li>
                                     <li><a href="{% url 'console' %}">SDK</a></li>
                                     {% endif %}
                                     <li><a href="{% url 'about' %}">About</a></li>
