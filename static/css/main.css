@@ -146,7 +146,6 @@ input::-moz-focus-inner {
 	padding: 0;
 }
 
-input,
 select,
 textarea {
 	-moz-appearance: none;
@@ -1384,7 +1383,6 @@ header.major p {
 }
 
 /* Forms */
-
 form label {
 	display: block;
 	text-transform: uppercase;
@@ -1416,6 +1414,7 @@ form textarea:focus {
 
 form input[type="text"],
 form input[type="email"],
+form input[type="checkbox"],
 form input[type="password"] {
 	line-height: 3em;
 	padding: 0 1em;
@@ -1431,16 +1430,6 @@ form textarea {
 	padding: 1em;
 }
 
-form ::-webkit-input-placeholder,
-form :-moz-placeholder,
-form ::-moz-placeholder,
-form :-ms-input-placeholder {
-	color: #555 !important;
-}
-
-form ::-moz-focus-inner {
-	border: 0;
-}
 
 /* Image */
 

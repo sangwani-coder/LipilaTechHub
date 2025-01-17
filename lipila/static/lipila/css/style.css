@@ -303,6 +303,12 @@ input:invalid {
     text-align: left;
 }
 
+#checkbox-txt p {
+    color: orangered;
+    font-size: 0.9em;
+    text-align: left;
+}
+
 @media (max-width: 768px) {
     .notice-text p {
         font-size: 0.73em;
@@ -320,7 +326,7 @@ input:invalid {
     padding: 10px 20px;
     border: none; 
     border-radius: 5px;
-    cursor:pointer ;"
+    cursor:pointer;
 }
 
 button:disabled {

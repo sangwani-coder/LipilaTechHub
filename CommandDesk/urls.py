@@ -1,8 +1,8 @@
 from django.urls import path
 from . import views
 
-
 urlpatterns = [
+    path('invoice/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
     path("create_bill/", views.create_bill_view, name="bill_create"),
     path("bills/", views.bill_list_view, name="bill_list"),
     path("bills/<str:reference>/", views.bill_detail_view, name="bill_detail"),

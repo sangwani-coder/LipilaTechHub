@@ -7,6 +7,40 @@ from lipila.models import Businesse
 from .models import Bill
 from .forms import BillForm
 from .utils import total_amount_collected_for_user
+from django.urls import reverse
+from django.http import JsonResponse
+from .models import Invoice
+from django.views.decorators.csrf import csrf_exempt
+
+@csrf_exempt
+def pay_invoice(request, identifier):
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+     # Check if identifier matches a UUID or short invoice number
+    if len(identifier) > 8:  # UUID is longer than a typical short number
+        invoice = get_object_or_404(Invoice, uuid=identifier)
+    else:
+        invoice = get_object_or_404(Invoice, invoice_number=identifier)
+    
+    request.session['invoice_number'] = str(invoice.uuid)
+    if request.method == "POST":
+        if invoice.status == Invoice.InvoiceStatus.PAID:
+            messages.error(request, "This invoice has already been paid.")
+            return redirect('invoice_payment', identifier=str(invoice.uuid))
+
+        payment_amount = request.POST.get('amount')
+        if not payment_amount or float(payment_amount) != float(invoice.amount):
+            messages.error(request, "Invalid payment amount.")
+            return redirect('invoice_payment', identifier=str(invoice.uuid))
+
+        # Mark invoice as paid (add payment gateway integration here)
+        invoice.status = Invoice.InvoiceStatus.PAID
+        invoice.save()
+        
+        messages.success(request, "Payment successful. Thank you!")
+        return JsonResponse({"success": True, "message": "Payment successful.", "success_url": success_url})
+    
+    return render(request, "commanddesk/invoice_payment.html", {"invoice": invoice})
 
 
 @login_required
@@ -109,7 +143,7 @@ def contact_us_view(request):
 
 
 def index(request):
-    return render(request, "commanddesk/index.html")
+    return render(request, "index.html")
 
 
 def about(request):

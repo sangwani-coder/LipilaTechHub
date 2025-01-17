@@ -24,8 +24,22 @@ from lipila.models import (
     PosTransaction,
     PayLaterFee
 )
-from .models import Collection, Withdrawal, Balance
+from .models import Collection, Withdrawal, Balance, Invoice
 from lipila_sdk.models import AppRegistration
+
+@admin.register(Invoice)
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = [
+        "invoice_number",
+        "uuid",
+        "amount",
+        "business_name",
+        "due_date",
+        "status",
+        "created_at",
+    ]
+    search_fields = ("invoice_number",) 
+
 
 @admin.register(PayLaterFee)
 class PayLaterFeeAdmin(admin.ModelAdmin):

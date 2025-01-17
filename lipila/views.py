@@ -18,7 +18,7 @@ from CommandDesk.utils import (
 )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
-from CommandDesk.models import Collection, Withdrawal, Balance
+from CommandDesk.models import Collection, Withdrawal, Balance, Invoice
 from .models import Businesse, UserPayLaterAccount, PayLaterTransaction, PayLaterFee
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
@@ -37,7 +37,7 @@ from .utils import apply_discount, total_payments
 from decimal import Decimal
 from django.utils import timezone
 now = timezone.localtime(timezone.now())
-    
+import uuid
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
@@ -425,32 +425,21 @@ def pay_later_view(request, unique_id):
     return render(request, "lipila/regular/payment_paylater.html", context)
 
 
-@login_required
-def invoice_payment(request):
+def start_invoice_payment(request):
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
 
     if request.method == "POST":
-        user = request.user
-        user_account = user.pay_later_account
-        amount = Decimal(request.POST.get("amount", "0"))
+        invoice_number = request.POST.get("invoice_number")
+        try:
+            invoice_uuid = Invoice.objects.get(invoice_number=invoice_number).uuid
+            success_url = request.build_absolute_uri(reverse("invoice_payment", kwargs={"identifier": invoice_uuid}))
+            return JsonResponse({"success": True, "success_url": success_url})
+        except Invoice.DoesNotExist:
+            messages.error(request, "Invoice not found.")
+            return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
 
-        if amount <= 0:
-            messages.error(request, "Invalid amount provided.")
-            return JsonResponse({"success": False, "message": "Invalid amount provided.", "fail_url": fail_url})
-
-        if amount > user_account.available_credit:
-            messages.error(request, "Insufficient credit available for your account.")
-            return JsonResponse({"success": False, "message": "Insufficient user credit.", "fail_url": fail_url})
-
-        user_account.available_credit -= amount
-        user_account.outstanding_balance -= amount
-        user_account.save()
-
-        messages.success(request, "Payment received successfully.")
-        return JsonResponse({"success": True, "message": "Payment received successfully.", "success_url": success_url})
-
-    return render(request, "lipila/regular/repay_outstanding_balance.html")
+    return render(request, "lipila/regular/payment_invoice.html")
 
 def about_paylater_view(request):
     return render(request, "lipila/info/about_paylater.html")

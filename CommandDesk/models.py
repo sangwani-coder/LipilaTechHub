@@ -4,6 +4,10 @@ from django.db import models
 from api.models import WALLET_TYPE
 from django.contrib.auth import get_user_model
 import random
+import uuid
+from django.utils.translation import gettext_lazy as _
+from django.utils.timezone import now
+
 
 User = get_user_model()
 
@@ -148,3 +152,33 @@ class Disbursement(models.Model):
     def __str__(self):
         return f"{self.owner} - {self.account} - {self.amount}"
     
+
+class Invoice(models.Model):
+    class InvoiceStatus(models.TextChoices):
+        PENDING = 'PENDING', _('Pending')
+        PAID = 'PAID', _('Paid')
+        CANCELLED = 'CANCELLED', _('Cancelled')
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    invoice_number = models.CharField(max_length=12, unique=True, editable=False)  # User-friendly number
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='invoices')
+    business_name = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    due_date = models.DateTimeField(blank=True, null=True)
+    status = models.CharField(max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Invoice {self.invoice_number} - {self.business_name}"
+
+    @property
+    def is_overdue(self):
+        return self.due_date and now() > self.due_date and self.status == self.InvoiceStatus.PENDING
+
+    def save(self, *args, **kwargs):
+        # Generate a short invoice number if it doesn't exist
+        if not self.invoice_number:
+            last_invoice = Invoice.objects.order_by('id').last()
+            new_number = 1 if not last_invoice else last_invoice.id + 1
+            self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
+        super().save(*args, **kwargs)

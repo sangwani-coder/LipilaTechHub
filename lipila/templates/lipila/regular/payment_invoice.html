@@ -1,0 +1,84 @@
+{% extends 'layout_lipila.html' %}
+
+{% block title %} Bill Payment | Lipila {% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="form-container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div id="branding">
+        <h3>Lipila Cloud Bill Collection </h3>
+    </div>
+
+    <form id="invoice-pay-form" method="post" action="{% url 'lipila:invoice_payment' %}">
+        {% csrf_token %}
+        <label for="invoice_number">Enter Invoice Number:</label>
+        <input id="invoice_number" type="text" name="invoice_number" required autofocus>
+        <button class="btn btn-primary" type="submit">Next
+            <span class="loader" style="display: none;"></span>
+        </button>
+    </form>
+   <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+</div>
+<script>
+    async function handleCodeSubmit(event) {
+        event.preventDefault(); // Prevent default form submission
+
+        const form = event.target;
+        const formData = new FormData(form);
+
+        // Get the clicked button
+        const submitButton = event.submitter;
+        const loader = submitButton.querySelector('.loader');
+
+        // Add the button's name and value to the form data
+        if (submitButton.name && submitButton.value) {
+            formData.append(submitButton.name, submitButton.value);
+        }
+
+        loader.style.display = 'inline-block';
+        submitButton.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+                },
+            });
+
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = data.success_url; // Redirect to success URL
+                } else {
+                    window.location.href = data.fail_url; // Redirect to failure URL
+                }
+            } else {
+                alert('An error occurred while processing your request.');
+            }
+        } catch (error) {
+            loader.style.display = 'none';
+            submitButton.disabled = false;
+            alert('An error occurred. Please try again later.');
+        }
+    }
+
+        // Attach the event listener to the form
+        document.getElementById('invoice-pay-form').addEventListener('submit', handleCodeSubmit);
+</script>
+    {% endblock content %}

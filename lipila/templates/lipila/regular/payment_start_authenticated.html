@@ -26,15 +26,13 @@
         <label for="payment_code">Enter Store Payment Code:</label>
       
         <input id="payment_code" type="text" name="payment_code" required autofocus>
-        <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Momo Pay
+        <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Pay Now
             <span class="loader" style="display: none;"></span>
         </button>
-        {% if request.user.is_authenticated %}
          <button class="btn btn-primary" type="submit" name="pay_later" value="pay_later">
             Pay Later
             <span class="loader" style="display: none;"></span>
         </button>
-        {% endif %}
     </form>
    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>

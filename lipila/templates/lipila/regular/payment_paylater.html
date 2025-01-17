@@ -46,33 +46,7 @@
     <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
 
-    <script>
-       document.addEventListener("DOMContentLoaded", function () {
-        function updateProvider() {
-            const amount = document.getElementById('amount').value;
-            const noticeText = document.getElementById('notice-text');
-            const limitText = document.getElementById('limit-text');
-            const noticeMomoNumber = document.getElementById('notice-m-id');
-            const payLaterLimit =  document.getElementById('available_credit').value;
-            const limitAmount = document.getElementById('limit-amount');
-            const payLaterBtn = document.getElementById('pay-later-btn');
-
-            if (Number(amount) >= 10 && Number(amount) <= payLaterLimit) {
-                    noticeMomoNumber.innerText = amount;
-                    noticeText.style.display = 'block';
-                    limitText.style.display = 'none'
-                    payLaterBtn.disabled = false;
-            } else {
-                noticeText.style.display = 'none';
-                limitText.style.display = 'block';
-                limitAmount.innerText = payLaterLimit;
-                payLaterBtn.disabled = true;
-            }
-        }
-        document.getElementById('amount').addEventListener('input', updateProvider);
-    });
-    </script>
-    <script>
+<script>
     async function handleSubmit(event) {
         event.preventDefault(); // Prevent default form submission
 
@@ -120,7 +94,7 @@
         }
     }
 
-        // Attach the event listener to the form
-        document.getElementById('pay-later-form').addEventListener('submit', handleSubmit);
+    // Attach the event listener to the form
+    document.getElementById('pay-later-form').addEventListener('submit', handleSubmit);
 </script>
-    {% endblock content %}
+{% endblock content %}
