@@ -20,14 +20,15 @@
         <h3>Pay later</h3>
         <h6>{{ business_name }}: {{ unique_id }} </h6>
         <p>Your Limit: K{{ pay_later_limit }}</p>
+        <p>Available: K{{ available_credit }}</p>
     </div>
     <form id="pay-later-form" method="post" action="{% url 'lipila:pay_later' request.session.unique_id %}">
-        <input id="pay_later_limit" type="hidden" name="pay_later" value="{{pay_later_limit}}">
+        <input id="available_credit" type="hidden" name="pay_later" value="{{available_credit}}">
         {% csrf_token %}
         <div id="notice-text" class="notice-text" style="display: none;">
             <p>1. You will receive a loan of: K<span id="notice-m-id"></span>.</p>
             <p>2. The loan will attract a k1 daily interest until repaid.</p>
-            <p>2. Processing Fee K1.</p>
+            <p>2. Processing Fee {{fee}}.</p>
         </div>
         <div class="limit-text" id="limit-text" style="display: none;">
             <p>Amount must be between K10 and K<span id="limit-amount"></p>
@@ -52,11 +53,11 @@
             const noticeText = document.getElementById('notice-text');
             const limitText = document.getElementById('limit-text');
             const noticeMomoNumber = document.getElementById('notice-m-id');
-            const payLaterLimit =  document.getElementById('pay_later_limit').value;
+            const payLaterLimit =  document.getElementById('available_credit').value;
             const limitAmount = document.getElementById('limit-amount');
             const payLaterBtn = document.getElementById('pay-later-btn');
 
-            if (Number(amount) >= 20 && Number(amount) <= payLaterLimit) {
+            if (Number(amount) >= 10 && Number(amount) <= payLaterLimit) {
                     noticeMomoNumber.innerText = amount;
                     noticeText.style.display = 'block';
                     limitText.style.display = 'none'

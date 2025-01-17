@@ -22,10 +22,18 @@ from lipila.models import (
     PayLaterTransaction,
     PosTransaction,
     PosTransaction,
+    PayLaterFee
 )
 from .models import Collection, Withdrawal, Balance
 from lipila_sdk.models import AppRegistration
 
+@admin.register(PayLaterFee)
+class PayLaterFeeAdmin(admin.ModelAdmin):
+    list_display = [
+        "fixed_amount",
+        "percentage_amount",
+        "created_at",
+    ]
 
 @admin.register(LipilaPromotionDiscount)
 class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
@@ -43,17 +51,17 @@ class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
 
 @admin.register(BusinessPayLaterSetting)
 class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
-    list_display = ["business", "max_credit_limit", "max_purchases", "created_at", "updated_at"]
+    list_display = ["business", "max_credit_limit", "used_credit", "max_purchases", "created_at", "updated_at"]
     search_fields = ("business__name",)
 
 @admin.register(UserPayLaterAccount)
 class UserPayLaterAccountAdmin(admin.ModelAdmin):
-    list_display = ["user", "credit_limit", "outstanding_balance", "created_at", "updated_at"]
+    list_display = ["user", "credit_limit", "used_credit", "outstanding_balance", "created_at", "updated_at"]
     search_fields = ("user__username",)
 
 @admin.register(PayLaterTransaction)
 class PayLaterTransactionAdmin(admin.ModelAdmin):
-    list_display = ["user", "business", "amount", "created_at", "status"]
+    list_display = ["user", "business", "amount", "processing_fee", "created_at", "status"]
     search_fields = ("user__username", "business__name")
 
 @admin.register(PosTransaction)
