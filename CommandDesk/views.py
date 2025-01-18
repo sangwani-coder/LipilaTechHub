@@ -4,13 +4,45 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from lipila.models import Businesse
-from .models import Bill
-from .forms import BillForm
+from .models import Bill, Invoice
+from .forms import BillForm, InvoiceForm
 from .utils import total_amount_collected_for_user
 from django.urls import reverse
 from django.http import JsonResponse
 from .models import Invoice
 from django.views.decorators.csrf import csrf_exempt
+
+
+@login_required
+def invoice_create(request):
+    if request.method == "POST":
+        form = InvoiceForm(request.POST)
+        if form.is_valid():
+            invoice = form.save(commit=False)
+            invoice.created_by = request.user
+            invoice.save()
+            messages.success(request, "Invoice created successfully.")
+            return redirect("invoice_list")
+    else:
+        form = InvoiceForm()
+
+    return render(request, "commanddesk/invoice_create.html", {"form": form})
+
+
+@login_required
+def invoice_list_view(request):
+    invoices = Invoice.objects.filter(created_by=request.user).order_by('-created_at')
+    return render(request, "commanddesk/invoice_list.html", {"invoices": invoices})
+
+
+@login_required
+def invoice_detail(request, id):
+    user = request.user
+    invoice = get_object_or_404(Invoice, invoice_number=id)
+    context = {
+        "invoice": invoice,
+    }
+    return render(request, "commanddesk/invoice_detail.html", context)
 
 @csrf_exempt
 def pay_invoice(request, identifier):

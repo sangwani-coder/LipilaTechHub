@@ -165,9 +165,9 @@ class Invoice(models.Model):
         CANCELLED = 'CANCELLED', _('Cancelled')
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     invoice_number = models.CharField(max_length=12, unique=True, editable=False)  # User-friendly number
-    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='invoices')
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='invoices')
     bill_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='bills')
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, verbose_name='Invoice Title')
     description = models.TextField(blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")

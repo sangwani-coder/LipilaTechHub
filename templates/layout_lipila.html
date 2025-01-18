@@ -39,7 +39,7 @@
                                 <li class="nav-item">
                                     <a class="nav-link" href="{% url 'lipila:transactions' %}">Transactions</a>
                                 </li>
-                                
+
                             </ul>
                         </nav>
                         {% endif %}
@@ -58,31 +58,47 @@
                             <!-- Main Nav -->
                             <nav id="nav">
                                 <ul>
-                                {% if request.user.is_authenticated %}
+                                    {% if request.user.is_authenticated %}
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
-                                            {% else %}
-                                <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
-                                {% endif %}
+                                    {% else %}
+                                    <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                                    {% endif %}
                                     <li>
                                         <a href="#">Solutions</a>
                                         <ul>
                                             <li>
-                                                <a href="{% url 'lipila:about_paynow' %}" 
-                                                   data-description="LPN: Instant mobile money payments for businesses.">Pay Now</a>
+                                                <a href="{% url 'lipila:about_paynow' %}"
+                                                    data-description="LPN: Instant mobile money payments for businesses.">Pay
+                                                    Now</a>
                                             </li>
                                             <li>
-                                                <a href="{% url 'lipila:about_paylater' %}" 
-                                                   data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay Later</a>
+                                                <a href="{% url 'lipila:about_paylater' %}"
+                                                    data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay
+                                                    Later</a>
                                             </li>
                                             <li>
-                                                <a href="{% url 'lipila:about_cloudbilling' %}" 
-                                                   data-description="LCBC: Automated mobile money bill collection.">Cloud Bill Collection</a>
+                                                <a href="{% url 'lipila:about_cloudbilling' %}"
+                                                    data-description="LCBC: Automated mobile money bill collection.">Cloud
+                                                    Bill Collection</a>
                                             </li>
                                         </ul>
                                     </li>
                                     {% if request.session.business_name %}
-                                    <li><a href="{% url 'lipila:list_user_invoices' %}">Billing</a></li>
+
+                                    <li>
+                                        <a href="#">Billing</a>
+                                        <ul>
+                                            <li><a href="{% url 'lipila:list_user_invoices' %}">My Bills</a></li>
+                                            <li>
+                                                <a href="{% url 'invoice_create' %}">Create Invoice</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'invoice_list' %}">List Invoices</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+
                                     <li><a href="{% url 'console' %}">SDK</a></li>
                                     {% endif %}
                                     <li><a href="{% url 'about' %}">About</a></li>
@@ -114,7 +130,7 @@
         <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'lipila:terms' %}">Terms of
                 Service</a></p>
     </footer>
-    
+
     <script>
         function updateProvider() {
             const mobileNumber = document.getElementById('mobile_number').value;
@@ -153,9 +169,9 @@
 
     </script>
     <script>
-    function goBack() {
-        window.history.back();
-    }
+        function goBack() {
+            window.history.back();
+        }
     </script>
     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/jquery.dropotron.min.js' %}"></script>

@@ -1,5 +1,5 @@
 from django import forms
-from .models import Bill
+from .models import Bill, Invoice
 
 class BillForm(forms.ModelForm):
     class Meta:
@@ -9,3 +9,16 @@ class BillForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['amount'].widget.attrs['readonly'] = True  # Make 'amount' read-only
+
+
+class InvoiceForm(forms.ModelForm):
+    class Meta:
+        model = Invoice
+        fields = ['name', 'due_date', 'amount', 'currency', 'description']
+
+        widgets = {
+            'due_date': forms.DateTimeInput(attrs={
+                    'type': 'datetime-local' #This HTML5 input type provides a datetime picker
+            }),
+            
+        }

@@ -1,0 +1,43 @@
+{% extends 'layout_lipila.html' %}
+{% load static %}
+{% block title %}Invoice Detail - Lipila{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="invoice-payment">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <h2>Invoice Detail</h2>
+    <ul>
+        <li>
+            <a href="{% url 'invoice_create' %}">Create New Invoice</a>
+        </li>
+        <li>
+            <a href="{% url 'invoice_list' %}">Manage Invoices</a>
+        </li>
+    </ul>
+    <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
+    <p><strong>Bill To:</strong> {{ invoice.name }}</p>
+    <p><strong>Description:</strong> {{ invoice.description }}</p>
+    <p><strong>Amount:</strong> {{ invoice.amount }}</p>
+    <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+    <p><strong>Invoice Date:</strong> {{ invoice.created_at }}</p>
+    <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>
+    <!-- include modal -->
+       
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#loanpaymentModal">Mark Paid</button>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#loanpaymentModal">Send Invoice</button>
+   
+</div>
+{% endblock %}
+{% block extrascripts %}
+
+{% endblock extrascripts %}
