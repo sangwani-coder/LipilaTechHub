@@ -9,7 +9,6 @@
 {% block content %}
 <div class="pos-container">
      <!--Quick actions -->
-     {% include 'lipila/_pos_menu.html' %}
     <form action="{% url 'lipila:edit_product' product.id %}" method="post">
         <h3>Edit Product</h3>
         {% csrf_token %}

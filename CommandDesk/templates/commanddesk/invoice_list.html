@@ -42,13 +42,11 @@
                 <tr>
                     <th>#</th>
                     <th>Invoice Number</th>
-                    <th>Issued By</th>
                     <th>Bill To</th>
                     <th>Amount</th>
                     <th>Due Date</th>
                     <th>Invoice Date</th>
                     <th>Status</th>
-                    
                 </tr>
             </thead>
             <tbody>
@@ -56,9 +54,8 @@
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td><a href="{% url 'invoice_detail' invoice.invoice_number %}">{{ invoice.invoice_number }}</a></td>
-                    <td>{{ invoice.created_by }}</td>
                     <td>{{ invoice.name }}</td>
-                    <td>{{invoice.currency}} {{ invoice.amount}}</td>
+                    <td>{{ invoice.currency }} {{ invoice.amount}}</td>
                     <td>{{ invoice.due_date }}</td>
                     <td>{{ invoice.created_at }}</td>
                     <td>{{ invoice.status }}</td>

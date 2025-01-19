@@ -1,4 +1,4 @@
-{% extends "layout_lipila.html" %}
+{% extends 'layout_regular.html' %}
 {% load static %}
 {% block title %}invoices{% endblock %}
 {% block extrastylesheets %}
@@ -42,7 +42,7 @@
                     <th>Amount</th>
                     <th>Due Date</th>
                     <th>Status</th>
-                    
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -55,6 +55,11 @@
                     <td>{{invoice.currency}} {{ invoice.amount}}</td>
                     <td>{{ invoice.due_date }}</td>
                     <td>{{ invoice.status }}</td>
+                    {% if invoice.status == 'PAID' %}
+                    <td>Already Paid</td>
+                    {% else %}
+                    <td><a href="{% url 'invoice_detail' invoice.invoice_number %}">Pay</td>
+                    {% endif %}
                 </tr>
                 {% empty %}
                 <tr>

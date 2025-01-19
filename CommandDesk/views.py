@@ -39,8 +39,12 @@ def invoice_list_view(request):
 def invoice_detail(request, id):
     user = request.user
     invoice = get_object_or_404(Invoice, invoice_number=id)
+    payment_url = request.build_absolute_uri(
+        f"http://localhost:8000/invoice/payment/{id}/"
+    )
     context = {
         "invoice": invoice,
+        "payment_link": payment_url
     }
     return render(request, "commanddesk/invoice_detail.html", context)
 

@@ -35,8 +35,12 @@
             </ul>
         </section>
         <footer class="call-to-action">
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'lipila:register_consumer' %}" class="button icon solid fa-check-circle">Use It<a/>
+            {% else %}
             <p>Ready to experience the convenience of Pay Later? Sign up today and start enjoying flexible payments!</p>
             <a href="{% url 'lipila:register_consumer' %}" class="button icon solid fa-check-circle">Sign Up Now</a>
+            {% endif %}
         </footer>
     </div>
 </div>

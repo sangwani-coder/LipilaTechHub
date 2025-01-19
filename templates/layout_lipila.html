@@ -64,46 +64,30 @@
                                     {% else %}
                                     <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
                                     {% endif %}
-                                    <li>
-                                        <a href="#">Solutions</a>
-                                        <ul>
-                                            <li>
-                                                <a href="{% url 'lipila:about_paynow' %}"
-                                                    data-description="LPN: Instant mobile money payments for businesses.">Pay
-                                                    Now</a>
-                                            </li>
-                                            <li>
-                                                <a href="{% url 'lipila:about_paylater' %}"
-                                                    data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay
-                                                    Later</a>
-                                            </li>
-                                            <li>
-                                                <a href="{% url 'lipila:about_cloudbilling' %}"
-                                                    data-description="LCBC: Automated mobile money bill collection.">Cloud
-                                                    Bill Collection</a>
-                                            </li>
-                                        </ul>
-                                    </li>
+                                     
                                     {% if request.session.business_name %}
-
                                     <li>
-                                        <a href="#">Billing</a>
+                                        <a href="#">Payments & Invoices</a>
                                         <ul>
-                                            <li><a href="{% url 'lipila:list_user_invoices' %}">My Bills</a></li>
+                                            <li><a href="{% url 'lipila:list_user_invoices' %}">Bill Tracker</a></li>
                                             <li>
-                                                <a href="{% url 'invoice_create' %}">Create Invoice</a>
+                                                <a href="{% url 'invoice_create' %}">Invoice Builder</a>
                                             </li>
                                             <li>
-                                                <a href="{% url 'invoice_list' %}">List Invoices</a>
+                                                <a href="{% url 'invoice_list' %}">Manage Invoices</a>
                                             </li>
                                         </ul>
                                     </li>
-
+                                    {% if business_premium %}
+                                    <li><a href="{% url 'lipila:pos' %}">POS</a></li>
+                                    <li><a href="{% url 'lipila:list_products' %}">My Products</a></li>
+                                    {% endif%}
+                                    {% if developer %}
                                     <li><a href="{% url 'console' %}">SDK</a></li>
                                     {% endif %}
-                                    <li><a href="{% url 'about' %}">About</a></li>
-                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                                    {% endif %}
                                     {% if request.user.is_authenticated %}
+                                    <li><a href="{% url 'lipila:logout' %}">Profile</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
                                     <li><a href="{% url 'lipila:login' %}" class="btn">Login</a></li>

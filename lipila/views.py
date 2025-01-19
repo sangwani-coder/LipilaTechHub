@@ -330,6 +330,7 @@ def list_user_invoices(request):
     }
     return render(request, "lipila/regular/invoices_list.html", context)
 
+
 @login_required
 def help_view(request):
     

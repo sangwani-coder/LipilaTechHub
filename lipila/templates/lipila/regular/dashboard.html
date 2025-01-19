@@ -35,10 +35,13 @@
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
         <a class="btn btn-primary" href="{% url 'lipila:start_payment' %}">
-            Make Payment
+            Pay Now
         </a>
-        <a class="btn btn-primary" href="{% url 'lipila:list_user_invoices' %}">
-            View Bills
+        <a class="btn btn-primary" href="{% url 'lipila:invoice_payment' %}">
+            Pay Invoice
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:invoice_payment' %}">
+            Repay Loan
         </a>
     </div>
 
@@ -50,7 +53,7 @@
                 <i class="fas fa-wallet"></i>
             </div>
             <h3 class="collections">K{{ total_payments | comma_format }}</h3>
-            <p>Total Payments</p>
+            <p>Discount Amount</p>
         </div>
         <div class="summary-card">
             <div class="card-icon">
