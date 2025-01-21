@@ -1,6 +1,35 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Businesse
+from .models import Businesse, KYCData
+
+
+class KYCEditForm(forms.ModelForm):
+    class Meta:
+        model = KYCData
+        fields = [
+            "id_document",
+            'id_number',
+            "id_type",
+            "address",
+            "district",
+            "province",
+            "primary_mobile",
+            "secondary_mobile",
+            "digital_photo",
+            "place_of_work",
+            "monthly_salary",
+            'mobile_money_account_name',
+            'mobile_money_number',
+        ]
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 1}),
+        }
+
+
+class UserEditForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "email"]
 
 
 class UserRegistrationForm(forms.ModelForm):
@@ -9,7 +38,7 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password']
+        fields = ["username", "email", "password"]
 
     def clean(self):
         cleaned_data = super().clean()
@@ -23,4 +52,38 @@ class UserRegistrationForm(forms.ModelForm):
 class BusinesseForm(forms.ModelForm):
     class Meta:
         model = Businesse
-        fields = ['name', 'address', 'phone', 'email']
+        fields = [
+            "name",
+            "address",
+            "phone",
+            "province",
+            "district",
+            "email",
+            "category",
+            'website',
+            'logo',
+            'tax_id_number',
+            'pacra_registration_number',
+            'bank_name',
+            'bank_branch',
+            'bank_account_name',
+            'bank_account_number',
+            'mobile_money_account_name',
+            'mobile_money_number',
+            'nickname',  
+        ]
+
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 1}),
+        }
+        labels = {
+            'name': 'Business Name',
+            'address': 'Physical Address',
+            'phone': 'Phone Number',
+            'category': 'Business Category',
+            'website': 'Website',
+            'logo': 'Logo',
+            'tax_id_number': 'Tax ID Number',
+            'pacra_registration_number': 'PACRA Registration Number',
+            'nickname': 'Nickname',
+        }

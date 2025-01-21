@@ -87,7 +87,7 @@
                                     {% endif %}
                                     {% endif %}
                                     {% if request.user.is_authenticated %}
-                                    <li><a href="{% url 'lipila:logout' %}">Profile</a></li>
+                                    <li><a href="{% url 'lipila:profile' %}">Profile</a></li>
                                     <li><a href="{% url 'lipila:logout' %}">Logout</a></li>
                                     {% else %}
                                     <li><a href="{% url 'lipila:login' %}" class="btn">Login</a></li>

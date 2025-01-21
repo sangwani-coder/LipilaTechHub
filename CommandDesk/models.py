@@ -7,7 +7,7 @@ import random
 import uuid
 from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
-
+from .globals import PROVINCES, DISTRICTS
 
 User = get_user_model()
 
@@ -25,6 +25,8 @@ class BusinessEntity(models.Model):
     objects = BaseEntityManager()
     unique_id = models.CharField(max_length=6, unique=True, editable=False, blank=True)  # 6-digit unique ID
     name = models.CharField(max_length=255)
+    district = models.CharField(max_length=100, choices=DISTRICTS, blank=True, null=True)
+    province = models.CharField(max_length=100, choices=PROVINCES, blank=True, null=True)
     address = models.TextField()
     phone = models.CharField(max_length=15)
     email = models.EmailField()

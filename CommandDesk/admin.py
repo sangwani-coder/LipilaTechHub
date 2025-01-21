@@ -22,10 +22,29 @@ from lipila.models import (
     PayLaterTransaction,
     PosTransaction,
     PosTransaction,
-    PayLaterFee
+    PayLaterFee,
 )
 from .models import Collection, Withdrawal, Balance, Invoice
 from lipila_sdk.models import AppRegistration
+from lipila.models import KYCData
+
+
+@admin.register(KYCData)
+class KYCDataAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "id_type",
+        "id_number",
+        "primary_mobile",
+        "district",
+        "province",
+        'is_verified',
+        'mobile_money_account_name',
+        'mobile_money_number',
+    ]
+    search_fields = ("user__username", "primary_mobile", "district", "province")
+    list_filter = ("id_type", "province")
+
 
 @admin.register(Invoice)
 class InvoiceAdmin(admin.ModelAdmin):
@@ -39,7 +58,7 @@ class InvoiceAdmin(admin.ModelAdmin):
         "status",
         "created_at",
     ]
-    search_fields = ("invoice_number",) 
+    search_fields = ("invoice_number",)
 
 
 @admin.register(PayLaterFee)
@@ -49,6 +68,7 @@ class PayLaterFeeAdmin(admin.ModelAdmin):
         "percentage_amount",
         "created_at",
     ]
+
 
 @admin.register(LipilaPromotionDiscount)
 class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
@@ -64,25 +84,58 @@ class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
     ]
     search_fields = ("customer__name",)
 
+
 @admin.register(BusinessPayLaterSetting)
 class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
-    list_display = ["business", "max_credit_limit", "used_credit", "max_purchases", "created_at", "updated_at"]
+    list_display = [
+        "business",
+        "max_credit_limit",
+        "used_credit",
+        "max_purchases",
+        "created_at",
+        "updated_at",
+    ]
     search_fields = ("business__name",)
+
 
 @admin.register(UserPayLaterAccount)
 class UserPayLaterAccountAdmin(admin.ModelAdmin):
-    list_display = ["user", "credit_limit", "used_credit", "outstanding_balance", "created_at", "updated_at"]
+    list_display = [
+        "user",
+        "credit_limit",
+        "used_credit",
+        "outstanding_balance",
+        "created_at",
+        "updated_at",
+    ]
     search_fields = ("user__username",)
+
 
 @admin.register(PayLaterTransaction)
 class PayLaterTransactionAdmin(admin.ModelAdmin):
-    list_display = ["user", "business", "amount", "processing_fee", "created_at", "status"]
+    list_display = [
+        "user",
+        "business",
+        "amount",
+        "processing_fee",
+        "created_at",
+        "status",
+    ]
     search_fields = ("user__username", "business__name")
+
 
 @admin.register(PosTransaction)
 class PosTransactionAdmin(admin.ModelAdmin):
-    list_display = ["business", "receipt_number", "cost", "cash", "created_at", "status"]
+    list_display = [
+        "business",
+        "receipt_number",
+        "cost",
+        "cash",
+        "created_at",
+        "status",
+    ]
     search_fields = ("business__name",)
+
 
 @admin.register(Balance)
 class BalanceAdmin(admin.ModelAdmin):
@@ -131,10 +184,16 @@ class BusinessAdmin(admin.ModelAdmin):
         "unique_id",
         "address",
         "phone",
+        "province",
+        "district",
         "email",
         "category",
         "owner",
-        "created_at",
+        "is_verified",
+        "is_active",
+        "is_premium",
+        'mobile_money_account_name',
+        'mobile_money_number',
     )
     search_fields = ("name", "owner__username")
 

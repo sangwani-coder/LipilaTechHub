@@ -1,9 +1,16 @@
 from django.urls import path
 from . import views, views2
 from django.views.generic import TemplateView
+from django.conf import settings
+from django.conf.urls.static import static
 
 
 urlpatterns = [
+    # profile management url
+    path('profile/preview/', views2.profile_preview, name='profile'),
+    path('profile/business/preview/<str:unique_id>/', views2.business_profile_preview, name='business_profile_preview'),
+    path('profile/edit/', views2.profile_edit, name='profile_edit'),
+    path('profile/business/edit/', views2.business_profile_edit, name='business_profile_edit'),
     path('', views.index, name='index'),
     # Info URLS - paylater, paynow, cloud bill collection, etc
     path('info/about/repayment/', views.about_debt_repayment_view, name='about_debt_repayment'),
@@ -54,3 +61,5 @@ urlpatterns = [
     path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
     path('failure/', TemplateView.as_view(template_name="failed.html"), name='fail'), 
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

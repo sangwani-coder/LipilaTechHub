@@ -3,8 +3,9 @@ from CommandDesk.models import BusinessEntity
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
-from django.db.models import Sum
 from decimal import Decimal
+from django.contrib.auth.models import User
+from CommandDesk.globals import PROVINCES
 
 class PayLaterFee(models.Model):
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -21,8 +22,24 @@ class Businesse(BusinessEntity):
         ("finance", "Finance"),
         ("other", "Other"),
     )
+    nickname = models.CharField(max_length=100, blank=True, null=True)
     category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
     tax_id_number = models.CharField(max_length=100, blank=True, null=True)
+    pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
+    bank_name = models.CharField(max_length=100, blank=True, null=True)
+    bank_account_number = models.CharField(max_length=100, blank=True, null=True)
+    bank_branch = models.CharField(max_length=100, blank=True, null=True)
+    bank_account_name = models.CharField(max_length=100, blank=True, null=True)
+    pay_later_enabled = models.BooleanField(default=False)
+    discount_enabled = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    is_premium = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False)
+    mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
+    mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
+    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
+    nickname = models.CharField(max_length=100, blank=True, null=True)
+        
     
     def save(self, *args, **kwargs):
         if not self.unique_id:
@@ -236,3 +253,35 @@ class PayLaterTransaction(models.Model):
         choices=[('PENDING', 'Pending'), ('PAID', 'Paid'), ('CANCELLED', 'Cancelled')],
         default='PENDING'
     )
+
+
+
+class KYCData(models.Model):
+    ID_TYPES = [
+        ('NRC', 'National Registration Card'),
+        ('Passport', 'Passport'),
+        ('Driver', 'Driver\'s License'),
+    ]
+   
+    
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='kyc_data')
+    id_document = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
+    id_type = models.CharField(max_length=20, choices=ID_TYPES)
+    id_number = models.CharField(max_length=20)
+    address = models.TextField()
+    district = models.CharField(max_length=100)
+    province = models.CharField(max_length=100, choices=PROVINCES, blank=True, null=True)
+    primary_mobile = models.CharField(max_length=15)
+    secondary_mobile = models.CharField(max_length=15, blank=True, null=True)
+    digital_photo = models.ImageField(upload_to='kyc_photos/', blank=True, null=True)
+    place_of_work = models.CharField(max_length=255)
+    monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    is_verified = models.BooleanField(default=False)
+    mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
+    mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
+    Pay_later_enabled = models.BooleanField(default=False)
+    discount_enabled = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"KYC Data for {self.user.username}"
+

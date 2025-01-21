@@ -1,0 +1,59 @@
+{% extends "layout_lipila.html" %}
+{% load static %}
+{% block title %}Profile Preview{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <h2>Profile Preview</h2>
+    <div class="row">
+
+        <div class="col-md-4">
+            {% if profile.digita_photo %}
+             <img src="{{ profile.digita_photo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% else %}
+            <img src="{% static 'lipila/images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
+            {% endif %}
+           
+        </div>
+         <!-- edit link if viwer is owner of profile -->
+         
+         <a href="{% url 'lipila:profile_edit' %}" class="">Edit Profile</a>
+         
+        <div class="col-md-8">
+            
+            <h4>Personal Information</h4>
+            <p><strong>Username:</strong> {{ profile.username }}</p>
+            <p><strong>Full Name:</strong> {{ profile.get_full_name }}</p>
+            <p><strong>Email</strong> {{ profile.email }}</p>
+            <p><strong>Phone Number 1:</strong> {{ kyc_data.primary_mobile }}</p>
+            <p><strong>Phone Number 2:</strong> {{ kyc_data.secondary_mobile }}</p>
+            <p><strong>Location:</strong> {{ kyc_data.province }}-{{kyc_data.district }}</p>
+            <p><strong>Address:</strong> {{ kyc_data.address }}</p>
+            <p><strong>Identification :</strong>  {{ kyc_data.id_type }}({{ kyc_data.id_number }})</p>
+            <p><strong>Identification Image:</strong>
+            {% if kyc_data.id_document %}
+             <img src="{{ kyc_data.id_document.url }}" class="img-thumbnail" alt="Identification Image">
+            {% else %}
+            <img src="{% static 'lipila/images/default.jpg' %}" class="img-thumbnail" alt="Identification Image">
+            {% endif %}
+         </p>
+            <p><strong>Place of Work:</strong> {{ kyc_data.place_of_work }}</p>
+            <p><strong>Mobile Money Number:</strong> {{ kyc_data.mobile_money_number }}</p>
+            <p><strong>Mobile Money Name:</strong> {{ kyc_data.mobile_money_account_name }}</p>
+            </div>
+           
+    </div>
+</div>
+{% endblock %}
