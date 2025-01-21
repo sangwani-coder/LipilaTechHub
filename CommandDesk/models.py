@@ -50,8 +50,12 @@ class Collection(models.Model):
         ('successful', 'Successful'),
         ('failed', 'Failed'),
     )
+    COLLECTION_TYPE = (
+        ('lpn', 'Lipila Pay Now'),
+        ('lpl', 'Lipila Pay Later'),
+    )
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions')
-    payer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='pay_outs')
+    payer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='pay_outs')
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
     object_id = models.PositiveIntegerField()
     related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
@@ -59,8 +63,9 @@ class Collection(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, editable=False)
     payer_msisdn = models.CharField(max_length=10)
-    description = models.CharField(max_length=250, null=True)
+    description = models.CharField(max_length=250, null=True, blank=True)
     status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='pending')
+    collection_type = models.CharField(max_length=10, choices=COLLECTION_TYPE, default='lpn')
 
     def __str__(self):
         return f"{self.owner} - {self.related_entity} - {self.amount}"

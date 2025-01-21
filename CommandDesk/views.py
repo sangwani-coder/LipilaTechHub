@@ -6,12 +6,12 @@ from django.conf import settings
 from lipila.models import Businesse
 from .models import Bill, Invoice
 from .forms import BillForm, InvoiceForm
-from .utils import total_amount_collected_for_user
+from .utils import total_amount_collected_for_user, create_transaction
 from django.urls import reverse
 from django.http import JsonResponse
 from .models import Invoice
 from django.views.decorators.csrf import csrf_exempt
-
+from api.utils import generate_reference
 
 @login_required
 def invoice_create(request):
@@ -65,9 +65,26 @@ def pay_invoice(request, identifier):
             return redirect('invoice_payment', identifier=str(invoice.uuid))
 
         payment_amount = request.POST.get('amount')
+        payment_option = request.POST.get('pay_later')
         if not payment_amount or float(payment_amount) != float(invoice.amount):
             messages.error(request, "Invalid payment amount.")
             return redirect('invoice_payment', identifier=str(invoice.uuid))
+        business = get_object_or_404(Businesse, owner=invoice.created_by)
+        transaction_id = generate_reference()
+        if payment_option:
+            # Create a transaction for the payment
+            transaction = create_transaction(
+            request,
+            business.owner,
+            business,
+            payment_amount,
+            request.user.kyc_data.mobile_money_number,
+            transaction_id,
+            description="Pay Later",
+            transaction_type="payment",
+            collection_type="lpl",
+            )
+            transaction.save()
 
         # Mark invoice as paid (add payment gateway integration here)
         invoice.status = Invoice.InvoiceStatus.PAID

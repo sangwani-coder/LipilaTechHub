@@ -92,14 +92,9 @@
                 const submitButton = event.submitter;
                 const loader = submitButton.querySelector('.loader');
 
-                // Add the button's name and value to the form data
-                if (submitButton.name && submitButton.value) {
-                    formData.append(submitButton.name, submitButton.value);
-                }
-
                 loader.style.display = 'inline-block';
                 submitButton.disabled = true;
-                console.log('SUBMITTING FORM');
+                
                 try {
                     const response = await fetch(form.action, {
                         method: 'POST',
@@ -111,8 +106,7 @@
 
                     loader.style.display = 'none';
                     submitButton.disabled = false;
-                    console.log(response);
-
+                    
                     if (response.ok) {
                         const data = await response.json();
                         if (data.success) {

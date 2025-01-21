@@ -44,8 +44,11 @@ def create_transaction(
     amount,
     payer_msisdn,
     reference,
+    payer=None,
     description=None,
     transaction_type="payment",
+    collection_type="lpn",
+    status="processing"
 ):
     """
     Create a transaction for a given user.
@@ -55,8 +58,12 @@ def create_transaction(
         related_entity: The entity the transaction is related to.
         amount: The amount of the transaction.
         payer_msisdn: The payer's mobile number.
+        reference: The reference for the transaction.
+        payer: The payer's User instance.
         description: The description of the transaction.
         transaction_type: The type of transaction. options [payment, disbursement]
+        collection_type: The type of collection. options [lpn, lpl]
+        status: The status of the transaction. options [pending, processing, successful, failed]
     returns:
         The created Collection instance.
     """
@@ -68,9 +75,11 @@ def create_transaction(
             amount=amount,
             object_id=related_entity.id,
             payer_msisdn=payer_msisdn,
+            payer=payer,
             description=description,
             reference=reference,
-            status="processing",
+            status=status,
+            collection_type=collection_type,
         )
     elif transaction_type == "disbursement":
         transaction = Disbursement.objects.create(
@@ -80,7 +89,7 @@ def create_transaction(
             account_number=payer_msisdn,
             description=description,
             reference=reference,
-            status="processing",
+            status=status,
         )
     else:
         raise ValueError("Invalid transaction type. Must be 'payment' or 'disbursement'.")

@@ -20,5 +20,7 @@ class InvoiceForm(forms.ModelForm):
             'due_date': forms.DateTimeInput(attrs={
                     'type': 'datetime-local' #This HTML5 input type provides a datetime picker
             }),
-            
+            'description': forms.Textarea(attrs={
+                'rows': 3
+            })
         }

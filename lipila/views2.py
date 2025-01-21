@@ -355,6 +355,8 @@ from .models import KYCData
 def profile_preview(request):
     profile = request.user
     kyc_data = KYCData.objects.get(user=profile)
+    if kyc_data.is_verified == False:
+        messages.info(request, "Your profile is not verified. Please update your profile.")
     context = {
         'profile': profile,
         'kyc_data': kyc_data,

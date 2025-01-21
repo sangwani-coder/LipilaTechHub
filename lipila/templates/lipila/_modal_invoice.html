@@ -19,7 +19,7 @@
                     <input type="checkbox" id="pay_later" name="pay_later" value="true" required>
                     <!-- infor user about loan terms -->
                     <p id="checkbox-txt" >By checking this box, you agree to pay this invoice with credit. Failure to repay your debt pay on time will result in penalties.</p>
-                    <button type="submit" value="invoice_payment">Pay Later
+                    <button type="submit" value="pay_later">Pay Later
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
@@ -45,7 +45,7 @@
                     <h6>Invoice Number: {{ invoice.invoice_number }}</h6>
                     <label for="amount">Payment Amount:</label>
                     <input type="number" step="0.01" name="amount" id="amount" value="{{invoice.amount}}" required>
-                    <button type="submit" value="invoice_payment">Pay Now
+                    <button type="submit" value="pay_now">Pay Now
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>

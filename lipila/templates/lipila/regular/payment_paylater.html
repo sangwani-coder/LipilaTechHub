@@ -38,6 +38,10 @@
         <input type="hidden" name="owner" value="{{ owner }}">
         <label for="description">Reference:</label>
         <input type="text" name="description" required placeholder="Ex. Drinks and Chips">
+        <label for="pay_later">Pay Later Agreement:</label>
+                    <input type="checkbox" id="pay_later" name="pay_later" value="true" required>
+                    <!-- infor user about loan terms -->
+                    <p id="checkbox-txt" >By checking this box, you agree to pay this invoice with credit. Failure to repay your debt pay on time will result in penalties.</p>
         <button type="submit" id="pay-later-btn" disabled>Pay Now
             <span class="loader" style="display: none;"></span>
         </button>
@@ -57,9 +61,13 @@
         const submitButton = event.submitter;
         const loader = submitButton.querySelector('.loader');
 
-        // Add the button's name and value to the form data
-        if (submitButton.name && submitButton.value) {
-            formData.append(submitButton.name, submitButton.value);
+        // Get the checkbox
+        const payLaterCheckbox = form.querySelector('#pay_later');
+
+        // Check if the checkbox is checked
+        if (!payLaterCheckbox || !payLaterCheckbox.checked) {
+            alert('Please agree to the terms by checking the Pay Later Agreement box.');
+            return; // Prevent submission
         }
 
         loader.style.display = 'inline-block';

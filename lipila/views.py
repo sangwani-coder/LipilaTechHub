@@ -226,9 +226,7 @@ def dashboard_view(request, user):
         return redirect(reverse("lipila:consumer_dashboard", kwargs={'user': request.user}))
 
     transactions_list = Collection.objects.filter(
-        Q(owner=request.user) & Q(status="successful")
-        & Q(status="processing")
-        & Q(status="pending")
+    Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -236,9 +234,9 @@ def dashboard_view(request, user):
 
     # Toal Withdraw
     withdraw_list = Withdrawal.objects.filter(
-        Q(owner=request.user) & Q(status="successful")
-        & Q(status="processing")
-        & Q(status="pending")
+        Q(owner=request.user) & (Q(status="successful")
+        | Q(status="processing")
+        | Q(status="pending"))
     ).order_by("-created_at")
     paginator = Paginator(withdraw_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -290,13 +288,11 @@ def transaction_history_view(request):
     business = get_user_business(request.user)
 
     transactions_list = Collection.objects.filter(
-        Q(owner=request.user) & Q(status="successful")
-        & Q(status="processing")
-        & Q(status="pending")
+    Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
     ).order_by("-created_at")
-
+    
     pending_transactions_list = Collection.objects.filter(
-        Q(owner=request.user) & Q(status="processing") & Q(status="failed")
+        Q(owner=request.user) & (Q(status="processing") & Q(status="failed"))
     ).order_by("-created_at")
 
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
@@ -418,6 +414,18 @@ def pay_later_view(request, unique_id):
             processing_fee=fee,
         )
         payment.save()
+        transaction = create_transaction(
+            request,
+            business.owner,
+            business,
+            amount,
+            request.user.kyc_data.mobile_money_number,
+            transaction_id,
+            description="Pay Later",
+            transaction_type="payment",
+            collection_type="lpl",
+            )
+        transaction.save()
 
         messages.success(request, "Payment received successfully.")
         return JsonResponse({"success": True, "message": "Payment received successfully.", "success_url": success_url})

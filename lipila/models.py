@@ -282,6 +282,26 @@ class KYCData(models.Model):
     Pay_later_enabled = models.BooleanField(default=False)
     discount_enabled = models.BooleanField(default=False)
 
+    def save(self, *args, **kwargs):
+        # Define the fields required for verification
+        required_fields = [
+            self.id_document,
+            self.id_number,
+            self.primary_mobile,
+            self.address,
+            self.district,
+            self.mobile_money_number,
+            self.mobile_money_account_name,
+        ]
+        # Check if all required fields are set
+        if all(required_fields):
+            self.is_verified = True
+        else:
+            self.is_verified = False
+
+        # Call the original save method
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"KYC Data for {self.user.username}"
 
