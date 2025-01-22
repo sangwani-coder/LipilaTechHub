@@ -73,7 +73,7 @@ class PayLaterFeeAdmin(admin.ModelAdmin):
 @admin.register(LipilaPromotionDiscount)
 class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
     list_display = [
-        "customer",
+        "business",
         "discount_type",
         "value",
         "start_time",
@@ -82,7 +82,7 @@ class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
         "active_days",
         "usage_count",
     ]
-    search_fields = ("customer__name",)
+    search_fields = ("business__name",)
 
 
 @admin.register(BusinessPayLaterSetting)

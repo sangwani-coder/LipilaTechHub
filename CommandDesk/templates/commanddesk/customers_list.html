@@ -1,0 +1,77 @@
+{% extends "layout_lipila.html" %}
+{% load static %}
+{% block title %}Manage Customers{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pos-container">
+    <div class="table-container">
+        <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">
+                    {% if message.tags == "success" %}
+                    <i class="fa fa-check-circle"></i>
+                    {% elif message.tags == "error" %}
+                    <i class="fa fa-exclamation-circle"></i>
+                    {% elif message.tags == "warning" %}
+                    <i class="fa fa-exclamation-triangle"></i>
+                    {% elif message.tags == "info" %}
+                    <i class="fa fa-info-circle"></i>
+                    {% endif %}
+                    {{message.tags}}: {{ message }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+       
+        <h3>Customers</h3>
+        <ul>
+            <li>
+                <a href="{% url 'customers_create' %}">ADD New Customer</a>
+            </li>
+            
+        </ul>
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer Id</th>
+                    <th>Lastname</th>
+                    <th>Firstname</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'customer_detail' customer.id %}">{{ customer.id }}</a></td>
+                    <td>{{ customer.last_name }}</td>
+                    <td>{{ customer.first_name }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.address }}</td>
+                    <td>{{ customer.phone }}</td>
+                    <td><a href="{% url 'invoice_create' customer.id %}">Invoice</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No customers to display</td>
+                
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

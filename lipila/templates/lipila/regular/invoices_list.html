@@ -1,6 +1,6 @@
 {% extends 'layout_regular.html' %}
 {% load static %}
-{% block title %}invoices{% endblock %}
+{% block title %}Invoices - Lipila{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
@@ -51,7 +51,7 @@
                     <td>{{ forloop.counter }}</td>
                     <td><a href="{% url 'invoice_payment' invoice.invoice_number %}">{{ invoice.invoice_number }}</a></td>
                     <td>{{ invoice.created_by }}</td>
-                    <td>{{ invoice.name }}</td>
+                    <td>{{ invoice.bill_to }}</td>
                     <td>{{invoice.currency}} {{ invoice.amount}}</td>
                     <td>{{ invoice.due_date }}</td>
                     <td>{{ invoice.status }}</td>

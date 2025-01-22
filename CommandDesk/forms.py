@@ -1,5 +1,6 @@
 from django import forms
 from .models import Bill, Invoice
+from lipila.models import Customer
 
 class BillForm(forms.ModelForm):
     class Meta:
@@ -14,13 +15,22 @@ class BillForm(forms.ModelForm):
 class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
-        fields = ['name', 'due_date', 'amount', 'currency', 'description']
-
+        fields = [
+            'name', 
+            'description', 
+            'amount', 
+            'currency', 
+            'due_date', 
+        ]
         widgets = {
-            'due_date': forms.DateTimeInput(attrs={
-                    'type': 'datetime-local' #This HTML5 input type provides a datetime picker
-            }),
-            'description': forms.Textarea(attrs={
-                'rows': 3
-            })
+            'due_date': forms.DateInput(attrs={'type': 'date'}),
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
+
+class CustomerForm(forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = ['first_name', 'last_name', 'email', 'phone', 'address']
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 3}),
         }

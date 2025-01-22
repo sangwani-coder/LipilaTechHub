@@ -173,7 +173,10 @@ class Invoice(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     invoice_number = models.CharField(max_length=12, unique=True, editable=False)  # User-friendly number
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='invoices')
-    bill_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='bills')
+     # Generic foreign key fields
+    bill_to_content_type = models.ForeignKey(ContentType, on_delete=models.SET_NULL, null=True)
+    bill_to_object_id = models.PositiveIntegerField()
+    bill_to = GenericForeignKey('bill_to_content_type', 'bill_to_object_id')
     name = models.CharField(max_length=255, verbose_name='Invoice Title')
     description = models.TextField(blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -196,3 +199,4 @@ class Invoice(models.Model):
             new_number = 1 if not last_invoice else last_invoice.id + 1
             self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
         super().save(*args, **kwargs)
+

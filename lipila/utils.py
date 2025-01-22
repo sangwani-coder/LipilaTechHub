@@ -1,4 +1,4 @@
-from .models import Businesse, PosTransaction, PayLaterTransaction
+from .models import Businesse, PosTransaction, PayLaterTransaction, Customer
 from smartskool.models import School, LoanVendor
 from weasyprint import HTML
 from django.template.loader import render_to_string
@@ -6,6 +6,35 @@ import json
 from decimal import Decimal
 from django.utils.timezone import now
 from django.db.models import Sum
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from django.contrib.contenttypes.models import ContentType
+from CommandDesk.models import Invoice
+
+def get_bill_to_object(bill_to_id):
+    """
+    Utility function to retrieve the correct bill_to object.
+    """
+    # Define the potential models that can be a bill_to
+    bill_to_models = [Customer, Businesse]
+    
+    for model in bill_to_models:
+        try:
+            return get_object_or_404(model, id=bill_to_id)
+        except Http404:
+            continue
+    raise Http404("No matching customer or business found.")
+
+
+def get_invoices_for_bill_to(bill_to_object):
+    """
+    Retrieve invoices billed to user
+    """
+    content_type = ContentType.objects.get_for_model(bill_to_object.__class__)
+    return Invoice.objects.filter(
+        bill_to_content_type=content_type,
+        bill_to_object_id=bill_to_object.id
+    )
 
 
 def total_payments(user):
@@ -84,7 +113,7 @@ def apply_discount(customer, total_payment):
                 discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
             elif discount.discount_type == 'FIXED':
                 # Fixed amount discount
-                discount_value = discount.value
+                discount_value = discount.value / discount.max_purchases
 
             # Ensure the discount doesn't exceed the total payment
             if discount_value > total_payment:

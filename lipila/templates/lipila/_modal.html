@@ -64,31 +64,33 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="paymentModalLabel">Collect Payment</h5>
+                <h5 class="modal-title" id="paymentModalLabel">Collect Payment(MTN, AIRTEL)</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <img id="mtn-logo" src="{% static 'lipila/images/logos/mtn.png' %}" alt="mtnlogo">
-                <img id="airtel-logo" src="{% static 'lipila/images/logos/airtel.png' %}" alt="airtel logo">
                 <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
-                        pattern="^0(7|9)\d{8}$" oninput="updateProvider()">
+                        pattern="^0(7|9)\d{8}$">
                     <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
+                    <div id="notice-text" class="notice-text" style="display: none;">
+                        <p>1. Customer will receive a prompt on: <span id="notice-m-id"></span>.</p>
+                        <p>2. Ask them to enter their Mobile Money PIN to authorize payment.</p>
+                    </div>
                     <span id="provider-text" style="display: none;"></span>
-                    <label for="amount">Amount:</label>
-                    <input type="number" name="amount" value="{{ amount }}" id="total-amount" required>
-                    <input type="hidden" name="owner" value="{{ owner }}">
-                    <label for="cash">Reference:</label>
-                    <input type="text" name="cash" value="{{ cash }}" required>
-                    <input id="api_user" type="hidden" name="owner">
+                    <label for="amount">Amount(ZMW):</label>
+                    <input type="number" name="amount" value="{{ amount }}" id="billAmount" required>
+                    <p>Lipila Discount: K <span  id="discount-value"> {{ customer_discount}}</span></p>
+                    <input type="hidden" name="min_purchase_amount"  id="min_purchase_amount" value="{{ min_purchase_amount }}">
+                    <p>Customer will pay: <span id="discount-amount"></span>.</p>
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-                    <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
+                    <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}"
+                        readonly>
                     <input type="hidden" name="items" id="momo-items-json">
-                    <button type="submit" value="momo_paymentubmit">
+                    <button type="submit" value="momo_payment">Send Prompt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
@@ -115,7 +117,7 @@
                     <label for="cost">Total Cost:</label>
                     <input type="number" name="cost" value="{{ amount }}" id="total-cash-amount" required>
                     <label for="cash">Cash:</label>
-                    <input id="cash-amount" type="number" name="cash" oninput="updateCustomerChange()">                   
+                    <input id="cash-amount" type="number" name="cash" oninput="updateCustomerChange()">
                     <label for="change">Change:</label>
                     <input id="customer-change" type="number" name="change" value="{{ change }}" required readonly>
                     <button type="submit" value="cash_payment">Submit

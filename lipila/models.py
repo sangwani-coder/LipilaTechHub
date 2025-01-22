@@ -157,12 +157,13 @@ class LipilaPromotionDiscount(models.Model):
         ('PERCENTAGE', 'Percentage'),
         ('FIXED', 'Fixed Amount'),
     ]
-    customer = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='discounts')
+    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='discounts')
     discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
-    value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
+    value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
-    max_purchases = models.PositiveIntegerField(null=True, blank=True)  # e.g., 10 purchases
+    max_purchases = models.PositiveIntegerField(default=10)  # e.g., 10 purchases
+    min_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     active_days = models.CharField(
         max_length=100, 
         null=True, 
@@ -187,7 +188,7 @@ class LipilaPromotionDiscount(models.Model):
         return False
 
     def __str__(self):
-        return f"{self.customer.name} - {self.discount_type} ({self.value})"
+        return f"{self.business.name} - {self.discount_type} ({self.value})"
 
 
 class BusinessPayLaterSetting(models.Model):
@@ -240,6 +241,43 @@ class UserPayLaterAccount(models.Model):
             raise ValueError("Available credit cannot exceed the credit limit.")
         self.used_credit = self.credit_limit - value
 
+    
+class UserDiscount(models.Model):
+    DISCOUNT_TYPES = [
+        ('PERCENTAGE', 'Percentage'),
+        ('FIXED', 'Fixed Amount'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='discounts')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField(null=True, blank=True)
+    max_purchases = models.PositiveIntegerField(null=True, blank=True)  # e.g., 10 products
+    active_days = models.CharField(
+        max_length=100, 
+        null=True, 
+        blank=True, 
+        help_text="Comma-separated days e.g. Monday,Tuesday"
+    )
+    usage_count = models.PositiveIntegerField(default=0)
+
+    def is_active(self):
+        """
+        Check if the discount is currently valid.
+        """
+        now = timezone.now()
+        if self.start_time <= now and (not self.end_time or now <= self.end_time):
+            if self.active_days:
+                days = [day.strip().lower() for day in self.active_days.split(',')]
+                if now.strftime("%A").lower() not in days:
+                    return False
+            if self.max_purchases and self.usage_count >= self.max_purchases:
+                return False
+            return True
+        return False
+
+    def __str__(self):
+        return f"{self.product.name} - {self.discount_type} ({self.value})"
 
 class PayLaterTransaction(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_transactions")
@@ -255,15 +293,13 @@ class PayLaterTransaction(models.Model):
     )
 
 
-
 class KYCData(models.Model):
     ID_TYPES = [
         ('NRC', 'National Registration Card'),
         ('Passport', 'Passport'),
         ('Driver', 'Driver\'s License'),
     ]
-   
-    
+       
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='kyc_data')
     id_document = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
     id_type = models.CharField(max_length=20, choices=ID_TYPES)
@@ -305,3 +341,15 @@ class KYCData(models.Model):
     def __str__(self):
         return f"KYC Data for {self.user.username}"
 
+
+class Customer(models.Model):
+    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='customers')
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=10)
+    address = models.TextField()
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"  

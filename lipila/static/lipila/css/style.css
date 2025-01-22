@@ -297,6 +297,12 @@ input:invalid {
     text-align: left;
 }
 
+.discount-notice p {
+    color: green;
+    font-size: 0.9em;
+    text-align: left;
+}
+
 .limit-text p {
     color: orangered;
     font-size: 0.9em;

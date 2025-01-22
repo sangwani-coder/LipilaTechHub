@@ -33,10 +33,12 @@ from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from .utils import apply_discount, total_payments
+from .utils import apply_discount, total_payments, get_invoices_for_bill_to
 from decimal import Decimal
 from django.utils import timezone
 now = timezone.localtime(timezone.now())
+
+
 import uuid
 # Define your API endpoints
 MTN_API_URL = settings.MTN_API_URL
@@ -254,7 +256,7 @@ def dashboard_view(request, user):
     collected_today = total_amount_collected_for_user(request.user, "today")
     total_bills = total_collected_for_user(request.user)
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.100:8000/biz/bill/pay/{business.unique_id}/?business={business.name}"
+        f"http://localhost:8000/biz/bill/payment/momo/{business.unique_id}/?business={business.name}"
     )
 
     # Calculate the processing fee (3% of total collections)
@@ -265,6 +267,10 @@ def dashboard_view(request, user):
 
     # Total bill
     total_bill = processing_fee + platform_fee
+
+    if business.discounts.is_active:
+        customer_discount = business.discounts.value / business.discounts.max_purchases
+        min_purchase_amount = business.discounts.min_purchase_amount
 
     context = {
         "transactions": transactions,
@@ -278,7 +284,9 @@ def dashboard_view(request, user):
         "unique_id": business.unique_id,
         "business_category": business.category,
         "payment_link": payment_url,
-        "max_credit_limit": business.pay_later_settings.max_credit_limit,
+        "discount_value": business.discounts.value,
+        "customer_discount": customer_discount,
+        "min_purchase_amount": min_purchase_amount,
     }
     return render(request, "lipila/admin/dashboard.html", context)
 
@@ -319,12 +327,23 @@ def transaction_history_view(request):
 
 @login_required
 def list_user_invoices(request):
-    user = request.user
-    invoices = Invoice.objects.filter(bill_to=user)
+    """
+    List all the invoices billed to the user.
+    """
+    try:
+        bill_to_object = Businesse.objects.get(owner=request.user)
+    except Businesse.DoesNotExist:
+        bill_to_object = User.objects.get(id=request.user.id)
+    invoices = get_invoices_for_bill_to(bill_to_object)
+    
     context = {
         "invoices": invoices,
     }
-    return render(request, "lipila/regular/invoices_list.html", context)
+    try:
+        request.session['business_name']
+        return render(request, "lipila/admin/invoices_list.html", context)
+    except KeyError:
+        return render(request, "lipila/regular/invoices_list.html", context)
 
 
 @login_required
@@ -349,16 +368,21 @@ def privacy_policy_view(request):
 
 def mobile_money_payment_view(request, unique_id):
     if request.method == "GET":
-        request.session.clear()
         try:
             business = Businesse.objects.get(unique_id=unique_id)
             request.session["business_name"] = business.name
             request.session["unique_id"] = business.unique_id
+            if business.discounts.is_active:
+                customer_discount = business.discounts.value / business.discounts.max_purchases
+                min_purchase_amount = business.discounts.min_purchase_amount
         except Businesse.DoesNotExist:
             messages.error(request, "Store not found. Please check the code and try again.")
             return render(request, "lipila/regular/payment_start.html")
-       
-    return render(request, "lipila/regular/payment_complete.html")
+    context = {
+        "customer_discount": customer_discount,
+        "min_purchase_amount": min_purchase_amount,
+    }
+    return render(request, "lipila/regular/payment_complete.html", context)
 
 
 @login_required
@@ -458,18 +482,6 @@ def start_invoice_payment(request):
             return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
 
     return render(request, "lipila/regular/invoice_search.html")
-
-def about_paylater_view(request):
-    return render(request, "lipila/info/about_paylater.html")
-
-def about_paynow_view(request):
-    return render(request, "lipila/info/about_paynow.html")
-
-def about_cloudbillcollection_view(request):
-    return render(request, "lipila/info/about_cloudbillcollection.html")
-
-def about_debt_repayment_view(request):
-    return render(request, "lipila/info/about_debt_repayment.html")
 
 def start_payment_view(request):
     """
@@ -616,7 +628,7 @@ def generate_pdf(request, unique_id):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://192.168.8.100:8000/biz/bill/pay/{unique_id}/?business={business.name}"
+        f"http://localhost:8000/biz/bill/payment/momo/{unique_id}/?business={business.name}"
     )
     qr.add_data(payment_url)
     qr.make(fit=True)
@@ -657,3 +669,16 @@ def withdraw(request):
             return render(request, "success.html")
         messages.error(request, "Transaction failed")
         return render(request, "failed.html")
+
+
+def about_paylater_view(request):
+    return render(request, "lipila/info/about_paylater.html")
+
+def about_paynow_view(request):
+    return render(request, "lipila/info/about_paynow.html")
+
+def about_cloudbillcollection_view(request):
+    return render(request, "lipila/info/about_cloudbillcollection.html")
+
+def about_debt_repayment_view(request):
+    return render(request, "lipila/info/about_debt_repayment.html")

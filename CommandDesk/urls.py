@@ -2,9 +2,12 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("customer/detail/<str:id>/", views.customer_detail, name="customer_detail"),
+    path("customers/create/", views.customers_create, name="customers_create"),
+    path("customers/list/", views.customers_list, name="customers_list"),
     path("invoice/detail/<str:id>/", views.invoice_detail, name="invoice_detail"),
     path("invoices/list/", views.invoice_list_view, name="invoice_list"),
-    path("invoice/create/", views.invoice_create, name="invoice_create"),
+    path("invoice/create/<int:bill_to_id>/", views.invoice_create, name="invoice_create"),
     path('invoice/payment/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
     path("create_bill/", views.create_bill_view, name="bill_create"),
     path("bills/", views.bill_list_view, name="bill_list"),

@@ -91,6 +91,7 @@
                     <th>Amount (K)</th>
                     <th>Status</th>
                     <th>Transaction Id</th>
+                    <th>Transaction Type</th>
                 </tr>
             </thead>
             <tbody>
@@ -102,6 +103,7 @@
                         {{ transaction.status }}
                     </td>
                     <td>{{ transaction.reference }}</td>
+                    <td>{{ transaction.transaction_type }}</td>
                 </tr>
                 {% empty %}
                 <tr>

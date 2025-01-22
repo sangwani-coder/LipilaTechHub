@@ -3,37 +3,87 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
-from lipila.models import Businesse
+from lipila.models import Businesse, Customer
 from .models import Bill, Invoice
-from .forms import BillForm, InvoiceForm
+from .forms import BillForm, InvoiceForm, CustomerForm
 from .utils import total_amount_collected_for_user, create_transaction
 from django.urls import reverse
 from django.http import JsonResponse
 from .models import Invoice
 from django.views.decorators.csrf import csrf_exempt
 from api.utils import generate_reference
+from django.contrib.contenttypes.models import ContentType
+from django.http import Http404
+from lipila.utils import get_bill_to_object
+
 
 @login_required
-def invoice_create(request):
+def customer_detail(request, id):
+    customer = get_object_or_404(Customer, id=id)
+    return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
+
+@login_required
+def customers_create(request):
+    if request.method == "POST":
+        form = CustomerForm(request.POST)
+        if form.is_valid():
+            customer = form.save(commit=False)
+            customer.business = Businesse.objects.get(owner=request.user)
+            customer.save()
+            messages.success(request, "Customer created successfully.")
+            return redirect("customers_list")
+    else:
+        form = CustomerForm()
+    return render(request, "commanddesk/customer_add.html", {"form": form})
+
+@login_required
+def customers_list(request):
+    business = get_object_or_404(Businesse, owner=request.user)
+    if request.user.is_staff:
+        customers = Businesse.objects.all().order_by('-created_at')
+    else:
+        customers = Customer.objects.filter(business=business).order_by('-created_at')
+    
+    context = {
+        "customers": customers,
+    }
+    return render(request, "commanddesk/customers_list.html", context)
+
+
+@login_required
+def invoice_create(request, bill_to_id):
+    try:
+        customer = get_bill_to_object(bill_to_id)
+    except Http404:
+        messages.error(request, "Invalid bill_to ID provided.")
+        return redirect("invoice_list")  # Redirect to a suitable page
+
+    bill_to_content_type = ContentType.objects.get_for_model(customer)
     if request.method == "POST":
         form = InvoiceForm(request.POST)
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.created_by = request.user
+            invoice.bill_to_content_type = bill_to_content_type
+            invoice.bill_to_object_id = bill_to_id
             invoice.save()
             messages.success(request, "Invoice created successfully.")
             return redirect("invoice_list")
     else:
         form = InvoiceForm()
 
-    return render(request, "commanddesk/invoice_create.html", {"form": form})
+    if request.user.is_staff:
+        return render(request, "commanddesk/invoice_create.html", {"form": form,  'bill_to': customer,})
+    return render(request, "lipila/admin/invoice_create.html", {"form": form,  'bill_to': customer,})
 
 
 @login_required
 def invoice_list_view(request):
+    """
+    List all invoices created by the authenticated user.
+    """
     invoices = Invoice.objects.filter(created_by=request.user).order_by('-created_at')
     return render(request, "commanddesk/invoice_list.html", {"invoices": invoices})
-
 
 @login_required
 def invoice_detail(request, id):

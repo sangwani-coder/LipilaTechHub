@@ -1,5 +1,6 @@
 {% extends 'layout_lipila.html' %}
 {% load static %}
+{% load custom_filters %}
 {% block title %}Invoice Detail - Lipila{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
@@ -17,18 +18,16 @@
     </div>
     <h2>Invoice Detail</h2>
     <ul>
-        <li>
-            <a href="{% url 'invoice_create' %}">Create New Invoice</a>
-        </li>
+      
         <li>
             <a href="{% url 'invoice_list' %}">Manage Invoices</a>
         </li>
     </ul>
     <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
     <p><strong>Bill From:</strong> {{ invoice.created_by }}</p>
-    <p><strong>Bill To:</strong> {{ invoice.name }}</p>
+    <p><strong>Bill To:</strong> {{ invoice.bill_to }}</p>
     <p><strong>Description:</strong> {{ invoice.description }}</p>
-    <p><strong>Amount:</strong> {{ invoice.amount }}</p>
+    <p><strong>Amount:</strong> K {{ invoice.amount | comma_format }}</p>
     <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
     <p><strong>Invoice Date:</strong> {{ invoice.created_at }}</p>
     <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>

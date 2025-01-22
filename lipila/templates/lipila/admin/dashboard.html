@@ -37,8 +37,8 @@
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
             Collect Payment
         </button>
-         <!-- Share Payment Link Dropdown -->
-         <div class="btn-group">
+        <!-- Share Payment Link Dropdown -->
+        <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share Payment Link
@@ -66,12 +66,12 @@
             Withdraw Funds
         </button>
         <!-- Generate QR Code button-->
-        <a class="btn btn-primary" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>        
+        <a class="btn btn-primary" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
     </div>
 
     <h1 class="summary-header">Summary</h1>
-    {% if tpin %}  <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
-    {% if unique_id%}  <p><strong>Pay Code:</strong> {{ unique_id}}</p> {% endif %}
+    {% if tpin %} <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+    {% if unique_id%} <p><strong>Pay Code:</strong> {{ unique_id}}</p> {% endif %}
 
     <!-- Summary Section -->
     <div class="dashboard-summary">
@@ -100,8 +100,8 @@
             <div class="card-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3 class="credit">K{{ max_credit_limit | comma_format }}</h3>
-            <p>Pay Later Credit</p>
+            <h3 class="credit">K{{ discount_value | comma_format }}</h3>
+            <p>Discount Credit</p>
         </div>
     </div>
 
@@ -117,6 +117,7 @@
                     <th>Date</th>
                     <th>Amount (K)</th>
                     <th>Status</th>
+                    <th>Transaction Type</th>
                 </tr>
             </thead>
             <tbody>
@@ -127,6 +128,12 @@
                     <td>
                         {{ transaction.status }}
                     </td>
+                    {% if transaction.collection_type == 'lpl' %}
+                    <td>Lipila Pay Later </td>
+                    {% elif transaction.collection_type == 'lpn' %}
+                    <td>Lipila Pay Now</td>
+                    {% endif %}
+
                 </tr>
                 {% empty %}
                 <tr>
@@ -151,6 +158,7 @@
                     <th>Amount (K)</th>
                     <th>Account #</th>
                     <th>Status</th>
+                    
                 </tr>
             </thead>
             <tbody>
@@ -192,15 +200,74 @@
         });
     }
 </script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function updateProvider() {
+            const mobileNumber = document.getElementById('mobile_number').value;
+            const providerLogo = document.getElementById('provider-logo');
+            const hiddenProvider = document.getElementById('hidden-provider');
+            const noticeText = document.getElementById('notice-text');
+            const noticeMomoNumber = document.getElementById('notice-m-id');
+
+            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+                providerLogo.src = '/static/lipila/images/logos/mtn.png';
+                providerLogo.alt = 'mtn Mobile Money logo';
+                providerLogo.style.display = 'block';
+                hiddenProvider.value = 'mtn';
+
+                if (mobileNumber.length === 10) {
+                    noticeMomoNumber.innerText = mobileNumber;
+                    noticeText.style.display = 'block';
+                }
+
+            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+                providerLogo.src = '/static/lipila/images/logos/airtel.png';
+                providerLogo.alt = 'Airtel Money logo';
+                noticeMomoNumber.innerText = mobileNumber;
+                providerLogo.style.display = 'block';
+                hiddenProvider.value = 'airtel';
+                if (mobileNumber.length === 10) {
+                    noticeText.style.display = 'block';
+                }
+            } else {
+                providerLogo.style.display = 'none';
+                hiddenProvider.value = 'none';
+                noticeText.style.display = 'none';
+            }
+        }
+        document.getElementById('mobile_number').addEventListener('input', updateProvider);
+    });
+</script>
 
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        var availableBalance = document.getElementById("available-balance").innerText;
+   document.addEventListener("DOMContentLoaded", function () {
+    function addDiscount() {
+            const BillAmount = document.getElementById("billAmount");
+            const DiscountAmount = document.getElementById("discount-amount");
+            const billValue = parseFloat(BillAmount.value) || 0; // Ensure it's a number
+            const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
+            const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
+
+            if (billValue >= minPurchaseAmount) {
+                DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
+            } else {
+                DiscountAmount.innerText = 'K ' + billValue.toFixed(2); // Format to 2 decimal places
+            }
+        }
+        document.getElementById('billAmount').addEventListener('input', addDiscount);
+    });
+    // verify withdrawal amount
+    function verifyWithdrawal() {
+        const withdrawAmount = document.getElementById("withdraw-amount");
+        const availableBalance = parseFloat(document.getElementById("available-balance").innerHTML) || 0; // Ensure it's a number
+        const withdrawValue = parseFloat(withdrawAmount.value) || 0; // Ensure it's a number
+        const withdrawBtn = document.getElementById("withdraw-btn");
+
         var totalBills = document.getElementById("total-bills").innerText;
         var amountInput = document.getElementById("withdraw-amount");
-
-        var maxAmount = availableBalance - totalBills;
+       
+        var maxAmount = availableBalance - totalBills;  
         amountInput.value = maxAmount;
         amountInput.max = maxAmount;
 
@@ -209,6 +276,15 @@
                 amountInput.value = maxAmount;
             }
         });
-    });
+
+        if (withdrawValue > availableBalance) {
+            withdrawBtn.disabled = true;
+            withdrawAmount.setCustomValidity("Insufficient funds");
+        } else {
+            withdrawBtn.disabled = false;
+            withdrawAmount.setCustomValidity("");
+        }
+    }
+    
 </script>
 {% endblock extrascripts %}

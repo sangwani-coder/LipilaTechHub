@@ -1,0 +1,36 @@
+{% extends 'layout_lipila.html' %}
+{% load static %}
+{% block title %}Customer Detail - Lipila{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="customer-payment">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <h2>Customer Detail</h2>
+    <ul>
+        <li>
+            <a href="{% url 'customer_create' %}">Create New Customer</a>
+        </li>
+        <li>
+            <a href="{% url 'customer_list' %}">Manage Customers</a>
+        </li>
+    </ul>
+    <p><strong>Lastname:</strong> {{ customer.last_name }}</p>
+    <p><strong>Firstname:</strong> {{ customer.first_name }}</p>
+    <p><strong>Email:</strong> {{ customer.email }}</p>
+    <p><strong>Phone:</strong> {{ customer.phone }}</p>
+    <p><strong>Address:</strong> {{ customer.address }}</p>
+    <p><strong>Creaded At:</strong> {{ customer.created_at }}</p>
+</div>
+{% endblock %}
+</script>
+{% endblock extrascripts %}
