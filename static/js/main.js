@@ -1,68 +1,7 @@
-(function ($) {
 
-	var $window = $(window),
-		$body = $('body');
-
-	// Breakpoints.
-	breakpoints({
-		xlarge: ['1281px', '1680px'],
-		large: ['981px', '1280px'],
-		medium: ['737px', '980px'],
-		small: [null, '736px']
-	});
-
-	// Play initial animations on page load.
-	$window.on('load', function () {
-		window.setTimeout(function () {
-			$body.removeClass('is-preload');
-		}, 100);
-	});
-
-	// Dropdowns.
-	$('#nav > ul').dropotron({
-		offsetY: -22,
-		mode: 'fade',
-		noOpenerFade: true,
-		speed: 300,
-		detach: false
-	});
-
-	// Nav.
-
-	// Title Bar.
-	$(
-		'<div id="titleBar">' +
-		'<a href="#navPanel" class="toggle"></a>' +
-		'<span class="title">' + $('#logo').html() + '</span>' +
-		'</div>'
-	)
-		.appendTo($body);
-
-	// Panel.
-	$(
-		'<div id="navPanel">' +
-		'<nav>' +
-		$('#nav').navList() +
-		'</nav>' +
-		'</div>'
-	)
-		.appendTo($body)
-		.panel({
-			delay: 500,
-			hideOnClick: true,
-			hideOnSwipe: true,
-			resetScroll: true,
-			resetForms: true,
-			side: 'left',
-			target: $body,
-			visibleClass: 'navPanel-visible'
-		});
-
-})(jQuery);
-
-// document.addEventListener("DOMContentLoaded", function () {
-
-// Dynamically update the discount amount based on the bill amount
+/**
+ * Dynamically update the discount amount based on the bill amount and minimum purchase amount
+ */ 
 function addDiscount() {
 	const BillAmount = document.getElementById("billAmount");
 	const DiscountAmount = document.getElementById("discount-amount");
@@ -77,7 +16,9 @@ function addDiscount() {
 	}
 }
 
-// Dynamically update the provider logo based on the mobile number
+/**
+ * Dynamically update the provider logo based on the mobile number entered
+ */
 function updateProvider() {
 	const mobileNumber = document.getElementById('mobile_number').value;
 	const providerLogo = document.getElementById('provider-logo');
@@ -112,7 +53,10 @@ function updateProvider() {
 	}
 }
 
-// Handle form submission
+/**
+ * Handle form submission for Pay Now
+ * @param {*} event
+ */
 async function handleSubmit(event) {
 	event.preventDefault(); // Prevent default form submission
 
@@ -155,7 +99,11 @@ async function handleSubmit(event) {
 	}
 }
 
-// Handle form submission for Pay Later
+/**
+ * Handle form submission for Pay Later
+ * @param {*} event 
+ * @returns 
+ */
 async function handleLplSubmit(event) {
 	event.preventDefault(); // Prevent default form submission
 
@@ -208,7 +156,9 @@ async function handleLplSubmit(event) {
 }
 
 
-// redirect to previous page
+/**
+ * redirect to previous page
+ */
 function goBack() {
 	window.history.back();
 }
@@ -216,15 +166,16 @@ function goBack() {
 // copy link to clipboard
 function copyToClipboard(link) {
 	navigator.clipboard.writeText(link).then(() => {
-		alert("Invoice Payment link copied to clipboard!");
+		alert("Link copied to clipboard!");
 	}).catch(err => {
 		alert("Failed to copy the link. Please try again.");
-		console.error("Error copying to clipboard:", err);
 	});
 }
 
 
-// verify withdrawal amount
+/**
+ * verify withdrawal amount
+ */
 function verifyWithdrawal() {
 	const withdrawAmount = document.getElementById("withdraw-amount");
 	const availableBalance = parseFloat(document.getElementById("available-balance").innerHTML) || 0; // Ensure it's a number
@@ -252,3 +203,14 @@ function verifyWithdrawal() {
 		withdrawAmount.setCustomValidity("");
 	}
 }
+
+// export functions for testing
+module.exports = {
+	addDiscount,
+	updateProvider,
+	handleSubmit,
+	handleLplSubmit,
+	goBack,
+	copyToClipboard,
+	verifyWithdrawal
+};
