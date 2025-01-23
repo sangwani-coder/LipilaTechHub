@@ -191,100 +191,14 @@
 {% endblock content %}
 {% block extrascripts %}
 <script>
-    function copyToClipboard(link) {
-        navigator.clipboard.writeText(link).then(() => {
-            alert("Payment link copied to clipboard!");
-        }).catch(err => {
-            alert("Failed to copy the link. Please try again.");
-            console.error("Error copying to clipboard:", err);
-        });
-    }
-</script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        function updateProvider() {
-            const mobileNumber = document.getElementById('mobile_number').value;
-            const providerLogo = document.getElementById('provider-logo');
-            const hiddenProvider = document.getElementById('hidden-provider');
-            const noticeText = document.getElementById('notice-text');
-            const noticeMomoNumber = document.getElementById('notice-m-id');
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
 
-            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-                providerLogo.src = '/static/lipila/images/logos/mtn.png';
-                providerLogo.alt = 'mtn Mobile Money logo';
-                providerLogo.style.display = 'block';
-                hiddenProvider.value = 'mtn';
-
-                if (mobileNumber.length === 10) {
-                    noticeMomoNumber.innerText = mobileNumber;
-                    noticeText.style.display = 'block';
-                }
-
-            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-                providerLogo.src = '/static/lipila/images/logos/airtel.png';
-                providerLogo.alt = 'Airtel Money logo';
-                noticeMomoNumber.innerText = mobileNumber;
-                providerLogo.style.display = 'block';
-                hiddenProvider.value = 'airtel';
-                if (mobileNumber.length === 10) {
-                    noticeText.style.display = 'block';
-                }
-            } else {
-                providerLogo.style.display = 'none';
-                hiddenProvider.value = 'none';
-                noticeText.style.display = 'none';
-            }
-        }
-        document.getElementById('mobile_number').addEventListener('input', updateProvider);
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
     });
-</script>
-
-
-<script>
-   document.addEventListener("DOMContentLoaded", function () {
-    function addDiscount() {
-            const BillAmount = document.getElementById("billAmount");
-            const DiscountAmount = document.getElementById("discount-amount");
-            const billValue = parseFloat(BillAmount.value) || 0; // Ensure it's a number
-            const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
-            const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
-
-            if (billValue >= minPurchaseAmount) {
-                DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
-            } else {
-                DiscountAmount.innerText = 'K ' + billValue.toFixed(2); // Format to 2 decimal places
-            }
-        }
-        document.getElementById('billAmount').addEventListener('input', addDiscount);
-    });
-    // verify withdrawal amount
-    function verifyWithdrawal() {
-        const withdrawAmount = document.getElementById("withdraw-amount");
-        const availableBalance = parseFloat(document.getElementById("available-balance").innerHTML) || 0; // Ensure it's a number
-        const withdrawValue = parseFloat(withdrawAmount.value) || 0; // Ensure it's a number
-        const withdrawBtn = document.getElementById("withdraw-btn");
-
-        var totalBills = document.getElementById("total-bills").innerText;
-        var amountInput = document.getElementById("withdraw-amount");
-       
-        var maxAmount = availableBalance - totalBills;  
-        amountInput.value = maxAmount;
-        amountInput.max = maxAmount;
-
-        amountInput.addEventListener("input", function () {
-            if (parseFloat(amountInput.value) > maxAmount) {
-                amountInput.value = maxAmount;
-            }
-        });
-
-        if (withdrawValue > availableBalance) {
-            withdrawBtn.disabled = true;
-            withdrawAmount.setCustomValidity("Insufficient funds");
-        } else {
-            withdrawBtn.disabled = false;
-            withdrawAmount.setCustomValidity("");
-        }
-    }
-    
 </script>
 {% endblock extrascripts %}

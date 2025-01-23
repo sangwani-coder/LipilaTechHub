@@ -68,14 +68,5 @@
 </div>
 {% endblock %}
 {% block extrascripts %}
-<script>
-    function copyToClipboard(link) {
-        navigator.clipboard.writeText(link).then(() => {
-            alert("Invoice Payment link copied to clipboard!");
-        }).catch(err => {
-            alert("Failed to copy the link. Please try again.");
-            console.error("Error copying to clipboard:", err);
-        });
-    }
-</script>
+
 {% endblock extrascripts %}

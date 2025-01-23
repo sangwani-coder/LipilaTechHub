@@ -16,7 +16,7 @@
         </ul>
         {% endif %}
     </div>
-    
+
     <div id="branding">
         <h3>Lipila Cloud Bill Collection </h3>
     </div>
@@ -29,57 +29,13 @@
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-   <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
 <script>
-    async function handleCodeSubmit(event) {
-        event.preventDefault(); // Prevent default form submission
-
-        const form = event.target;
-        const formData = new FormData(form);
-
-        // Get the clicked button
-        const submitButton = event.submitter;
-        const loader = submitButton.querySelector('.loader');
-
-        // Add the button's name and value to the form data
-        if (submitButton.name && submitButton.value) {
-            formData.append(submitButton.name, submitButton.value);
-        }
-
-        loader.style.display = 'inline-block';
-        submitButton.disabled = true;
-
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-                },
-            });
-
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-
-            if (response.ok) {
-                const data = await response.json();
-                if (data.success) {
-                    window.location.href = data.success_url; // Redirect to success URL
-                } else {
-                    window.location.href = data.fail_url; // Redirect to failure URL
-                }
-            } else {
-                alert('An error occurred while processing your request.');
-            }
-        } catch (error) {
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-            alert('An error occurred. Please try again later.');
-        }
-    }
-
-        // Attach the event listener to the form
-        document.getElementById('invoice-pay-form').addEventListener('submit', handleCodeSubmit);
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('invoice-pay-form');
+        form.addEventListener('submit', handleSubmit);
+    });
 </script>
-    {% endblock content %}
+
+{% endblock content %}

@@ -24,67 +24,23 @@
     <form id="pay-code-form" method="post" action="{% url 'lipila:start_payment' %}">
         {% csrf_token %}
         <label for="payment_code">Enter Store Payment Code:</label>
-      
+
         <input id="payment_code" type="text" name="payment_code" required autofocus>
         <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Pay Now
             <span class="loader" style="display: none;"></span>
         </button>
-         <button class="btn btn-primary" type="submit" name="pay_later" value="pay_later">
+        <button class="btn btn-primary" type="submit" name="pay_later" value="pay_later">
             Pay Later
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-   <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
 <script>
-    async function handleCodeSubmit(event) {
-        event.preventDefault(); // Prevent default form submission
-
-        const form = event.target;
-        const formData = new FormData(form);
-
-        // Get the clicked button
-        const submitButton = event.submitter;
-        const loader = submitButton.querySelector('.loader');
-
-        // Add the button's name and value to the form data
-        if (submitButton.name && submitButton.value) {
-            formData.append(submitButton.name, submitButton.value);
-        }
-
-        loader.style.display = 'inline-block';
-        submitButton.disabled = true;
-
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-                },
-            });
-
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-
-            if (response.ok) {
-                const data = await response.json();
-                if (data.success) {
-                    window.location.href = data.success_url; // Redirect to success URL
-                } else {
-                    window.location.href = data.fail_url; // Redirect to failure URL
-                }
-            } else {
-                alert('An error occurred while processing your request.');
-            }
-        } catch (error) {
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-            alert('An error occurred. Please try again later.');
-        }
-    }
-
-        // Attach the event listener to the form
-        document.getElementById('pay-code-form').addEventListener('submit', handleCodeSubmit);
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('pay-code-form');
+        form.addEventListener('submit', handleSubmit);
+    });
 </script>
-    {% endblock content %}
+
+{% endblock content %}

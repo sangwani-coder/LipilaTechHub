@@ -70,10 +70,10 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-form" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+                <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
-                    <input type="text" id="mobile_number" name="mobile_number" required placeholder="0967223344"
+                    <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
                         pattern="^0(7|9)\d{8}$">
                     <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
                     <div id="notice-text" class="notice-text" style="display: none;">

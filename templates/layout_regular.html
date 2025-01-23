@@ -75,51 +75,8 @@
                 Limited</a></p>
         <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'lipila:terms' %}">Terms of
                 Service</a></p>
-    </footer>
-    
-    <script>
-        function updateProvider() {
-            const mobileNumber = document.getElementById('mobile_number').value;
-            const providerLogo = document.getElementById('provider-logo');
-            const hiddenProvider = document.getElementById('hidden-provider');
-            const providerText = document.getElementById('provider-text');
-            const mtnLogo = document.getElementById('mtn-logo');
-            const airtelLogo = document.getElementById('airtel-logo');
-
-            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-                providerLogo.src = '/static/lipila/images/logos/mtn.png';
-                providerLogo.alt = 'mtn Mobile Money logo';
-                providerLogo.style.display = 'block';
-                providerText.style.display = 'block';
-                providerText.innerHTML = "MTN Momo"
-                hiddenProvider.value = 'mtn';
-                mtnLogo.style.display = 'none';
-                airtelLogo.style.display = 'none';
-            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-                providerLogo.src = '/static/lipila/images/logos/airtel.png';
-                providerLogo.alt = 'Airtel Money logo';
-                providerLogo.style.display = 'block';
-                providerText.style.display = 'block';
-                providerText.innerHTML = "Airtel Money"
-                hiddenProvider.value = 'airtel';
-                mtnLogo.style.display = 'none';
-                airtelLogo.style.display = 'none';
-            } else {
-                providerLogo.style.display = 'none';
-                hiddenProvider.value = 'none';
-                providerText.style.display = 'none';
-                mtnLogo.style.display = 'block';
-                airtelLogo.style.display = 'block';
-            }
-        }
-
-    </script>
-    <script>
-    function goBack() {
-        window.history.back();
-    }
-    </script>
-    <script src="{% static 'js/jquery.min.js' %}"></script>
+    </footer> 
+     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/jquery.dropotron.min.js' %}"></script>
     <script src="{% static 'js/browser.min.js' %}"></script>
     <script src="{% static 'js/breakpoints.min.js' %}"></script>

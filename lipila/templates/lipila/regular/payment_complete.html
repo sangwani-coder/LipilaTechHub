@@ -23,7 +23,7 @@
     <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
         {% csrf_token %}
         <label id="mobile_number_lbl" for="mobile_number">Mobile Money Payment:</label>
-        <input type="text" id="mobile_number" name="mobile_number" required placeholder="Enter Your Mobile Number"
+        <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="Enter Your Mobile Number"
             pattern="^0(7|9)\d{8}$">
         <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
         <div id="notice-text" class="notice-text" style="display: none;">
@@ -51,104 +51,14 @@
     <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        function addDiscount() {
-            const BillAmount = document.getElementById("billAmount");
-            const DiscountAmount = document.getElementById("discount-amount");
-            const billValue = parseFloat(BillAmount.value) || 0; // Ensure it's a number
-            const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
-            const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
 
-            if (billValue >= minPurchaseAmount) {
-                DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
-            } else {
-                DiscountAmount.innerText = 'K ' + billValue.toFixed(2); // Format to 2 decimal places
-            }
-        }
-        document.getElementById('billAmount').addEventListener('input', addDiscount);
-    
-    function updateProvider() {
-        const mobileNumber = document.getElementById('mobile_number').value;
-        const providerLogo = document.getElementById('provider-logo');
-        const hiddenProvider = document.getElementById('hidden-provider');
-        const noticeText = document.getElementById('notice-text');
-        const noticeMomoNumber = document.getElementById('notice-m-id');
-
-        if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-            providerLogo.src = '/static/lipila/images/logos/mtn.png';
-            providerLogo.alt = 'mtn Mobile Money logo';
-            providerLogo.style.display = 'block';
-            hiddenProvider.value = 'mtn';
-
-            if (mobileNumber.length === 10) {
-                noticeMomoNumber.innerText = mobileNumber;
-                noticeText.style.display = 'block';
-            }
-
-        } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-            providerLogo.src = '/static/lipila/images/logos/airtel.png';
-            providerLogo.alt = 'Airtel Money logo';
-            noticeMomoNumber.innerText = mobileNumber;
-            providerLogo.style.display = 'block';
-            hiddenProvider.value = 'airtel';
-            if (mobileNumber.length === 10) {
-                noticeText.style.display = 'block';
-            }
-        } else {
-            providerLogo.style.display = 'none';
-            hiddenProvider.value = 'none';
-            noticeText.style.display = 'none';
-        }
-    }
-    document.getElementById('mobile_number').addEventListener('input', updateProvider);
-    document.getElementById('billAmount').addEventListener('input', addDiscount);
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
     });
-</script>
-<script>
-    async function handleSubmit(event) {
-        event.preventDefault(); // Prevent default form submission
-
-        const form = event.target;
-        const formData = new FormData(form);
-
-        // Get the clicked button
-        const submitButton = event.submitter;
-        const loader = submitButton.querySelector('.loader');
-
-        loader.style.display = 'inline-block';
-        submitButton.disabled = true;
-
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-                },
-            });
-
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-
-            if (response.ok) {
-                const data = await response.json();
-                if (data.success) {
-                    window.location.href = data.success_url; // Redirect to success URL
-                } else {
-                    window.location.href = data.fail_url; // Redirect to failure URL
-                }
-            } else {
-                alert('An error occurred while processing your request.');
-            }
-        } catch (error) {
-            loader.style.display = 'none';
-            submitButton.disabled = false;
-            alert('An error occurred. Please try again later.');
-        }
-    }
-
-    // Attach the event listener to the form
-    document.getElementById('momo-checkout').addEventListener('submit', handleSubmit);
-
 </script>
 {% endblock content %}
