@@ -9,3 +9,4 @@ migrations/
 !.elasticbeanstalk/*.global.yml
 *.pem
 staticfiles/
+node_modules/
