@@ -57,104 +57,56 @@ function updateProvider() {
  * Handle form submission for Pay Now
  * @param {*} event
  */
-async function handleSubmit(event) {
-	event.preventDefault(); // Prevent default form submission
+async function handleSubmit(event, checkPayLater = false) {
+    event.preventDefault(); // Prevent default form submission
 
-	const form = event.target;
-	const formData = new FormData(form);
+    const form = event.target;
+    const formData = new FormData(form);
 
-	// Get the clicked button
-	const submitButton = event.submitter;
-	const loader = submitButton.querySelector('.loader');
+    // Get the clicked button
+    const submitButton = event.submitter;
+    const loader = submitButton.querySelector('.loader');
 
-	loader.style.display = 'inline-block';
-	submitButton.disabled = true;
+    // Check the pay later checkbox if required
+    if (checkPayLater) {
+        const payLaterCheckbox = form.querySelector('#pay_later');
+        if (!payLaterCheckbox || !payLaterCheckbox.checked) {
+            alert('Please agree to the terms by checking the Pay Later Agreement box.');
+            return; // Prevent submission
+        }
+    }
 
-	try {
-		const response = await fetch(form.action, {
-			method: 'POST',
-			body: formData,
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-			},
-		});
+    loader.style.display = 'inline-block';
+    submitButton.disabled = true;
 
-		loader.style.display = 'none';
-		submitButton.disabled = false;
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+            },
+        });
 
-		if (response.ok) {
-			const data = await response.json();
-			if (data.success) {
-				window.location.href = data.success_url; // Redirect to success URL
-			} else {
-				window.location.href = data.fail_url; // Redirect to failure URL
-			}
-		} else {
-			alert('An error occurred while processing your request.');
-		}
-	} catch (error) {
-		loader.style.display = 'none';
-		submitButton.disabled = false;
-		alert('An error occurred. Please try again later.');
-	}
+        loader.style.display = 'none';
+        submitButton.disabled = false;
+
+        if (response.ok) {
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.success_url; // Redirect to success URL
+            } else {
+                window.location.href = data.fail_url; // Redirect to failure URL
+            }
+        } else {
+            alert('An error occurred while processing your request.');
+        }
+    } catch (error) {
+        loader.style.display = 'none';
+        submitButton.disabled = false;
+        alert('An error occurred. Please try again later.');
+    }
 }
-
-/**
- * Handle form submission for Pay Later
- * @param {*} event 
- * @returns 
- */
-async function handleLplSubmit(event) {
-	event.preventDefault(); // Prevent default form submission
-
-	const form = event.target;
-	const formData = new FormData(form);
-
-	// Get the clicked button
-	const submitButton = event.submitter;
-	const loader = submitButton.querySelector('.loader');
-
-	// Get the checkbox
-	const payLaterCheckbox = form.querySelector('#pay_later');
-
-	// Check if the checkbox is checked
-	if (!payLaterCheckbox || !payLaterCheckbox.checked) {
-		alert('Please agree to the terms by checking the Pay Later Agreement box.');
-		return; // Prevent submission
-	}
-
-	loader.style.display = 'inline-block';
-	submitButton.disabled = true;
-
-	try {
-		const response = await fetch(form.action, {
-			method: 'POST',
-			body: formData,
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-			},
-		});
-
-		loader.style.display = 'none';
-		submitButton.disabled = false;
-
-		if (response.ok) {
-			const data = await response.json();
-			if (data.success) {
-				window.location.href = data.success_url; // Redirect to success URL
-			} else {
-				window.location.href = data.fail_url; // Redirect to failure URL
-			}
-		} else {
-			alert('An error occurred while processing your request.');
-		}
-	} catch (error) {
-		loader.style.display = 'none';
-		submitButton.disabled = false;
-		alert('An error occurred. Please try again later.');
-	}
-}
-
 
 /**
  * redirect to previous page
@@ -209,7 +161,6 @@ module.exports = {
 	addDiscount,
 	updateProvider,
 	handleSubmit,
-	handleLplSubmit,
 	goBack,
 	copyToClipboard,
 	verifyWithdrawal

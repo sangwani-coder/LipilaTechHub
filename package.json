@@ -1,8 +1,5 @@
 {
   "name": "lipilahub",
-  "jest": {
-    "verbose": true
-  },
   "version": "1.0.0",
   "description": "Welcome to **LipilaHub**, the central administrative platform for **Lipila Technologies Ltd**. This system serves as the backbone for managing staff, overseeing operations, and coordinating administrative tasks related to our other projects, including **Luso** and **SmartSkool**.",
   "main": "index.js",
