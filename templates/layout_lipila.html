@@ -66,7 +66,27 @@
                                             href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
                                     <li><a href="{% url 'customers_list' %}">Customers</a></li>
                                     {% else %}
+                
                                     <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                                    <li>
+                                        <a href="#">Solutions</a>
+                                        <ul>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paynow' %}" 
+                                                   data-description="LPN: Instant mobile money payments for businesses.">Pay Now</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_paylater' %}" 
+                                                   data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay Later</a>
+                                            </li>
+                                            <li>
+                                                <a href="{% url 'lipila:about_cloudbilling' %}" 
+                                                   data-description="LCBC: Automated mobile money bill collection.">Cloud Bill Collection</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    <li><a href="{% url 'about' %}">About us</a></li>
+                                    <li><a href="{% url 'contact_us' %}">Contact us</a></li>
                                     {% endif %}
                                      
                                     {% if request.session.business_name %}

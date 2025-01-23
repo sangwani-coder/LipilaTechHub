@@ -376,7 +376,7 @@ def mobile_money_payment_view(request, unique_id):
                 customer_discount = business.discounts.value / business.discounts.max_purchases
                 min_purchase_amount = business.discounts.min_purchase_amount
         except Businesse.DoesNotExist:
-            messages.error(request, "Store not found. Please check the code and try again.")
+            messages.error(request, "Invalid Code!. Please check the code and try again.")
             return render(request, "lipila/regular/payment_start.html")
     context = {
         "customer_discount": customer_discount,
