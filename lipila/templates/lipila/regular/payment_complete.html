@@ -35,7 +35,7 @@
         {% if customer_discount %}
         <div class="discount-notice">
             <p><strong>Lipila Discount</strong>: K <span id="discount-value"> {{ customer_discount}}</span></p>
-            <input type="hidden" name="min_purchase_amount"  id="min_purchase_amount" value="{{ min_purchase_amount }}">
+            <input type="hidden" name="min_purchase_amount" id="min_purchase_amount" value="{{ min_purchase_amount }}">
             <p><strong>Sub Total</strong>: <span id="discount-amount"></span>.</p>
         </div>
         {% endif %}
@@ -51,8 +51,6 @@
     <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>
 <script>
-           
-
     document.addEventListener("DOMContentLoaded", function () {
         function addDiscount() {
             const BillAmount = document.getElementById("billAmount");
@@ -61,48 +59,49 @@
             const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
             const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
 
-            if (minPurchaseAmount >= billValue) {
+            if (billValue >= minPurchaseAmount) {
                 DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
             } else {
                 DiscountAmount.innerText = 'K ' + billValue.toFixed(2); // Format to 2 decimal places
             }
         }
-        
-        function updateProvider() {
-            const mobileNumber = document.getElementById('mobile_number').value;
-            const providerLogo = document.getElementById('provider-logo');
-            const hiddenProvider = document.getElementById('hidden-provider');
-            const noticeText = document.getElementById('notice-text');
-            const noticeMomoNumber = document.getElementById('notice-m-id');
-
-            if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-                providerLogo.src = '/static/lipila/images/logos/mtn.png';
-                providerLogo.alt = 'mtn Mobile Money logo';
-                providerLogo.style.display = 'block';
-                hiddenProvider.value = 'mtn';
-
-                if (mobileNumber.length === 10) {
-                    noticeMomoNumber.innerText = mobileNumber;
-                    noticeText.style.display = 'block';
-                }
-
-            } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-                providerLogo.src = '/static/lipila/images/logos/airtel.png';
-                providerLogo.alt = 'Airtel Money logo';
-                noticeMomoNumber.innerText = mobileNumber;
-                providerLogo.style.display = 'block';
-                hiddenProvider.value = 'airtel';
-                if (mobileNumber.length === 10) {
-                    noticeText.style.display = 'block';
-                }
-            } else {
-                providerLogo.style.display = 'none';
-                hiddenProvider.value = 'none';
-                noticeText.style.display = 'none';
-            }
-        }
-        document.getElementById('mobile_number').addEventListener('input', updateProvider);
         document.getElementById('billAmount').addEventListener('input', addDiscount);
+    
+    function updateProvider() {
+        const mobileNumber = document.getElementById('mobile_number').value;
+        const providerLogo = document.getElementById('provider-logo');
+        const hiddenProvider = document.getElementById('hidden-provider');
+        const noticeText = document.getElementById('notice-text');
+        const noticeMomoNumber = document.getElementById('notice-m-id');
+
+        if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
+            providerLogo.src = '/static/lipila/images/logos/mtn.png';
+            providerLogo.alt = 'mtn Mobile Money logo';
+            providerLogo.style.display = 'block';
+            hiddenProvider.value = 'mtn';
+
+            if (mobileNumber.length === 10) {
+                noticeMomoNumber.innerText = mobileNumber;
+                noticeText.style.display = 'block';
+            }
+
+        } else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
+            providerLogo.src = '/static/lipila/images/logos/airtel.png';
+            providerLogo.alt = 'Airtel Money logo';
+            noticeMomoNumber.innerText = mobileNumber;
+            providerLogo.style.display = 'block';
+            hiddenProvider.value = 'airtel';
+            if (mobileNumber.length === 10) {
+                noticeText.style.display = 'block';
+            }
+        } else {
+            providerLogo.style.display = 'none';
+            hiddenProvider.value = 'none';
+            noticeText.style.display = 'none';
+        }
+    }
+    document.getElementById('mobile_number').addEventListener('input', updateProvider);
+    document.getElementById('billAmount').addEventListener('input', addDiscount);
     });
 </script>
 <script>
