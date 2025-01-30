@@ -6,6 +6,40 @@ from django.conf import settings
 from decimal import Decimal
 from django.contrib.auth.models import User
 from CommandDesk.globals import PROVINCES
+from django.contrib.auth.models import User
+
+class Expense(models.Model):
+    CATEGORY_CHOICES = [
+        ('food', 'Food'),
+        ('transport', 'Transport'),
+        ('entertainment', 'Entertainment'),
+        ('bills', 'Bills'),
+        ('health', 'Health'),
+        ('education', 'Education'),
+        ('other', 'Other'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)  # Link to the user
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)  # Expense category
+    amount = models.DecimalField(max_digits=10, decimal_places=2)  # Expense amount
+    date = models.DateField()  # Date of the expense
+    description = models.TextField(blank=True, null=True)  # Optional description of the expense
+
+    def __str__(self):
+        return f"{self.user.username} - {self.category} - K{self.amount} on {self.date}"
+
+    class Meta:
+        ordering = ['-date']  # Sort by most recent expense first
+
+
+class Budget(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    month = models.DateField()  # Store the month and year
+    total_budget = models.DecimalField(max_digits=10, decimal_places=2)  # Budget amount
+
+    def __str__(self):
+        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}"
+
 
 class PayLaterFee(models.Model):
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)

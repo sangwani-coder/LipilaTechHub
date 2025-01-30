@@ -26,7 +26,17 @@ from lipila.models import (
 )
 from .models import Collection, Withdrawal, Balance, Invoice
 from lipila_sdk.models import AppRegistration
-from lipila.models import KYCData
+from lipila.models import KYCData, Expense, Budget
+
+@admin.register(Budget)
+class BudgetAdmin(admin.ModelAdmin):
+    list_display = ('user', 'total_budget', 'month')
+
+@admin.register(Expense)
+class ExpenseAdmin(admin.ModelAdmin):
+    list_display = ('user', 'category', 'amount', 'date')
+    list_filter = ('category', 'date')
+    search_fields = ('user__username', 'description')
 
 
 @admin.register(KYCData)

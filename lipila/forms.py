@@ -1,6 +1,16 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Businesse, KYCData
+from .models import Businesse, KYCData, Expense
+
+
+class ExpenseForm(forms.ModelForm):
+    class Meta:
+        model = Expense
+        fields = ['category', 'amount', 'date', 'description']
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date'}),
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
 
 
 class KYCEditForm(forms.ModelForm):

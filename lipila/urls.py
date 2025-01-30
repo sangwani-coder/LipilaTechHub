@@ -1,11 +1,15 @@
 from django.urls import path
-from . import views, views2
+from . import views, views2, views3
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 
 
 urlpatterns = [
+    # user expense tracker
+    path('tools/add/expense/', views3.ExpenseCreateView.as_view(), name='add_expense'),  #
+    path('tools/expense-tracker/<str:user>/', views3.ExpenseListView.as_view(), name='expense_tracker'),
+    path('tools/budget-maker/<str:user>/', views3.budget_maker, name='budget_maker'),
     # profile management url
     path('profile/preview/', views2.profile_preview, name='profile'),
     path('profile/business/preview/<str:unique_id>/', views2.business_profile_preview, name='business_profile_preview'),

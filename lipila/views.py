@@ -391,7 +391,11 @@ def pay_later_view(request, unique_id):
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
     
     # Fetch business and user credit details
-    business = get_object_or_404(Businesse, unique_id=unique_id)
+    try:
+        business = get_object_or_404(Businesse, unique_id=unique_id)
+    except Businesse.DoesNotExist:
+            messages.error(request, "Invalid Code!. Please check the code and try again.")
+            return render(request, "lipila/regular/payment_start.html")
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
