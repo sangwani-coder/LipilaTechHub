@@ -31,9 +31,6 @@
     {% if invoice.status == "PENDING" %}
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
         Now</button>
-    {% if request.user.is_authenticated %}
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#loanpaymentModal">Pay Later</button>
-    {% endif %}
     {% else %}
     <p>This invoice is already paid.</p>
     {% endif %}
