@@ -15,8 +15,10 @@ from api.utils import generate_reference
 from CommandDesk.utils import (
     create_transaction,
     update_transaction_status,
+    initiate_withdrawal,
 )
 from .models import Businesse, PayLaterFee, PayLaterTransaction
+from CommandDesk.models import Invoice
 
 # Define api urls
 MTN_API_URL = settings.MTN_API_URL
@@ -238,3 +240,36 @@ def pay_later_view(request, unique_id):
         'fee': fee,
     }
     return render(request, "lipila/regular/payment_paylater.html", context)
+
+
+def start_invoice_payment(request):
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+
+    if request.method == "POST":
+        invoice_number = request.POST.get("invoice_number")
+        try:
+            invoice_uuid = Invoice.objects.get(invoice_number=invoice_number).uuid
+            success_url = request.build_absolute_uri(reverse("invoice_payment", kwargs={"identifier": invoice_uuid}))
+            return JsonResponse({"success": True, "success_url": success_url})
+        except Invoice.DoesNotExist:
+            messages.error(request, "Invoice not found.")
+            return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
+
+    return render(request, "lipila/regular/invoice_search.html")
+
+
+
+def withdraw_view(request):
+    if request.method == "POST":
+        user = request.user
+        amount = request.POST.get("amount")
+        account = request.POST.get("account")
+        reference = generate_reference()
+
+        withdrawal = initiate_withdrawal(user, amount, account, reference)
+        if withdrawal:
+            messages.success(request, "Withdrawal initiated successfully.")
+            return render(request, "success.html")
+        messages.error(request, "Transaction failed")
+        return render(request, "failed.html")

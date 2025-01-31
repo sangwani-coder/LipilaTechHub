@@ -1,216 +1,44 @@
-from django.http import HttpResponse
-import qrcode
-from reportlab.lib.units import inch
-from reportlab.lib.pagesizes import letter
-from reportlab.pdfgen import canvas
-from reportlab.lib.utils import ImageReader
-from django.http import FileResponse
-from .utils import get_user_business
-import io
-from .forms import UserRegistrationForm, BusinesseForm
-from CommandDesk.utils import (
-    total_amount_collected_for_user,
-    total_withdrawn_for_user,
-    total_collected_for_user,
-    create_transaction,
-    initiate_withdrawal,
-    update_transaction_status,
-)
+from django.http import HttpResponse, FileResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import logout
-from CommandDesk.models import Collection, Withdrawal, Balance, Invoice
-from .models import Businesse, UserPayLaterAccount
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
-from django.http import JsonResponse
-import requests
-from django.http import JsonResponse
-from api.utils import generate_reference
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
-from django.contrib.auth import login, authenticate
 from django.db.models import Q
-from django.shortcuts import get_object_or_404
-from .utils import apply_discount, total_payments, get_invoices_for_bill_to
-from decimal import Decimal
 from django.utils import timezone
+from reportlab.lib.units import inch
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
+import requests
+import qrcode
+import io
+
+
 now = timezone.localtime(timezone.now())
 
+# Custom modules
+from CommandDesk.utils import (
+    total_amount_collected_for_user,
+    total_withdrawn_for_user,
+    total_collected_for_user,
+    update_transaction_status,
+)
 
-import uuid
+from CommandDesk.models import Collection, Withdrawal, Balance
+from .models import Businesse
+from .utils import total_payments, get_invoices_for_bill_to, get_user_business
+from api.utils import generate_reference
+
 # Define your API endpoints
-MTN_API_URL = settings.MTN_API_URL
-AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
-
-
-def register_consumer(request):
-    if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.set_password(form.cleaned_data["password"])
-            user.save()
-            UserPayLaterAccount.objects.create(user=user, credit_limit=0)
-            login(request, user)
-            messages.success(request, "Account created successfully.")
-            return redirect("lipila:consumer_dashboard", user=request.user)
-        else:
-            messages.error(request, "Invalid form data. Please try again.")
-            form = UserRegistrationForm()
-            return render(request, "accounts/register.html", {"form": form})
-    else:
-        form = UserRegistrationForm()
-    return render(request, "accounts/register.html", {"form": form})
-
-
-def consumer_dashboard_view(request, user):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    user = User.objects.get(username=user)
-    payments_list = Collection.objects.filter(payer=user)
-    paginator = Paginator(payments_list, 10)  # 10 transactions per page
-    page_number = request.GET.get("page")
-    payments = paginator.get_page(page_number)
-    context =  {
-        'payments': payments,
-        'pay_later_limit': user.pay_later_account.credit_limit,
-        'available_credit': user.pay_later_account.available_credit,
-        'outstanding_balance': user.pay_later_account.outstanding_balance,
-        'total_payments': total_payments(user)
-    }
-    return render(request, "lipila/regular/dashboard.html", context)
-    
-
-def register_user(request):
-    if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.set_password(form.cleaned_data["password"])
-            user.save()
-            login(request, user)
-            return redirect("lipila:register_business")
-    else:
-        form = UserRegistrationForm()
-    return render(request, "accounts/register_user.html", {"form": form})
-
-
-def register_business(request):
-    if request.method == "POST":
-        form = BusinesseForm(request.POST)
-        if form.is_valid():
-            business = form.save(commit=False)
-            business.owner = request.user
-            business.save()
-            messages.success(request, "Business account created successfully.")
-            return redirect("lipila:dashboard", user=request.user)
-    else:
-        form = BusinesseForm()
-    return render(request, "accounts/register_business.html", {"form": form})
-
-
-def get_client_name(request):
-    """
-    Retrieves the client name based on the provided store code.
-
-    Args:
-        request (HttpRequest): The incoming HTTP request.
-
-    Returns:
-        JsonResponse: A JSON response containing the client name or an empty string if not found.
-    """
-    if request.method == "GET":
-        unique_id = request.GET.get("unique_id")
-        try:
-            client = Businesse.objects.get(unique_id=unique_id)
-            return JsonResponse(client.owner.username, safe=False)
-        except Businesse.DoesNotExist:
-            return JsonResponse("Invalid Store Id", safe=False, status=404)
-    else:
-        return JsonResponse({"error": "Invalid request method."}, status=405)
-
-
-@login_required
-def billing_view(request):
-    name = request.session.get("business_name")
-    unique_id = request.session.get("unique_id")
-    # Get total collections for the current user
-    total_collections = total_amount_collected_for_user(request.user, "all")
-    # Calculate the processing fee (3% of total collections)
-    processing_fee = float(total_collections) * 0.03
-
-    # Platform fee (fixed K10)
-    platform_fee = 10
-
-    # Total bill
-    total_bill = processing_fee + platform_fee
-
-    # Pass context to template
-    context = {
-        "total_collections": total_collections,
-        "processing_fee": processing_fee,
-        "platform_fee": platform_fee,
-        "total_bill": total_bill,
-        "name": name,
-        "unique_id": unique_id,
-    }
-    return render(request, "lipila/admin/billing.html", context)
 
 
 def index(request):
     request.session.clear()
     return render(request, "lipila/index.html")
-
-
-def login_view(request):
-    
-    if request.method == "POST":
-        username_or_email = request.POST.get("username_or_email")
-        password = request.POST.get("password")
-
-        # Try authenticating with username or email
-        user = authenticate(request, username=username_or_email, password=password)
-
-        if user is None:
-            # If no user is found with the username, try email authentication
-            from django.contrib.auth.models import User
-
-            try:
-                user_obj = User.objects.get(email=username_or_email)
-                user = authenticate(
-                    request, username=user_obj.username, password=password
-                )
-            except User.DoesNotExist:
-                user = None
-
-        if user is not None:
-            login(request, user)
-            messages.success(
-                request,
-                "Successfully logged in. Welcome to Lipila online Bill Collection",
-            )
-            try:
-                UserPayLaterAccount.objects.get(user=user)
-                success_url = request.build_absolute_uri(reverse("lipila:consumer_dashboard", kwargs={"user": user.username}))
-            except UserPayLaterAccount.DoesNotExist:
-                success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
-            data = {
-                'success_url': success_url,
-                'success': True
-            }
-            return JsonResponse(data)
-        else:
-            fail_url = requests.build_absolute_uri(reverse("lipila:login"))
-            data = {
-                'fail_url': fail_url,
-                'success': False
-            }
-            return JsonResponse(data)
-            messages.error(request, "Invalid credentials. Please try again.")
-
-    return render(request, "accounts/login.html")
 
 
 @login_required
@@ -291,6 +119,71 @@ def dashboard_view(request, user):
     return render(request, "lipila/admin/dashboard.html", context)
 
 
+def consumer_dashboard_view(request, user):
+    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
+    user = User.objects.get(username=user)
+    payments_list = Collection.objects.filter(payer=user)
+    paginator = Paginator(payments_list, 10)  # 10 transactions per page
+    page_number = request.GET.get("page")
+    payments = paginator.get_page(page_number)
+    context =  {
+        'payments': payments,
+        'pay_later_limit': user.pay_later_account.credit_limit,
+        'available_credit': user.pay_later_account.available_credit,
+        'outstanding_balance': user.pay_later_account.outstanding_balance,
+        'total_payments': total_payments(user)
+    }
+    return render(request, "lipila/regular/dashboard.html", context)
+    
+
+def get_client_name(request):
+    """
+    Retrieves the client name based on the provided store code.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        JsonResponse: A JSON response containing the client name or an empty string if not found.
+    """
+    if request.method == "GET":
+        unique_id = request.GET.get("unique_id")
+        try:
+            client = Businesse.objects.get(unique_id=unique_id)
+            return JsonResponse(client.owner.username, safe=False)
+        except Businesse.DoesNotExist:
+            return JsonResponse("Invalid Store Id", safe=False, status=404)
+    else:
+        return JsonResponse({"error": "Invalid request method."}, status=405)
+
+
+@login_required
+def billing_view(request):
+    name = request.session.get("business_name")
+    unique_id = request.session.get("unique_id")
+    # Get total collections for the current user
+    total_collections = total_amount_collected_for_user(request.user, "all")
+    # Calculate the processing fee (3% of total collections)
+    processing_fee = float(total_collections) * 0.03
+
+    # Platform fee (fixed K10)
+    platform_fee = 10
+
+    # Total bill
+    total_bill = processing_fee + platform_fee
+
+    # Pass context to template
+    context = {
+        "total_collections": total_collections,
+        "processing_fee": processing_fee,
+        "platform_fee": platform_fee,
+        "total_bill": total_bill,
+        "name": name,
+        "unique_id": unique_id,
+    }
+    return render(request, "lipila/admin/billing.html", context)
+
+
 @login_required
 def transaction_history_view(request):
     business = get_user_business(request.user)
@@ -344,43 +237,6 @@ def list_user_invoices(request):
         return render(request, "lipila/admin/invoices_list.html", context)
     except KeyError:
         return render(request, "lipila/regular/invoices_list.html", context)
-
-
-@login_required
-def help_view(request):
-    
-    return render(request, "lipila/info/help.html")
-
-
-def logout_view(request):
-    # Logout the user and redirect to the login page
-    logout(request)
-    return redirect(reverse("lipila:login"))
-
-
-def terms_view(request):
-    return render(request, "lipila/info/terms.html")
-
-
-def privacy_policy_view(request):
-    return render(request, "lipila/info/privacy.html")
-
-
-def start_invoice_payment(request):
-    success_url = request.build_absolute_uri(reverse("lipila:success"))
-    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
-
-    if request.method == "POST":
-        invoice_number = request.POST.get("invoice_number")
-        try:
-            invoice_uuid = Invoice.objects.get(invoice_number=invoice_number).uuid
-            success_url = request.build_absolute_uri(reverse("invoice_payment", kwargs={"identifier": invoice_uuid}))
-            return JsonResponse({"success": True, "success_url": success_url})
-        except Invoice.DoesNotExist:
-            messages.error(request, "Invoice not found.")
-            return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
-
-    return render(request, "lipila/regular/invoice_search.html")
 
 
 @login_required
@@ -453,21 +309,15 @@ def generate_pdf(request, unique_id):
         buffer, as_attachment=True, filename=f"{business.name}_qr_code.pdf"
     )
 
+@login_required
+def help_view(request):
+    return render(request, "lipila/info/help.html")
 
-def withdraw(request):
-    if request.method == "POST":
-        user = request.user
-        amount = request.POST.get("amount")
-        account = request.POST.get("account")
-        reference = generate_reference()
+def terms_view(request):
+    return render(request, "lipila/info/terms.html")
 
-        withdrawal = initiate_withdrawal(user, amount, account, reference)
-        if withdrawal:
-            messages.success(request, "Withdrawal initiated successfully.")
-            return render(request, "success.html")
-        messages.error(request, "Transaction failed")
-        return render(request, "failed.html")
-
+def privacy_policy_view(request):
+    return render(request, "lipila/info/privacy.html")
 
 def about_paylater_view(request):
     return render(request, "lipila/info/about_paylater.html")

@@ -3,7 +3,22 @@ from . import views, views2, views3
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
-from .payment_views import (initiate_payment_view, process_payment_view, complete_payment_view, pay_later_view)
+from .payment_views import (
+    initiate_payment_view, 
+    process_payment_view, 
+    complete_payment_view, 
+    pay_later_view,
+    start_invoice_payment,
+    withdraw_view,
+    )
+from .account_views import(
+    login_view, logout_view, 
+    register_user, register_consumer, register_business
+)
+
+from .profile_views import (
+    profile_preview, business_profile_preview,
+    profile_edit, business_profile_edit)
 
 urlpatterns = [
     # Payment URLS
@@ -11,15 +26,17 @@ urlpatterns = [
     path('bill/payment/momo/<int:unique_id>/', process_payment_view, name='process_payment'),
     path('payment/initiate/', initiate_payment_view, name='start_payment'),
     path('bill/payment/paylater/<int:unique_id>/', pay_later_view, name='pay_later'),
+    path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
+    path('withdraw/', withdraw_view, name='withdraw'),
     # user expense tracker
     path('tools/add/expense/', views3.ExpenseCreateView.as_view(), name='add_expense'),  #
     path('tools/expense-tracker/<str:user>/', views3.ExpenseListView.as_view(), name='expense_tracker'),
     path('tools/budget-maker/<str:user>/', views3.budget_maker, name='budget_maker'),
     # profile management url
-    path('profile/preview/', views2.profile_preview, name='profile'),
-    path('profile/business/preview/<str:unique_id>/', views2.business_profile_preview, name='business_profile_preview'),
-    path('profile/edit/', views2.profile_edit, name='profile_edit'),
-    path('profile/business/edit/', views2.business_profile_edit, name='business_profile_edit'),
+    path('profile/preview/', profile_preview, name='profile'),
+    path('profile/business/preview/<str:unique_id>/', business_profile_preview, name='business_profile_preview'),
+    path('profile/edit/', profile_edit, name='profile_edit'),
+    path('profile/business/edit/', business_profile_edit, name='business_profile_edit'),
     path('', views.index, name='index'),
     # Info URLS - paylater, paynow, cloud bill collection, etc
     path('info/about/repayment/', views.about_debt_repayment_view, name='about_debt_repayment'),
@@ -30,10 +47,9 @@ urlpatterns = [
     path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('info/terms/', views.terms_view, name='terms'),
     # Transaction URLS
-    path('transactions/bill/payment/', views.start_invoice_payment, name='invoice_payment'),
     path('transactions/', views2.disbursement_transactions, name='transactions'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
-    path('withdraw/', views.withdraw, name='withdraw'),
+    
     path('withdrawals/<int:pk>/approve/', views2.approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', views2.reject_withdrawal, name='reject_withdrawal'),
     path('disbursements/', views2.disbursement_view, name='disbursement'),
@@ -56,12 +72,12 @@ urlpatterns = [
     path('dashboard/<str:user>/', views.consumer_dashboard_view, name='consumer_dashboard'),
     path('collections/<str:user>/', views.dashboard_view, name='dashboard'),
     path('generate_qr_code_pdf/<str:unique_id>/', views.generate_pdf, name='generate_pdf'),
-    # Authentication URLS
-    path('login/', views.login_view, name='login'),
-    path('logout/', views.logout_view, name='logout'),
-    path('register/', views.register_consumer, name='register_consumer'),
-    path('register/admin/', views.register_user, name='register'),
-    path('register/business/', views.register_business, name='register_business'),
+    # Account management URLS
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('register/', register_consumer, name='register_consumer'),
+    path('register/admin/', register_user, name='register'),
+    path('register/business/', register_business, name='register_business'),
     # Template Views urls
     path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
     path('failure/', TemplateView.as_view(template_name="failed.html"), name='fail'), 
