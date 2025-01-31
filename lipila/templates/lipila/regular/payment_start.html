@@ -28,12 +28,6 @@
         <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Next
             <span class="loader" style="display: none;"></span>
         </button>
-        {% if request.user.is_authenticated %}
-         <button class="btn btn-primary" type="submit" name="pay_later" value="pay_later">
-            Pay Later
-            <span class="loader" style="display: none;"></span>
-        </button>
-        {% endif %}
     </form>
    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
 </div>

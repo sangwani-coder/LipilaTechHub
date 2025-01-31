@@ -3,9 +3,14 @@ from . import views, views2, views3
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
-
+from .payment_views import (initiate_payment_view, process_payment_view, complete_payment_view, pay_later_view)
 
 urlpatterns = [
+    # Payment URLS
+    path('payment/complete/', complete_payment_view, name='complete_payment'),
+    path('bill/payment/momo/<int:unique_id>/', process_payment_view, name='process_payment'),
+    path('payment/initiate/', initiate_payment_view, name='start_payment'),
+    path('bill/payment/paylater/<int:unique_id>/', pay_later_view, name='pay_later'),
     # user expense tracker
     path('tools/add/expense/', views3.ExpenseCreateView.as_view(), name='add_expense'),  #
     path('tools/expense-tracker/<str:user>/', views3.ExpenseListView.as_view(), name='expense_tracker'),
@@ -28,7 +33,6 @@ urlpatterns = [
     path('transactions/bill/payment/', views.start_invoice_payment, name='invoice_payment'),
     path('transactions/', views2.disbursement_transactions, name='transactions'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
-    path('payment/', views.submit_payment_view, name='submit_bill_collection'),
     path('withdraw/', views.withdraw, name='withdraw'),
     path('withdrawals/<int:pk>/approve/', views2.approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', views2.reject_withdrawal, name='reject_withdrawal'),
@@ -47,9 +51,6 @@ urlpatterns = [
     # Customer bill management URLS
     path('bill/invoice/list/', views.list_user_invoices, name='list_user_invoices'),
     path('billing/', views.billing_view, name='billing'),
-    path('bill/payment/momo/<int:unique_id>/', views.mobile_money_payment_view, name='mobile_money_payment'),
-    path('bill/payment/paylater/<int:unique_id>/', views.pay_later_view, name='pay_later'),
-    path('bill/pay/', views.start_payment_view, name='start_payment'),
     path('get_client_name/', views.get_client_name, name='get_client_name'),
     # General authenicated user URLS
     path('dashboard/<str:user>/', views.consumer_dashboard_view, name='consumer_dashboard'),

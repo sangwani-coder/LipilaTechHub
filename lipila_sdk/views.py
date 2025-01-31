@@ -87,7 +87,7 @@ def dashboard_view(request):
 
 
 @csrf_exempt
-def submit_bill_collection(request):
+def complete_payment(request):
     if request.method == "POST":
         # Get data from the form submission
         mobile_number = request.POST.get("mobile_number")

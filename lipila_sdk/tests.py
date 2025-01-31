@@ -28,46 +28,46 @@ class SubmitBillCollectionTests(TestCase):
 
     @patch("requests.post")
     @patch("requests.get")
-    def test_submit_bill_collection_authenticated_user(self, mock_get, mock_post):
+    def test_complete_payment_authenticated_user(self, mock_get, mock_post):
         self.client.login(username="testuser", password="testpassword")
         mock_post.return_value = MagicMock(status_code=201)
         mock_get.return_value = MagicMock(
             status_code=200, json=lambda: {"success": True}
         )
 
-        response = self.client.post(reverse("submit_bill_collection"), data=self.valid_data)
+        response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": True})
         self.assertTrue(Collection.objects.filter(owner=self.user).exists())
 
     @patch("requests.post")
     @patch("requests.get")
-    def test_submit_bill_collection_unauthenticated_user_valid_app(self, mock_get, mock_post):
+    def test_complete_payment_unauthenticated_user_valid_app(self, mock_get, mock_post):
         mock_post.return_value = MagicMock(status_code=201)
         mock_get.return_value = MagicMock(
             status_code=200, json=lambda: {"success": "successful"}
         )
 
-        response = self.client.post(reverse("submit_bill_collection"), data=self.valid_data)
+        response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": True})
         transaction = Collection.objects.get()
         self.assertEqual(transaction.owner, self.user)
 
-    def test_submit_bill_collection_invalid_app(self):
-        response = self.client.post(reverse("submit_bill_collection"), data=self.invalid_data)
+    def test_complete_payment_invalid_app(self):
+        response = self.client.post(reverse("complete_payment"), data=self.invalid_data)
         self.assertEqual(response.status_code, 404)
         self.assertJSONEqual(response.content, {"status": "error", "message": "App not found"})
 
-    def test_submit_bill_collection_invalid_method(self):
-        response = self.client.get(reverse("submit_bill_collection"))
+    def test_complete_payment_invalid_method(self):
+        response = self.client.get(reverse("complete_payment"))
         self.assertEqual(response.status_code, 400)
         self.assertJSONEqual(response.content, {"status": "error", "message": "Invalid request method"})
 
     @patch("requests.post")
-    def test_submit_bill_collection_payment_failed(self, mock_post):
+    def test_complete_payment_payment_failed(self, mock_post):
         mock_post.return_value = MagicMock(status_code=400, json=lambda: {"error": "failed"})
-        response = self.client.post(reverse("submit_bill_collection"), data=self.valid_data)
+        response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": False, "message": "Payment failed."})
         transactions = Collection.objects.get()

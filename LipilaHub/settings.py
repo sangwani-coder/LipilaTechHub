@@ -249,5 +249,5 @@ LOGIN_URL = 'lipila:login'  # Adjust this to your actual login URL
 LOGOUT_URL="login"
 
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
-TWILIO_ACCOUNT_SID = env('TWILLIO_ACCOUNT_SID')
-TWILIO_AUTH_TOKEN = env('TWILLIO_AUTH_TOKEN')
+TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')

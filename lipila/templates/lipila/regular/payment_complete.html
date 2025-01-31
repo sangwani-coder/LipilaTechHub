@@ -17,10 +17,10 @@
     </div>
     {% endif %}
     <div id="branding">
-        <h1>{{ request.session.business_name }}</h1>
-        <p>Payment Code: {{ request.session.unique_id }}</p>
+        <h1>{{ business_name }}</h1>
+        <p>Payment Code: {{ unique_id }}</p>
     </div>
-    <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+    <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
         {% csrf_token %}
         <label id="mobile_number_lbl" for="mobile_number">Mobile Money Payment:</label>
         <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="Enter Your Mobile Number"

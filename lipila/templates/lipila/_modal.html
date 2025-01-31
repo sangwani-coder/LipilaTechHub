@@ -70,7 +70,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+                <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
