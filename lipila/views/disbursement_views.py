@@ -17,8 +17,8 @@ from rest_framework import status
 from api.utils import generate_reference
 from CommandDesk.models import Withdrawal, Disbursement
 from CommandDesk.utils import create_transaction, update_transaction_status
-from .models import Businesse, Product, PosTransaction, Discount
-from .utils import generate_pdf_receipt, get_user_business, save_pos_transaction
+from lipila.models import Businesse, Product, PosTransaction, Discount
+from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 
 # Get the API URLs from the settings
 MTN_API_URL = settings.MTN_API_URL

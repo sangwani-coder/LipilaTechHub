@@ -28,8 +28,8 @@ from CommandDesk.utils import (
 )
 
 from CommandDesk.models import Collection, Withdrawal, Balance
-from .models import Businesse
-from .utils import total_payments, get_invoices_for_bill_to, get_user_business
+from lipila.models import Businesse
+from lipila.utils import total_payments, get_invoices_for_bill_to, get_user_business
 from api.utils import generate_reference
 
 # Define your API endpoints

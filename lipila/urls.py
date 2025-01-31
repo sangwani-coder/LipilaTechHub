@@ -1,9 +1,11 @@
 from django.urls import path
-from . import views, views2, views3
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
-from .payment_views import (
+
+# Custom modules
+from .views import views, views2, views3
+from .views.payment_views import (
     initiate_payment_view, 
     process_payment_view, 
     complete_payment_view, 
@@ -11,14 +13,20 @@ from .payment_views import (
     start_invoice_payment,
     withdraw_view,
     )
-from .account_views import(
+from .views.account_views import(
     login_view, logout_view, 
     register_user, register_consumer, register_business
 )
 
-from .profile_views import (
+from .views.profile_views import (
     profile_preview, business_profile_preview,
     profile_edit, business_profile_edit)
+
+from .views.disbursement_views import (
+    disbursement_view, disbursement_transactions,
+    approve_withdrawal, reject_withdrawal,
+    mtn_disbursement_view, AirtelDisbursementView
+    )
 
 urlpatterns = [
     # Payment URLS
@@ -46,15 +54,15 @@ urlpatterns = [
     path('info/help/', views.help_view, name='help'),
     path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('info/terms/', views.terms_view, name='terms'),
-    # Transaction URLS
-    path('transactions/', views2.disbursement_transactions, name='transactions'),
+    # Disbursement urls
+    path('transactions/', disbursement_transactions, name='transactions'),
+    path('disbursements/', disbursement_view, name='disbursement'),
+    path('withdrawals/<int:pk>/approve/', approve_withdrawal, name='approve_withdrawal'),
+    path('withdrawals/<int:pk>/reject/', reject_withdrawal, name='reject_withdrawal'),
+    path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement_form'),
+    path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
+    # Transaction history URLS
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
-    
-    path('withdrawals/<int:pk>/approve/', views2.approve_withdrawal, name='approve_withdrawal'),
-    path('withdrawals/<int:pk>/reject/', views2.reject_withdrawal, name='reject_withdrawal'),
-    path('disbursements/', views2.disbursement_view, name='disbursement'),
-    path('disbursements/mtn/', views2.mtn_disbursement_view, name='mtn_disbursement_form'),
-    path('disbursements/airtel', views2.AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     # POS management URLS
     path('pos/generate/receipt/<int:pk>/', views2.generate_receipt, name='generate_receipt'),
     path('pos/process/transact/', views2.process_pos_cash_transaction, name='process_cash_transaction'),

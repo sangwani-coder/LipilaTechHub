@@ -1,15 +1,14 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from .models import Budget, Expense
-
-
 from django.views.generic import ListView, CreateView
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import ExpenseForm
+
+# Custom modules
+from lipila.models import Budget, Expense
+from lipila.forms import ExpenseForm
 
 # ListView for displaying all expenses
 class ExpenseListView(LoginRequiredMixin, ListView):

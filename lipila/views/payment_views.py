@@ -10,14 +10,14 @@ from django.utils import timezone
 now = timezone.localtime(timezone.now())
 
 # Custom models
-from .utils import apply_discount
+from lipila.utils import apply_discount
 from api.utils import generate_reference
 from CommandDesk.utils import (
     create_transaction,
     update_transaction_status,
     initiate_withdrawal,
 )
-from .models import Businesse, PayLaterFee, PayLaterTransaction
+from lipila.models import Businesse, PayLaterFee, PayLaterTransaction
 from CommandDesk.models import Invoice
 
 # Define api urls

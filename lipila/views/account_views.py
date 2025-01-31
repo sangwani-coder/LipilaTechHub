@@ -8,8 +8,8 @@ from django.contrib import messages
 from django.contrib.auth import login, authenticate
 
 # Custom modules
-from .forms import UserRegistrationForm, BusinesseForm
-from .models import Businesse, UserPayLaterAccount
+from lipila.forms import UserRegistrationForm, BusinesseForm
+from lipila.models import Businesse, UserPayLaterAccount
 
 
 def register_consumer(request):
