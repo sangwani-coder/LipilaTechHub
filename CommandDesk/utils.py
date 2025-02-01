@@ -170,3 +170,37 @@ def total_withdrawn_for_user(user: User, period: str) -> int:
         ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0
+
+
+def total_costs_for_business(owner):
+    """
+    Calculates the total business costs for collections that haven't been withdrawn yet 
+    and estimates the disbursement cost for that amount.
+
+    Args:
+        owner: The owner (business) for whom to calculate the costs.
+
+    Returns:
+        Tuple of aggregated costs (collection_costs, estimated_disbursement_costs, platform_costs).
+    """
+    collection_percentage = 0.03  # 3% of total collections
+    disbursement_percentage = 0.02  # 2% of total disbursements
+    platform_cost_per_txn = 0.1  # 10 Ngwee per transaction
+
+    # Get total successful collections
+    total_collections = Transaction.total_collections(owner)
+
+    # Get total successful withdrawals
+    total_withdrawn = Transaction.total_withdrawn(owner)
+
+    # Compute the remaining balance that can be withdrawn
+    pending_withdrawable_amount = total_collections - total_withdrawn
+
+    # Calculate costs only on collections that haven't been withdrawn yet
+    collection_costs = pending_withdrawable_amount * collection_percentage
+    estimated_disbursement_costs = pending_withdrawable_amount * disbursement_percentage
+
+    # Calculate platform costs based on pending withdrawals (assuming 1 transaction per withdrawal)
+    platform_costs = (Transaction.objects.filter(owner=owner, transaction_type="collection", status="successful").count()) * platform_cost_per_txn
+
+    return collection_costs, estimated_disbursement_costs, platform_costs

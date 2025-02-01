@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 from reportlab.lib.units import inch
 from reportlab.lib.pagesizes import letter
@@ -23,6 +23,7 @@ from CommandDesk.utils import (
     total_withdrawn_for_user,
     total_collected_for_user,
     update_transaction_status,
+    total_costs_for_business
 )
 
 from CommandDesk.models import Transaction
@@ -35,65 +36,54 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
 def index(request):
-    request.session.clear()
     return render(request, "lipila/index.html")
 
 
 @login_required
-def dashboard_view(request, user):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    
+def dashboard_view(request):
+    request.session["last_login"] = now().strftime("%Y-%m-%d %H:%M:%S")
     business = get_user_business(request.user)
 
     if business:
-        # Set business information in the session
         request.session["business_name"] = business.name
         request.session["unique_id"] = business.unique_id
-        request.session['business_category'] = business.category
+        request.session["business_category"] = business.category
     else:
-        return redirect(reverse("lipila:consumer_dashboard", kwargs={'user': request.user}))
+        return redirect(reverse("lipila:consumer_dashboard", kwargs={"user": request.user}))
 
+    # Get transactions (Collections, Withdrawals, Disbursements)
     transactions_list = Transaction.objects.filter(
-    Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
+        Q(owner=request.user) & 
+        Q(status__in=["successful", "processing", "pending"])
     ).order_by("-created_at")
-    paginator = Paginator(transactions_list, 10)  # 10 transactions per page
+    
+    paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
 
-    # Toal Withdraw
+    # Withdrawals
     withdraw_list = Transaction.objects.filter(
-        Q(owner=request.user) & (Q(status="successful")
-        | Q(status="processing")
-        | Q(status="pending"))
+        owner=request.user, transaction_type="withdrawal", status__in=["successful", "processing", "pending"]
     ).order_by("-created_at")
-    paginator = Paginator(withdraw_list, 10)  # 10 transactions per page
+
+    paginator = Paginator(withdraw_list, 10)
     page_number = request.GET.get("page")
     withdraws = paginator.get_page(page_number)
-    # Get total collections and balance for the current user
-    try:
-        total_collections = Transaction.objects.get(user=request.user).total_collections
-        available_balance = Transaction.objects.get(user=request.user).available_balance
-    except Transaction.DoesNotExist:
-        total_collections = 0
-        available_balance = 0
 
-    total_withdrawn = total_withdrawn_for_user(request.user, "all")
-    total_withdrawn_today = total_withdrawn_for_user(request.user, "today")
-    collected_today = total_amount_collected_for_user(request.user, "today")
-    total_bills = total_collected_for_user(request.user)
+    # Calculate balance dynamically
+    total_collections = Transaction.total_collections(request.user)
+    available_balance = Transaction.available_balance(request.user)
+    
+    # Payment URL
     payment_url = request.build_absolute_uri(
         f"http://localhost:8000/biz/bill/payment/momo/{business.unique_id}/?business={business.name}"
     )
 
-    # Calculate the processing fee (3% of total collections)
-    processing_fee = float(total_collections) * 0.03
+    total_costs = total_costs_for_business(request.user)
 
-    # Platform fee (fixed K10)
-    platform_fee = 10
-
-    # Total bill
-    total_bill = processing_fee + platform_fee
-
+    # Discounts (if active)
+    customer_discount = 0
+    min_purchase_amount = 0
     if business.discounts.is_active:
         customer_discount = business.discounts.value / business.discounts.max_purchases
         min_purchase_amount = business.discounts.min_purchase_amount
@@ -103,10 +93,8 @@ def dashboard_view(request, user):
         "tpin": business.tax_id_number,
         "withdraws": withdraws,
         "total_collected": total_collections,
-        "collected_today": collected_today,
-        "total_bills": total_bills,
         "available_balance": available_balance,
-        "total_costs": total_bill,
+        "total_costs": total_costs,
         "unique_id": business.unique_id,
         "business_category": business.category,
         "payment_link": payment_url,
@@ -114,6 +102,7 @@ def dashboard_view(request, user):
         "customer_discount": customer_discount,
         "min_purchase_amount": min_purchase_amount,
     }
+    
     return render(request, "lipila/admin/dashboard.html", context)
 
 
@@ -163,19 +152,18 @@ def billing_view(request):
     total_collections = total_amount_collected_for_user(request.user, "all")
     # Calculate the processing fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
-
-    # Platform fee (fixed K10)
-    platform_fee = 10
+    # Platform fee per transaction
+    platform_fee = 0.01
 
     # Total bill
-    total_bill = processing_fee + platform_fee
+    total_costs = total_costs_for_business(request.user)
 
     # Pass context to template
     context = {
         "total_collections": total_collections,
         "processing_fee": processing_fee,
         "platform_fee": platform_fee,
-        "total_bill": total_bill,
+        "total_costs": total_costs,
         "name": name,
         "unique_id": unique_id,
     }
