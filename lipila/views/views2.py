@@ -1,29 +1,14 @@
-from django.shortcuts import get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.utils.timezone import now
-from django.shortcuts import render
 from django.urls import reverse
-from django.http import JsonResponse
 from django.contrib import messages
-from django.conf import settings
-from django.shortcuts import redirect
-import requests
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
 
 # Custom modules
 from api.utils import generate_reference
-from CommandDesk.models import Withdrawal, Disbursement
-from CommandDesk.utils import create_transaction, update_transaction_status
 from lipila.models import Businesse, Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
-
-# Get the API URLs from the settings
-MTN_API_URL = settings.MTN_API_URL
-AIRTEL_API_URL = settings.AIRTEL_API_URL
-STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
 @login_required
