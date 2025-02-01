@@ -121,6 +121,7 @@ class Withdrawal(models.Model):
             balance.save()
         super().save(*args, **kwargs)
 
+
 class Bill(BusinessEntity):
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)

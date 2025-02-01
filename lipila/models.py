@@ -1,12 +1,11 @@
+from django.contrib.auth.models import User
 from django.db import models
-from CommandDesk.models import BusinessEntity
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
 from decimal import Decimal
-from django.contrib.auth.models import User
 from CommandDesk.globals import PROVINCES
-from django.contrib.auth.models import User
+from CommandDesk.models import BusinessEntity
 
 class Expense(models.Model):
     CATEGORY_CHOICES = [
@@ -312,6 +311,7 @@ class UserDiscount(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.discount_type} ({self.value})"
+
 
 class PayLaterTransaction(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_transactions")

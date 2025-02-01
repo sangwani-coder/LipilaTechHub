@@ -5,7 +5,6 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
-from django.contrib import messages
 from django.db.models import Q
 from django.utils import timezone
 from reportlab.lib.units import inch
@@ -15,7 +14,6 @@ from reportlab.lib.utils import ImageReader
 import requests
 import qrcode
 import io
-
 
 now = timezone.localtime(timezone.now())
 

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 # Custom modules
-from .views import views, views2, views3
+from .views import budgetflow_views, inventorymanager_views, views
 from .views.payment_views import (
     initiate_payment_view, 
     process_payment_view, 
@@ -37,9 +37,9 @@ urlpatterns = [
     path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
     path('withdraw/', withdraw_view, name='withdraw'),
     # user expense tracker
-    path('tools/add/expense/', views3.ExpenseCreateView.as_view(), name='add_expense'),  #
-    path('tools/expense-tracker/<str:user>/', views3.ExpenseListView.as_view(), name='expense_tracker'),
-    path('tools/budget-maker/<str:user>/', views3.budget_maker, name='budget_maker'),
+    path('tools/add/expense/', budgetflow_views.ExpenseCreateView.as_view(), name='add_expense'),  #
+    path('tools/expense-tracker/<str:user>/', budgetflow_views.ExpenseListView.as_view(), name='expense_tracker'),
+    path('tools/budget-maker/<str:user>/', budgetflow_views.budget_maker, name='budget_maker'),
     # profile management url
     path('profile/preview/', profile_preview, name='profile'),
     path('profile/business/preview/<str:unique_id>/', business_profile_preview, name='business_profile_preview'),
@@ -64,14 +64,14 @@ urlpatterns = [
     # Transaction history URLS
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     # POS management URLS
-    path('pos/generate/receipt/<int:pk>/', views2.generate_receipt, name='generate_receipt'),
-    path('pos/process/transact/', views2.process_pos_cash_transaction, name='process_cash_transaction'),
-    path('pos/', views2.pos_view, name='pos'),
-    path('products/add/', views2.add_product, name='add_product'),
-    path('products/add/discount/<int:pk>/', views2.add_discount, name='add_discount'),
-    path('products/list/', views2.list_products, name='list_products'),
-    path('products/edit/<int:pk>/', views2.edit_product, name='edit_product'),
-    path('products/delete/<int:pk>/', views2.delete_product, name='delete_product'),
+    path('pos/generate/receipt/<int:pk>/', inventorymanager_views.generate_receipt, name='generate_receipt'),
+    path('pos/process/transact/', inventorymanager_views.process_pos_cash_transaction, name='process_cash_transaction'),
+    path('pos/', inventorymanager_views.pos_view, name='pos'),
+    path('products/add/', inventorymanager_views.add_product, name='add_product'),
+    path('products/add/discount/<int:pk>/', inventorymanager_views.add_discount, name='add_discount'),
+    path('products/list/', inventorymanager_views.list_products, name='list_products'),
+    path('products/edit/<int:pk>/', inventorymanager_views.edit_product, name='edit_product'),
+    path('products/delete/<int:pk>/', inventorymanager_views.delete_product, name='delete_product'),
     # Customer bill management URLS
     path('bill/invoice/list/', views.list_user_invoices, name='list_user_invoices'),
     path('billing/', views.billing_view, name='billing'),

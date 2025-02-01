@@ -1,16 +1,14 @@
 from django.db.models import Sum
 from django.contrib.auth.models import User
-
-from .models import Collection, Withdrawal, Balance, Disbursement
+from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
 from django.utils.timezone import now
+from .models import Collection, Withdrawal, Balance, Disbursement
+
 
 # Get today's date
 today = now().date()
-import random
-from django.contrib.contenttypes.models import ContentType
-import uuid
-from django.db import transaction
-from rest_framework.exceptions import ValidationError
 
 
 @transaction.atomic
