@@ -15,7 +15,7 @@ from api.utils import generate_reference
 from CommandDesk.utils import (
     create_transaction,
     update_transaction_status,
-    initiate_withdrawal,
+    request_withdrawal,
 )
 from lipila.models import Businesse, PayLaterFee, PayLaterTransaction
 from CommandDesk.models import Invoice
@@ -101,7 +101,7 @@ def complete_payment_view(request):
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         owner = related_entity.owner
-        transaction = create_transaction(request,
+        transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, description
         )
         # Apply discount if available
@@ -214,7 +214,6 @@ def pay_later_view(request, unique_id):
         )
         payment.save()
         transaction = create_transaction(
-            request,
             business.owner,
             business,
             amount,
@@ -222,7 +221,6 @@ def pay_later_view(request, unique_id):
             transaction_id,
             description="Pay Later",
             transaction_type="payment",
-            collection_type="lpl",
             )
         transaction.save()
 
@@ -259,15 +257,14 @@ def start_invoice_payment(request):
     return render(request, "lipila/regular/invoice_search.html")
 
 
-
-def withdraw_view(request):
+def request_withdraw_view(request):
     if request.method == "POST":
         user = request.user
         amount = request.POST.get("amount")
         account = request.POST.get("account")
-        reference = generate_reference()
-
-        withdrawal = initiate_withdrawal(user, amount, account, reference)
+        wallet_type = 'mtn'
+        
+        withdrawal = request_withdrawal(user, amount, account, wallet_type)
         if withdrawal:
             messages.success(request, "Withdrawal initiated successfully.")
             return render(request, "success.html")

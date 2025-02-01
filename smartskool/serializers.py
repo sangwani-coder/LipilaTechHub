@@ -5,7 +5,7 @@ from smartskool.models import (
 from django.contrib.auth.models import User
 from .models import School,Teacher, Sponsor, PrimaryPayment, LoanVendor, Loan, LoanRepayment
 from django.contrib.auth import authenticate
-from CommandDesk.models import Collection
+from CommandDesk.models import Transaction
 
 from .utils import send_payment_request_to_api
 
@@ -30,13 +30,13 @@ class LoanSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class CollectionSerializer(serializers.ModelSerializer):
+class TransactionSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Collection
+        model = Transaction
         fields = '__all__'
 
 
-class BatchCollectionSerializer(serializers.Serializer):
+class BatchTransactionSerializer(serializers.Serializer):
     transaction_id = serializers.CharField()
     payer_details = serializers.DictField()
     payment_details = serializers.ListField(
@@ -123,7 +123,7 @@ class BatchCollectionSerializer(serializers.Serializer):
                 {"api": "Payment request failed."})
 
         for payment in payment_details:
-            transaction = Collection.objects.create(
+            transaction = Transaction.objects.create(
                 reference=response.get('reference'),
                 payment=PrimaryPayment.objects.get(
                     payment_number=payment['payment_number']),

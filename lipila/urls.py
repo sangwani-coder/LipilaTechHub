@@ -11,7 +11,7 @@ from .views.payment_views import (
     complete_payment_view, 
     pay_later_view,
     start_invoice_payment,
-    withdraw_view,
+    request_withdraw_view,
     )
 from .views.account_views import(
     login_view, logout_view, 
@@ -23,7 +23,7 @@ from .views.profile_views import (
     profile_edit, business_profile_edit)
 
 from .views.disbursement_views import (
-    disbursement_view, disbursement_transactions,
+    disbursement_transactions,
     approve_withdrawal, reject_withdrawal,
     mtn_disbursement_view, AirtelDisbursementView
     )
@@ -35,7 +35,7 @@ urlpatterns = [
     path('payment/initiate/', initiate_payment_view, name='start_payment'),
     path('bill/payment/paylater/<int:unique_id>/', pay_later_view, name='pay_later'),
     path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
-    path('withdraw/', withdraw_view, name='withdraw'),
+    path('withdraw/', request_withdraw_view, name='withdraw'),
     # user expense tracker
     path('tools/add/expense/', budgetflow_views.ExpenseCreateView.as_view(), name='add_expense'),  #
     path('tools/expense-tracker/<str:user>/', budgetflow_views.ExpenseListView.as_view(), name='expense_tracker'),
@@ -56,10 +56,9 @@ urlpatterns = [
     path('info/terms/', views.terms_view, name='terms'),
     # Disbursement urls
     path('transactions/', disbursement_transactions, name='transactions'),
-    path('disbursements/', disbursement_view, name='disbursement'),
     path('withdrawals/<int:pk>/approve/', approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', reject_withdrawal, name='reject_withdrawal'),
-    path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement_form'),
+    path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement'),
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     # Transaction history URLS
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),

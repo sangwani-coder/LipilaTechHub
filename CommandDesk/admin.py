@@ -1,30 +1,19 @@
 from django.contrib import admin
 from smartskool.models import (
-    PrimaryStudent,
-    CollegePayment,
-    Classroom,
-    CollegeStudent,
-    Announcement,
-    School,
-    Teacher,
-    Sponsor,
-    PrimaryPayment,
     Loan,
     LoanVendor,
     LoanRepayment,
 )
-from api.models import PaymentRequest, DisbursementRequest
+from api.models import PaymentRequest
 from lipila.models import (
     Businesse,
     BusinessPayLaterSetting,
     UserPayLaterAccount,
     LipilaPromotionDiscount,
     PayLaterTransaction,
-    PosTransaction,
-    PosTransaction,
     PayLaterFee,
 )
-from .models import Collection, Withdrawal, Balance, Invoice
+from .models import Transaction, Invoice
 from lipila_sdk.models import AppRegistration
 from lipila.models import KYCData, Expense, Budget
 
@@ -133,47 +122,14 @@ class PayLaterTransactionAdmin(admin.ModelAdmin):
     ]
     search_fields = ("user__username", "business__name")
 
-
-@admin.register(PosTransaction)
-class PosTransactionAdmin(admin.ModelAdmin):
-    list_display = [
-        "business",
-        "receipt_number",
-        "cost",
-        "cash",
-        "created_at",
-        "status",
-    ]
-    search_fields = ("business__name",)
-
-
-@admin.register(Balance)
-class BalanceAdmin(admin.ModelAdmin):
-    list_display = ("user", "available_balance", "total_collections", "last_updated")
-    search_fields = ("user__username",)
-
-
 @admin.register(AppRegistration)
 class AppRegistrationAdmin(admin.ModelAdmin):
     list_display = ["name", "unique_id", "owner", "created_at", "is_verified"]
     search_fields = ("name", "owner__username")
 
 
-@admin.register(Withdrawal)
-class WithdrawalAdmin(admin.ModelAdmin):
-    list_display = [
-        "owner",
-        "amount",
-        "account_number",
-        "status",
-        "created_at",
-        "reference",
-    ]
-    search_fields = ("owner", "status")
-
-
-@admin.register(Collection)
-class CollectionAdmin(admin.ModelAdmin):
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
     list_display = [
         "owner",
         "amount",
@@ -183,6 +139,7 @@ class CollectionAdmin(admin.ModelAdmin):
         "reference",
         "payer_msisdn",
         "description",
+        "transaction_type",
     ]
     search_fields = ("owner", "status")
 
@@ -241,48 +198,6 @@ class LoanVendorAdmin(admin.ModelAdmin):
 class LoanRepaymentAdmin(admin.ModelAdmin):
     list_display = ["loan", "amount", "date", "repayment_status"]
 
-
-@admin.register(School)
-class SchoolAdmin(admin.ModelAdmin):
-    list_display = (
-        "name",
-        "id",
-        "address",
-        "phone",
-        "email",
-        "category",
-        "owner",
-        "created_at",
-    )
-    search_fields = ("name", "owner__username")
-
-
-@admin.register(Teacher)
-class TeacherSponsorAdmin(admin.ModelAdmin):
-    list_display = ("user__username", "school", "role", "date_joined")
-    search_fields = ("user__username", "role")
-    list_filter = ("role",)
-
-
-@admin.register(Sponsor)
-class SponsorAdmin(admin.ModelAdmin):
-    list_display = ("user__username", "school", "role", "date_joined")
-    search_fields = ("user__username", "role")
-    list_filter = ("role",)
-
-
-@admin.register(Classroom)
-class ClassroomAdmin(admin.ModelAdmin):
-    list_display = ("name", "grade", "teacher", "school", "tuition_fee", "capacity")
-    search_fields = ("name", "grade", "school")
-
-
-@admin.register(Announcement)
-class AnnouncementAdmin(admin.ModelAdmin):
-    list_display = ("title", "created_by", "date")
-    search_fields = ("title", "created_by__username")
-
-
 @admin.register(PaymentRequest)
 class PaymentRequestAdmin(admin.ModelAdmin):
     list_display = (
@@ -295,70 +210,6 @@ class PaymentRequestAdmin(admin.ModelAdmin):
         "transaction_id",
         "user_reference_id",
     )
-
-
-@admin.register(DisbursementRequest)
-class DisbursementRequestAdmin(admin.ModelAdmin):
-    list_display = ("api_user", "payee", "amount", "status")
-
-
-@admin.register(PrimaryStudent)
-class PrimaryStudentAdmin(admin.ModelAdmin):
-    list_display = (
-        "sponsor",
-        "first_name",
-        "last_name",
-        "tuition_fee",
-        "date_of_birth",
-        "sex",
-        "classroom",
-        "school",
-    )
-
-
-@admin.register(CollegeStudent)
-class CollegeStudentAdmin(admin.ModelAdmin):
-    list_display = (
-        "user__username",
-        "user__first_name",
-        "user__last_name",
-        "tuition_fee",
-        "date_of_birth",
-        "sex",
-        "classroom",
-        "school",
-    )
-
-
-@admin.register(PrimaryPayment)
-class PaymentAdmin(admin.ModelAdmin):
-    list_display = (
-        "payee",
-        "payment_number",
-        "amount_due",
-        "created_at",
-        "status",
-        "payee__school",
-        "description",
-        "purpose",
-    )
-    search_fields = ("payee__user__username",)
-
-
-@admin.register(CollegePayment)
-class CollegePaymentAdmin(admin.ModelAdmin):
-    list_display = (
-        "payee",
-        "payment_number",
-        "amount_due",
-        "created_at",
-        "status",
-        "payee__school",
-        "description",
-        "purpose",
-    )
-    search_fields = ("payee__user__username",)
-
 
 admin.site.site_header = "Lipila Hub"
 admin.site.site_title = "Lipila Hub"

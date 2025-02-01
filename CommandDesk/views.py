@@ -3,19 +3,18 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
+from django.urls import reverse
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.contenttypes.models import ContentType
+from django.http import Http404
+
+from api.utils import generate_reference
+from lipila.utils import get_bill_to_object
 from lipila.models import Businesse, Customer
 from .models import Bill, Invoice
 from .forms import BillForm, InvoiceForm, CustomerForm
 from .utils import total_amount_collected_for_user, create_transaction
-from django.urls import reverse
-from django.http import JsonResponse
-from .models import Invoice
-from django.views.decorators.csrf import csrf_exempt
-from api.utils import generate_reference
-from django.contrib.contenttypes.models import ContentType
-from django.http import Http404
-from lipila.utils import get_bill_to_object
-
 
 @login_required
 def customer_detail(request, id):
@@ -124,7 +123,6 @@ def pay_invoice(request, identifier):
         if payment_option:
             # Create a transaction for the payment
             transaction = create_transaction(
-            request,
             business.owner,
             business,
             payment_amount,
@@ -132,7 +130,6 @@ def pay_invoice(request, identifier):
             transaction_id,
             description="Pay Later",
             transaction_type="payment",
-            collection_type="lpl",
             )
             transaction.save()
 

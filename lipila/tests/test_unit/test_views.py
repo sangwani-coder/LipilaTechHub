@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from unittest.mock import patch
 from django.conf import settings
 from lipila.models import Businesse, LipilaPromotionDiscount as Discount
-from CommandDesk.models import Collection
+from CommandDesk.models import Transaction
 from datetime import timedelta
 from django.utils.timezone import now
 
@@ -63,7 +63,7 @@ class BillCollectionViewPostTests(TestCase):
             "amount": "250",
             "description": "Test Payment",
         })
-        transaction = Collection.objects.all()
+        transaction = Transaction.objects.all()
         self.assertEqual(len(transaction), 1)
         self.assertEqual(transaction[0].status, 'successful')
         self.assertEqual(response.status_code, 200)
@@ -173,7 +173,7 @@ class DiscountPaymentTest(TestCase):
             "amount": "100",
             "description": "Test Payment",
         })
-        transaction = Collection.objects.get(reference="mock_ref_123")
+        transaction = Transaction.objects.get(reference="mock_ref_123")
         self.assertEqual(transaction.amount, 100)
         self.assertEqual(transaction.status, 'successful')
         self.assertEqual(response.status_code, 200)

@@ -2,42 +2,55 @@ from django.db.models import Sum
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
 from django.utils.timezone import now
-from .models import Collection, Withdrawal, Balance, Disbursement
-
-
+from .models import Transaction
+from api.utils import generate_reference
 # Get today's date
 today = now().date()
 
+def request_withdrawal(user, amount, account_number, wallet_type):
+    """
+    Create a withdrawal request and check balance.
+    """
+    if Transaction.get_available_balance(user) < amount:
+        raise ValueError("Insufficient balance for withdrawal.")
 
-@transaction.atomic
-def initiate_withdrawal(user, amount, account, reference):
-    try:
-        balance = Balance.objects.get(user=user)
-        if float(balance.available_balance) < float(amount):
-            raise ValidationError("Insufficient funds for withdrawal.")
+    withdrawal = Transaction.objects.create(
+        owner=user,
+        amount=amount,
+        transaction_type="withdrawal",
+        status="pending",
+        account_number=account_number,
+        wallet_type=wallet_type,
+        reference=generate_reference()
+    )
+    return withdrawal
 
-        # Create a withdrawal
-        withdrawal = Withdrawal.objects.create(
-            owner=user,
-            amount=amount,
-            account=account,
-            reference=reference,
-            status="pending",
-        )
-        # Deduct the balance
-        # balance.available_balance -= amount
-        # balance.save()
-        return withdrawal
-    except Balance.DoesNotExist:
-        raise ValidationError("User balance not found.")
+
+def process_withdrawal(withdrawal):
+    """
+    Processes a withdrawal request if it is pending and the owner has sufficient balance.
+    Args:
+        withdrawal (Withdrawal): The withdrawal request to be processed.
+    Raises:
+        ValueError: If the withdrawal status is not "pending".
+        ValueError: If the owner's available balance is less than the withdrawal amount.
+    Returns:
+        True if sufficient balance
+    """
+   
+    if withdrawal.status != "pending":
+        return False, "Only pending withdrawals can be processed."
+
+    if Transaction.get_available_balance(withdrawal.owner) < withdrawal.amount:
+        return False, "Insufficient balance."
+
+    return True
 
 
 @transaction.atomic
 def create_transaction(
-    request,
-    owner,
+    payee,
     related_entity,
     amount,
     payer_msisdn,
@@ -45,13 +58,11 @@ def create_transaction(
     payer=None,
     description=None,
     transaction_type="payment",
-    collection_type="lpn",
     status="processing"
 ):
     """
     Create a transaction for a given user.
     args:
-        request: The request object.
         owner: The User instance.
         related_entity: The entity the transaction is related to.
         amount: The amount of the transaction.
@@ -60,44 +71,32 @@ def create_transaction(
         payer: The payer's User instance.
         description: The description of the transaction.
         transaction_type: The type of transaction. options [payment, disbursement]
-        collection_type: The type of collection. options [lpn, lpl]
         status: The status of the transaction. options [pending, processing, successful, failed]
     returns:
-        The created Collection instance.
+        The created Transaction instance.
     """
-    if transaction_type == "payment":
-        content_type = ContentType.objects.get_for_model(related_entity)
-        transaction = Collection.objects.create(
-            owner=owner,
-            content_type=content_type,
-            amount=amount,
-            object_id=related_entity.id,
-            payer_msisdn=payer_msisdn,
-            payer=payer,
-            description=description,
-            reference=reference,
-            status=status,
-            collection_type=collection_type,
-        )
-    elif transaction_type == "disbursement":
-        transaction = Disbursement.objects.create(
-            payer=owner,
-            withdraw = related_entity,
-            amount=amount,
-            account_number=payer_msisdn,
-            description=description,
-            reference=reference,
-            status=status,
-        )
-    else:
-        raise ValueError("Invalid transaction type. Must be 'payment' or 'disbursement'.")
+    
+    content_type = ContentType.objects.get_for_model(related_entity)
+    transaction = Transaction.objects.create(
+        owner=payee,
+        content_type=content_type,
+        amount=amount,
+        object_id=related_entity.id,
+        payer_msisdn=payer_msisdn,
+        payer=payer,
+        description=description,
+        reference=reference,
+        status=status,
+        transaction_type=transaction_type,
+    )
+    
     
     return transaction
 
 
 def update_transaction_status(reference, status_update):
     """Update the status of a transaction based on the reference and status update."""
-    transaction = Collection.objects.filter(reference=reference).first()
+    transaction = Transaction.objects.filter(reference=reference).first()
 
     if transaction:
         transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
@@ -118,7 +117,7 @@ def total_collected_for_user(user: User) -> int:
     Returns:
         The total number of successful transactions for the user.
     """
-    total = Collection.objects.filter(owner=user, status="successful").count()
+    total = Transaction.objects.filter(owner=user, status="successful").count()
 
     return total or 0
 
@@ -136,12 +135,12 @@ def total_amount_collected_for_user(user: User, period: str) -> int:
     """
 
     if period == "all":
-        total_amount = Collection.objects.filter(
+        total_amount = Transaction.objects.filter(
             owner=user, status="successful"
         ).aggregate(total=Sum("amount"))["total"]
     elif period == "today":
         # Filter transactions for today
-        total_amount = Collection.objects.filter(
+        total_amount = Transaction.objects.filter(
             owner=user, status="successful", created_at__date=today
         ).aggregate(total=Sum("amount"))["total"]
 
@@ -161,12 +160,12 @@ def total_withdrawn_for_user(user: User, period: str) -> int:
     """
 
     if period == "all":
-        total_amount = Withdrawal.objects.filter(
+        total_amount = Transaction.objects.filter(
             owner=user, status="successful"
         ).aggregate(total=Sum("amount"))["total"]
     elif period == "today":
         # Filter transactions for today
-        total_amount = Withdrawal.objects.filter(
+        total_amount = Transaction.objects.filter(
             owner=user, status="successful", created_at__date=today
         ).aggregate(total=Sum("amount"))["total"]
 

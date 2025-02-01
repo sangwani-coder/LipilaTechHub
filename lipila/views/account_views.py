@@ -85,7 +85,7 @@ def login_view(request):
             login(request, user)
             messages.success(
                 request,
-                "Successfully logged in. Welcome to Lipila online Bill Collection",
+                "Successfully logged in. Welcome to Lipila online Bill Transaction",
             )
             try:
                 UserPayLaterAccount.objects.get(user=user)

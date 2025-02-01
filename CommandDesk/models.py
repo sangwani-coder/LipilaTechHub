@@ -17,7 +17,8 @@ class BaseEntityManager(models.Manager):
             unique_id = f"{random.randint(100000, 999999)}"
             if not self.model.objects.filter(unique_id=unique_id).exists():
                 return unique_id
-            
+
+
 class BusinessEntity(models.Model):
     """
     Abstract base model for entities like School, Business, and AppRegistration.
@@ -42,84 +43,72 @@ class BusinessEntity(models.Model):
     def __str__(self):
         return f"{self.name} - {self.unique_id}"
 
+User = get_user_model()
 
-class Collection(models.Model):
-    TRANSACTION_STATUS = (
+class Transaction(models.Model):
+    TRANSACTION_TYPE_CHOICES = [
+        ('collection', 'Collection'),
+        ('withdrawal', 'Withdrawal'),
+        ('disbursement', 'Disbursement'),
+    ]
+    TRANSACTION_STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('processing', 'Processing'),
         ('successful', 'Successful'),
         ('failed', 'Failed'),
-    )
-    COLLECTION_TYPE = (
-        ('lpn', 'Lipila Pay Now'),
-        ('lpl', 'Lipila Pay Later'),
-    )
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions')
-    payer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='pay_outs')
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)  # Polymorphic relation
-    object_id = models.PositiveIntegerField()
-    related_entity = GenericForeignKey('content_type', 'object_id')  # Points to School, Business, or AppRegistration
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    reference = models.CharField(max_length=100, editable=False)
-    payer_msisdn = models.CharField(max_length=10)
-    description = models.CharField(max_length=250, null=True, blank=True)
-    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='pending')
-    collection_type = models.CharField(max_length=10, choices=COLLECTION_TYPE, default='lpn')
-
-    def __str__(self):
-        return f"{self.owner} - {self.related_entity} - {self.amount}"
-    
-    def save(self, *args, **kwargs):
-        # Check if the collection status is 'successful'
-        if self.status == 'successful':
-            # Update user's balance
-            balance, created = Balance.objects.get_or_create(user=self.owner)
-            balance.total_collections += self.amount
-            balance.available_balance += self.amount
-            balance.save()
-        super().save(*args, **kwargs)
-
-
-class Balance(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='balance')
-    total_collections = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    available_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    last_updated = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.user.username}: Available {self.available_balance}, Total {self.total_collections}"
-
-
-class Withdrawal(models.Model):
-    STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('processing', 'Processing'),
-        ('successful', 'Successful'),
-        ('failed', 'Rejected'),
     ]
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='withdrawals')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
-    account_number = models.CharField(max_length=10)
-    reference = models.CharField(max_length=50, unique=True)
-    wallet_type = models.CharField(
-        max_length=10, choices=WALLET_TYPE) # airtel  or mtn, in future visa etc
+
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="transactions")
+    payer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="payouts")
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, null=True, blank=True)
+    object_id = models.PositiveIntegerField(null=True, blank=True)
+    related_entity = GenericForeignKey('content_type', 'object_id')
+
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    reference = models.CharField(max_length=100, unique=True)
+    payer_msisdn = models.CharField(max_length=10, null=True, blank=True)
+    description = models.CharField(max_length=250, null=True, blank=True)
+    
+    transaction_type = models.CharField(max_length=15, choices=TRANSACTION_TYPE_CHOICES)
+    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS_CHOICES, default="pending")
+    
+    account_number = models.CharField(max_length=10, null=True, blank=True)
+    wallet_type = models.CharField(max_length=10, choices=[('airtel', 'Airtel'), ('mtn', 'MTN')], null=True, blank=True)
 
     def __str__(self):
-        return f"Withdrawal of {self.amount} by {self.owner.username} ({self.get_status_display()})"
-    
+        return f"{self.transaction_type.capitalize()} - {self.owner} - {self.amount}"
+
     def save(self, *args, **kwargs):
-        if self.status == 'successful':
-            balance = Balance.objects.get(user=self.owner)
-            if balance.available_balance < self.amount:
+        """
+        Automatically handle business logic when a transaction is successful.
+        """
+        if self.status == 'successful' and self.transaction_type == 'withdrawal':
+            if self.get_available_balance(self.owner) < self.amount:
                 raise ValueError("Insufficient balance for withdrawal.")
-            # Deduct the amount from the available balance
-            balance.available_balance -= self.amount
-            balance.save()
+        
         super().save(*args, **kwargs)
+
+    @staticmethod
+    def get_total_collections(user):
+        """
+        Returns the total amount of successful collections for a user.
+        """
+        return Transaction.objects.filter(owner=user, transaction_type='collection', status='successful').aggregate(models.Sum('amount'))['amount__sum'] or 0
+
+    @staticmethod
+    def get_total_disbursements(user):
+        """
+        Returns the total amount of successful disbursements for a user.
+        """
+        return Transaction.objects.filter(owner=user, transaction_type='disbursement', status='successful').aggregate(models.Sum('amount'))['amount__sum'] or 0
+
+    @staticmethod
+    def get_available_balance(user):
+        """
+        Calculates the dynamically available balance: Total Collections - Total Disbursements.
+        """
+        return Transaction.get_total_collections(user) - Transaction.get_total_disbursements(user)
 
 
 class Bill(BusinessEntity):
@@ -139,26 +128,6 @@ class Bill(BusinessEntity):
         if not self.reference:
             self.reference = f"BL{random.randint(100000, 999999)}"
         super().save(*args, **kwargs)
-
-
-class Disbursement(models.Model):
-    TRANSACTION_STATUS = (
-        ('pending', 'Pending'),
-        ('processing', 'Processing'),
-        ('successful', 'Successful'),
-        ('failed', 'Failed'),
-    )
-    payer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='paidout')
-    withdraw = models.ForeignKey(Withdrawal, on_delete=models.CASCADE, related_name='payouts')
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    reference = models.CharField(max_length=100, editable=False)
-    account_number = models.CharField(max_length=10)
-    description = models.CharField(max_length=250, null=True)
-    status = models.CharField(max_length=10, choices=TRANSACTION_STATUS, default='pending')
-
-    def __str__(self):
-        return f"{self.owner} - {self.account} - {self.amount}"
     
 
 class Invoice(models.Model):

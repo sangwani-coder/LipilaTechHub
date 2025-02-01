@@ -7,6 +7,8 @@ from decimal import Decimal
 from CommandDesk.globals import PROVINCES
 from CommandDesk.models import BusinessEntity
 
+
+
 class Expense(models.Model):
     CATEGORY_CHOICES = [
         ('food', 'Food'),
@@ -44,6 +46,7 @@ class PayLaterFee(models.Model):
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     created_at =  models.DateTimeField(auto_now=True)
+
 
 class Businesse(BusinessEntity):
     BUSINESS_CATEGORY = (
@@ -377,6 +380,7 @@ class KYCData(models.Model):
 
 
 class Customer(models.Model):
+
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='customers')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
@@ -386,4 +390,5 @@ class Customer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name}"  
+        return f"{self.first_name} {self.last_name}"
+    

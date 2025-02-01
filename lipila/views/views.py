@@ -25,7 +25,7 @@ from CommandDesk.utils import (
     update_transaction_status,
 )
 
-from CommandDesk.models import Collection, Withdrawal, Balance
+from CommandDesk.models import Transaction
 from lipila.models import Businesse
 from lipila.utils import total_payments, get_invoices_for_bill_to, get_user_business
 from api.utils import generate_reference
@@ -53,7 +53,7 @@ def dashboard_view(request, user):
     else:
         return redirect(reverse("lipila:consumer_dashboard", kwargs={'user': request.user}))
 
-    transactions_list = Collection.objects.filter(
+    transactions_list = Transaction.objects.filter(
     Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
@@ -61,7 +61,7 @@ def dashboard_view(request, user):
     transactions = paginator.get_page(page_number)
 
     # Toal Withdraw
-    withdraw_list = Withdrawal.objects.filter(
+    withdraw_list = Transaction.objects.filter(
         Q(owner=request.user) & (Q(status="successful")
         | Q(status="processing")
         | Q(status="pending"))
@@ -71,9 +71,9 @@ def dashboard_view(request, user):
     withdraws = paginator.get_page(page_number)
     # Get total collections and balance for the current user
     try:
-        total_collections = Balance.objects.get(user=request.user).total_collections
-        available_balance = Balance.objects.get(user=request.user).available_balance
-    except Balance.DoesNotExist:
+        total_collections = Transaction.objects.get(user=request.user).total_collections
+        available_balance = Transaction.objects.get(user=request.user).available_balance
+    except Transaction.DoesNotExist:
         total_collections = 0
         available_balance = 0
 
@@ -120,7 +120,7 @@ def dashboard_view(request, user):
 def consumer_dashboard_view(request, user):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     user = User.objects.get(username=user)
-    payments_list = Collection.objects.filter(payer=user)
+    payments_list = Transaction.objects.filter(payer=user)
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     payments = paginator.get_page(page_number)
@@ -186,11 +186,11 @@ def billing_view(request):
 def transaction_history_view(request):
     business = get_user_business(request.user)
 
-    transactions_list = Collection.objects.filter(
+    transactions_list = Transaction.objects.filter(
     Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
     ).order_by("-created_at")
     
-    pending_transactions_list = Collection.objects.filter(
+    pending_transactions_list = Transaction.objects.filter(
         Q(owner=request.user) & (Q(status="processing") & Q(status="failed"))
     ).order_by("-created_at")
 

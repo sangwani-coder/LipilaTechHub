@@ -3,7 +3,7 @@ from django.urls import reverse
 from unittest.mock import patch, MagicMock
 from lipila_sdk.models import AppRegistration
 from django.contrib.auth import get_user_model as User
-from CommandDesk.models import Collection
+from CommandDesk.models import Transaction
 from api.utils import generate_transaction_id, generate_reference
 
 
@@ -38,7 +38,7 @@ class SubmitBillCollectionTests(TestCase):
         response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": True})
-        self.assertTrue(Collection.objects.filter(owner=self.user).exists())
+        self.assertTrue(Transaction.objects.filter(owner=self.user).exists())
 
     @patch("requests.post")
     @patch("requests.get")
@@ -51,7 +51,7 @@ class SubmitBillCollectionTests(TestCase):
         response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": True})
-        transaction = Collection.objects.get()
+        transaction = Transaction.objects.get()
         self.assertEqual(transaction.owner, self.user)
 
     def test_complete_payment_invalid_app(self):
@@ -70,5 +70,5 @@ class SubmitBillCollectionTests(TestCase):
         response = self.client.post(reverse("complete_payment"), data=self.valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertJSONEqual(response.content, {"success": False, "message": "Payment failed."})
-        transactions = Collection.objects.get()
+        transactions = Transaction.objects.get()
         self.assertEqual(transactions.status, "failed")

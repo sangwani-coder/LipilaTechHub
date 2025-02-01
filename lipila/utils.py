@@ -1,15 +1,48 @@
-from .models import Businesse, PosTransaction, PayLaterTransaction, Customer
-from smartskool.models import School, LoanVendor
-from weasyprint import HTML
-from django.template.loader import render_to_string
-import json
-from decimal import Decimal
 from django.utils.timezone import now
 from django.db.models import Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.contrib.contenttypes.models import ContentType
-from CommandDesk.models import Invoice
+from django.template.loader import render_to_string
+import json
+from weasyprint import HTML
+from decimal import Decimal
+
+from CommandDesk.models import Invoice, Transaction
+from .models import Businesse, PosTransaction, PayLaterTransaction, Customer
+from smartskool.models import School, LoanVendor
+
+
+def add_transaction(business, amount, transaction_type):
+    """
+    Adds a transaction (collection or disbursement) for a business.
+    """
+    return Transaction.objects.create(
+        business=business,
+        amount=amount,
+        transaction_type=transaction_type
+    )
+
+
+def get_total_costs(business):
+    """
+    Retrieves the total costs of all transactions dynamically.
+    """
+    transactions = Transaction.objects.filter(business=business)
+    
+    total_collection_fees = sum(tx.calculate_collection_fee() for tx in transactions)
+    total_disbursement_fees = sum(tx.calculate_disbursement_fee() for tx in transactions)
+    total_platform_fees = sum(tx.calculate_platform_fee() for tx in transactions)
+    total_transfer_fees = sum(tx.calculate_transfer_fee() for tx in transactions)
+
+    return {
+        "total_collection_fees": total_collection_fees,
+        "total_disbursement_fees": total_disbursement_fees,
+        "total_platform_fees": total_platform_fees,
+        "total_transfer_fees": total_transfer_fees,
+        "total_cost": total_collection_fees + total_disbursement_fees + total_platform_fees + total_transfer_fees
+    }
+
 
 def get_bill_to_object(bill_to_id):
     """
@@ -46,6 +79,7 @@ def total_payments(user):
         Decimal.
     """
     return user.pay_outs.aggregate(total=Sum('amount'))['total'] or 0
+
 
 def can_business_offer_credit(business, amount):
     settings = business.pay_later_settings

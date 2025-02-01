@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 from decimal import Decimal
 from smartskool.models import PrimaryPayment,  School, PrimaryStudent, Sponsor
-from CommandDesk.models import Collection, User
+from CommandDesk.models import Transaction, User
 from django.urls import reverse
 
 class PaymentHistoryTests(APITestCase):
@@ -40,7 +40,7 @@ class PaymentHistoryTests(APITestCase):
             description="PTA fees for Term 2",
         )
 
-        self.transaction1 = Collection.objects.create(
+        self.transaction1 = Transaction.objects.create(
             payment=self.payment1,
             amount=Decimal("50.00"),
             reference="REF123",
@@ -49,7 +49,7 @@ class PaymentHistoryTests(APITestCase):
             status="successful",
             payer=self.sponsor.user.username,
         )
-        self.transaction2 = Collection.objects.create(
+        self.transaction2 = Transaction.objects.create(
             payment=self.payment2,
             amount=Decimal("100.00"),
             reference="REF456",
