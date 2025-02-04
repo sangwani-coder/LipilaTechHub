@@ -55,7 +55,7 @@ def edit_product(request, pk):
     start_time = now()
     discount, created = Discount.objects.get_or_create(
         product=product,
-        defaults={"value": 0, "discount_type": "PERCENTAGE", "start_time": start_time},
+        defaults={"value": 0, "discount_type": "percentage", "start_time": start_time},
     )
 
     if request.method == "POST":
@@ -138,9 +138,9 @@ def add_discount(request, pk):
 
     if applicable_discounts:
         discount = applicable_discounts[0]  # Choose the first active discount
-        if discount.discount_type == "PERCENTAGE":
+        if discount.discount_type == "percentage":
             discounted_price = product.price * (1 - discount.value / 100)
-        elif discount.discount_type == "FIXED":
+        elif discount.discount_type == "fixed":
             discounted_price = max(product.price - discount.value, 0)
         discount.usage_count += 1
         discount.save()

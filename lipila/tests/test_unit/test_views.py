@@ -154,7 +154,7 @@ class DiscountPaymentTest(TestCase):
     def test_discounted_payment_view_success(self, mock_post, mock_get, mock_ref):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type="PERCENTAGE",
+            discount_type="percentage",
             value=10,
             start_time=now() - timedelta(hours=1),
             end_time=now() + timedelta(hours=1),

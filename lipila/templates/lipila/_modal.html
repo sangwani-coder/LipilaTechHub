@@ -83,8 +83,16 @@
                     <span id="provider-text" style="display: none;"></span>
                     <label for="amount">Amount(ZMW):</label>
                     <input type="number" name="amount" value="{{ amount }}" id="billAmount" required>
-                    <p>Lipila Discount: K <span  id="discount-value"> {{ customer_discount}}</span></p>
+                    <p>Lipila Discount
+                        {% if discount_type == 'percentage' %}
+                        (%):
+                        {% else %}
+                        (ZMW):
+                        {% endif %}
+                        <span  id="discount-value"> {{ customer_discount}}</span></p>
                     <input type="hidden" name="min_purchase_amount"  id="min_purchase_amount" value="{{ min_purchase_amount }}">
+                    <input type="hidden" name="max_purchase_amount"  id="max_purchase_amount" value="{{ max_purchase_amount }}">
+                    <input type="hidden" name="discount_type"  id="discount_type" value="{{ discount_type }}">
                     <p>Customer will pay: <span id="discount-amount"></span>.</p>
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}"

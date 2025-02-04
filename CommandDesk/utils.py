@@ -3,10 +3,12 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils.timezone import now
+from decimal import Decimal
 from .models import Transaction
 from api.utils import generate_reference
 # Get today's date
 today = now().date()
+
 
 def request_withdrawal(user, amount, account_number, wallet_type):
     """
@@ -55,9 +57,10 @@ def create_transaction(
     amount,
     payer_msisdn,
     reference,
+    wallet_type,
     payer=None,
     description=None,
-    transaction_type="payment",
+    transaction_type="collection",
     status="processing"
 ):
     """
@@ -68,9 +71,10 @@ def create_transaction(
         amount: The amount of the transaction.
         payer_msisdn: The payer's mobile number.
         reference: The reference for the transaction.
+        wallet_type: The wallet type for the transaction. options [mtn, airtel]
         payer: The payer's User instance.
         description: The description of the transaction.
-        transaction_type: The type of transaction. options [payment, disbursement]
+        transaction_type: The type of transaction. options [collection, disbursement, withdrawal]
         status: The status of the transaction. options [pending, processing, successful, failed]
     returns:
         The created Transaction instance.
@@ -85,6 +89,7 @@ def create_transaction(
         payer_msisdn=payer_msisdn,
         payer=payer,
         description=description,
+        wallet_type=wallet_type,
         reference=reference,
         status=status,
         transaction_type=transaction_type,
@@ -183,15 +188,15 @@ def total_costs_for_business(owner):
     Returns:
         Tuple of aggregated costs (collection_costs, estimated_disbursement_costs, platform_costs).
     """
-    collection_percentage = 0.03  # 3% of total collections
-    disbursement_percentage = 0.02  # 2% of total disbursements
-    platform_cost_per_txn = 0.1  # 10 Ngwee per transaction
+    collection_percentage = Decimal(0.03)  # 3% of total collections
+    disbursement_percentage = Decimal(0.02)  # 2% of total disbursements
+    platform_cost_per_txn = Decimal(0.1)  # 10 Ngwee per transaction
 
     # Get total successful collections
-    total_collections = Transaction.total_collections(owner)
+    total_collections = Transaction.get_total_collections(owner)
 
     # Get total successful withdrawals
-    total_withdrawn = Transaction.total_withdrawn(owner)
+    total_withdrawn = Transaction.get_total_withdrawals(owner)
 
     # Compute the remaining balance that can be withdrawn
     pending_withdrawable_amount = total_collections - total_withdrawn

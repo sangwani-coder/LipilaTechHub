@@ -29,6 +29,8 @@ from .views.disbursement_views import (
     )
 
 urlpatterns = [
+    # Discounts urls
+    path('discounts/', views.discounts_view, name='discounts'),
     # Payment URLS
     path('payment/complete/', complete_payment_view, name='complete_payment'),
     path('bill/payment/momo/<int:unique_id>/', process_payment_view, name='process_payment'),

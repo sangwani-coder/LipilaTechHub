@@ -33,8 +33,8 @@
         <div>
             <label for="discount-type">Discount Type:</label>
             <select id="discount-type" name="discount-type" required>
-                <option value='PERCENTAGE' {% if discount.discount_type == 'PERCENTAGE' %}selected{% endif %}>Percentage</option>
-                <option value='FIXED' {% if discount.discount_type == 'FIXED' %}selected{% endif %}>Fixed</option>
+                <option value='percentage' {% if discount.discount_type == 'percentage' %}selected{% endif %}>Percentage</option>
+                <option value='fixed' {% if discount.discount_type == 'fixed' %}selected{% endif %}>Fixed</option>
             </select>
         </div>
         <div>

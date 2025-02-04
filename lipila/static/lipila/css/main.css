@@ -139,6 +139,10 @@ button.disabled {
     background: #e74c3c;
 }
 
+.status.pending {
+    background: #3498db;
+}           
+
 /* Withdraw and Report Sections */
 .dashboard-section {
     margin-bottom: 30px;

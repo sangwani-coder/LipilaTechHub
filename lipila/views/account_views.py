@@ -88,9 +88,9 @@ def login_view(request):
                 "Successfully logged in. Welcome to Lipila online Bill Transaction",
             )
             try:
-                UserPayLaterAccount.objects.get(user=user)
+                Businesse.objects.get(owner=user)
                 success_url = request.build_absolute_uri(reverse("lipila:consumer_dashboard", kwargs={"user": user.username}))
-            except UserPayLaterAccount.DoesNotExist:
+            except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
             data = {
                 'success_url': success_url,

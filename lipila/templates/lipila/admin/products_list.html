@@ -54,7 +54,7 @@
                         {% with product.discounts.all as discounts %}
                         {% if discounts %}
                         {% for discount in discounts %}
-                        {% if discount.discount_type == 'PERCENTAGE' %}
+                        {% if discount.discount_type == 'percentage' %}
                         {{ discount.value }}%
                         {% else %}
                         {{ product.currency }} {{ discount.value }}

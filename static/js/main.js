@@ -1,13 +1,44 @@
+/**
+ * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
+ */
+function addDiscount() {
+	const BillAmount = document.getElementById("billAmount");
+	const DiscountAmount = document.getElementById("discount-amount");
+	const discountType = document.getElementById("discount-type").innerHTML.trim(); // "percentage" or "fixed"
+
+	const billValue = parseFloat(BillAmount.value) || 0;
+	const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0;
+	const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0;
+	const maxPurchaseAmount = parseFloat(document.getElementById("max_purchase_amount").value) || Infinity; // Default to unlimited
+
+	let calculatedDiscount = 0;
+
+	// Apply discount only if the bill value is within min & max range
+	if (billValue >= minPurchaseAmount && billValue <= maxPurchaseAmount) {
+		if (discountType === "percentage") {
+			calculatedDiscount = `${(billValue * discountValue) / 100} %`;
+		} else if (discountType === "fixed") {
+			calculatedDiscount = `K${discountValue}`;
+		}
+
+		// Ensure the discount does not exceed the bill amount
+		calculatedDiscount = Math.min(calculatedDiscount, billValue);
+	}
+
+	// Update the displayed discount amount
+	DiscountAmount.innerText = 'K ' + (billValue - calculatedDiscount).toFixed(2);
+}
 
 /**
  * Dynamically update the discount amount based on the bill amount and minimum purchase amount
- */ 
+ */
 function addDiscount() {
 	const BillAmount = document.getElementById("billAmount");
 	const DiscountAmount = document.getElementById("discount-amount");
 	const billValue = parseFloat(BillAmount.value) || 0; // Ensure it's a number
 	const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
 	const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
+
 
 	if (billValue >= minPurchaseAmount) {
 		DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
@@ -58,54 +89,55 @@ function updateProvider() {
  * @param {*} event
  */
 async function handleSubmit(event, checkPayLater = false) {
-    event.preventDefault(); // Prevent default form submission
+	event.preventDefault(); // Prevent default form submission
 
-    const form = event.target;
-    const formData = new FormData(form);
+	const form = event.target;
+	const formData = new FormData(form);
 
-    // Get the clicked button
-    const submitButton = event.submitter;
-    const loader = submitButton.querySelector('.loader');
+	// Get the clicked button
+	const submitButton = event.submitter;
+	const loader = submitButton.querySelector('.loader');
 
-    // Check the pay later checkbox if required
-    if (checkPayLater) {
-        const payLaterCheckbox = form.querySelector('#pay_later');
-        if (!payLaterCheckbox || !payLaterCheckbox.checked) {
-            alert('Please agree to the terms by checking the Pay Later Agreement box.');
-            return; // Prevent submission
-        }
-    }
+	// Check the pay later checkbox if required
+	if (checkPayLater) {
+		const payLaterCheckbox = form.querySelector('#pay_later');
+		if (!payLaterCheckbox || !payLaterCheckbox.checked) {
+			alert('Please agree to the terms by checking the Pay Later Agreement box.');
+			return; // Prevent submission
+		}
+	}
 
-    loader.style.display = 'inline-block';
-    submitButton.disabled = true;
+	loader.style.display = 'inline-block';
+	submitButton.disabled = true;
 
-    try {
-        const response = await fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-            },
-        });
+	try {
+		const response = await fetch(form.action, {
+			method: 'POST',
+			body: formData,
+			headers: {
+				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+			},
+		});
 
-        loader.style.display = 'none';
-        submitButton.disabled = false;
+		loader.style.display = 'none';
+		submitButton.disabled = false;
 
-        if (response.ok) {
-            const data = await response.json();
-            if (data.success) {
-                window.location.href = data.success_url; // Redirect to success URL
-            } else {
-                window.location.href = data.fail_url; // Redirect to failure URL
-            }
-        } else {
-            alert('An error occurred while processing your request.');
-        }
-    } catch (error) {
-        loader.style.display = 'none';
-        submitButton.disabled = false;
-        alert('An error occurred. Please try again later.');
-    }
+		if (response.ok) {
+			const data = await response.json();
+			if (data.success) {
+				window.location.href = data.success_url; // Redirect to success URL
+			} else {
+				window.location.href = data.fail_url; // Redirect to failure URL
+			}
+		} else {
+			console.error(response);
+			alert('An error occurred while processing your request.');
+		}
+	} catch (error) {
+		loader.style.display = 'none';
+		submitButton.disabled = false;
+		alert('An error occurred. Please try again later.');
+	}
 }
 
 /**
@@ -115,6 +147,13 @@ function goBack() {
 	window.history.back();
 }
 
+
+/**
+ * go to home page
+ */
+function goToHome() {
+	window.location.href = "/";
+}
 // copy link to clipboard
 function copyToClipboard(link) {
 	navigator.clipboard.writeText(link).then(() => {

@@ -104,11 +104,11 @@ class Product(models.Model):
 
 class Discount(models.Model):
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
@@ -190,16 +190,17 @@ class LipilaPromotionDiscount(models.Model):
     Stores discount information for customers. Provied by lipila
     """
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
     max_purchases = models.PositiveIntegerField(default=10)  # e.g., 10 purchases
     min_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    max_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     active_days = models.CharField(
         max_length=100, 
         null=True, 
@@ -280,11 +281,11 @@ class UserPayLaterAccount(models.Model):
     
 class UserDiscount(models.Model):
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)

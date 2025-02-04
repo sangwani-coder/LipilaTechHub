@@ -93,7 +93,7 @@
             <div class="card-icon daily-icon">
                 <i class="fas fa-calendar-day"></i>
             </div>
-            <h3 class="balance">K{{ collected_today | comma_format }}</h3>
+            <h3 class="balance">K{{ total_collected_today | comma_format }}</h3>
             <p>Collected Today</p>
         </div>
         <div class="summary-card">
@@ -128,12 +128,9 @@
                     <td>
                         {{ transaction.status }}
                     </td>
-                    {% if transaction.collection_type == 'lpl' %}
-                    <td>Lipila Pay Later </td>
-                    {% elif transaction.collection_type == 'lpn' %}
-                    <td>Lipila Pay Now</td>
-                    {% endif %}
-
+                    <td>
+                        {{ transaction.transaction_type }}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

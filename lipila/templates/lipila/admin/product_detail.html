@@ -41,7 +41,7 @@ Product Detail
                     <td>{{ product.stock }}</td>
                     <td>
                         {% if discount %}
-                                {% if discount.discount_type == 'PERCENTAGE' %}
+                                {% if discount.discount_type == 'percentage' %}
                                     {{ discount.start_date }}
                                      {{ discount.value }}%
                                 {% else %}

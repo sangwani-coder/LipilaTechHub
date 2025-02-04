@@ -64,7 +64,8 @@
                                     {% if request.user.is_authenticated %}
                                     <li class="current_page_item"><a
                                             href="{% url 'lipila:dashboard' request.user %}">Dashboard</a></li>
-                                    <li><a href="{% url 'customers_list' %}">Customers</a></li>
+                                    <!-- <li><a href="{% url 'customers_list' %}">Customers</a></li> -->
+                                    <li><a href="{% url 'lipila:discounts' %}">Discounts</a></li>
                                     {% else %}
                 
                                     <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>

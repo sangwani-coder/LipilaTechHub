@@ -7,6 +7,7 @@ from django.contrib import messages
 from decimal import Decimal
 import requests
 from django.utils import timezone
+
 now = timezone.localtime(timezone.now())
 
 # Custom models
@@ -31,13 +32,15 @@ def initiate_payment_view(request):
     Get the payment code from the user and return the success and fail urls
     """
     if request.method == "POST":
-        payment_code = request.POST.get('payment_code')
-        success_url = request.build_absolute_uri(reverse("lipila:process_payment", kwargs={"unique_id": payment_code}))
+        payment_code = request.POST.get("payment_code")
+        success_url = request.build_absolute_uri(
+            reverse("lipila:process_payment", kwargs={"unique_id": payment_code})
+        )
         fail_url = request.build_absolute_uri(reverse("lipila:index"))
         data = {
-            'success': True,
-            'success_url': success_url,
-            'fail_url': fail_url,
+            "success": True,
+            "success_url": success_url,
+            "fail_url": fail_url,
         }
         return JsonResponse(data)
 
@@ -45,7 +48,7 @@ def initiate_payment_view(request):
         if request.user.is_authenticated:
             return render(request, "lipila/regular/payment_start_authenticated.html")
         return render(request, "lipila/regular/payment_start.html")
-    
+
 
 def process_payment_view(request, unique_id):
     """
@@ -58,16 +61,25 @@ def process_payment_view(request, unique_id):
         try:
             business = Businesse.objects.get(unique_id=unique_id)
             if business.discounts.is_active:
+                if business.discounts.discount_type == "percentage":
+                    customer_discount = business.discounts.value / 100
+            else:
                 customer_discount = business.discounts.value / business.discounts.max_purchases
-                min_purchase_amount = business.discounts.min_purchase_amount
+            min_purchase_amount = business.discounts.min_purchase_amount
+            max_purchase_amount = business.discounts.max_purchase_amount
+            discount_type = business.discounts.discount_type
         except Businesse.DoesNotExist:
-            messages.error(request, "Invalid Code!. Please check the code and try again.")
+            messages.error(
+                request, "Invalid Code!. Please check the code and try again."
+            )
             return render(request, "lipila/regular/payment_start.html")
         context = {
             "customer_discount": customer_discount,
             "min_purchase_amount": min_purchase_amount,
-            'business_name': business.name,
-            'unique_id': unique_id,
+            "max_purchase_amount": max_purchase_amount,
+            "discount_type": discount_type,
+            "business_name": business.name,
+            "unique_id": unique_id,
         }
         return render(request, "lipila/regular/payment_complete.html", context)
     messages.error(request, "Method not allowed")
@@ -83,7 +95,7 @@ def complete_payment_view(request):
         mobile_number = request.POST.get("mobile_number")
         provider = request.POST.get("provider")
         amount = request.POST.get("amount")
-        unique_id = request.session["unique_id"]
+        unique_id = request.POST.get("unique_id")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -93,7 +105,7 @@ def complete_payment_view(request):
         failure_url = request.build_absolute_uri(reverse("lipila:fail"))
         try:
             related_entity = Businesse.objects.get(unique_id=unique_id)
-        except (Businesse.DoesNotExist):
+        except Businesse.DoesNotExist:
             messages.error(request, "Store not found.")
             return render(request, "failed.html", status=404)
 
@@ -102,10 +114,12 @@ def complete_payment_view(request):
 
         owner = related_entity.owner
         transaction = create_transaction(
-            owner, related_entity, amount, mobile_number, user_reference_id, description
+            owner, related_entity, amount, mobile_number, user_reference_id, provider, description=description
         )
         # Apply discount if available
-        updated_total, discount_value, applied = apply_discount(related_entity, Decimal(amount))
+        updated_total, discount_value, applied = apply_discount(
+            related_entity, Decimal(amount)
+        )
         # Make the POST request to the API endpoint
         response = requests.post(
             api_url + "?transaction=payment",
@@ -130,9 +144,7 @@ def complete_payment_view(request):
             )
             if payment_status_response.status_code == 200:
                 status_update = payment_status_response.json().get("message")
-                update_transaction_status(
-                    transaction.reference, status_update
-                )
+                update_transaction_status(transaction.reference, status_update)
                 data = {
                     "message": "Payment received successfully.",
                     "success": True,
@@ -160,13 +172,13 @@ def pay_later_view(request, unique_id):
     """
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
-    
+
     # Fetch business and user credit details
     try:
         business = get_object_or_404(Businesse, unique_id=unique_id)
     except Businesse.DoesNotExist:
-            messages.error(request, "Invalid Code!. Please check the code and try again.")
-            return render(request, "lipila/regular/payment_start.html")
+        messages.error(request, "Invalid Code!. Please check the code and try again.")
+        return render(request, "lipila/regular/payment_start.html")
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
@@ -177,26 +189,44 @@ def pay_later_view(request, unique_id):
     if request.method == "POST":
         try:
             # Get and validate the payment amount
-            amount = Decimal(request.POST.get('amount', '0'))
+            amount = Decimal(request.POST.get("amount", "0"))
             if amount <= 0:
                 raise ValueError("Invalid payment amount.")
         except (ValueError, TypeError):
             messages.error(request, "Invalid amount provided.")
-            return JsonResponse({"success": False, "message": "Invalid amount provided.", "fail_url": fail_url})
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Invalid amount provided.",
+                    "fail_url": fail_url,
+                }
+            )
 
         # Ensure both user and business have sufficient credit
         if amount > user_balance:
             messages.error(request, "Insufficient credit available for your account.")
-            return JsonResponse({"success": False, "message": "Insufficient user credit.", "fail_url": fail_url})
-        
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Insufficient user credit.",
+                    "fail_url": fail_url,
+                }
+            )
+
         if amount > business_available_credit:
             messages.error(request, "The store has insufficient credit available.")
-            return JsonResponse({"success": False, "message": "Insufficient business credit.", "fail_url": fail_url})
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Insufficient business credit.",
+                    "fail_url": fail_url,
+                }
+            )
 
         # Process payment and save transaction
         if user_account.available_credit >= amount:
             user_account.available_credit -= amount
-            user_account.outstanding_balance += (amount + fee)
+            user_account.outstanding_balance += amount + fee
             user_account.save()
 
         business.pay_later_settings.used_credit += amount
@@ -221,21 +251,27 @@ def pay_later_view(request, unique_id):
             transaction_id,
             description="Pay Later",
             transaction_type="payment",
-            )
+        )
         transaction.save()
 
         messages.success(request, "Payment received successfully.")
-        return JsonResponse({"success": True, "message": "Payment received successfully.", "success_url": success_url})
+        return JsonResponse(
+            {
+                "success": True,
+                "message": "Payment received successfully.",
+                "success_url": success_url,
+            }
+        )
 
     # For GET request, render payment page
-    request.session['unique_id'] = unique_id
+    request.session["unique_id"] = unique_id
     context = {
-        'pay_later_limit': user_account.credit_limit,
-        'business_name': business.name,
-        'available_credit': user_account.available_credit,
-        'unique_id': business.unique_id,
-        'business_available_credit': business_available_credit,
-        'fee': fee,
+        "pay_later_limit": user_account.credit_limit,
+        "business_name": business.name,
+        "available_credit": user_account.available_credit,
+        "unique_id": business.unique_id,
+        "business_available_credit": business_available_credit,
+        "fee": fee,
     }
     return render(request, "lipila/regular/payment_paylater.html", context)
 
@@ -248,11 +284,19 @@ def start_invoice_payment(request):
         invoice_number = request.POST.get("invoice_number")
         try:
             invoice_uuid = Invoice.objects.get(invoice_number=invoice_number).uuid
-            success_url = request.build_absolute_uri(reverse("invoice_payment", kwargs={"identifier": invoice_uuid}))
+            success_url = request.build_absolute_uri(
+                reverse("invoice_payment", kwargs={"identifier": invoice_uuid})
+            )
             return JsonResponse({"success": True, "success_url": success_url})
         except Invoice.DoesNotExist:
             messages.error(request, "Invoice not found.")
-            return JsonResponse({"success": False, "fail_url": fail_url, "message": "Invoice not found."})
+            return JsonResponse(
+                {
+                    "success": False,
+                    "fail_url": fail_url,
+                    "message": "Invoice not found.",
+                }
+            )
 
     return render(request, "lipila/regular/invoice_search.html")
 
@@ -262,8 +306,8 @@ def request_withdraw_view(request):
         user = request.user
         amount = request.POST.get("amount")
         account = request.POST.get("account")
-        wallet_type = 'mtn'
-        
+        wallet_type = "mtn"
+
         withdrawal = request_withdrawal(user, amount, account, wallet_type)
         if withdrawal:
             messages.success(request, "Withdrawal initiated successfully.")

@@ -23,7 +23,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_updates_usage_count(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type="PERCENTAGE",
+            discount_type="percentage",
             value=10,
             start_time=now() - timedelta(hours=1),
             end_time=now() + timedelta(hours=1),
@@ -43,7 +43,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_percentage(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=10,
             start_time=now(),
             end_time=now() + timedelta(days=1),
@@ -67,7 +67,7 @@ class TestApplyDiscount(TestCase):
 
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=10,
             start_time=mocked_wednesday,
             end_time=mocked_wednesday + timedelta(days=1),
@@ -86,7 +86,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_fixed(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='FIXED',
+            discount_type='fixed',
             value=10,
             start_time=now(),
             end_time=now() + timedelta(days=1),
@@ -102,7 +102,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_exceeds_total_payment(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=110,
             start_time=now(),
             end_time=now() + timedelta(days=1),
@@ -118,7 +118,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_inactive(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=10,
             start_time=now() - timedelta(days=2),
             end_time=now() - timedelta(days=1),
@@ -134,7 +134,7 @@ class TestApplyDiscount(TestCase):
     def test_apply_discount_exceeds_max_purchases(self):
         discount = Discount.objects.create(
             customer=self.business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=10,
             start_time=now(),
             end_time=now() + timedelta(days=1),
@@ -159,7 +159,7 @@ class TestApplyDiscount(TestCase):
         )
         discount = Discount.objects.create(
             customer=business,
-            discount_type='PERCENTAGE',
+            discount_type='percentage',
             value=10,
             start_time=now() + timedelta(days=1),
             end_time=now() + timedelta(days=2),
