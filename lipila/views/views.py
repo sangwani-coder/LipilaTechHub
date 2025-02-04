@@ -83,8 +83,11 @@ def dashboard_view(request, user):
         f"http://localhost:8000/biz/bill/payment/momo/{business.unique_id}/?business={business.name}"
     )
 
-    total_costs = total_costs_for_business(request.user)
-
+    # Convert total costs from Decimal to float for readability
+    costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
+    # aggregate costs
+    total_costs = sum(costs)
+    
     # Discounts (if active)
     customer_discount = 0
     min_purchase_amount = 0
@@ -104,7 +107,9 @@ def dashboard_view(request, user):
         "withdraws": withdraws,
         "total_collected": total_collections,
         "total_collected_today": total_collected_today,
-        "available_balance": available_balance,
+        "available_balance": float(available_balance),
+        "withdraw_balance": float(available_balance) - total_costs,
+        "costs": costs,
         "total_costs": total_costs,
         "unique_id": business.unique_id,
         "business_category": business.category,

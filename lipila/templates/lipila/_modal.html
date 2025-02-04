@@ -13,7 +13,10 @@
             </div>
             <div class="statement">
                 <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span><br>
-                <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
+                <span class="costs">Collection Costs: K{{ costs.0 }}</span><br>
+                <span class="costs">Transfer Costs: K{{ costs.1 }}</span><br>
+                <span class="costs">Platform Costs: K{{ costs.2 }}</span><br>
+                <span class="costs">Total Costs: K{{ total_costs | comma_format }}</span><br>
             </div>
             <div class="modal-body">
                 <form method="post" action="{% url 'lipila:withdraw' %}">
@@ -21,7 +24,7 @@
                     <div class="form-group">
                         <label for="withdraw-amount">Amount to Withdraw (K):</label>
                         <input type="number" class="form-control" name="amount" id="withdraw-amount" min="1000"
-                            max="{{ available_balance }}" value="{{ available_balance }}">
+                            max="{{ available_balance }}" value="{{  withdraw_balance }}">
                     </div>
                     <div class="form-group">
                         <label for="account-number">Enter Your Bank or Mobile Account Number:</label>

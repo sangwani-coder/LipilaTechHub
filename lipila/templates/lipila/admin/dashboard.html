@@ -100,7 +100,13 @@
             <div class="card-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3 class="credit">K{{ discount_value | comma_format }}</h3>
+            <h3 class="credit">
+                {% if discount_type == 'percentage' %}
+                {{ discount_value }}%
+                {% else %}
+                K{{ discount_value | comma_format }}
+                {% endif %}
+            </h3>
             <p>Discount Credit</p>
         </div>
     </div>
