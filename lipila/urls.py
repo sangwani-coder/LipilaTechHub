@@ -63,10 +63,12 @@ urlpatterns = [
     path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement'),
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     # Transaction history URLS
+    path('transactions/generate/receipt/<int:pk>/', views.generate_receipt, name='generate_receipt'),
+    path('transactions/report/<int:reference>/', views.transaction_details_view, name='transaction_detail'),
     path('transactions/report/download/', views.transaction_report_view, name='download_report'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     # POS management URLS
-    path('pos/generate/receipt/<int:pk>/', inventorymanager_views.generate_receipt, name='generate_receipt'),
+    # path('pos/generate/receipt/<int:pk>/', inventorymanager_views.generate_receipt, name='generate_receipt'),
     path('pos/process/transact/', inventorymanager_views.process_pos_cash_transaction, name='process_cash_transaction'),
     path('pos/', inventorymanager_views.pos_view, name='pos'),
     path('products/add/', inventorymanager_views.add_product, name='add_product'),

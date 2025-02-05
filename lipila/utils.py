@@ -201,7 +201,7 @@ def save_pos_transaction(business, items, cost, cash, change):
     return transaction
 
 
-def generate_pdf_receipt(transaction):
+def generate_pdf_receipt(business, transaction):
     """
     Generate a PDF receipt for a POS transaction.
     Args:
@@ -209,18 +209,15 @@ def generate_pdf_receipt(transaction):
     Returns:
         PDF file.
     """
+    
+    report_generated_time = now
     context = {
-        "receipt_number": transaction.receipt_number,
-        "tpin": transaction.business.tax_id_number,
-        "business": transaction.business.name,
-        "cash": transaction.cash,
-        "change": transaction.change,
-        "cost": transaction.cost,
-        "items": json.loads(transaction.item),
-        "payment_method": "Cash",
-        "created_at": transaction.created_at,
+        "receipt_number": transaction.reference,
+        "business": business,
+        "transaction": transaction,
+        "report_generated_time": report_generated_time,
     }
-    html = render_to_string("receipt_template.html", context)
+    html = render_to_string("receipt.html", context)
     pdf = HTML(string=html).write_pdf()
     return pdf
 

@@ -58,6 +58,7 @@
                     <th>Description</th>
                     <th>Reference</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,6 +74,9 @@
                     <td>{{ transaction.reference }}</td>
                     <td>
                         <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'lipila:transaction_detail' transaction.id %}">View</a>
                     </td>
                 </tr>
 

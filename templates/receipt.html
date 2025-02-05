@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Receipt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+        }
+        .receipt {
+            width: 300px;
+            margin: 20px auto;
+            padding: 15px;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            background-color: #f9f9f9;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+        .header p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #666;
+        }
+        .logo {
+            max-width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+        .details {
+            margin-bottom: 15px;
+        }
+        .details p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #333;
+        }
+        .details p strong {
+            font-weight: bold;
+        }
+        .items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .items th, .items td {
+            padding: 8px;
+            text-align: left;
+            font-size: 12px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .items th {
+            background-color: #f2f2f2;
+        }
+        .total {
+            text-align: right;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .footer {
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: #666;
+        }
+          /* hide ul bullets */
+          .footer ul {
+            list-style-type: none;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt">
+        <!-- Header Section -->
+        <div class="header">
+            <h2>{{ business.name }}</h2>
+            <p>Tax ID: {{business.tax_id_number}}</p>
+            <p>{{ business.address }}</p>
+            <p>{{ business.phone }} | {{ business.email }}</p>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="details">
+            <p><strong>Receipt No:</strong> {{ transaction.reference }}</p>
+            <p><strong>Date:</strong> {{ transaction.created_at|date:"d-m-Y H:i:s" }}</p>
+            <p><strong>Payer:</strong> {{ transaction.payer }}</p>
+            <p><strong>Status:</strong> {{ transaction.status }}</p>
+        </div>
+
+        <!-- Items Table -->
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ transaction.description }}</td>
+                    <td>K{{ transaction.amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Total Amount -->
+        <div class="total">
+            <p>Total: K{{ transaction.amount }}</p>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="footer">
+            <p>Thank you for your business!</p>
+            <p>Generated on: {{ report_generated_time }}</p>
+            <div id="copyright">
+                <ul>
+                    <li>Powered by Lipila Technologies Limited.</li>
+                    <li><a href="https://lipila.tech">https://lipila.tech</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

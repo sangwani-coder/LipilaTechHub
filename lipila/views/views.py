@@ -29,7 +29,7 @@ from CommandDesk.utils import (
 from CommandDesk.models import Transaction
 from lipila.models import Businesse, LipilaPromotionDiscount
 from lipila.utils import (
-    total_payments, get_invoices_for_bill_to,
+    total_payments, get_invoices_for_bill_to, generate_pdf_receipt,
     get_user_business, generate_transactions_statement_pdf
     )
 from api.utils import generate_reference
@@ -197,6 +197,14 @@ def discounts_view(request):
     return render(request, "lipila/admin/discounts_info.html", context)
 
 @login_required
+def transaction_details_view(request, reference):
+    transaction = get_object_or_404(Transaction, id=reference)
+    context = {
+        "transaction": transaction,
+    }
+    return render(request, "lipila/admin/transaction_details.html", context)
+
+@login_required
 def transaction_history_view(request):
     business = get_user_business(request.user)
 
@@ -287,6 +295,17 @@ def transaction_report_view(request):
         
         return response
                         
+
+
+# @login_required
+def generate_receipt(request, pk):
+    transaction = get_object_or_404(Transaction, id=pk)
+    business = get_user_business(request.user)
+    pdf = generate_pdf_receipt(business, transaction)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
 
 @login_required
 def list_user_invoices(request):

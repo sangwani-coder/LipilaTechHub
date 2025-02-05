@@ -1,0 +1,64 @@
+{% extends 'layout_lipila.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Transaction Detail - Lipila{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="transaction-receipt">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <h2>Transaction Detail</h2>
+    <p><strong>Transaction Number:</strong> {{ transaction.id }}</p>
+    <p><strong>Date:</strong> {{ transaction.created_at }}</p>
+    <p><strong>Amount:</strong> K {{ transaction.amount | comma_format }}</p>
+    <p><strong>Payer:</strong> {{ transaction.payer_msisdn }}</p>
+    <p><strong>Description:</strong> {{ transaction.transaction_type }}</p>
+    <p><strong>Reference:</strong> {{ transaction.description }}</p>
+    <p><strong>Status:</strong> {{ transaction.status }}</p>
+    <!-- include modal -->
+    
+    {% if transaction.status == 'successful' %}    
+    <!-- Share Transaction Dropdown -->
+         <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+                aria-expanded="false">
+                Share Receipt
+            </button>
+            <div class="dropdown-menu">
+                <a class="dropdown-item"
+                    href="{% url 'lipila:generate_receipt' transaction.id %}" target="_blank">
+                    <i class="fab fa-file"></i> Download PDF
+                </a>
+                <a class="dropdown-item"
+                    href="mailto:?subject=Transaction Receipt Link&body=Here is your transaction receipt link: {{ receipt_link }}"
+                    target="_blank">
+                    <i class="fas fa-envelope"></i> Share via Email
+                </a>
+                <a class="dropdown-item" href="sms:?body=Here is your transaction receipt link: {{ receipt_link }}" target="_blank">
+                    <i class="fas fa-sms"></i> Share via SMS
+                </a>
+                <a class="dropdown-item"
+                    href="https://wa.me/?text=Here%20is%20your%20transaction%20receipt%20link:%20{{ receipt_link }}" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                </a>
+                
+                <button class="dropdown-item" onclick="copyToClipboard('{{ receipt_link }}')">
+                    <i class="fas fa-copy"></i> Copy Link
+                </button>
+            </div>
+        </div>
+        {% endif %}
+</div>
+{% endblock %}
+{% block extrascripts %}
+
+{% endblock extrascripts %}
