@@ -44,17 +44,21 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="reportModalLabel">Generate Full PDF Report</h5>
+                <h5 class="modal-title" id="reportModalLabel">Download Report in PDF</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form action="#" method="post">
+                <form id="report" action="{% url 'lipila:download_report' %}" method="post">
                     {% csrf_token %}
-                    <label for="report-date">Select Date Range:</label>
+                    <label for="start_date">Start Date:</label>
                     <input type="date" name="start_date" required>
+                    <label for="end_date">End Date:</label>
                     <input type="date" name="end_date" required>
+                    <button type="submit" class="btn btn-primary">Download
+                        <span class="loader" style="display: none;"></span>
+                    </button>
                 </form>
             </div>
         </div>

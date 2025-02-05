@@ -63,6 +63,7 @@ urlpatterns = [
     path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement'),
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     # Transaction history URLS
+    path('transactions/report/download/', views.transaction_report_view, name='download_report'),
     path('transaction/history/', views.transaction_history_view, name='transaction_history'),
     # POS management URLS
     path('pos/generate/receipt/<int:pk>/', inventorymanager_views.generate_receipt, name='generate_receipt'),

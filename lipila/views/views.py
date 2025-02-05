@@ -1,11 +1,11 @@
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
-from django.db.models import Q, Sum
+from django.db.models import Q
 from django.utils import timezone
 from reportlab.lib.units import inch
 from reportlab.lib.pagesizes import letter
@@ -28,7 +28,10 @@ from CommandDesk.utils import (
 
 from CommandDesk.models import Transaction
 from lipila.models import Businesse, LipilaPromotionDiscount
-from lipila.utils import total_payments, get_invoices_for_bill_to, get_user_business
+from lipila.utils import (
+    total_payments, get_invoices_for_bill_to,
+    get_user_business, generate_transactions_statement_pdf
+    )
 from api.utils import generate_reference
 
 # Define your API endpoints
@@ -61,14 +64,6 @@ def dashboard_view(request, user):
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
 
-    # Withdrawals
-    withdraw_list = Transaction.objects.filter(
-        owner=request.user, transaction_type="withdrawal", status__in=["successful", "processing", "pending"]
-    ).order_by("-created_at")
-
-    paginator = Paginator(withdraw_list, 10)
-    page_number = request.GET.get("page")
-    withdraws = paginator.get_page(page_number)
 
     # Calculate balance dynamically
     total_collections = Transaction.get_total_collections(request.user)
@@ -88,11 +83,12 @@ def dashboard_view(request, user):
     # aggregate costs
     total_costs = sum(costs)
     
-    # Discounts (if active)
     customer_discount = 0
     min_purchase_amount = 0
+    max_purchase_amount = 0
     discount_value = 0
     if business.discounts.is_active():
+        # Set Discounts (if active)
         discount_value = business.discounts.value
         if business.discounts.discount_type == "percentage":
             customer_discount = business.discounts.value / 100
@@ -104,7 +100,6 @@ def dashboard_view(request, user):
     context = {
         "transactions": transactions,
         "tpin": business.tax_id_number,
-        "withdraws": withdraws,
         "total_collected": total_collections,
         "total_collected_today": total_collected_today,
         "available_balance": float(available_balance),
@@ -231,9 +226,67 @@ def transaction_history_view(request):
     return render(
         request,
         "lipila/admin/transaction_history.html",
+        # 'transactions_statement_template.html',
         context,
     )
 
+
+@login_required
+def transaction_report_view(request):
+    if request.method == "POST":
+        start_date = request.POST.get("start_date")
+        end_date = request.POST.get("end_date")
+        business = get_user_business(request.user)
+                        
+        # Generate a unique identifier for the report (e.g., using a UUID)
+        report_id = generate_reference()
+        
+        # Store the report parameters in the session or a temporary storage
+        request.session['report_params'] = {
+            'start_datetime': start_date,
+            'end_datetime': end_date,
+            'business_id': business.unique_id,
+            'report_id': report_id.lower(),
+        }
+        
+        # Return the URL to download the report
+        success_url = reverse('lipila:download_report')
+        return JsonResponse({"success": True, "success_url": success_url})
+    
+    elif request.method == "GET":
+        # Retrieve the report parameters from the session
+        report_params = request.session.get('report_params', {})
+        if not report_params:
+            return HttpResponse("Report not found", status=404)
+        
+        start_date = report_params['start_datetime']
+        end_date = report_params['end_datetime']
+
+        # Convert str dates to Datetime objects
+        start_datetime = timezone.make_aware(timezone.datetime.strptime(start_date, "%Y-%m-%d"))
+        end_datetime = timezone.make_aware(timezone.datetime.strptime(end_date, "%Y-%m-%d"))
+        
+                
+        # Fetch the business and transactions
+        business = get_object_or_404(Businesse, unique_id=report_params['business_id'])
+        transactions = Transaction.objects.filter(
+            owner=request.user,
+            created_at__range=[start_datetime, end_datetime]
+        ).order_by("-created_at")
+        
+        # Generate the PDF
+        period = [start_date, end_date]
+        pdf = generate_transactions_statement_pdf(business, transactions, period=period)
+        response = HttpResponse(pdf, content_type="application/pdf")
+        report_id = report_params['report_id']
+        response["Content-Disposition"] = f'attachment; filename="{report_id}.pdf"'
+        
+        # Clear the session data after the report is generated
+        if 'report_params' in request.session:
+            del request.session['report_params']
+        
+        return response
+                        
 
 @login_required
 def list_user_invoices(request):

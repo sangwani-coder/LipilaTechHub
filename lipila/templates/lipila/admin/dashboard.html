@@ -113,13 +113,14 @@
 
     <!-- Collection Log -->
     <div class="table-container">
-        <h5>Recent Collections</h5>
+        <h5>Recent Transactions</h5>
         <a>
             <li><a href="{% url 'lipila:transaction_history' %}">Details</a></li>
         </a>
         <table class="transaction-table">
             <thead>
                 <tr>
+                    <th>#</th>
                     <th>Date</th>
                     <th>Amount (K)</th>
                     <th>Status</th>
@@ -129,6 +130,7 @@
             <tbody>
                 {% for transaction in transactions %}
                 <tr>
+                    <td>{{ forloop.counter }}</td>
                     <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
                     <td>{{ transaction.amount | comma_format }}</td>
                     <td>
@@ -141,43 +143,6 @@
                 {% empty %}
                 <tr>
                     <td colspan="4">No transactions to display</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Wihdraw Log -->
-    <div class="table-container">
-        <h5>Recent Withdrawals</h5>
-        <a>
-            <li><a href="{% url 'lipila:transaction_history' %}">Details</a></li>
-        </a>
-        <table class="transaction-table">
-            <thead>
-                <tr>
-                    <th>Initiated</th>
-                    <th>Processed</th>
-                    <th>Amount (K)</th>
-                    <th>Account #</th>
-                    <th>Status</th>
-                    
-                </tr>
-            </thead>
-            <tbody>
-                {% for withdraw in withdraws %}
-                <tr>
-                    <td>{{ withdraw.created_at | date:"Y-m-d H:i" }}</td>
-                    <td>{{ withdraw.updated_at | date:"Y-m-d H:i" }}</td>
-                    <td>{{ withdraw.amount | comma_format }}</td>
-                    <td>{{ withdraw.account }}</td>
-                    <td>
-                        {{ withdraw.status }}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4">No Withdrawals to display</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -6,15 +6,27 @@ from django.utils.timezone import now
 from decimal import Decimal
 from .models import Transaction
 from api.utils import generate_reference
+
 # Get today's date
 today = now().date()
 
 
-def request_withdrawal(user, amount, account_number, wallet_type):
+def request_withdrawal(
+    user: User, amount: str, account_number: str, wallet_type: str
+) -> Transaction:
     """
-    Create a withdrawal request and check balance.
+    Request a withdrawal for a given user.
+    Args:
+        user: The User instance.
+        amount: The amount to withdraw.
+        account_number: The account number to withdraw to.
+        wallet_type: The wallet type to withdraw from.
+    Raises:
+        ValueError: If the user has insufficient balance.
+    Returns:
+        The created withdrawal instance.
     """
-    if Transaction.get_available_balance(user) < amount:
+    if float(Transaction.get_available_balance(user)) < float(amount):
         raise ValueError("Insufficient balance for withdrawal.")
 
     withdrawal = Transaction.objects.create(
@@ -24,7 +36,7 @@ def request_withdrawal(user, amount, account_number, wallet_type):
         status="pending",
         account_number=account_number,
         wallet_type=wallet_type,
-        reference=generate_reference()
+        reference=generate_reference(),
     )
     return withdrawal
 
@@ -40,7 +52,7 @@ def process_withdrawal(withdrawal):
     Returns:
         True if sufficient balance
     """
-   
+
     if withdrawal.status != "pending":
         return False, "Only pending withdrawals can be processed."
 
@@ -61,7 +73,7 @@ def create_transaction(
     payer=None,
     description=None,
     transaction_type="collection",
-    status="processing"
+    status="processing",
 ):
     """
     Create a transaction for a given user.
@@ -79,7 +91,7 @@ def create_transaction(
     returns:
         The created Transaction instance.
     """
-    
+
     content_type = ContentType.objects.get_for_model(related_entity)
     transaction = Transaction.objects.create(
         owner=payee,
@@ -94,8 +106,7 @@ def create_transaction(
         status=status,
         transaction_type=transaction_type,
     )
-    
-    
+
     return transaction
 
 
@@ -179,7 +190,7 @@ def total_withdrawn_for_user(user: User, period: str) -> int:
 
 def total_costs_for_business(owner):
     """
-    Calculates the total business costs for collections that haven't been withdrawn yet 
+    Calculates the total business costs for collections that haven't been withdrawn yet
     and estimates the disbursement cost for that amount.
 
     Args:
@@ -206,6 +217,10 @@ def total_costs_for_business(owner):
     estimated_disbursement_costs = pending_withdrawable_amount * disbursement_percentage
 
     # Calculate platform costs based on pending withdrawals (assuming 1 transaction per withdrawal)
-    platform_costs = (Transaction.objects.filter(owner=owner, transaction_type="collection", status="successful").count()) * platform_cost_per_txn
+    platform_costs = (
+        Transaction.objects.filter(
+            owner=owner, transaction_type="collection", status="successful"
+        ).count()
+    ) * platform_cost_per_txn
 
     return collection_costs, estimated_disbursement_costs, platform_costs

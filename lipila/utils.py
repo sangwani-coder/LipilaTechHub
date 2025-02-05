@@ -223,3 +223,38 @@ def generate_pdf_receipt(transaction):
     html = render_to_string("receipt_template.html", context)
     pdf = HTML(string=html).write_pdf()
     return pdf
+
+
+def generate_transactions_statement_pdf(business, transactions, period=[]):
+    """
+    Generate a PDF statement for a business's transactions.
+    Args:
+        business: BusinessEntity instance.
+        transactions: QuerySet of Transaction instances.
+        period: List containing the start and end dates of the period.
+    Returns:
+        PDF file.
+    """
+    report_generated_time = now()
+    context = {
+        "period": period,
+        "report_generated_time": report_generated_time, 
+        "business": business,
+        "transactions": transactions,
+    }
+    html = render_to_string("transactions_statement_template.html", context)
+    
+    # Configure PDF options
+    pdf = HTML(string=html).write_pdf(
+        stylesheets=[],  # Add custom CSS files if needed
+        presentational_hints=True,  # Improve rendering
+        optimize_size=('fonts', 'images', 'content'),  # Optimize PDF size
+        size=('A4', 'portrait'),  # Set page size
+        margins={
+            'top': '0.5in',
+            'right': '0.5in',
+            'bottom': '0.5in',
+            'left': '0.5in',
+        },
+    )
+    return pdf
