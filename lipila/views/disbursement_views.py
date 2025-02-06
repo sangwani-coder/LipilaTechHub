@@ -22,7 +22,7 @@ from CommandDesk.utils import (
     update_transaction_status,
     request_withdrawal,
     process_withdrawal,
-    )
+)
 from lipila.models import Businesse
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 
@@ -34,24 +34,25 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 @custom_login_required
 def disbursement_transactions(request):
-    transactions = Transaction.objects.filter(transaction_type="disbursement", status="successful"
-    ).order_by("created_at")
-    pending_transactions_list = Transaction.objects.filter(transaction_type="disbursement", status="processing"
+    pending_transactions_list = Transaction.objects.filter(
+        transaction_type="disbursement", status="processing"
     ).order_by("-created_at")
+    # Check and update the status of each transaction
+    for transaction in pending_transactions_list:
+        update_transaction_status(transaction.reference, "disbursement")
 
+    transactions = Transaction.objects.filter(
+        transaction_type="disbursement", status="successful"
+    ).order_by("created_at")
     paginator = Paginator(transactions, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
 
-    # Check the status of each transaction
-    for transaction in pending_transactions_list:
-        payment_status_response = DisbursementRequest.objects.get(
-            user_reference_id=transaction.reference
-        )   
-        if payment_status_response:
-            status_update = payment_status_response.status
-            update_transaction_status(transaction.reference, status_update)
-    return render(request, "lipila/admin/disbursement_transactions.html", {"transactions": transactions})
+    return render(
+        request,
+        "lipila/admin/disbursement_transactions.html",
+        {"transactions": transactions},
+    )
 
 
 @custom_login_required
@@ -62,7 +63,10 @@ def list_pending_withdrawals(request):
     withdrawals = Transaction.objects.filter(
         transaction_type="withdrawal", status="pending"
     )
-    return render(request, "lipila/admin/pending_withdrawals.html", {"withdrawals": withdrawals})
+    return render(
+        request, "lipila/admin/pending_withdrawals.html", {"withdrawals": withdrawals}
+    )
+
 
 @custom_login_required
 def approve_withdrawal(request, pk):
@@ -70,17 +74,17 @@ def approve_withdrawal(request, pk):
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
         amount = withdraw.amount
-        payer_msisdn = 'merchant'
+        payer_msisdn = "merchant"
         payee_msisdn = withdraw.payee_msisdn
         reference = generate_reference()
         wallet_type = withdraw.wallet_type.lower()
-        description = f"Payment to {payee_msisdn}" 
-       
+        description = f"Payment to {payee_msisdn}"
+
         is_valid, message = process_withdrawal(withdraw)
         if not is_valid:
             messages.info(request, message)
             return redirect("lipila:pending_withdrawals")
-                
+
         transaction = create_transaction(
             withdraw.owner,
             request.user,
@@ -93,7 +97,7 @@ def approve_withdrawal(request, pk):
             description="Pay out",
             transaction_type="disbursement",
         )
-        
+
         api_url = MTN_API_URL if wallet_type == "mtn" else AIRTEL_API_URL
 
         # Make the POST request to the API endpoint
@@ -222,14 +226,17 @@ def mtn_disbursement_view(request):
             transaction.save()
             return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
 
+
 class AirtelDisbursementView(APIView):
     def get(self, request):
         return Response(
-            {"message": "Airtel disbursement view Coming Soon"}, status=status.HTTP_200_OK
+            {"message": "Airtel disbursement view Coming Soon"},
+            status=status.HTTP_200_OK,
         )
 
     # not implemented yet
     def post(self, request):
         return Response(
-            {"message": "Airtel disbursement view Post- Coming Soon"}, status=status.HTTP_200_OK
+            {"message": "Airtel disbursement view Post- Coming Soon"},
+            status=status.HTTP_200_OK,
         )

@@ -6,7 +6,7 @@ from django.utils.timezone import now
 from decimal import Decimal
 from .models import Transaction
 from api.utils import generate_reference
-
+from api.models import PaymentRequest, DisbursementRequest
 # Get today's date
 today = now().date()
 
@@ -112,18 +112,34 @@ def create_transaction(
     return transaction
 
 
-def update_transaction_status(reference, status_update):
-    """Update the status of a transaction based on the reference and status update."""
-    transaction = Transaction.objects.filter(reference=reference).first()
-
-    if transaction:
+def update_transaction_status(reference: str, transaction_type: str):
+    """
+    Update the status of a transaction based on the reference and type.
+    Args:
+        reference: unique transaction ID for each transaction
+        transaction_type: options [collection, disbursement]
+    """
+    if transaction_type == 'disbursement':
+        try:
+            status_update = DisbursementRequest.objects.get(
+                user_reference_id=reference
+            ).status
+        except DisbursementRequest.DoesNotExist:
+            pass
+    elif transaction_type  =='collection':
+        try:
+            status_update = PaymentRequest.objects.get(
+                user_reference_id=reference
+            ).status
+        except PaymentRequest.DoesNotExist:
+            pass
+    try:
+        transaction = Transaction.objects.get(reference=reference)
         transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
         transaction.save()
-        return {"success": True}, 200
-    else:
-        return {"success": False}, 404
-
-
+    except Transaction.DoesNotExist:
+        pass
+        
 def total_collected_for_user(user: User) -> int:
     """
     Calculates the total transactions for a given user.

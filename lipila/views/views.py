@@ -23,16 +23,19 @@ from CommandDesk.utils import (
     total_withdrawn_for_user,
     total_collected_for_user,
     update_transaction_status,
-    total_costs_for_business
+    total_costs_for_business,
 )
 from CommandDesk.decorators import custom_login_required
 
 from CommandDesk.models import Transaction
 from lipila.models import Businesse, LipilaPromotionDiscount
 from lipila.utils import (
-    total_payments, get_invoices_for_bill_to, generate_pdf_receipt,
-    get_user_business, generate_transactions_statement_pdf
-    )
+    total_payments,
+    get_invoices_for_bill_to,
+    generate_pdf_receipt,
+    get_user_business,
+    generate_transactions_statement_pdf,
+)
 from api.utils import generate_reference
 
 # Define your API endpoints
@@ -53,21 +56,20 @@ def dashboard_view(request):
         request.session["unique_id"] = business.unique_id
         request.session["business_category"] = business.category
     else:
-        return redirect(reverse("lipila:consumer_dashboard", kwargs={"user": request.user}))
+        return redirect(
+            reverse("lipila:consumer_dashboard", kwargs={"user": request.user})
+        )
 
     # Get transactions (Collections, Withdrawals, Disbursements)
     transactions_list = Transaction.objects.filter(
-        Q(owner=request.user) & 
-        Q(status__in=["successful", "processing", "pending"])
+        Q(owner=request.user) & Q(status__in=["successful", "processing", "pending"])
     ).order_by("-created_at")
     pending_withdrawals = Transaction.objects.filter(
-        Q(owner=request.user) & 
-        Q(status="pending") & Q(transaction_type="withdrawal")
+        Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
     ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
-
 
     # Calculate balance dynamically
     total_collections = Transaction.get_total_collections(request.user)
@@ -75,8 +77,10 @@ def dashboard_view(request):
     # get time from 01 to 23 hrs
     start_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    total_collected_today = Transaction.get_total_collections_for_period(request.user, start_time, end_time)
-    
+    total_collected_today = Transaction.get_total_collections_for_period(
+        request.user, start_time, end_time
+    )
+
     # Payment URL
     payment_url = request.build_absolute_uri(
         f"http://localhost:8000/biz/bill/payment/momo/{business.unique_id}/?business={business.name}"
@@ -86,7 +90,7 @@ def dashboard_view(request):
     costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
     # aggregate costs
     total_costs = sum(costs)
-    
+
     customer_discount = 0
     min_purchase_amount = 0
     max_purchase_amount = 0
@@ -97,7 +101,9 @@ def dashboard_view(request):
         if business.discounts.discount_type == "percentage":
             customer_discount = business.discounts.value / 100
         else:
-            customer_discount = business.discounts.value / business.discounts.max_purchases
+            customer_discount = (
+                business.discounts.value / business.discounts.max_purchases
+            )
         min_purchase_amount = business.discounts.min_purchase_amount
         max_purchase_amount = business.discounts.max_purchase_amount
 
@@ -120,7 +126,7 @@ def dashboard_view(request):
         "max_purchase_amount": max_purchase_amount,
         "discount_type": business.discounts.discount_type,
     }
-    
+
     return render(request, "lipila/admin/dashboard.html", context)
 
 
@@ -130,20 +136,20 @@ def consumer_dashboard_view(request, user):
     business = get_user_business(request.user)
 
     if business:
-        return redirect(reverse("lipila:dashboard"))     
+        return redirect(reverse("lipila:dashboard"))
     payments_list = Transaction.objects.filter(payer=user)
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     payments = paginator.get_page(page_number)
-    context =  {
-        'payments': payments,
-        'pay_later_limit': user.pay_later_account.credit_limit,
-        'available_credit': user.pay_later_account.available_credit,
-        'outstanding_balance': user.pay_later_account.outstanding_balance,
-        'total_payments': total_payments(user)
+    context = {
+        "payments": payments,
+        "pay_later_limit": user.pay_later_account.credit_limit,
+        "available_credit": user.pay_later_account.available_credit,
+        "outstanding_balance": user.pay_later_account.outstanding_balance,
+        "total_payments": total_payments(user),
     }
     return render(request, "lipila/regular/dashboard.html", context)
-    
+
 
 def get_client_name(request):
     """
@@ -201,6 +207,7 @@ def discounts_view(request):
     }
     return render(request, "lipila/admin/discounts_info.html", context)
 
+
 @custom_login_required
 def transaction_details_view(request, reference):
     transaction = get_object_or_404(Transaction, id=reference)
@@ -209,28 +216,23 @@ def transaction_details_view(request, reference):
     }
     return render(request, "lipila/admin/transaction_details.html", context)
 
+
 @custom_login_required
 def transaction_history_view(request):
     business = get_user_business(request.user)
+    pending_transactions_list = Transaction.objects.filter(
+        owner=request.user, transaction_type="collection", status="processing"
+    ).order_by("-created_at")
+    # Check and update the status of each transaction
+    for transaction in pending_transactions_list:
+        update_transaction_status(transaction.reference, "collection")
 
     transactions_list = Transaction.objects.filter(
-    Q(owner=request.user) & (Q(status="successful") | Q(status="processing") | Q(status="pending"))
+        owner=request.user, transaction_type="collection", status="successful"
     ).order_by("-created_at")
-    
-    pending_transactions_list = Transaction.objects.filter(
-        Q(owner=request.user) & (Q(status="processing") & Q(status="failed"))
-    ).order_by("-created_at")
-
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
-
-    # Check the status of each transaction
-    for transaction in pending_transactions_list:
-        payment_status_response = requests.get(f"{STATUS_URL}/{transaction.reference}/payment/")
-        if payment_status_response.status_code == 200:
-            status_update = payment_status_response.json().get("message")
-            update_transaction_status(transaction.reference, status_update)
 
     context = {
         "unique_id": business.unique_id,
@@ -239,7 +241,6 @@ def transaction_history_view(request):
     return render(
         request,
         "lipila/admin/transaction_history.html",
-        # 'transactions_statement_template.html',
         context,
     )
 
@@ -250,56 +251,59 @@ def transaction_report_view(request):
         start_date = request.POST.get("start_date")
         end_date = request.POST.get("end_date")
         business = get_user_business(request.user)
-                        
+
         # Generate a unique identifier for the report (e.g., using a UUID)
         report_id = generate_reference()
-        
+
         # Store the report parameters in the session or a temporary storage
-        request.session['report_params'] = {
-            'start_datetime': start_date,
-            'end_datetime': end_date,
-            'business_id': business.unique_id,
-            'report_id': report_id.lower(),
+        request.session["report_params"] = {
+            "start_datetime": start_date,
+            "end_datetime": end_date,
+            "business_id": business.unique_id,
+            "report_id": report_id.lower(),
         }
-        
+
         # Return the URL to download the report
-        success_url = reverse('lipila:download_report')
+        success_url = reverse("lipila:download_report")
         return JsonResponse({"success": True, "success_url": success_url})
-    
+
     elif request.method == "GET":
         # Retrieve the report parameters from the session
-        report_params = request.session.get('report_params', {})
+        report_params = request.session.get("report_params", {})
         if not report_params:
             return HttpResponse("Report not found", status=404)
-        
-        start_date = report_params['start_datetime']
-        end_date = report_params['end_datetime']
+
+        start_date = report_params["start_datetime"]
+        end_date = report_params["end_datetime"]
 
         # Convert str dates to Datetime objects
-        start_datetime = timezone.make_aware(timezone.datetime.strptime(start_date, "%Y-%m-%d"))
-        end_datetime = timezone.make_aware(timezone.datetime.strptime(end_date, "%Y-%m-%d"))
-        
-                
+        start_datetime = timezone.make_aware(
+            timezone.datetime.strptime(start_date, "%Y-%m-%d")
+        )
+        end_datetime = timezone.make_aware(
+            timezone.datetime.strptime(end_date, "%Y-%m-%d")
+        )
+
         # Fetch the business and transactions
-        business = get_object_or_404(Businesse, unique_id=report_params['business_id'])
+        business = get_object_or_404(Businesse, unique_id=report_params["business_id"])
         transactions = Transaction.objects.filter(
-            owner=request.user,
-            created_at__range=[start_datetime, end_datetime]
+            owner=request.user, created_at__range=[start_datetime, end_datetime]
         ).order_by("-created_at")
-        
+
         # Generate the PDF
         period = [start_date, end_date]
         pdf = generate_transactions_statement_pdf(business, transactions, period=period)
         response = HttpResponse(pdf, content_type="application/pdf")
-        report_id = report_params['report_id']
+        report_id = report_params["report_id"]
         response["Content-Disposition"] = f'attachment; filename="{report_id}.pdf"'
-        
+
         # Clear the session data after the report is generated
-        if 'report_params' in request.session:
-            del request.session['report_params']
-        
+        if "report_params" in request.session:
+            del request.session["report_params"]
+
         return response
-                        
+
+
 # @custom_login_required
 def generate_receipt(request, pk):
     transaction = get_object_or_404(Transaction, id=pk)
@@ -309,6 +313,7 @@ def generate_receipt(request, pk):
     response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
 
     return response
+
 
 @custom_login_required
 def list_user_invoices(request):
@@ -320,12 +325,12 @@ def list_user_invoices(request):
     except Businesse.DoesNotExist:
         bill_to_object = User.objects.get(id=request.user.id)
     invoices = get_invoices_for_bill_to(bill_to_object)
-    
+
     context = {
         "invoices": invoices,
     }
     try:
-        request.session['business_name']
+        request.session["business_name"]
         return render(request, "lipila/admin/invoices_list.html", context)
     except KeyError:
         return render(request, "lipila/regular/invoices_list.html", context)
@@ -401,24 +406,31 @@ def generate_pdf(request, unique_id):
         buffer, as_attachment=True, filename=f"{business.name}_qr_code.pdf"
     )
 
+
 @custom_login_required
 def help_view(request):
     return render(request, "lipila/info/help.html")
 
+
 def terms_view(request):
     return render(request, "lipila/info/terms.html")
+
 
 def privacy_policy_view(request):
     return render(request, "lipila/info/privacy.html")
 
+
 def about_paylater_view(request):
     return render(request, "lipila/info/about_paylater.html")
+
 
 def about_paynow_view(request):
     return render(request, "lipila/info/about_paynow.html")
 
+
 def about_cloudbillcollection_view(request):
     return render(request, "lipila/info/about_cloudbillcollection.html")
+
 
 def about_debt_repayment_view(request):
     return render(request, "lipila/info/about_debt_repayment.html")
