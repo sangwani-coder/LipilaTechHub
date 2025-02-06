@@ -31,7 +31,7 @@
     <div class="success-message-box">
         {% if request.user.is_authenticated %}
         <p>Thank you for using Lipila! Visit your dashboard for more options.</p>
-        <a href="{% url 'lipila:dashboard' request.user %}" class="button">Go Back to Dashboard</a>
+        <a href="{% url 'lipila:dashboard' %}" class="button">Go Back to Dashboard</a>
         {% else %}
         <p>Want to unlock more benefits? Create an account today to enjoy:</p>
         <ul>

@@ -37,6 +37,17 @@
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
             Collect Payment
         </button>
+        
+        <!-- Withdraw Funds button-->
+        {% if pending_withdrawals %}
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawDetailModal" disabled>
+            Pending PayOut: K{{ pending_withdrawals.0.amount | comma_format }}
+        </button>
+        {% else %}
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawModal">
+            Withdraw Funds
+        </button>
+        {% endif %}
         <!-- Share Payment Link Dropdown -->
         <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
@@ -61,10 +72,6 @@
                 </button>
             </div>
         </div>
-        <!-- Withdraw Funds button-->
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawModal">
-            Withdraw Funds
-        </button>
         <!-- Generate QR Code button-->
         <a class="btn btn-primary" href="{% url 'lipila:generate_pdf' unique_id %}">Generate QR Code</a>
     </div>

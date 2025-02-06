@@ -304,8 +304,8 @@ class MtnMomo(MTNBase):
             "currency": 'EUR',
             "externalId": 'lipilaPatron',
             "payer": {"partyIdType": "MSISDN", "partyId": payer},
-            "payerMessage": f"Send money to {payer}",
-            "payeeNote": "Lipila gateway"
+            "payerMessage": f"Collect Payment from {payer}",
+            "payeeNote": "Payment for services"
         }
         headers = {
             'X-Reference-Id': transaction_id,
@@ -337,7 +337,7 @@ class MtnMomo(MTNBase):
             "externalId": '',
             "payee": {"partyIdType": "MSISDN", "partyId": payee},
             "payerMessage": f"Send money to {payee}",
-            "payeeNote": "Lipila gateway"
+            "payeeNote": "Lipila PayOut"
         }
         headers = {
             'X-Reference-Id': transaction_id,

@@ -1,5 +1,5 @@
 from django.http import HttpResponse, FileResponse, JsonResponse
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
@@ -25,6 +25,7 @@ from CommandDesk.utils import (
     update_transaction_status,
     total_costs_for_business
 )
+from CommandDesk.decorators import custom_login_required
 
 from CommandDesk.models import Transaction
 from lipila.models import Businesse, LipilaPromotionDiscount
@@ -42,8 +43,8 @@ def index(request):
     return render(request, "lipila/index.html")
 
 
-@login_required
-def dashboard_view(request, user):
+@custom_login_required
+def dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     business = get_user_business(request.user)
 
@@ -59,7 +60,10 @@ def dashboard_view(request, user):
         Q(owner=request.user) & 
         Q(status__in=["successful", "processing", "pending"])
     ).order_by("-created_at")
-    
+    pending_withdrawals = Transaction.objects.filter(
+        Q(owner=request.user) & 
+        Q(status="pending") & Q(transaction_type="withdrawal")
+    ).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -104,6 +108,7 @@ def dashboard_view(request, user):
         "total_collected_today": total_collected_today,
         "available_balance": float(available_balance),
         "withdraw_balance": float(available_balance) - total_costs,
+        "pending_withdrawals": pending_withdrawals,
         "costs": costs,
         "total_costs": total_costs,
         "unique_id": business.unique_id,
@@ -125,7 +130,7 @@ def consumer_dashboard_view(request, user):
     business = get_user_business(request.user)
 
     if business:
-        return redirect(reverse("lipila:dashboard", kwargs={"user": request.user}))     
+        return redirect(reverse("lipila:dashboard"))     
     payments_list = Transaction.objects.filter(payer=user)
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
@@ -161,7 +166,7 @@ def get_client_name(request):
         return JsonResponse({"error": "Invalid request method."}, status=405)
 
 
-@login_required
+@custom_login_required
 def billing_view(request):
     name = request.session.get("business_name")
     unique_id = request.session.get("unique_id")
@@ -187,7 +192,7 @@ def billing_view(request):
     return render(request, "lipila/admin/billing.html", context)
 
 
-@login_required
+@custom_login_required
 def discounts_view(request):
     business = get_user_business(request.user)
     discounts = LipilaPromotionDiscount.objects.filter(business=business)
@@ -196,7 +201,7 @@ def discounts_view(request):
     }
     return render(request, "lipila/admin/discounts_info.html", context)
 
-@login_required
+@custom_login_required
 def transaction_details_view(request, reference):
     transaction = get_object_or_404(Transaction, id=reference)
     context = {
@@ -204,7 +209,7 @@ def transaction_details_view(request, reference):
     }
     return render(request, "lipila/admin/transaction_details.html", context)
 
-@login_required
+@custom_login_required
 def transaction_history_view(request):
     business = get_user_business(request.user)
 
@@ -239,7 +244,7 @@ def transaction_history_view(request):
     )
 
 
-@login_required
+@custom_login_required
 def transaction_report_view(request):
     if request.method == "POST":
         start_date = request.POST.get("start_date")
@@ -295,9 +300,7 @@ def transaction_report_view(request):
         
         return response
                         
-
-
-# @login_required
+# @custom_login_required
 def generate_receipt(request, pk):
     transaction = get_object_or_404(Transaction, id=pk)
     business = get_user_business(request.user)
@@ -307,7 +310,7 @@ def generate_receipt(request, pk):
 
     return response
 
-@login_required
+@custom_login_required
 def list_user_invoices(request):
     """
     List all the invoices billed to the user.
@@ -328,7 +331,7 @@ def list_user_invoices(request):
         return render(request, "lipila/regular/invoices_list.html", context)
 
 
-@login_required
+@custom_login_required
 def generate_pdf(request, unique_id):
     """
     Generates a store's QR Code in PDF format with centered content and larger QR code.
@@ -398,7 +401,7 @@ def generate_pdf(request, unique_id):
         buffer, as_attachment=True, filename=f"{business.name}_qr_code.pdf"
     )
 
-@login_required
+@custom_login_required
 def help_view(request):
     return render(request, "lipila/info/help.html")
 

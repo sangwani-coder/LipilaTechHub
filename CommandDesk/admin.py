@@ -4,7 +4,7 @@ from smartskool.models import (
     LoanVendor,
     LoanRepayment,
 )
-from api.models import PaymentRequest
+from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import (
     Businesse,
     BusinessPayLaterSetting,
@@ -138,6 +138,7 @@ class TransactionAdmin(admin.ModelAdmin):
         "related_entity",
         "reference",
         "payer_msisdn",
+        "payee_msisdn",
         "description",
         "transaction_type",
     ]
@@ -210,6 +211,20 @@ class PaymentRequestAdmin(admin.ModelAdmin):
         "transaction_id",
         "user_reference_id",
     )
+
+@admin.register(DisbursementRequest)
+class DisbursementRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        "api_user",
+        "payee",
+        "created_at",
+        "updated_at",
+        "amount",
+        "status",
+        "transaction_id",
+        "user_reference_id",
+    )
+
 
 admin.site.site_header = "Lipila Hub"
 admin.site.site_title = "Lipila Hub"

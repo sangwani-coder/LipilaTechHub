@@ -54,7 +54,7 @@ def register_business(request):
             business.owner = request.user
             business.save()
             messages.success(request, "Business account created successfully.")
-            return redirect("lipila:dashboard", user=request.user)
+            return redirect("lipila:dashboard")
     else:
         form = BusinesseForm()
     return render(request, "accounts/register_business.html", {"form": form})
@@ -91,7 +91,7 @@ def login_view(request):
                 Businesse.objects.get(owner=user)
                 success_url = request.build_absolute_uri(reverse("lipila:consumer_dashboard", kwargs={"user": user.username}))
             except Businesse.DoesNotExist:
-                success_url = request.build_absolute_uri(reverse("lipila:dashboard", kwargs={"user": user.username}))
+                success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
             data = {
                 'success_url': success_url,
                 'success': True

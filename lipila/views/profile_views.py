@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
@@ -7,7 +7,7 @@ from lipila.models import Businesse, KYCData
 from lipila.forms import UserEditForm, KYCEditForm, BusinesseForm
 
 
-@login_required
+@custom_login_required
 def profile_preview(request):
     profile = request.user
     kyc_data = KYCData.objects.get(user=profile)
@@ -58,7 +58,7 @@ def profile_edit(request):
     return render(request, 'profile/profile_edit.html', context)
 
 
-@login_required
+@custom_login_required
 def business_profile_edit(request):
     user = request.user
     business = Businesse.objects.get(owner=user)

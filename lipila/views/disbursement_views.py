@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.utils.timezone import now
 from django.shortcuts import render
 from django.urls import reverse
@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.conf import settings
 from django.shortcuts import redirect
-from django.contrib.auth.models import User
+from django.core.paginator import Paginator
 from django.db.models import Q
 import requests
 from rest_framework.views import APIView
@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 # Custom modules
+from api.models import DisbursementRequest
 from api.utils import generate_reference
 from CommandDesk.models import Transaction
 from CommandDesk.utils import (
@@ -22,7 +23,7 @@ from CommandDesk.utils import (
     request_withdrawal,
     process_withdrawal,
     )
-from lipila.models import Businesse, Product, PosTransaction, Discount
+from lipila.models import Businesse
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 
 # Get the API URLs from the settings
@@ -31,35 +32,64 @@ AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
-@login_required
+@custom_login_required
 def disbursement_transactions(request):
-    transactions = Transaction.objects.all(transaction_type="disbursement")
+    transactions = Transaction.objects.filter(transaction_type="disbursement", status="successful"
+    ).order_by("created_at")
+    pending_transactions_list = Transaction.objects.filter(transaction_type="disbursement", status="processing"
+    ).order_by("-created_at")
+
+    paginator = Paginator(transactions, 10)  # 10 transactions per page
+    page_number = request.GET.get("page")
+    transactions = paginator.get_page(page_number)
+
+    # Check the status of each transaction
+    for transaction in pending_transactions_list:
+        payment_status_response = DisbursementRequest.objects.get(
+            user_reference_id=transaction.reference
+        )   
+        if payment_status_response:
+            status_update = payment_status_response.status
+            update_transaction_status(transaction.reference, status_update)
     return render(request, "lipila/admin/disbursement_transactions.html", {"transactions": transactions})
 
 
-@login_required
+@custom_login_required
+def list_pending_withdrawals(request):
+    """
+    This view lists all pending withdrawals for the business.
+    """
+    withdrawals = Transaction.objects.filter(
+        transaction_type="withdrawal", status="pending"
+    )
+    return render(request, "lipila/admin/pending_withdrawals.html", {"withdrawals": withdrawals})
+
+@custom_login_required
 def approve_withdrawal(request, pk):
 
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
         amount = withdraw.amount
-        account_number = withdraw.account_number
-        reference = withdraw.reference
+        payer_msisdn = 'merchant'
+        payee_msisdn = withdraw.payee_msisdn
+        reference = generate_reference()
         wallet_type = withdraw.wallet_type.lower()
-        description = f"Payment to {account_number}" 
+        description = f"Payment to {payee_msisdn}" 
        
         is_valid, message = process_withdrawal(withdraw)
         if not is_valid:
             messages.info(request, message)
-            return redirect("lipila:mtn_disbursement")
-        
+            return redirect("lipila:pending_withdrawals")
+                
         transaction = create_transaction(
             withdraw.owner,
-            User,
+            request.user,
             amount,
-            account_number,
+            payer_msisdn,
             reference,
+            wallet_type,
             payer=request.user,
+            payee_msisdn=payee_msisdn,
             description="Pay out",
             transaction_type="disbursement",
         )
@@ -70,7 +100,7 @@ def approve_withdrawal(request, pk):
         response = requests.post(
             api_url + "?transaction=disbursement",
             json={
-                "payee": account_number,
+                "payee": payee_msisdn,
                 "amount": str(amount),
                 "reference": description,
                 "wallet_type": wallet_type,
@@ -82,8 +112,10 @@ def approve_withdrawal(request, pk):
         # Check if the API response was successful
         if response.status_code == 201:
             transaction.status = "processing"
+            withdraw.status = "processing"
+            withdraw.save()
             transaction.save()
-            messages.success(request, f"Payment to  {account_number} Sent Successfully.")
+            messages.success(request, f"Payment to  {payee_msisdn} Sent Successfully.")
             # Check the payment status
 
             payment_status_response = requests.get(
@@ -91,18 +123,21 @@ def approve_withdrawal(request, pk):
             )
 
             status_update = payment_status_response.json().get("message")
+            # update the disbursement transaction status
             update_transaction_status(transaction.reference, status_update)
-            return redirect("lipila:mtn_disbursement")
+            # update the withdraw transaction status
+            update_transaction_status(withdraw.reference, status_update)
+            return redirect("lipila:pending_withdrawals")
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return redirect("lipila:mtn_disbursement")
+            return redirect("lipila:pending_withdrawals")
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
 
-@login_required
+@custom_login_required
 def reject_withdrawal(request, pk):
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
@@ -112,7 +147,7 @@ def reject_withdrawal(request, pk):
         return render(request, "success.html")
 
 
-@login_required
+@custom_login_required
 def mtn_disbursement_view(request):
     """
     This view handles the disbursement of funds to MTN mobile money wallets.
@@ -186,15 +221,6 @@ def mtn_disbursement_view(request):
             transaction.status = "failed"
             transaction.save()
             return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
-
-    if request.method == "GET":
-        pending_payouts = Transaction.objects.filter(status="pending", transaction_type='collection')
-        return render(
-            request,
-            "lipila/admin/disbursement.html",
-            {"withdrawal_requests": pending_payouts},
-        )
-
 
 class AirtelDisbursementView(APIView):
     def get(self, request):

@@ -25,7 +25,8 @@ from .views.profile_views import (
 from .views.disbursement_views import (
     disbursement_transactions,
     approve_withdrawal, reject_withdrawal,
-    mtn_disbursement_view, AirtelDisbursementView
+    mtn_disbursement_view, AirtelDisbursementView,
+    list_pending_withdrawals,
     )
 
 urlpatterns = [
@@ -57,11 +58,12 @@ urlpatterns = [
     path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('info/terms/', views.terms_view, name='terms'),
     # Disbursement urls
-    path('transactions/', disbursement_transactions, name='transactions'),
     path('withdrawals/<int:pk>/approve/', approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', reject_withdrawal, name='reject_withdrawal'),
+    path('withdrawals/pending/', list_pending_withdrawals, name='pending_withdrawals'),
     path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement'),
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
+    path('disbursements/transaction/history/', disbursement_transactions, name='transactions'),
     # Transaction history URLS
     path('transactions/generate/receipt/<int:pk>/', views.generate_receipt, name='generate_receipt'),
     path('transactions/report/<int:reference>/', views.transaction_details_view, name='transaction_detail'),
@@ -82,7 +84,7 @@ urlpatterns = [
     path('get_client_name/', views.get_client_name, name='get_client_name'),
     # General authenicated user URLS
     path('dashboard/<str:user>/', views.consumer_dashboard_view, name='consumer_dashboard'),
-    path('collections/<str:user>/', views.dashboard_view, name='dashboard'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
     path('generate_qr_code_pdf/<str:unique_id>/', views.generate_pdf, name='generate_pdf'),
     # Account management URLS
     path('login/', login_view, name='login'),

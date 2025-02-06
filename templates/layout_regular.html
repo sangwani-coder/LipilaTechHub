@@ -30,7 +30,7 @@
                     <header id="lipila-header">
                         <div class="inner">
                             <h1>
-                                <a href="{% url 'lipila:dashboard' request.user %}" id="logo">
+                                <a href="{% url 'lipila:dashboard' %}" id="logo">
                                     <span class="lipila">{{request.user}}</span>
                                 </a>
                             </h1>
@@ -38,7 +38,7 @@
                             <nav id="nav">
                                 <ul>
                                     <li class="current_page_item"><a
-                                            href="{% url 'lipila:dashboard' request.user %}">Dashboard</a>
+                                            href="{% url 'lipila:dashboard' %}">Dashboard</a>
                                         </li>
                                     <li>
                                         <a href="#">Tools</a>

@@ -58,7 +58,7 @@
                     <td>{{ transaction.created_at.date | date:"d-m-Y" }}</td>
                     <td>{{ transaction.created_at.time | time:"H:i:s" }}</td>
                     <td>K{{ transaction.amount | comma_format }}</td>
-                    <td>{{ transaction.account_number }}</td>                    
+                    <td>{{ transaction.payee_msisdn }}</td>                    
                     <td>{{ transaction.description }}</td>
                     <td>{{ transaction.reference }}</td>
                     <td>

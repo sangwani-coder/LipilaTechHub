@@ -88,14 +88,13 @@ class Transaction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, unique=True)
     payer_msisdn = models.CharField(max_length=10, null=True, blank=True)
+    payee_msisdn = models.CharField(max_length=10, null=True, blank=True)
     description = models.CharField(max_length=250, null=True, blank=True)
 
     transaction_type = models.CharField(max_length=15, choices=TRANSACTION_TYPE_CHOICES)
     status = models.CharField(
         max_length=10, choices=TRANSACTION_STATUS_CHOICES, default="pending"
     )
-
-    account_number = models.CharField(max_length=10, null=True, blank=True)
     wallet_type = models.CharField(
         max_length=10,
         choices=[("airtel", "Airtel"), ("mtn", "MTN")],

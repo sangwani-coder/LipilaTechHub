@@ -1,4 +1,4 @@
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.views.generic import ListView, CreateView
@@ -32,7 +32,7 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-@login_required
+@custom_login_required
 def expense_tracker(request, user):
 	expenses = Expense.objects.filter(user=request.user)
 	budget = Budget.objects.get(user=request.user)

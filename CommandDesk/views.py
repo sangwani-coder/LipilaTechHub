@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
@@ -16,12 +16,12 @@ from .models import Bill, Invoice
 from .forms import BillForm, InvoiceForm, CustomerForm
 from .utils import total_amount_collected_for_user, create_transaction
 
-@login_required
+@custom_login_required
 def customer_detail(request, id):
     customer = get_object_or_404(Customer, id=id)
     return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
 
-@login_required
+@custom_login_required
 def customers_create(request):
     if request.method == "POST":
         form = CustomerForm(request.POST)
@@ -35,7 +35,7 @@ def customers_create(request):
         form = CustomerForm()
     return render(request, "commanddesk/customer_add.html", {"form": form})
 
-@login_required
+@custom_login_required
 def customers_list(request):
     business = get_object_or_404(Businesse, owner=request.user)
     if request.user.is_staff:
@@ -49,7 +49,7 @@ def customers_list(request):
     return render(request, "commanddesk/customers_list.html", context)
 
 
-@login_required
+@custom_login_required
 def invoice_create(request, bill_to_id):
     try:
         customer = get_bill_to_object(bill_to_id)
@@ -76,7 +76,7 @@ def invoice_create(request, bill_to_id):
     return render(request, "lipila/admin/invoice_create.html", {"form": form,  'bill_to': customer,})
 
 
-@login_required
+@custom_login_required
 def invoice_list_view(request):
     """
     List all invoices created by the authenticated user.
@@ -84,7 +84,7 @@ def invoice_list_view(request):
     invoices = Invoice.objects.filter(created_by=request.user).order_by('-created_at')
     return render(request, "commanddesk/invoice_list.html", {"invoices": invoices})
 
-@login_required
+@custom_login_required
 def invoice_detail(request, id):
     user = request.user
     invoice = get_object_or_404(Invoice, invoice_number=id)
@@ -143,7 +143,7 @@ def pay_invoice(request, identifier):
     return render(request, "commanddesk/invoice_payment.html", {"invoice": invoice})
 
 
-@login_required
+@custom_login_required
 def create_bill_view(request):
     if not request.user.is_staff:
         messages.error(request, 'You do not have permission to create bills.')
@@ -202,12 +202,12 @@ def create_bill_view(request):
     }
     return render(request, 'commanddesk/bill_create.html', context)
 
-@login_required
+@custom_login_required
 def bill_list_view(request):
     bills = Bill.objects.filter(client=request.user).order_by('-created_at')
     return render(request, 'commanddesk/bill_list.html', {'bills': bills})
 
-@login_required
+@custom_login_required
 def bill_detail_view(request, reference):
     bill = get_object_or_404(Bill, reference=reference, client=request.user)
     return render(request, 'commanddesk/bill_detail.html', {'bill': bill})

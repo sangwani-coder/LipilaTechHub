@@ -12,14 +12,14 @@ today = now().date()
 
 
 def request_withdrawal(
-    user: User, amount: str, account_number: str, wallet_type: str
+    user: User, amount: str, payee_msisdn: str, wallet_type: str
 ) -> Transaction:
     """
     Request a withdrawal for a given user.
     Args:
         user: The User instance.
         amount: The amount to withdraw.
-        account_number: The account number to withdraw to.
+        payee_msisdn: The account number to withdraw to.
         wallet_type: The wallet type to withdraw from.
     Raises:
         ValueError: If the user has insufficient balance.
@@ -34,7 +34,7 @@ def request_withdrawal(
         amount=amount,
         transaction_type="withdrawal",
         status="pending",
-        account_number=account_number,
+        payee_msisdn=payee_msisdn,
         wallet_type=wallet_type,
         reference=generate_reference(),
     )
@@ -59,7 +59,7 @@ def process_withdrawal(withdrawal):
     if Transaction.get_available_balance(withdrawal.owner) < withdrawal.amount:
         return False, "Insufficient balance."
 
-    return True
+    return True, "Sufficient Balance"
 
 
 @transaction.atomic
@@ -71,6 +71,7 @@ def create_transaction(
     reference,
     wallet_type,
     payer=None,
+    payee_msisdn=None,
     description=None,
     transaction_type="collection",
     status="processing",
@@ -100,6 +101,7 @@ def create_transaction(
         object_id=related_entity.id,
         payer_msisdn=payer_msisdn,
         payer=payer,
+        payee_msisdn=payee_msisdn,
         description=description,
         wallet_type=wallet_type,
         reference=reference,

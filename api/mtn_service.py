@@ -37,7 +37,7 @@ class MtnMomoService:
     
    
     @staticmethod
-    def get_transaction_status(self, transaction_id:str, transaction: str) -> Response:
+    def get_transaction_status(transaction_id:str, transaction: str) -> Response:
         """Gets the status of a disbursement transaction.
             Args:
                 transaction_id(str): unique uuid4 str
@@ -45,8 +45,8 @@ class MtnMomoService:
         """
         url = f"{MtnMomoService.BASE_URL}/disbursement/v1_0/{transaction}/{transaction_id}"
         headers = {
-            'X-Target-Environment': self.x_target_environment,
-            'Ocp-Apim-Subscription-Key': self.dis_subscription_key,
+            'X-Target-Environment': MtnMomoService.x_target_environment,
+            'Ocp-Apim-Subscription-Key': MtnMomoService.dis_subscription_key,
             'Authorization': redis_client.get('mtn_api_token_disbursement'),
         }
         return make_request('GET', url, headers)

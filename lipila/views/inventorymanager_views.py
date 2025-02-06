@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from django.http import HttpResponse
 from django.utils.timezone import now
 from django.urls import reverse
@@ -11,7 +11,7 @@ from lipila.models import Businesse, Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 
 
-@login_required
+@custom_login_required
 def add_product(request):
     if request.method == "POST":
         business = Businesse.objects.get(owner=request.user)
@@ -39,7 +39,7 @@ def add_product(request):
     return render(request, "lipila/admin/product_add.html")
 
 
-@login_required
+@custom_login_required
 def list_products(request):
     business = Businesse.objects.get(owner=request.user)
     products = Product.objects.filter(business=business).prefetch_related("discounts")
@@ -49,7 +49,7 @@ def list_products(request):
     return render(request, "lipila/admin/products_list.html", context)
 
 
-@login_required
+@custom_login_required
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     start_time = now()
@@ -78,7 +78,7 @@ def edit_product(request, pk):
     return render(request, "lipila/admin/product_edit.html", context)
 
 
-@login_required
+@custom_login_required
 def delete_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     product.delete()
@@ -86,7 +86,7 @@ def delete_product(request, pk):
     return redirect("lipila:list_products")
 
 
-@login_required
+@custom_login_required
 def pos_view(request):
     business = Businesse.objects.get(owner=request.user)
     try:
@@ -99,7 +99,7 @@ def pos_view(request):
     return render(request, "lipila/admin/pos.html", context)
 
 
-@login_required
+@custom_login_required
 def process_pos_cash_transaction(request):
     if request.method == "POST":
         business = get_user_business(request.user)
@@ -120,7 +120,7 @@ def process_pos_cash_transaction(request):
     return render(request, "lipila/admin/pos.html")
 
 
-# @login_required
+# @custom_login_required
 def generate_receipt(request, pk):
     transaction = get_object_or_404(PosTransaction, id=pk)
     pdf = generate_pdf_receipt(transaction)

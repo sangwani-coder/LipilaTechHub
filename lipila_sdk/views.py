@@ -16,7 +16,7 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from django.contrib.auth.decorators import login_required
+from CommandDesk.decorators import custom_login_required
 from .models import AppRegistration
 from .forms import AppRegistrationForm
 from django.urls import reverse
@@ -52,7 +52,7 @@ def login_view(request):
     return render(request, "lipila_sdk/login.html", {"form": form})
 
 
-@login_required
+@custom_login_required
 def dashboard_view(request):
     try:
         business = (
