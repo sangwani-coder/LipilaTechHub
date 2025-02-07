@@ -110,13 +110,6 @@ def process_pos_cash_transaction(request):
         transaction = save_pos_transaction(business, items, cost, cash, change)
         messages.success(request, f"Transaction {transaction} added successfully")
 
-        if request.POST.get("action") == "cash_payment_receipt":
-            return redirect(
-                reverse("lipila:generate_receipt", kwargs={"pk": transaction.id})
-            )
-        else:
-            return redirect("lipila:pos")
-
     return render(request, "lipila/admin/pos.html")
 
 

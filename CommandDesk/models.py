@@ -244,6 +244,7 @@ class Invoice(models.Model):
         max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateField()
 
     def __str__(self):
         return f"Invoice {self.invoice_number} - {self.name} - {self.amount} {self.currency}"

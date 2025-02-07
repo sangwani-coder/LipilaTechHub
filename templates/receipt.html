@@ -1,9 +1,11 @@
 <!DOCTYPE html>
+{%load custom_filters %}
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction Receipt</title>
+    <title>Receipt</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -11,6 +13,7 @@
             padding: 0;
             background-color: #fff;
         }
+
         .receipt {
             width: 300px;
             margin: 20px auto;
@@ -19,60 +22,82 @@
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
             background-color: #f9f9f9;
         }
+
         .header {
             text-align: center;
             border-bottom: 1px dashed #ccc;
             padding-bottom: 10px;
             margin-bottom: 10px;
         }
+
         .header h2 {
             margin: 0;
             font-size: 18px;
             color: #333;
         }
+
         .header p {
             margin: 5px 0;
             font-size: 12px;
             color: #666;
         }
+
         .logo {
             max-width: 100px;
             height: auto;
             margin-bottom: 10px;
         }
+
         .details {
             margin-bottom: 15px;
         }
+
         .details p {
             margin: 5px 0;
             font-size: 12px;
             color: #333;
         }
+
         .details p strong {
             font-weight: bold;
         }
+
+        /* align span to right */
+        .details p span {
+            float: right;
+        }
+
+        #sale {
+            text-align: center;
+        }
+
         .items {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 15px;
         }
-        .items th, .items td {
+
+        .items th,
+        .items td {
             padding: 8px;
             text-align: left;
             font-size: 12px;
             border-bottom: 1px dashed #ccc;
         }
+
         .items th {
             background-color: #f2f2f2;
         }
+
         .total {
-            text-align: right;
+            text-align: center;
             font-size: 14px;
             font-weight: bold;
             color: #333;
             margin-bottom: 15px;
         }
-        .footer {
+
+        .footer-1 {
             text-align: center;
             border-top: 1px dashed #ccc;
             padding-top: 10px;
@@ -80,63 +105,90 @@
             font-size: 10px;
             color: #666;
         }
-          /* hide ul bullets */
-          .footer ul {
+
+        /* hide ul bullets */
+        .footer-1 ul {
             list-style-type: none;
             padding: 0;
         }
+
+        .footer-1 .download {
+            text-decoration: none;
+            background-color: grey;
+            font-weight: bold;
+            padding: 3px;
+        }
+
+        .footer-1 .download:hover {
+            background-color: aquamarine;
+        }
+
+        .brand {
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            font-size: xx-large;
+        }
     </style>
 </head>
+
 <body>
-    <div class="receipt">
-        <!-- Header Section -->
-        <div class="header">
-            <h2>{{ business.name }}</h2>
-            <p>Tax ID: {{business.tax_id_number}}</p>
-            <p>{{ business.address }}</p>
-            <p>{{ business.phone }} | {{ business.email }}</p>
-        </div>
+    <main>
+        <div class="receipt">
+            <!-- Header Section -->
+            <div class="header">
+                <p>Customer Copy: {{ receipt_type }}</p>
+                <p> {{ transaction.created_at|date:"d-m-Y H:i:s" }}</p>
+                <h2>{{ business.name }} {{ business.address }}</h2>
+                <p>Tax ID: {{business.tax_id_number}}</p>
+                <p></p>
+                <p>{{ business.phone }} | {{ business.email }}</p>
+            </div>
 
-        <!-- Transaction Details -->
-        <div class="details">
-            <p><strong>Receipt No:</strong> {{ transaction.reference }}</p>
-            <p><strong>Date:</strong> {{ transaction.created_at|date:"d-m-Y H:i:s" }}</p>
-            <p><strong>Payer:</strong> {{ transaction.payer }}</p>
-            <p><strong>Status:</strong> {{ transaction.status }}</p>
-        </div>
+            <!-- Transaction Details -->
+            <div class="details">
+                <div id="sale">
+                    <h4>SALE</h4>
+                    <p><strong>Status:</strong> {{ transaction.status | upper }}</p>
+                </div>
+                <p><strong>Receipt No:</strong> <span>{{ transaction.reference }}</span></p>
+                <p><strong>Mobile Number:</strong> <span>{{ transaction.payer_msisdn }}</span></p>
+                <p><strong>Provider:</strong> <span>{{ transaction.wallet_type | upper }}</span></p>
+            </div>
 
-        <!-- Items Table -->
-        <table class="items">
-            <thead>
-                <tr>
-                    <th>Description</th>
-                    <th>Amount</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>{{ transaction.description }}</td>
-                    <td>K{{ transaction.amount }}</td>
-                </tr>
-            </tbody>
-        </table>
+            <!-- Items Table -->
+            {% if transaction.description %}
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ transaction.description }}</td>
+                        <td>K{{ transaction.amount | comma_format }}</td>
+                    </tr>
+                </tbody>
+            </table>
 
-        <!-- Total Amount -->
-        <div class="total">
-            <p>Total: K{{ transaction.amount }}</p>
-        </div>
+            {% endif %}
 
-        <!-- Footer Section -->
-        <div class="footer">
-            <p>Thank you for your business!</p>
-            <p>Generated on: {{ report_generated_time }}</p>
-            <div id="copyright">
-                <ul>
-                    <li>Powered by Lipila Technologies Limited.</li>
-                    <li><a href="https://lipila.tech">https://lipila.tech</a></li>
-                </ul>
+            <!-- Total Amount -->
+            <div class="total">
+                <p>Total: K{{ transaction.amount | comma_format }}</p>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="footer-1">
+                <p>Thank you for your business!</p>
+                {% if receipt_type == 'Copy' %}
+                <p>Regenerated on: {{ report_generated_time }}</p>
+                {% endif %}
+                <h1 class="brand">LWS Pay Now</h1>
             </div>
         </div>
-    </div>
+
+    </main>
 </body>
+
 </html>

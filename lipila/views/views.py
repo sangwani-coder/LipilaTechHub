@@ -20,19 +20,17 @@ now = timezone.localtime(timezone.now())
 # Custom modules
 from CommandDesk.utils import (
     total_amount_collected_for_user,
-    total_withdrawn_for_user,
-    total_collected_for_user,
     update_transaction_status,
     total_costs_for_business,
 )
 from CommandDesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction
+from CommandDesk.models import Transaction, Invoice
 from lipila.models import Businesse, LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
     get_invoices_for_bill_to,
-    generate_pdf_receipt,
+    generate_pdf_receipt, generate_pdf_invoice,
     get_user_business,
     generate_transactions_statement_pdf,
 )
@@ -93,7 +91,7 @@ def dashboard_view(request):
     # aggregate costs
     # add early withdraw cost k7 if withdraw_balance <=500 else K12
     early_withdraw_cost = 5 if available_balance <= 500 else 12
-    
+
     costs.append(float(early_withdraw_cost))   # add early withdraw cost to costs
     total_costs = sum(costs)  # sum all costs
     withdraw_balance = float(available_balance) - total_costs,
@@ -216,11 +214,33 @@ def discounts_view(request):
     return render(request, "lipila/admin/discounts_info.html", context)
 
 
+def download_receipt(request, pk):
+    transaction = Transaction.objects.get(id=pk)
+    business = get_user_business(transaction.owner)
+    receipt_type = 'Original'
+    receipt_date = transaction.created_at
+    report_generated_time = now
+    if report_generated_time > receipt_date:
+        receipt_type = 'Copy'
+    context = {
+        "receipt_type": receipt_type,
+        "transaction": transaction,
+        "business": business,
+        "report_generated_time": report_generated_time
+    }
+    return render(request, "receipt_template.html", context)
+
 @custom_login_required
 def transaction_details_view(request, reference):
     transaction = get_object_or_404(Transaction, id=reference)
+    url = reverse("lipila:download_receipt", args=[transaction.id])
+    receipt_url = request.build_absolute_uri(
+        f"http://localhost:8000{url}"
+    )
     context = {
         "transaction": transaction,
+        "receipt_url": receipt_url,
+        "receipt_type": 'Original',
     }
     return render(request, "lipila/admin/transaction_details.html", context)
 
@@ -251,7 +271,6 @@ def transaction_history_view(request):
         "lipila/admin/transaction_history.html",
         context,
     )
-
 
 @custom_login_required
 def transaction_report_view(request):
@@ -313,12 +332,22 @@ def transaction_report_view(request):
 
 
 # @custom_login_required
-def generate_receipt(request, pk):
+def generate_receipt(request, pk, receipt_type):
     transaction = get_object_or_404(Transaction, id=pk)
     business = get_user_business(request.user)
-    pdf = generate_pdf_receipt(business, transaction)
+    pdf = generate_pdf_receipt(business, transaction, receipt_type)
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
+
+
+def generate_invoice_pdf(request, pk):
+    invoice = get_object_or_404(Invoice, id=pk)
+    business = get_user_business(request.user)
+    pdf = generate_pdf_invoice(business, invoice)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="invoice_{pk}.pdf"'
 
     return response
 

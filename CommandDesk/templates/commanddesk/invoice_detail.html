@@ -56,7 +56,7 @@
                     <i class="fab fa-whatsapp"></i> Share via WhatsApp
                 </a>
                 <a class="dropdown-item"
-                    href="#" target="_blank">
+                    href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">
                     <i class="fab fa-file"></i> Download PDF
                 </a>
                 <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">

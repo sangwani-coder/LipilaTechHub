@@ -139,8 +139,8 @@ def pay_invoice(request, identifier):
         
         messages.success(request, "Payment successful. Thank you!")
         return JsonResponse({"success": True, "message": "Payment successful.", "success_url": success_url})
-    
-    return render(request, "commanddesk/invoice_payment.html", {"invoice": invoice})
+    business = get_object_or_404(Businesse, owner=invoice.created_by)
+    return render(request, "commanddesk/invoice_payment.html", {"invoice": invoice, 'business':business})
 
 
 @custom_login_required

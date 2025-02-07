@@ -201,23 +201,47 @@ def save_pos_transaction(business, items, cost, cash, change):
     return transaction
 
 
-def generate_pdf_receipt(business, transaction):
+def generate_pdf_receipt(business, transaction, receipt_type='Original'):
     """
-    Generate a PDF receipt for a POS transaction.
+    Generate a PDF receipt for a transaction.
     Args:
-        transaction: PosTransaction instance.
+    business (Businesse): The business entity for which the receipt is generated.
+    transaction (Transaction): The transaction details to be included in the receipt.
+    receipt_type (str, optional): The type of receipt to generate (e.g., 'Original', 'Copy'). Defaults to 'Original'.
+
     Returns:
         PDF file.
     """
     
     report_generated_time = now
     context = {
+        "receipt_type": receipt_type,
         "receipt_number": transaction.reference,
         "business": business,
         "transaction": transaction,
         "report_generated_time": report_generated_time,
     }
     html = render_to_string("receipt.html", context)
+    pdf = HTML(string=html).write_pdf()
+    return pdf
+
+
+def generate_pdf_invoice(business, invoice):
+    """
+    Generate invoice
+    Args:
+        business (Businesse): The business entity for which the receipt is generated.
+        invoice (Invoice): The invoice details to be included in the receipt.
+
+    Returns:
+        PDF file.
+    """
+    
+    context = {
+        "business": business,
+        "invoice": invoice,
+    }
+    html = render_to_string("invoice_download.html", context)
     pdf = HTML(string=html).write_pdf()
     return pdf
 

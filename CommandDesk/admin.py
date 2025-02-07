@@ -56,6 +56,7 @@ class InvoiceAdmin(admin.ModelAdmin):
         "due_date",
         "status",
         "created_at",
+        "paid_at"
     ]
     search_fields = ("invoice_number",)
 

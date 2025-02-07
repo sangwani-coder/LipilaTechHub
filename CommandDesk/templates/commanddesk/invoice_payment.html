@@ -4,6 +4,129 @@
 {% block title %}Pay Invoice - Lipila{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #fff;
+    }
+
+    .receipt {
+        width: 300px;
+        margin: 20px auto;
+        padding: 15px;
+        border: 1px solid #ddd;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        background-color: #f9f9f9;
+    }
+
+    .header {
+        text-align: center;
+        border-bottom: 1px dashed #ccc;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+
+    .header h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #333;
+    }
+
+    .header p {
+        margin: 5px 0;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .logo {
+        max-width: 100px;
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    .details {
+        margin-bottom: 15px;
+    }
+
+    .details p {
+        margin: 5px 0;
+        font-size: 12px;
+        color: #333;
+    }
+
+    .details p strong {
+        font-weight: bold;
+    }
+
+    /* align span to right */
+    .details p span {
+        float: right;
+    }
+
+    #sale {
+        text-align: center;
+    }
+
+    .items {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+    }
+
+    .items th,
+    .items td {
+        padding: 8px;
+        text-align: left;
+        font-size: 12px;
+        border-bottom: 1px dashed #ccc;
+    }
+
+    .items th {
+        background-color: #f2f2f2;
+    }
+
+    .total {
+        text-align: center;
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    .footer-1 {
+        text-align: center;
+        border-top: 1px dashed #ccc;
+        padding-top: 10px;
+        margin-top: 10px;
+        font-size: 10px;
+        color: #666;
+    }
+
+    /* hide ul bullets */
+    .footer-1 ul {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .download {
+        text-align: center;
+        text-decoration: none;
+        background-color: grey;
+        font-weight: bold;
+        padding: 3px;
+    }
+
+    .download:hover {
+        background-color: aquamarine;
+    }
+
+    .brand {
+        font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+        font-size: xx-large;
+    }
+</style>
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
@@ -16,23 +139,70 @@
         </ul>
     </div>
     {% endif %}
-    <h2>Pay Invoice</h2>
-    <p><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
-    <p><strong>Bill From:</strong> {{ invoice.created_by }}</p>
-    <p><strong>Bill To:</strong> {{ invoice.bill_to }}</p>
-    <p><strong>Description:</strong> {{ invoice.description }}</p>
-    <p><strong>Amount:</strong> K {{ invoice.amount | comma_format }}</p>
-    <p><strong>Invoice Date:</strong> {{ invoice.created_at }}</p>
-    <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
-    <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>
+    {% if invoice.status == "PAID" %}
+        <h2 class="header">Invoice already paid.</h2>
+    {% else %}
+    <h2 class="header">Pay Invoice</h2>
+    {% endif %}
+    <div class="receipt">
+        <!-- Header Section -->
+        <div class="header">
+            <p> Invoice Date: {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            <h2>{{ invoice.created_by }} {{ business.address }}</h2>
+            <p>Tax ID: {{business.tax_id_number}}</p>
+            <p></p>
+            <p>{{ business.phone }} | {{ business.email }}</p>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="details">
+            <div id="sale">
+                <h4>SALES INVOICE</h4>
+                <p><strong>Status:</strong> {{ invoice.status | upper }}</p>
+            </div>
+            <p><strong>Invoice No:</strong> <span>{{ invoice.invoice_number }}</span></p>
+            <p><strong>Bill From:</strong> <span>{{ invoice.created_by }}</span></p>
+            <p><strong>Bill To:</strong> <span>{{ invoice.bill_to }}</span></p>
+        </div>
+
+        <!-- Items Table -->
+        {% if invoice.description %}
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ invoice.description }}</td>
+                    <td>K{{ invoice.amount | comma_format}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        {% endif %}
+
+        <!-- Total Amount -->
+        <div class="total">
+            <p>Total: K{{ invoice.amount | comma_format }}</p>
+
+        <!-- Footer Section -->
+        <div class="footer-1">
+            <p>PAID: {{ invoice.paid_at }}</p>
+            <h1 class="brand">LWS Invoicing</h1>
+        </div>
+    </div>
+   
     <!-- include modal -->
     {% include 'lipila/_modal_invoice.html' %}
 
     {% if invoice.status == "PENDING" %}
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
         Now</button>
-    {% else %}
-    <p>This invoice is already paid.</p>
+    {%else %}
+        <a class="download" href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">Download</a>
     {% endif %}
 </div>
 {% endblock %}
