@@ -228,6 +228,7 @@ class PaymentRequestAdmin(admin.ModelAdmin):
         "transaction_id",
         "user_reference_id",
     )
+    list_filter = ("status",)
 
 @admin.register(DisbursementRequest)
 class DisbursementRequestAdmin(admin.ModelAdmin):

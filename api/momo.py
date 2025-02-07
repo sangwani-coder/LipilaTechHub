@@ -202,7 +202,7 @@ class MTNBase:
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
         self.subscription_key = ''
-        redis_client.set('x_reference_id', generate_transaction_id(), ex=3600)
+        redis_client.set('x_reference_id', generate_transaction_id())
         
     def create_api_user(self) -> Response:
         """Creates an API user in the MTN sandbox.
@@ -225,8 +225,7 @@ class MTNBase:
         response = make_request('POST', url, headers)
         if response.status_code == 201:
             api_key = response.json().get('apiKey', '')
-            expires_in = 3600
-            redis_client.set(f'api_key_{endpoint}', api_key, ex=expires_in)
+            redis_client.set(f'api_key_{endpoint}', api_key)
         return response
 
     def provision_sandbox(self, endpoint) -> Response:

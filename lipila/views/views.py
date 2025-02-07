@@ -91,7 +91,12 @@ def dashboard_view(request):
     # Convert total costs from Decimal to float for readability
     costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
     # aggregate costs
-    total_costs = sum(costs)
+    # add early withdraw cost k7 if withdraw_balance <=500 else K12
+    early_withdraw_cost = 5 if available_balance <= 500 else 12
+    
+    costs.append(float(early_withdraw_cost))   # add early withdraw cost to costs
+    total_costs = sum(costs)  # sum all costs
+    withdraw_balance = float(available_balance) - total_costs,
 
     customer_discount = 0
     min_purchase_amount = 0
@@ -115,7 +120,8 @@ def dashboard_view(request):
         "total_collected": total_collections,
         "total_collected_today": total_collected_today,
         "available_balance": float(available_balance),
-        "withdraw_balance": float(available_balance) - total_costs,
+        "withdraw_balance": withdraw_balance[0],
+        "early_withdraw_cost": early_withdraw_cost,
         "pending_withdrawals": pending_withdrawals,
         "costs": costs,
         "total_costs": total_costs,
