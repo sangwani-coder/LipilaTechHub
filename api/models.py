@@ -2,7 +2,6 @@ from django.db import models
 from django.conf import settings
 
 TRANSACTION_STATUS = (
-    ('processing', 'processing'),
     ('pending', 'pending'),
     ('successful', 'successful'),
     ('failed', 'failed'),

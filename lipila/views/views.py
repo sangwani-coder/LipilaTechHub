@@ -60,9 +60,11 @@ def dashboard_view(request):
             reverse("lipila:consumer_dashboard", kwargs={"user": request.user})
         )
 
-    # Get transactions (Collections, Withdrawals, Disbursements)
+    # Get transactions (Collections, Withdrawals)
     transactions_list = Transaction.objects.filter(
-        Q(owner=request.user) & Q(status__in=["successful", "processing", "pending"])
+        Q(owner=request.user)
+        & Q(status__in=["successful", "pending"])
+        & ~Q(transaction_type="disbursement")
     ).order_by("-created_at")
     pending_withdrawals = Transaction.objects.filter(
         Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
@@ -178,7 +180,7 @@ def billing_view(request):
     unique_id = request.session.get("unique_id")
     # Get total collections for the current user
     total_collections = total_amount_collected_for_user(request.user, "all")
-    # Calculate the processing fee (3% of total collections)
+    # Calculate the pending fee (3% of total collections)
     processing_fee = float(total_collections) * 0.03
     # Platform fee per transaction
     platform_fee = 0.01
@@ -221,7 +223,7 @@ def transaction_details_view(request, reference):
 def transaction_history_view(request):
     business = get_user_business(request.user)
     pending_transactions_list = Transaction.objects.filter(
-        owner=request.user, transaction_type="collection", status="processing"
+        owner=request.user, transaction_type="collection", status="pending"
     ).order_by("-created_at")
     # Check and update the status of each transaction
     for transaction in pending_transactions_list:

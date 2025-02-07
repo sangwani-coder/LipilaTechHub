@@ -74,7 +74,7 @@ def create_transaction(
     payee_msisdn=None,
     description=None,
     transaction_type="collection",
-    status="processing",
+    status="pending",
 ):
     """
     Create a transaction for a given user.
@@ -88,7 +88,7 @@ def create_transaction(
         payer: The payer's User instance.
         description: The description of the transaction.
         transaction_type: The type of transaction. options [collection, disbursement, withdrawal]
-        status: The status of the transaction. options [pending, processing, successful, failed]
+        status: The status of the transaction. options [pending, successful, failed]
     returns:
         The created Transaction instance.
     """
@@ -119,26 +119,22 @@ def update_transaction_status(reference: str, transaction_type: str):
         reference: unique transaction ID for each transaction
         transaction_type: options [collection, disbursement]
     """
-    if transaction_type == 'disbursement':
-        try:
-            status_update = DisbursementRequest.objects.get(
-                user_reference_id=reference
-            ).status
-        except DisbursementRequest.DoesNotExist:
-            pass
-    elif transaction_type  =='collection':
-        try:
-            status_update = PaymentRequest.objects.get(
-                user_reference_id=reference
-            ).status
-        except PaymentRequest.DoesNotExist:
-            pass
     try:
-        transaction = Transaction.objects.get(reference=reference)
-        transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
-        transaction.save()
-    except Transaction.DoesNotExist:
+        status_update = DisbursementRequest.objects.get(
+            user_reference_id=reference
+        ).status
+    except DisbursementRequest.DoesNotExist:
         pass
+    try:
+        status_update = PaymentRequest.objects.get(
+            user_reference_id=reference
+        ).status
+    except PaymentRequest.DoesNotExist:
+        status_update = "failed"
+    transaction = Transaction.objects.get(reference=reference)
+    transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
+    transaction.save()
+    
         
 def total_collected_for_user(user: User) -> int:
     """

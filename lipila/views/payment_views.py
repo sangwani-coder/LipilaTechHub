@@ -134,7 +134,7 @@ def complete_payment_view(request):
         )
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "processing"
+            transaction.status = "pending"
             transaction.save()
             messages.success(request, "Payment Received Successfully.")
             # Check the payment status
@@ -183,7 +183,7 @@ def pay_later_view(request, unique_id):
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
 
-    # set processing fee
+    # set pending fee
     fee = PayLaterFee.objects.first().fixed_amount
 
     if request.method == "POST":

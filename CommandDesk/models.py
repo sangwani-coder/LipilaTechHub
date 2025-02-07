@@ -66,7 +66,6 @@ class Transaction(models.Model):
     ]
     TRANSACTION_STATUS_CHOICES = [
         ("pending", "Pending"),
-        ("processing", "Processing"),
         ("successful", "Successful"),
         ("failed", "Failed"),
         ("rejected", "Rejected"),

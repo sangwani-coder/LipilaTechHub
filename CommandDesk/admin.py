@@ -142,7 +142,24 @@ class TransactionAdmin(admin.ModelAdmin):
         "description",
         "transaction_type",
     ]
-    search_fields = ("owner", "status")
+    search_fields = ("owner", "status", "transaction_type", "reference")
+    list_filter = ("status", "transaction_type")
+    def make_successful(self, request, queryset):
+        """
+        Mark selected transactions as successful.
+        """
+        queryset.update(status="successful")
+
+    def make_failed(self, request, queryset):
+        """
+        Mark selected transactions as failed.
+        """
+        queryset.update(status="failed")
+    make_failed.short_description = "Mark as failed"
+    make_successful.short_description = "Mark as successful"
+    actions = [make_successful, make_failed]
+
+                                          
 
 
 @admin.register(Businesse)

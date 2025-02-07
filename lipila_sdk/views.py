@@ -127,7 +127,7 @@ def complete_payment(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "processing"
+            transaction.status = "pending"
             transaction.save()
 
             # Check the payment status

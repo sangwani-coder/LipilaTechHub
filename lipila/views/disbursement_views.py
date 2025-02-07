@@ -35,15 +35,16 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 @custom_login_required
 def disbursement_transactions(request):
     pending_transactions_list = Transaction.objects.filter(
-        transaction_type="disbursement", status="processing"
+        Q(transaction_type="disbursement", status="pending") | 
+        Q(transaction_type="disbursement", status="failed")
     ).order_by("-created_at")
     # Check and update the status of each transaction
     for transaction in pending_transactions_list:
         update_transaction_status(transaction.reference, "disbursement")
 
     transactions = Transaction.objects.filter(
-        transaction_type="disbursement", status="successful"
-    ).order_by("created_at")
+        transaction_type="disbursement"
+    ).order_by("-created_at")
     paginator = Paginator(transactions, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -70,7 +71,6 @@ def list_pending_withdrawals(request):
 
 @custom_login_required
 def approve_withdrawal(request, pk):
-
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
         amount = withdraw.amount
@@ -115,8 +115,8 @@ def approve_withdrawal(request, pk):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "processing"
-            withdraw.status = "processing"
+            transaction.status = "pending"
+            withdraw.status = "pending"
             withdraw.save()
             transaction.save()
             messages.success(request, f"Payment to  {payee_msisdn} Sent Successfully.")
@@ -206,7 +206,7 @@ def mtn_disbursement_view(request):
 
         # Check if the API response was successful
         if response.status_code == 201:
-            transaction.status = "processing"
+            transaction.status = "pending"
             transaction.save()
             messages.success(request, f"Payment to  {business} Sent Successfully.")
             # Check the payment status

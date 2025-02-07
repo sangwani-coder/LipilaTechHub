@@ -38,7 +38,7 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Amount</th>
+                    <th>Amount (ZMW)</th>
                     <th>Owner</th>
                     <th>Account</th>
                     <th>Wallet Type</th>
@@ -52,7 +52,7 @@
                 {% for withdraw in withdrawals %}
                 <tr>
                     <td>{{forloop.counter}}</td>
-                    <td>{{ withdraw.amount }}</td>
+                    <td>{{ withdraw.amount | comma_format }}</td>
                     <td>{{ withdraw.owner }}</td>
                     <td>{{ withdraw.payee_msisdn }}</td>
                     <td>{{ withdraw.wallet_type }}</td>

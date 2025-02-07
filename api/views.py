@@ -70,7 +70,7 @@ def mtn_callback(request):
     return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
 
-class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
+class MtnTransactionViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via MTN MoMo API."""
     
     mtn_momo = MtnMomo()
@@ -116,8 +116,8 @@ class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
 
         # Check response from MTN API
         if response.status_code == 202:
-            # Save transaction with processing status
-            serializer.save(status="processing")
+            # Save transaction with pending status
+            serializer.save(status="pending")
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         elif response.status_code in (401, 403, 500):
             return Response({'api': '3rd party error'}, status=response.status_code)
@@ -160,7 +160,7 @@ class MtnCollectionRequestViewSet(viewsets.ModelViewSet):
         return Response({"detail": response.data}, status=response.status_code)
 
 
-class AirtelCollectionRequestViewSet(viewsets.ModelViewSet):
+class AirtelTransactionViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via Airtel MoMo API."""
 
     def get_queryset(self):
@@ -204,7 +204,7 @@ class AirtelCollectionRequestViewSet(viewsets.ModelViewSet):
             try:
                 response = airtel_momo.disburse(pin, reference, payee, transaction=transaction)
                 if response.status_code == 202:
-                    serializer.save(status="processing")
+                    serializer.save(status="pending")
                     return Response(serializer.data, status=status.HTTP_201_CREATED)
                 return Response({"detail": response.data}, status=response.status_code)
                 
@@ -227,7 +227,7 @@ class AirtelCollectionRequestViewSet(viewsets.ModelViewSet):
                     response_json = response.json()
                     if response_json.get('status') == 'success':
                         transaction = self.perform_create(serializer)
-                        transaction.status = 'processing'
+                        transaction.status = 'pending'
                         transaction.save()
                         return Response({'message': 'Payment request initiated successfully', 'transaction': serializer.data}, status=status.HTTP_201_CREATED)
                     return Response({'error': response_json.get('message', 'failed to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)

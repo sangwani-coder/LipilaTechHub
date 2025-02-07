@@ -4,8 +4,8 @@ from . import views
 
 router = DefaultRouter()
 
-router.register(r'v1/transactions/mtn', views.MtnCollectionRequestViewSet, basename='mtn-transactions')
-router.register(r'v1/transactions/airtel', views.AirtelCollectionRequestViewSet, basename='airtel-transactions')
+router.register(r'v1/transactions/mtn', views.MtnTransactionViewSet, basename='mtn-transactions')
+router.register(r'v1/transactions/airtel', views.AirtelTransactionViewSet, basename='airtel-transactions')
 
 # Add a path for browsing the API
 urlpatterns = [
