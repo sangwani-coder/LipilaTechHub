@@ -1,7 +1,5 @@
 from pathlib import Path
 import redis
-from celery.schedules import crontab
-from celery import Celery
 import os
 import environ
 env = environ.Env()
@@ -102,8 +100,7 @@ REDIS_PORT = os.getenv('REDIS_PORT', 6379)
 REDIS_DB = os.getenv('REDIS_DB', 0)
 REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', 'dev1992Luso')
 
-
-REDIS_CACHE = redis.Redis(
+REDIS_CLIENT = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     db=REDIS_DB,
@@ -200,7 +197,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
@@ -242,7 +238,6 @@ CORS_ORIGIN_ALLOW_ALL = True
 #     'x-csrftoken',
 # ]
 
-USE_TZ = True  # Enables timezone support
 
 LOGIN_URL = 'lipila:login'  # Adjust this to your actual login URL
 

@@ -1,16 +1,16 @@
 from api.momo import MtnMomo
 from django.conf import settings
 
-cache = settings.REDIS_CACHE
+redis_client = settings.REDIS_CLIENT
 
 def initialize_mtn_sandbox_and_tokens():
     """Provision sandbox and initialize API tokens for MTN."""
     print(f"Initializing MTN sandbox and token.")
-    api_key1 = cache.get("api_key_collection")
-    api_key2 = cache.get("api_key_disbursement")
-    x_reference_id = cache.get("x_reference_id")
-    cache_key_col = cache.get("mtn_api_token_collection")
-    cache_key_dis = cache.get("mtn_api_token_disbursement")
+    api_key1 = redis_client.get("api_key_collection")
+    # api_key2 = redis_client.get("api_key_disbursement")
+    x_reference_id = redis_client.get("x_reference_id")
+    cache_key_col = redis_client.get("mtn_api_token_collection")
+    # cache_key_dis = redis_client.get("mtn_api_token_disbursement")
 
     endpoints = [
         ("collection", settings.MTN_COLLECTIONS_KEY),
@@ -18,7 +18,7 @@ def initialize_mtn_sandbox_and_tokens():
     ]
 
     # Check if tokens are missing or expired
-    if api_key1==None or cache_key_col==None or x_reference_id==None:
+    if api_key1 is None or cache_key_col is None or x_reference_id is None:
         for endpoint, subscription_key in endpoints:
             try:
                 mtn_momo = MtnMomo()

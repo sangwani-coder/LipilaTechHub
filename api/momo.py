@@ -1,4 +1,4 @@
-"""Defines classes and methods that interact witht he airtel momo api"""
+"""Defines classes and methods that interact with the airtel momo api"""
 from api.utils import make_request
 import json
 from django.conf import settings
@@ -6,11 +6,11 @@ from rest_framework.response import Response
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
 from api.utils import generate_transaction_id
 
-redis_client = settings.REDIS_CACHE
+redis_client = settings.REDIS_CLIENT
 
-class AirtelMomo():
+class AirtelMomo:
     """
-    Handles Airtel Money Collections and Disbursemennt API interactions.
+    Handles Airtel Money Collections and Disbursement API interactions.
     """
 
     BASE_URL = 'https://openapiuat.airtel.africa'
@@ -22,7 +22,7 @@ class AirtelMomo():
 
         Args:
             client_id(str): string formated uuid4 number unique for all clients.
-            client_secret(str): str formatted uuid4 found in airtels dashboard.
+            client_secret(str): str formatted uuid4 found in airtel dashboard.
 
         Returns: Json object with  {access_token: "", expires_in:"", "token_type":"bearer"}
         """
@@ -46,10 +46,10 @@ class AirtelMomo():
 
     def disburse(self, pin: str, reference: str, payee={}, transaction={}) -> json:
         """
-        This function is ude to send money to a user.
+        This function is used to send money to a user.
 
         Args:
-            pin(str): Encrypted four digit numeric pin to be send in 
+            pin(str): Encrypted four digit numeric pin to be sent in
                     a transaction request to complete the payment
             reference(str): Reference for service / goods purchased.
             payee['wallet'](str): Type of wallet where the payee wants the money to be credited.
@@ -111,11 +111,11 @@ class AirtelMomo():
         headers = {
             'Accept': '*/* ',
             'Content-Type': 'application/json',
-            'X-Country': 'UG',
-            'X-Currency': 'UGX',
+            'X-Country': '',
+            'X-Currency': '',
             'Authorization': f'Bearer {access_token}',
-            ' x-signature': 'MGsp*****************Ag==',
-            ' x-key': 'DVZC*******************NM='
+            ' x-signature': '',
+            ' x-key': ''
         }
 
         data = {
@@ -139,7 +139,7 @@ class AirtelMomo():
 
     def get_transaction_status(self, id: str, transType:str, version:int) -> json:
         """
-        This function is used to enqire for the transaction status
+        This function is used to enquire for the transaction status
         matching id.
 
         Args:
@@ -149,8 +149,6 @@ class AirtelMomo():
 
         Returns: str
         """
-        import requests
-
         headers = {
             'Accept': '*/* ',
             'X-Country': 'UG',
@@ -277,7 +275,7 @@ class MTNBase:
 
 
 class MtnMomo(MTNBase):
-    """Handles Mtn Momo Collections and Disbursemennt API interactions.
+    """Handles Mtn Momo Collections and Disbursement API interactions.
 
     Args:
         x_reference_id(str): unique uuid version4.
@@ -315,13 +313,13 @@ class MtnMomo(MTNBase):
         }
         return make_request('POST', url, headers, payload)
 
-    # Disursement methods
+    # Disbursement methods
     def transfer(self, transaction_id:str, amount: str, payee: str) -> Response:
         """Sends money to a MoMo user.
         Args:
             transaction_id(str): unique uuid4 str
-            amount(str): the amount to transfer to payee
-            payer(str): MSISDN payee mtn momo enabled number
+            amount(str): the amount to transfer to a payee
+            payee(str): MSISDN payee mtn momo enabled number
 
         Returns:
             HTTP Response

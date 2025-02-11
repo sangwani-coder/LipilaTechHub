@@ -1,15 +1,9 @@
-import redis
 from django.conf import settings
 from rest_framework.response import Response
 from .utils import make_request
 
 # Configure the Redis client
-redis_client = redis.StrictRedis(
-    host=settings.REDIS_HOST,
-    port=settings.REDIS_PORT,
-    password=settings.REDIS_PASSWORD,
-    db=0
-)
+redis_client = settings.REDIS_CLIENT
 
 class MtnMomoService:
     BASE_URL = "https://sandbox.momodeveloper.mtn.com"  # Update with the correct base URL

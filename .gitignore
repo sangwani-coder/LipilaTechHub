@@ -10,3 +10,5 @@ migrations/
 *.pem
 staticfiles/
 node_modules/
+.venv/
+.idea/

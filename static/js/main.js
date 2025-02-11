@@ -196,11 +196,11 @@ function verifyWithdrawal() {
 }
 
 // export functions for testing
-module.exports = {
-	addDiscount,
-	updateProvider,
-	handleSubmit,
-	goBack,
-	copyToClipboard,
-	verifyWithdrawal
-};
+//module.exports = {
+//	addDiscount,
+//	updateProvider,
+//	handleSubmit,
+//	goBack,
+//	copyToClipboard,
+//	verifyWithdrawal
+//};

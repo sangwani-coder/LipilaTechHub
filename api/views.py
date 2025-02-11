@@ -1,4 +1,4 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import logout
 from rest_framework import views, viewsets, status
 from rest_framework.response import Response
 from rest_framework.authtoken.views import ObtainAuthToken
@@ -9,7 +9,6 @@ from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 import json
-from django.shortcuts import redirect
 
 # My modules
 from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
@@ -18,7 +17,7 @@ from .momo import MtnMomo, AirtelMomo
 from .utils import generate_transaction_id
 from .mtn_service import MtnMomoService
 
-cache = settings.REDIS_CACHE
+cache = settings.REDIS_CLIENT
 
 from .utils import update_transaction_status
 
@@ -125,7 +124,6 @@ class MtnTransactionViewSet(viewsets.ModelViewSet):
             serializer.save(status="failed")
             return Response(serializer.data, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-        return Response({"detail": response.data}, status=response.status_code)
 
     def list(self, request, *args, **kwargs):
         """Get the transaction status from MTN API using transaction_id."""
@@ -195,7 +193,7 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
         access_token = airtel_momo.authorization(client_id, client_secret)
 
         # Handle Payment Request
-        if transaction_type == 'disburserment':
+        if transaction_type == 'disbursement':
             payee = serializer.validated_data['payee']
             pin = ''  # Pin should be passed in the request or configured
             reference = ''  # Customize this as per the logic
@@ -244,7 +242,7 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
         return serializer.save()
 
 
-class TransationHistoryView(views.APIView):
+class TransactionHistoryView(views.APIView):
     def get(self, request):
 
         transaction_id = request.query_params.get('transaction_id')
@@ -281,7 +279,7 @@ class APIRegularUserLoginView(ObtainAuthToken):
 
 
 class APILogoutView(views.APIView):
-    """" Logs out the current signed in user"""
+    """" Logs out the current signed-in user"""
 
     def get(self, request, format=None):
         """GET request to flash user cookies and log them out"""

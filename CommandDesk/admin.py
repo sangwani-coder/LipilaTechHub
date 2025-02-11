@@ -1,9 +1,5 @@
 from django.contrib import admin
-from smartskool.models import (
-    Loan,
-    LoanVendor,
-    LoanRepayment,
-)
+
 from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import (
     Businesse,
@@ -14,7 +10,6 @@ from lipila.models import (
     PayLaterFee,
 )
 from .models import Transaction, Invoice
-from lipila_sdk.models import AppRegistration
 from lipila.models import KYCData, Expense, Budget
 
 @admin.register(Budget)
@@ -123,12 +118,6 @@ class PayLaterTransactionAdmin(admin.ModelAdmin):
     ]
     search_fields = ("user__username", "business__name")
 
-@admin.register(AppRegistration)
-class AppRegistrationAdmin(admin.ModelAdmin):
-    list_display = ["name", "unique_id", "owner", "created_at", "is_verified"]
-    search_fields = ("name", "owner__username")
-
-
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
     list_display = [
@@ -182,40 +171,6 @@ class BusinessAdmin(admin.ModelAdmin):
         'mobile_money_number',
     )
     search_fields = ("name", "owner__username")
-
-
-@admin.register(Loan)
-class LoanAdmin(admin.ModelAdmin):
-    list_display = [
-        "borrower",
-        "lendor",
-        "amount",
-        "interest_rate",
-        "status",
-        "created_at",
-        "purpose",
-        "authorized",
-    ]
-
-
-@admin.register(LoanVendor)
-class LoanVendorAdmin(admin.ModelAdmin):
-    list_display = [
-        "owner",
-        "name",
-        "unique_id",
-        "min_loan_amount",
-        "max_loan_amount",
-        "a_t_a_t",
-        "phone",
-        "category",
-    ]
-    search_fields = ("user", "name")
-
-
-@admin.register(LoanRepayment)
-class LoanRepaymentAdmin(admin.ModelAdmin):
-    list_display = ["loan", "amount", "date", "repayment_status"]
 
 @admin.register(PaymentRequest)
 class PaymentRequestAdmin(admin.ModelAdmin):
