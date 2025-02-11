@@ -10,7 +10,12 @@ from lipila.forms import UserEditForm, KYCEditForm, BusinesseForm
 @custom_login_required
 def profile_preview(request):
     profile = request.user
-    kyc_data = KYCData.objects.get(user=profile)
+    try:
+        kyc_data = KYCData.objects.get(user=profile)
+    except KYCData.DoesNotExist:
+        kyc_data = KYCData.objects.create(
+            user=request.user
+        )
     if kyc_data.is_verified == False:
         messages.info(request, "Your profile is not verified. Please update your profile.")
     context = {

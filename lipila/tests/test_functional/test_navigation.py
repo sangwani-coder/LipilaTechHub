@@ -21,7 +21,7 @@ class NavigationLinksSeleniumTests(FunctionalTest):
         self.BROWSER.quit()
 
     def login(self):
-        self.BROWSER.get(f'{self.live_server_url}/biz/login/')
+        self.BROWSER.get(f'{self.live_server_url}/lws/login/')
         
         username_input = self.BROWSER.find_element(By.NAME, 'username_or_email')
         password_input = self.BROWSER.find_element(By.NAME, 'password')

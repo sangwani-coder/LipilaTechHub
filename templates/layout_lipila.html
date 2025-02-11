@@ -51,7 +51,7 @@
                     <ul class="navbar-nav">
                         {% if request.user.is_authenticated %}
 
-                        <li class="current_page_item"><a
+                        <li class="nav-item active"><a class="nav-link"
                                 href="{% url 'lipila:dashboard' %}">Dashboard</a></li>
                         <!-- <li class="nav-item"><a class="nav-link" href="{% url 'customers_list' %}">Customers</a></li> -->
                         <li class="nav-item"><a class="nav-link" href="{% url 'lipila:discounts' %}">Discounts</a></li>
@@ -82,16 +82,17 @@
                         {% endif %}
 
                         {% if request.session.business_name %}
-                        <li>
-                            <a href="#">Payments & Invoices</a>
-                            <ul>
-                                <li class="nav-item"><a class="nav-link" href="{% url 'lipila:list_user_invoices' %}">Bill
-                                    Tracker</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Payments
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="dropdown-item" href="{% url 'lipila:list_user_invoices' %}">Bill
+                                    Tracker</a>
+                                <a class="dropdown-item" href="{% url 'invoice_list' %}">Manage Invoices</a>
 
-                                <li>
-                                    <a href="{% url 'invoice_list' %}">Manage Invoices</a>
-                                </li>
-                            </ul>
+                            </div>
                         </li>
                         {% if business_premium %}
                         <li class="nav-item"><a class="nav-link" href="{% url 'lipila:pos' %}">POS</a></li>
@@ -116,7 +117,7 @@
                         </li>
                         {% endif %}
                     </ul>
-                </div>
+                </ul>
             </nav>
         </div>
     </div>

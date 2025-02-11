@@ -187,7 +187,7 @@ class PosTransaction(models.Model):
 
 class LipilaPromotionDiscount(models.Model):
     """
-    Stores discount information for customers. Provied by lipila
+    Stores discount information for customers. Provided by lipila
     """
     DISCOUNT_TYPES = [
         ('percentage', 'Percentage'),
@@ -196,7 +196,7 @@ class LipilaPromotionDiscount(models.Model):
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='discounts')
     discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
-    start_time = models.DateTimeField()
+    start_time = models.DateTimeField(null=True, blank=True)
     end_time = models.DateTimeField(null=True, blank=True)
     max_purchases = models.PositiveIntegerField(default=10)  # e.g., 10 purchases
     min_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -340,15 +340,15 @@ class KYCData(models.Model):
        
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='kyc_data')
     id_document = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
-    id_type = models.CharField(max_length=20, choices=ID_TYPES)
-    id_number = models.CharField(max_length=20)
-    address = models.TextField()
-    district = models.CharField(max_length=100)
+    id_type = models.CharField(max_length=20, choices=ID_TYPES, null=True, blank=True)
+    id_number = models.CharField(max_length=20, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    district = models.CharField(max_length=100, null=True, blank=True)
     province = models.CharField(max_length=100, choices=PROVINCES, blank=True, null=True)
-    primary_mobile = models.CharField(max_length=15)
+    primary_mobile = models.CharField(max_length=15, null=True, blank=True)
     secondary_mobile = models.CharField(max_length=15, blank=True, null=True)
     digital_photo = models.ImageField(upload_to='kyc_photos/', blank=True, null=True)
-    place_of_work = models.CharField(max_length=255)
+    place_of_work = models.CharField(max_length=255, null=True, blank=True)
     monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     is_verified = models.BooleanField(default=False)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)

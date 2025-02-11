@@ -11,4 +11,4 @@ def create_pay_later_settings(sender, instance, created, **kwargs):
 @receiver(post_save, sender=Businesse)
 def create_promotion_discount(sender, instance, created, **kwargs):
     if created and not hasattr(instance, 'promotion_discount'):
-        LipilaPromotionDiscount.objects.create(business=instance, discount=0, discount_type='fixed')
+        LipilaPromotionDiscount.objects.create(business=instance, value=0, discount_type='fixed')

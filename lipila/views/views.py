@@ -83,7 +83,7 @@ def dashboard_view(request):
 
     # Payment URL
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/biz/bill/payment/momo/{business.unique_id}/?business={business.name}"
+        f"http://localhost:8000/lws/bill/payment/momo/{business.unique_id}/?business={business.name}"
     )
 
     # Convert total costs from Decimal to float for readability
@@ -406,7 +406,7 @@ def generate_pdf(request, unique_id):
         header_y - 2 * text_y_offset,
         f"{business.name} {business.unique_id}",
     )
-    p.drawCentredString(width / 2, header_y - 3 * text_y_offset, "lipila.tech/biz")
+    p.drawCentredString(width / 2, header_y - 3 * text_y_offset, "lipila.tech/lws")
 
     # Generate the QR code
     qr = qrcode.QRCode(
@@ -416,7 +416,7 @@ def generate_pdf(request, unique_id):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/biz/bill/payment/momo/{unique_id}/?business={business.name}"
+        f"http://localhost:8000/lws/bill/payment/momo/{unique_id}/?business={business.name}"
     )
     qr.add_data(payment_url)
     qr.make(fit=True)
