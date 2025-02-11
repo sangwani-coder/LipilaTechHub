@@ -22,9 +22,9 @@
 	$('#nav > ul').dropotron({
 		offsetY: -22,
 		mode: 'fade',
-		noOpenerFade: true,
-		speed: 300,
-		detach: false
+		noOpenerFade: false,
+		speed: 600,
+		detach: true
 	});
 
 	// Nav.
@@ -68,6 +68,7 @@
 	 * @return {jQuery} jQuery object.
 	 */
 	$.fn.navList = function() {
+	console.log('function called');
 
 		var	$this = $(this);
 			$a = $this.find('a'),
