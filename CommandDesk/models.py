@@ -1,13 +1,15 @@
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
-from api.models import WALLET_TYPE
+from django.db import models
+from django.core.validators import MinValueValidator
 from django.contrib.auth import get_user_model
 import random
 import uuid
 from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
 from .globals import PROVINCES, DISTRICTS
+from api.models import WALLET_TYPE
 
 User = get_user_model()
 
@@ -237,17 +239,21 @@ class Invoice(models.Model):
     bill_to = GenericForeignKey("bill_to_content_type", "bill_to_object_id")
     name = models.CharField(max_length=255, verbose_name="Invoice Title")
     description = models.TextField(blank=True, null=True)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     due_date = models.DateTimeField(blank=True, null=True)
     status = models.CharField(
         max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    paid_at = models.DateField()
+    paid_at = models.DateField(blank=True, null=True)
 
     def __str__(self):
-        return f"Invoice {self.invoice_number} - {self.name} - {self.amount} {self.currency}"
+        return f"Invoice {self.invoice_number} - {self.name}"
+
+    @property
+    def total_amount(self):
+        # Calculate the total amount by summing up all items
+        return sum(item.total_amount for item in self.items.all())
 
     @property
     def is_overdue(self):
@@ -263,4 +269,23 @@ class Invoice(models.Model):
             last_invoice = Invoice.objects.order_by("id").last()
             new_number = 1 if not last_invoice else last_invoice.id + 1
             self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
+        super().save(*args, **kwargs)
+
+
+class InvoiceItem(models.Model):
+    invoice = models.ForeignKey(
+        "Invoice", on_delete=models.CASCADE, related_name="items"
+    )
+    name = models.CharField(max_length=255, verbose_name="Item Name")
+    description = models.CharField(max_length=255, blank=True, null=True)
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+
+    def __str__(self):
+        return f"{self.description} - {self.quantity} x {self.unit_price}"
+
+    def save(self, *args, **kwargs):
+        # Calculate the total amount for the item
+        self.total_amount = self.quantity * self.unit_price
         super().save(*args, **kwargs)

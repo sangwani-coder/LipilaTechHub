@@ -13,7 +13,7 @@ from api.utils import generate_reference
 from lipila.utils import get_bill_to_object
 from lipila.models import Businesse, Customer
 from .models import Bill, Invoice
-from .forms import BillForm, InvoiceForm, CustomerForm
+from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm
 from .utils import total_amount_collected_for_user, create_transaction
 
 @custom_login_required
@@ -51,30 +51,50 @@ def customers_list(request):
 
 @custom_login_required
 def invoice_create(request, bill_to_id):
+    """
+    Create an invoice for a customer identified by the bill_to_id.
+    """
     try:
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid bill_to ID provided.")
         return redirect("invoice_list")  # Redirect to a suitable page
-
     bill_to_content_type = ContentType.objects.get_for_model(customer)
     if request.method == "POST":
-        form = InvoiceForm(request.POST)
-        if form.is_valid():
-            invoice = form.save(commit=False)
-            invoice.created_by = request.user
-            invoice.bill_to_content_type = bill_to_content_type
-            invoice.bill_to_object_id = bill_to_id
-            invoice.save()
-            messages.success(request, "Invoice created successfully.")
-            return redirect("invoice_list")
+        # Process the main invoice form
+        name = request.POST.get("name")
+        due_date = request.POST.get("due_date")
+        invoice = Invoice.objects.create(
+            name=name,
+            created_by=request.user,
+            bill_to_content_type=bill_to_content_type,
+            bill_to_object_id=bill_to_id,
+            due_date=due_date,
+        )
+        messages.success(request, "Invoice created successfully.")
+
+        # Process dynamic item forms
+        item_count = 0
+        while True:
+            item_description = request.POST.get(f"items-{item_count}-description")
+            if not item_description:
+                break  # Exit loop if no more items
+            quantity = request.POST.get(f"items-{item_count}-quantity")
+            unit_price = request.POST.get(f"items-{item_count}-unit_price")
+            item_name = request.POST.get(f"items-{item_count}-name")
+            InvoiceItem.objects.create(
+                invoice=invoice,
+                name=item_name,
+                description=item_description,
+                quantity=quantity,
+                unit_price=unit_price,
+            )
+            item_count += 1
+
+        return redirect("invoice_detail", invoice.id)
     else:
-        form = InvoiceForm()
-
-    if request.user.is_staff:
-        return render(request, "commanddesk/invoice_create.html", {"form": form,  'bill_to': customer,})
-    return render(request, "lipila/admin/invoice_create.html", {"form": form,  'bill_to': customer,})
-
+        item_form = InvoiceItemForm()
+        return render(request, "commanddesk/invoice_create.html", {"item_form": item_form, 'bill_to':customer})
 
 @custom_login_required
 def invoice_list_view(request):
@@ -87,15 +107,33 @@ def invoice_list_view(request):
 @custom_login_required
 def invoice_detail(request, id):
     user = request.user
-    invoice = get_object_or_404(Invoice, invoice_number=id)
+    invoice = get_object_or_404(Invoice, pk=id)
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/invoice/payment/{id}/"
+        f"http://localhost:8000/invoice/payment/{invoice.invoice_number}/"
     )
     context = {
         "invoice": invoice,
         "payment_link": payment_url
     }
     return render(request, "commanddesk/invoice_detail.html", context)
+
+@custom_login_required
+def invoice_edit(request, id):
+    invoice = get_object_or_404(Invoice, invoice_number=id)
+    items = invoice.items.all()
+    if request.method == "POST":
+        invoice_form = InvoiceForm(request.POST, instance=invoice)
+        if invoice_form.is_valid():
+            invoice_form.save()
+            messages.success(request, "Invoice updated successfully.")
+            return redirect("invoice_list")
+    else:
+        invoice_form = InvoiceForm(instance=invoice)
+        item_form = InvoiceItemForm(instance=invoice)
+    return render(request, "commanddesk/invoice_edit.html",
+        {"invoice_form": invoice_form, "item_form":item_form, "invoice": invoice}
+        )
+
 
 @csrf_exempt
 def pay_invoice(request, identifier):

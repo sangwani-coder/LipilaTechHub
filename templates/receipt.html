@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load static %}
 {%load custom_filters %}
 <html lang="en">
 
@@ -6,128 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Receipt</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #fff;
-        }
-
-        .receipt {
-            width: 300px;
-            margin: 20px auto;
-            padding: 15px;
-            border: 1px solid #ddd;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            background-color: #f9f9f9;
-        }
-
-        .header {
-            text-align: center;
-            border-bottom: 1px dashed #ccc;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-        }
-
-        .header h2 {
-            margin: 0;
-            font-size: 18px;
-            color: #333;
-        }
-
-        .header p {
-            margin: 5px 0;
-            font-size: 12px;
-            color: #666;
-        }
-
-        .logo {
-            max-width: 100px;
-            height: auto;
-            margin-bottom: 10px;
-        }
-
-        .details {
-            margin-bottom: 15px;
-        }
-
-        .details p {
-            margin: 5px 0;
-            font-size: 12px;
-            color: #333;
-        }
-
-        .details p strong {
-            font-weight: bold;
-        }
-
-        /* align span to right */
-        .details p span {
-            float: right;
-        }
-
-        #sale {
-            text-align: center;
-        }
-
-        .items {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
-
-        .items th,
-        .items td {
-            padding: 8px;
-            text-align: left;
-            font-size: 12px;
-            border-bottom: 1px dashed #ccc;
-        }
-
-        .items th {
-            background-color: #f2f2f2;
-        }
-
-        .total {
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 15px;
-        }
-
-        .footer-1 {
-            text-align: center;
-            border-top: 1px dashed #ccc;
-            padding-top: 10px;
-            margin-top: 10px;
-            font-size: 10px;
-            color: #666;
-        }
-
-        /* hide ul bullets */
-        .footer-1 ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        .footer-1 .download {
-            text-decoration: none;
-            background-color: grey;
-            font-weight: bold;
-            padding: 3px;
-        }
-
-        .footer-1 .download:hover {
-            background-color: aquamarine;
-        }
-
-        .brand {
-            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-            font-size: xx-large;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/util.css' %}"/>
 </head>
 
 <body>

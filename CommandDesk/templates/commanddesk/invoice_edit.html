@@ -1,6 +1,6 @@
 {% extends 'layout_lipila.html' %}
 {% load static %}
-{% block title %}Create Invoice{% endblock %}
+{% block title %}Edit Invoice{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 {% endblock %}
@@ -17,11 +17,13 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            <h1>Create Invoice for {{ bill_to }}</h1>
+            <h1>Edit {{ invoice }}</h1>
             <form method="post">
                 {% csrf_token %}
-                {{ form }}
-                <button type="submit" class="btn btn-primary">Create</button>
+                {{ invoice_form }}
+                <h5>Items:</h5>
+                {{ item_form }}
+                <button type="submit" name="save" class="btn btn-primary">Save</button>
             </form>
         </div>
     </div>

@@ -147,3 +147,7 @@ def add_discount(request, pk):
             "discount": discount if applicable_discounts else None,
         },
     )
+
+
+def invoice(request):
+    return render(request, "lipila/invoice.html")

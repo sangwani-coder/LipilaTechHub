@@ -22,7 +22,7 @@
     <div id="header-wrapper">
         <div class="container">
             <!-- Main Nav -->
-            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
                 <a class="navbar-brand" href="#">LWS</a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
                         aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,8 @@
                                 <a class="dropdown-item" href="{% url 'lipila:list_user_invoices' %}">Bill
                                     Tracker</a>
                                 <a class="dropdown-item" href="{% url 'invoice_list' %}">Manage Invoices</a>
-
+                                <a class="dropdown-item" href="{% url 'customers_create' %}">Add Customer</a>
+                                <a class="dropdown-item" href="{% url 'customers_list' %}">Manage Customers</a>
                             </div>
                         </li>
                         {% if business_premium %}

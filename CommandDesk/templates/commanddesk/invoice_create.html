@@ -3,6 +3,17 @@
 {% block title %}Create Invoice{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+ <style>
+        .item-form {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .item-form input {
+            margin-right: 10px;
+        }
+    </style>
 {% endblock %}
 {% block content %}
 <div class="container">
@@ -16,14 +27,74 @@
         {% endif %}
     </div>
     <div class="row">
-        <div class="col-md-12">
-            <h1>Create Invoice for {{ bill_to }}</h1>
-            <form method="post">
-                {% csrf_token %}
-                {{ form }}
-                <button type="submit" class="btn btn-primary">Create</button>
-            </form>
-        </div>
+         <h1>Create Invoice</h1>
+        <form method="post">
+            {% csrf_token %}
+            <!-- Main Invoice Fields -->
+            <div>
+                <label for="name">Invoice Title:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div>
+                <label for="bill_to">Bill To:</label>
+                <input type="text" id="bill_to" name="bill_to" value="{{bill_to}}" readonly>
+            </div>
+            <div>
+                <label for="due_date">Due Date</label>
+                <input type="date" name="due_date" required>
+                        
+            <h5>Items</h5>
+
+            <!-- Dynamic Item Forms -->
+            <div id="item-forms">
+                <div class="item-form">
+                    {{ item_form.name.label_tag }} {{ item_form.name }}
+                    {{ item_form.quantity.label_tag }} {{ item_form.quantity }}
+                    {{ item_form.unit_price.label_tag }} {{ item_form.unit_price }}
+                    {{ item_form.description.label_tag }} {{ item_form.description }}
+                </div>
+            </div>
+
+            <!-- Add Item Button -->
+            <button type="button" id="add-item">Add Item</button>
+
+            <!-- Submit Button -->
+            <button type="submit">Create Invoice</button>
+        </form>
+
+        <!-- JavaScript to Add New Item Forms -->
+        <script>
+            document.getElementById("add-item").addEventListener("click", function () {
+                const itemForms = document.getElementById("item-forms");
+                const newItemForm = document.createElement("div");
+                newItemForm.classList.add("item-form");
+                newItemForm.innerHTML = `
+                    {{ item_form.description.label_tag }} {{ item_form.description }}
+                    {{ item_form.quantity.label_tag }} {{ item_form.quantity }}
+                    {{ item_form.unit_price.label_tag }} {{ item_form.unit_price }}
+                `;
+                itemForms.appendChild(newItemForm);
+            });
+        </script>
+        <script>
+    let itemCount = 1; // Start counting from 1 (0 is the initial form)
+
+    document.getElementById("add-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const newItemForm = document.createElement("div");
+        newItemForm.classList.add("item-form");
+        newItemForm.innerHTML = `
+            <label for="id_items-${itemCount}-description">Description:</label>
+            <input type="text" name="items-${itemCount}-description" required>
+            <label for="id_items-${itemCount}-quantity">Quantity:</label>
+            <input type="number" name="items-${itemCount}-quantity" required>
+            <label for="id_items-${itemCount}-unit_price">Unit Price:</label>
+            <input type="number" name="items-${itemCount}-unit_price" step="0.01" required>
+        `;
+        itemForms.appendChild(newItemForm);
+        itemCount++;
+    });
+</script>
     </div>
 </div>
 {% endblock %}
