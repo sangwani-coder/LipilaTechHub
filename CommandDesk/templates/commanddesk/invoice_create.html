@@ -45,7 +45,7 @@
                 <label for="due_date">Due Date</label>
                 <input type="date" name="due_date" required>
                         
-            <h5>Items</h5>
+            <h5>Invoice Items</h5>
 
            <!-- Dynamic Item Forms -->
             <div id="item-forms">
@@ -64,8 +64,11 @@
             <!-- Submit Button -->
             <button type="submit">Create Invoice</button>
         </form>
-
-        <!-- JavaScript to Add New Item Forms -->
+    </div>
+</div>
+{% endblock %}
+{% block extrascripts %}
+ <!-- JavaScript to Add New Item Forms -->
         <script>
             let itemCount = 0; // Start counting from 0
             document.getElementById("add-item").addEventListener("click", function () {
@@ -106,6 +109,4 @@
             }
         });
         </script>
-    </div>
-</div>
 {% endblock %}
