@@ -42,12 +42,16 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 def index(request):
     return render(request, "lipila/index.html")
-
+   
 
 @custom_login_required
 def dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     business = get_user_business(request.user)
+
+    # manage staff users, redirect to admin dashboard
+    if request.user.is_staff:
+        return redirect(reverse("admin_dashboard"))
 
     if business:
         request.session["business_name"] = business.name

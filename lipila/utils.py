@@ -240,6 +240,7 @@ def generate_pdf_invoice(business, invoice):
     context = {
         "business": business,
         "invoice": invoice,
+        "items": invoice.items.all(),
     }
     html = render_to_string("invoice_download.html", context)
     pdf = HTML(string=html).write_pdf()

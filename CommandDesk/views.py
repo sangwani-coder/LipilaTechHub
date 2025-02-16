@@ -9,15 +9,34 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.contenttypes.models import ContentType
 from django.http import Http404
 from django.forms import formset_factory
+from django.core.paginator import Paginator
+from django.utils import timezone
 
 from api.utils import generate_reference
-from lipila.utils import get_bill_to_object
+from lipila.utils import get_bill_to_object, get_user_business
 from lipila.models import Businesse, Customer
-from .models import Bill, Invoice, InvoiceItem
+from .models import Bill, Invoice, InvoiceItem, Transaction
 from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm
 from .utils import total_amount_collected_for_user, create_transaction
 
+now = timezone.localtime(timezone.now())
 InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
+
+
+@custom_login_required
+def admin_dashboard_view(request):
+    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
+
+    # Get transactions (Collections, Withdrawals)
+    transactions_list = Transaction.objects.filter(owner=request.user).order_by("-created_at")
+    paginator = Paginator(transactions_list, 10)
+    page_number = request.GET.get("page")
+    transactions = paginator.get_page(page_number)
+    context = {
+        "transactions": transactions,
+    }
+    return render(request, "commanddesk/dashboard.html", context)
+
 
 @custom_login_required
 def customer_detail(request, id):
@@ -63,7 +82,6 @@ def customers_list(request):
         "customers": customers,
     }
     return render(request, "commanddesk/customers_list.html", context)
-
 
 @custom_login_required
 def invoice_bill_to(request, bill_to_id):
@@ -129,14 +147,15 @@ def invoice_list_view(request):
 
 @custom_login_required
 def invoice_detail(request, id):
-    user = request.user
     invoice = get_object_or_404(Invoice, pk=id)
+    business = get_user_business(request.user)
     payment_url = request.build_absolute_uri(
         f"http://localhost:8000/invoice/payment/{invoice.invoice_number}/"
     )
     context = {
         "invoice": invoice,
-        "payment_link": payment_url
+        "payment_link": payment_url,
+        "business": business
     }
     return render(request, "commanddesk/invoice_detail.html", context)
 
@@ -242,9 +261,14 @@ def pay_invoice(request, identifier):
         invoice.save()
         
         messages.success(request, "Payment successful. Thank you!")
-        return JsonResponse({"success": True, "message": "Payment successful.", "success_url": success_url})
+        return JsonResponse({
+            "success": True, "message": "Payment successful.", "success_url": success_url
+            })
     business = get_object_or_404(Businesse, owner=invoice.created_by)
-    return render(request, "commanddesk/invoice_payment.html", {"invoice": invoice, 'business':business})
+    items = invoice.items.all()
+    return render(request, "commanddesk/invoice_payment.html", {
+        "invoice": invoice, "items":items, 'business':business
+        })
 
 
 @custom_login_required
