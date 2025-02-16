@@ -30,10 +30,12 @@
          <h1>Create Invoice</h1>
         <form method="post">
             {% csrf_token %}
+            <!-- Include the management form -->
+            {{ formset.management_form }}
             <!-- Main Invoice Fields -->
             <div>
                 <label for="name">Invoice Title:</label>
-                <input type="text" id="name" name="name" required>
+                <input type="text" id="name" name="name" value="{{bill_to}}" required>
             </div>
             <div>
                 <label for="bill_to">Bill To:</label>
@@ -45,18 +47,19 @@
                         
             <h5>Items</h5>
 
-            <!-- Dynamic Item Forms -->
+           <!-- Dynamic Item Forms -->
             <div id="item-forms">
-                <div class="item-form">
-                    {{ item_form.name.label_tag }} {{ item_form.name }}
-                    {{ item_form.quantity.label_tag }} {{ item_form.quantity }}
-                    {{ item_form.unit_price.label_tag }} {{ item_form.unit_price }}
-                    {{ item_form.description.label_tag }} {{ item_form.description }}
-                </div>
+                {% for form in formset %}
+                    <div class="item-form">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
             </div>
 
             <!-- Add Item Button -->
             <button type="button" id="add-item">Add Item</button>
+            <!-- Button to remove form -->
+            <button type="button" id="remove-item">Remove Item</button>
 
             <!-- Submit Button -->
             <button type="submit">Create Invoice</button>
@@ -64,37 +67,45 @@
 
         <!-- JavaScript to Add New Item Forms -->
         <script>
+            let itemCount = 0; // Start counting from 0
             document.getElementById("add-item").addEventListener("click", function () {
                 const itemForms = document.getElementById("item-forms");
                 const newItemForm = document.createElement("div");
                 newItemForm.classList.add("item-form");
                 newItemForm.innerHTML = `
-                    {{ item_form.description.label_tag }} {{ item_form.description }}
-                    {{ item_form.quantity.label_tag }} {{ item_form.quantity }}
-                    {{ item_form.unit_price.label_tag }} {{ item_form.unit_price }}
+                    <label for="id_form-${itemCount}-name">Name:</label>
+                    <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
+                    <label for="id_form-${itemCount}-quantity">Quantity:</label>
+                    <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
+                    <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
+                    <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
+                    <label for="id_form-${itemCount}-description">Description:</label>
+                    <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
                 `;
                 itemForms.appendChild(newItemForm);
+                itemCount++;
+
+                // Update the TOTAL_FORMS count in the management form
+                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+                totalForms.value = itemCount;
             });
         </script>
-        <script>
-    let itemCount = 1; // Start counting from 1 (0 is the initial form)
 
-    document.getElementById("add-item").addEventListener("click", function () {
-        const itemForms = document.getElementById("item-forms");
-        const newItemForm = document.createElement("div");
-        newItemForm.classList.add("item-form");
-        newItemForm.innerHTML = `
-            <label for="id_items-${itemCount}-description">Description:</label>
-            <input type="text" name="items-${itemCount}-description" required>
-            <label for="id_items-${itemCount}-quantity">Quantity:</label>
-            <input type="number" name="items-${itemCount}-quantity" required>
-            <label for="id_items-${itemCount}-unit_price">Unit Price:</label>
-            <input type="number" name="items-${itemCount}-unit_price" step="0.01" required>
-        `;
-        itemForms.appendChild(newItemForm);
-        itemCount++;
-    });
-</script>
+        <!-- Javascript to remove New Item Form -->
+        <script>
+            document.getElementById("remove-item").addEventListener("click", function () {
+            const itemForms = document.getElementById("item-forms");
+            const itemForm = itemForms.lastElementChild;
+            if (itemForm) {
+                itemForms.removeChild(itemForm);
+                itemCount--;
+
+                // Update the TOTAL_FORMS count in the management form
+                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+                totalForms.value = itemCount;
+            }
+        });
+        </script>
     </div>
 </div>
 {% endblock %}

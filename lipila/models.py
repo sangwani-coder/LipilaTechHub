@@ -381,8 +381,7 @@ class KYCData(models.Model):
 
 
 class Customer(models.Model):
-
-    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='customers')
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
     phone = models.CharField(max_length=10)

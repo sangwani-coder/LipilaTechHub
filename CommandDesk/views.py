@@ -8,13 +8,16 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.contenttypes.models import ContentType
 from django.http import Http404
+from django.forms import formset_factory
 
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object
 from lipila.models import Businesse, Customer
-from .models import Bill, Invoice
+from .models import Bill, Invoice, InvoiceItem
 from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm
 from .utils import total_amount_collected_for_user, create_transaction
+
+InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
 
 @custom_login_required
 def customer_detail(request, id):
@@ -51,50 +54,57 @@ def customers_list(request):
 
 @custom_login_required
 def invoice_create(request, bill_to_id):
-    """
-    Create an invoice for a customer identified by the bill_to_id.
-    """
     try:
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid bill_to ID provided.")
-        return redirect("invoice_list")  # Redirect to a suitable page
+        return redirect("invoice_list")
+
     bill_to_content_type = ContentType.objects.get_for_model(customer)
+
     if request.method == "POST":
-        # Process the main invoice form
-        name = request.POST.get("name")
-        due_date = request.POST.get("due_date")
-        invoice = Invoice.objects.create(
-            name=name,
-            created_by=request.user,
-            bill_to_content_type=bill_to_content_type,
-            bill_to_object_id=bill_to_id,
-            due_date=due_date,
-        )
-        messages.success(request, "Invoice created successfully.")
-
-        # Process dynamic item forms
-        item_count = 0
-        while True:
-            item_description = request.POST.get(f"items-{item_count}-description")
-            if not item_description:
-                break  # Exit loop if no more items
-            quantity = request.POST.get(f"items-{item_count}-quantity")
-            unit_price = request.POST.get(f"items-{item_count}-unit_price")
-            item_name = request.POST.get(f"items-{item_count}-name")
-            InvoiceItem.objects.create(
-                invoice=invoice,
-                name=item_name,
-                description=item_description,
-                quantity=quantity,
-                unit_price=unit_price,
+        formset = InvoiceItemFormSet(request.POST, prefix='form')
+        if formset.is_valid():
+            name = request.POST.get("name")
+            due_date = request.POST.get("due_date")
+            invoice = Invoice.objects.create(
+                name=name,
+                created_by=request.user,
+                bill_to_content_type=bill_to_content_type,
+                bill_to_object_id=bill_to_id,
+                due_date=due_date,
             )
-            item_count += 1
 
-        return redirect("invoice_detail", invoice.id)
+            for form in formset:
+                if form.cleaned_data:
+                    InvoiceItem.objects.create(
+                        invoice=invoice,
+                        name=form.cleaned_data['name'],
+                        description=form.cleaned_data['description'],
+                        quantity=form.cleaned_data['quantity'],
+                        unit_price=form.cleaned_data['unit_price'],
+                    )
+
+            messages.success(request, "Invoice created successfully.")
+            return redirect("invoice_detail", invoice.id)
+        else:
+            formset = InvoiceItemFormSet(prefix='form')
+            item_form = InvoiceItemForm()
+            messages.error(request, f"Please correct the errors below. {formset.errors}")
+            return render(request, "commanddesk/invoice_create.html", {
+                "item_form": item_form,
+                'bill_to': customer,
+                'formset': formset,
+            })
     else:
+        formset = InvoiceItemFormSet(prefix='form')
         item_form = InvoiceItemForm()
-        return render(request, "commanddesk/invoice_create.html", {"item_form": item_form, 'bill_to':customer})
+
+        return render(request, "commanddesk/invoice_create.html", {
+            "item_form": item_form,
+            'bill_to': customer,
+            'formset': formset,
+        })
 
 @custom_login_required
 def invoice_list_view(request):
@@ -119,20 +129,63 @@ def invoice_detail(request, id):
 
 @custom_login_required
 def invoice_edit(request, id):
+    # Fetch the invoice and its items
     invoice = get_object_or_404(Invoice, invoice_number=id)
-    items = invoice.items.all()
+    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
+
     if request.method == "POST":
-        invoice_form = InvoiceForm(request.POST, instance=invoice)
-        if invoice_form.is_valid():
-            invoice_form.save()
+        # Process the main invoice form
+        invoice.name = request.POST.get("name")
+        invoice.due_date = request.POST.get("due_date")
+        invoice.save()
+
+        # Process the formset
+        formset = InvoiceItemFormSet(request.POST, prefix='form')
+        if formset.is_valid():
+            # Delete existing items to avoid duplicates
+            InvoiceItem.objects.filter(invoice=invoice).delete()
+
+            # Save new items
+            for form in formset:
+                if form.cleaned_data:
+                    InvoiceItem.objects.create(
+                        invoice=invoice,
+                        name=form.cleaned_data['name'],
+                        description=form.cleaned_data['description'],
+                        quantity=form.cleaned_data['quantity'],
+                        unit_price=form.cleaned_data['unit_price'],
+                    )
+
             messages.success(request, "Invoice updated successfully.")
-            return redirect("invoice_list")
+            return redirect("invoice_detail", invoice.id)
+        else:
+            # Print formset errors for debugging
+            print(formset.errors)
     else:
-        invoice_form = InvoiceForm(instance=invoice)
-        item_form = InvoiceItemForm(instance=invoice)
-    return render(request, "commanddesk/invoice_edit.html",
-        {"invoice_form": invoice_form, "item_form":item_form, "invoice": invoice}
-        )
+        # Pre-fill the form with existing invoice data
+        initial_data = {
+            'name': invoice.name,
+            'due_date': invoice.due_date,
+        }
+
+        # Pre-fill the formset with existing items
+        items = invoice.items.all()
+        initial_items = [
+            {
+                'name': item.name,
+                'description': item.description,
+                'quantity': item.quantity,
+                'unit_price': item.unit_price,
+            }
+            for item in items
+        ]
+        formset = InvoiceItemFormSet(initial=initial_items, prefix='form')
+
+    return render(request, "commanddesk/invoice_edit.html", {
+        'invoice': invoice,
+        'formset': formset,
+        'initial_data': initial_data,
+    })
 
 
 @csrf_exempt
