@@ -39,6 +39,19 @@ def customers_create(request):
     return render(request, "commanddesk/customer_add.html", {"form": form})
 
 @custom_login_required
+def customer_edit(request, id):
+    customer = get_object_or_404(Customer, id=id)
+    if request.method == "POST":
+        form = CustomerForm(request.POST, instance=customer)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Customer updated successfully.")
+            return redirect("customers_list")
+    else:
+        form = CustomerForm(instance=customer)
+    return render(request, "commanddesk/customer_edit.html", {"form": form})
+
+@custom_login_required
 def customers_list(request):
     business = get_object_or_404(Businesse, owner=request.user)
     if request.user.is_staff:
@@ -53,7 +66,7 @@ def customers_list(request):
 
 
 @custom_login_required
-def invoice_create(request, bill_to_id):
+def invoice_bill_to(request, bill_to_id):
     try:
         customer = get_bill_to_object(bill_to_id)
     except Http404:

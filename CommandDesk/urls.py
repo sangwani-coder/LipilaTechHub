@@ -3,12 +3,13 @@ from . import views
 
 urlpatterns = [
     path("customer/detail/<str:id>/", views.customer_detail, name="customer_detail"),
+    path("customer/edit/<int:id>/", views.customer_edit, name="customer_edit"),
     path("customers/create/", views.customers_create, name="customers_create"),
     path("customers/list/", views.customers_list, name="customers_list"),
     path("invoice/detail/<str:id>/", views.invoice_detail, name="invoice_detail"),
     path("invoice/edit/<str:id>/", views.invoice_edit, name="invoice_edit"),
     path("invoices/list/", views.invoice_list_view, name="invoice_list"),
-    path("invoice/create/<int:bill_to_id>/", views.invoice_create, name="invoice_create"),
+    path("invoice/create/bill-to/<int:bill_to_id>/", views.invoice_bill_to, name="invoice_bill_to"),
     path('invoice/payment/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
     path("create_bill/", views.create_bill_view, name="bill_create"),
     path("bills/", views.bill_list_view, name="bill_list"),

@@ -3,56 +3,71 @@
 {% block title %}Edit Invoice{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+ <style>
+        .item-form {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .item-form input {
+            margin-right: 10px;
+        }
+    </style>
 {% endblock %}
 {% block content %}
-<div class="row">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
+<div class="container">
+     <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    <div class="row">
+        <h1>Edit Invoice</h1>
+        <form method="post">
+            {% csrf_token %}
+            <!-- Main Invoice Fields -->
+            <div>
+                <label for="name">Invoice Title:</label>
+                <input type="text" id="name" name="name" value="{{ initial_data.name }}" required>
+            </div>
+            <div>
+                <label for="bill_to">Bill To:</label>
+                <input type="text" id="bill_to" name="bill_to" value="{{ invoice.bill_to }}" readonly>
+            </div>
+            <div>
+                <label for="due_date">Due Date:</label>
+                <input type="date" id="due_date" name="due_date" value="{{ initial_data.due_date|date:'Y-m-d' }}" required>
+            </div>
+
+            <h5>Invoice Items</h5>
+
+            <!-- Dynamic Item Forms -->
+            <div id="item-forms">
+                {{ formset.management_form }}
+                {% for form in formset %}
+                    <div class="item-form">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Add Item Button -->
+            <button type="button" id="add-item">Add Item</button>
+            <!-- Button to remove form -->
+            <button type="button" id="remove-item">Remove Item</button>
+
+            <!-- Submit Button -->
+            <button type="submit">Update Invoice</button>
+        </form>
     </div>
-    <h1>Edit Invoice</h1>
-    <form method="post">
-        {% csrf_token %}
-        <!-- Main Invoice Fields -->
-        <div>
-            <label for="name">Invoice Title:</label>
-            <input type="text" id="name" name="name" value="{{ initial_data.name }}" required>
-        </div>
-        <div>
-            <label for="bill_to">Bill To:</label>
-            <input type="text" id="bill_to" name="bill_to" value="{{ invoice.bill_to }}" readonly>
-        </div>
-        <div>
-            <label for="due_date">Due Date:</label>
-            <input type="date" id="due_date" name="due_date" value="{{ initial_data.due_date|date:'Y-m-d' }}" required>
-        </div>
-
-        <h5>Items</h5>
-
-        <!-- Dynamic Item Forms -->
-        <div id="item-forms">
-            {{ formset.management_form }}
-            {% for form in formset %}
-                <div class="item-form">
-                    {{ form.as_p }}
-                </div>
-            {% endfor %}
-        </div>
-
-        <!-- Add Item Button -->
-        <button type="button" id="add-item">Add Item</button>
-        <!-- Button to remove form -->
-        <button type="button" id="remove-item">Remove Item</button>
-
-        <!-- Submit Button -->
-        <button type="submit">Update Invoice</button>
-    </form>
 </div>
+{% endblock %}
+{% block extrascripts %}
 
 <!-- JavaScript to Add/Remove Item Forms -->
 <script>

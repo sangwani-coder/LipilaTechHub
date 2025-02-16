@@ -41,7 +41,6 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Customer Id</th>
                     <th>Lastname</th>
                     <th>Firstname</th>
                     <th>Email</th>
@@ -54,18 +53,19 @@
                 {% for customer in customers %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'customer_detail' customer.id %}">{{ customer.id }}</a></td>
                     <td>{{ customer.last_name }}</td>
                     <td>{{ customer.first_name }}</td>
                     <td>{{ customer.email }}</td>
                     <td>{{ customer.address }}</td>
                     <td>{{ customer.phone }}</td>
-                    <td><a href="{% url 'invoice_create' customer.id %}">Invoice</a></td>
+                    <td>
+                        <a href="{% url 'invoice_bill_to' customer.id %}">Invoice</a> |
+                        <a href="{% url 'customer_detail' customer.id %}">Edit</a>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="4">No customers to display</td>
-                
                 </tr>
                 {% endfor %}
             </tbody>

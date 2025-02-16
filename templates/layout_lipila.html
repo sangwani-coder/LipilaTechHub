@@ -66,13 +66,6 @@
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="{% url 'lipila:about_paynow' %}"
                                    data-description="LPN: Instant mobile money payments for businesses.">Pay Now</a>
-                                <!-- Uncomment these if needed -->
-                                <!--
-                                <a class="dropdown-item" href="{% url 'lipila:about_paylater' %}"
-                                   data-description="LPL: Buy now, pay later for customers, instant payment for businesses.">Pay Later</a>
-                                <a class="dropdown-item" href="{% url 'lipila:about_cloudbilling' %}"
-                                   data-description="LCBC: Automated mobile money bill collection.">Cloud Bill Collection</a>
-                                -->
                             </div>
                         </li>
                         <li class="nav-item">
@@ -85,14 +78,22 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Payments
+                                Customers
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="{% url 'lipila:list_user_invoices' %}">Bill
-                                    Tracker</a>
-                                <a class="dropdown-item" href="{% url 'invoice_list' %}">Manage Invoices</a>
                                 <a class="dropdown-item" href="{% url 'customers_create' %}">Add Customer</a>
-                                <a class="dropdown-item" href="{% url 'customers_list' %}">Manage Customers</a>
+                                <a class="dropdown-item" href="{% url 'customers_list' %}">View Customers</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Invoices
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="dropdown-item" href="{% url 'customers_list' %}">Create Invoice</a>
+                                <a class="dropdown-item" href="{% url 'invoice_list' %}">Customer Invoices</a>
+                                <a class="dropdown-item" href="{% url 'lipila:list_user_invoices' %}">Platform Invoices</a>
                             </div>
                         </li>
                         {% if business_premium %}

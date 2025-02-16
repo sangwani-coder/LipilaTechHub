@@ -18,10 +18,7 @@
     <h2>Customer Detail</h2>
     <ul>
         <li>
-            <a href="{% url 'customer_create' %}">Create New Customer</a>
-        </li>
-        <li>
-            <a href="{% url 'customer_list' %}">Manage Customers</a>
+            <a class="btn btn-primary" href="{% url 'customer_edit' customer.id %}">Edit</a>
         </li>
     </ul>
     <p><strong>Lastname:</strong> {{ customer.last_name }}</p>
@@ -33,4 +30,5 @@
 </div>
 {% endblock %}
 </script>
+{% block extrascripts %}
 {% endblock extrascripts %}

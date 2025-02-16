@@ -1,5 +1,6 @@
 {% extends 'layout_lipila.html' %}
 {% load static %}
+{% load custom_filters %}
 {% block title %}Detail Invoice {% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
@@ -17,7 +18,7 @@
         {% endif %}
     </div>
     <!-- Edit link -->
-    <a href="{% url 'invoice_edit' invoice.invoice_number %}">Edit</a>
+    <a class="btn btn-primary" href="{% url 'invoice_edit' invoice.invoice_number %}">Edit</a>
 
     <div class="table-containe">
         <!-- Header Section -->
@@ -56,7 +57,7 @@
                     <td>{{ item.description }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.unit_price }}</td>
-                    <td>{{ item.total_amount }}</td>
+                    <td>{{ item.total_amount | comma_format}}</td>
                 </tr>
                 {% endfor %}
             </tbody>
