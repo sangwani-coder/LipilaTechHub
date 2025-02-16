@@ -5,7 +5,7 @@
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 {% endblock %}
 {% block content %}
-<div class="container">
+<div class="row">
     <div class="message-container">
         {% if messages %}
         <ul class="messages">
@@ -15,17 +15,82 @@
         </ul>
         {% endif %}
     </div>
-    <div class="row">
-        <div class="col-md-12">
-            <h1>Edit {{ invoice }}</h1>
-            <form method="post">
-                {% csrf_token %}
-                {{ invoice_form }}
-                <h5>Items:</h5>
-                {{ item_form }}
-                <button type="submit" name="save" class="btn btn-primary">Save</button>
-            </form>
+    <h1>Edit Invoice</h1>
+    <form method="post">
+        {% csrf_token %}
+        <!-- Main Invoice Fields -->
+        <div>
+            <label for="name">Invoice Title:</label>
+            <input type="text" id="name" name="name" value="{{ initial_data.name }}" required>
         </div>
-    </div>
+        <div>
+            <label for="bill_to">Bill To:</label>
+            <input type="text" id="bill_to" name="bill_to" value="{{ invoice.bill_to }}" readonly>
+        </div>
+        <div>
+            <label for="due_date">Due Date:</label>
+            <input type="date" id="due_date" name="due_date" value="{{ initial_data.due_date|date:'Y-m-d' }}" required>
+        </div>
+
+        <h5>Items</h5>
+
+        <!-- Dynamic Item Forms -->
+        <div id="item-forms">
+            {{ formset.management_form }}
+            {% for form in formset %}
+                <div class="item-form">
+                    {{ form.as_p }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Add Item Button -->
+        <button type="button" id="add-item">Add Item</button>
+        <!-- Button to remove form -->
+        <button type="button" id="remove-item">Remove Item</button>
+
+        <!-- Submit Button -->
+        <button type="submit">Update Invoice</button>
+    </form>
 </div>
+
+<!-- JavaScript to Add/Remove Item Forms -->
+<script>
+    let itemCount = {{ formset.total_form_count }}; // Initialize with the current number of forms
+
+    document.getElementById("add-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const newItemForm = document.createElement("div");
+        newItemForm.classList.add("item-form");
+        newItemForm.innerHTML = `
+            <label for="id_form-${itemCount}-name">Name:</label>
+            <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
+            <label for="id_form-${itemCount}-quantity">Quantity:</label>
+            <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
+            <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
+            <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
+            <label for="id_form-${itemCount}-description">Description:</label>
+            <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
+        `;
+        itemForms.appendChild(newItemForm);
+        itemCount++;
+
+        // Update the TOTAL_FORMS value in the management form
+        const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+        totalFormsInput.value = itemCount;
+    });
+
+    document.getElementById("remove-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const itemForm = itemForms.lastElementChild;
+        if (itemForm) {
+            itemForms.removeChild(itemForm);
+            itemCount--;
+
+            // Update the TOTAL_FORMS value in the management form
+            const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+            totalFormsInput.value = itemCount;
+        }
+    });
+</script>
 {% endblock %}
