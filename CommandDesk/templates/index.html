@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %} LWS - Empowering Your Business  {% endblock title %}
+{% block title %} LBS - Empowering Your Business  {% endblock title %}
 
 {% block content %}
 <!-- Main Wrapper -->
@@ -9,18 +9,23 @@
         <div class="inner">
             <!-- Feature 1 -->
             <section class="container box feature1">
-                <div class="row">
-                    <div class="col-12">
-                        <header class="first major">
-                            <h2>Empowering Businesses, Connecting Customers</h2>
-                            <p>LWS provides cloud-based mobile money solutions for businesses. These solutions simplify payment acceptance, broaden customer reach, and enhance operational efficiency</p>
+            <div class="row">
+                <div class="col-12">
+                    <header class="first major">
+                        <h2>Empowering Businesses, Simplifying Operations</h2>
+                        <p>
+                            Lipila Business Suite (LBS) is your all-in-one platform for seamless business management. 
+                            From mobile money payments and invoicing to payroll, accounting, and HR solutions, 
+                            LBS empowers businesses to streamline operations, enhance efficiency, and connect with customers effortlessly.
+                        </p>
+                        <div class="actions">
                             <a href="{% url 'lipila:start_payment' %}" class="button icon solid fa-arrow-circle-right">Pay Now</a>
-    
-                            <a href="{% url 'lipila:about_cloudbilling' %}" class="button icon solid fa-arrow-circle-right">Collect Payments</a>
-                        </header>                        
-                    </div>
+                            <a href="{% url 'lipila:about_services' %}" class="button icon solid fa-info-circle">Learn More</a>
+                        </div>
+                    </header>                        
                 </div>
-            </section>
+            </div>
+        </section>
         </div>
     </div>
 </div>

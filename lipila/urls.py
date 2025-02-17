@@ -49,11 +49,8 @@ urlpatterns = [
     path('profile/edit/', profile_edit, name='profile_edit'),
     path('profile/business/edit/', business_profile_edit, name='business_profile_edit'),
     path('', views.index, name='index'),
-    # Info URLS - paylater, paynow, cloud bill collection, etc
-    path('info/about/repayment/', views.about_debt_repayment_view, name='about_debt_repayment'),
-    path('info/about/paynow/', views.about_paynow_view, name='about_paynow'),
-    path('info/about/cloudbilling/', views.about_cloudbillcollection_view, name='about_cloudbilling'),
-    path('info/about/paylater/', views.about_paylater_view, name='about_paylater'),
+    # Information URLS - services, terms and privacy
+    path('info/services/', views.about_services_view, name='about_services'),
     path('info/help/', views.help_view, name='help'),
     path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('info/terms/', views.terms_view, name='terms'),

@@ -461,17 +461,5 @@ def privacy_policy_view(request):
     return render(request, "lipila/info/privacy.html")
 
 
-def about_paylater_view(request):
-    return render(request, "lipila/info/about_paylater.html")
-
-
-def about_paynow_view(request):
-    return render(request, "lipila/info/about_paynow.html")
-
-
-def about_cloudbillcollection_view(request):
-    return render(request, "lipila/info/about_cloudbillcollection.html")
-
-
-def about_debt_repayment_view(request):
-    return render(request, "lipila/info/about_debt_repayment.html")
+def about_services_view(request):
+    return render(request, "lipila/info/services.html")

@@ -90,9 +90,7 @@ function updateProvider() {
  */
 async function handleSubmit(event, checkPayLater = false) {
 	event.preventDefault(); // Prevent default form submission
-	console.log(event);
-	conaole.log('Function called');
-
+	
 	const form = event.target;
 	const formData = new FormData(form);
 

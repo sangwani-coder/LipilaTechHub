@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}Pay Now | Lipila{% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pay-now-info">
+    <div class="container">
+        <!-- Pay Now Section -->
+    <section id="pay-now">
+        <h2>Pay Now</h2>
+        <p>Instant mobile money payments for businesses.</p>
+    </section>
+
+    <!-- Invoicing Section -->
+    <section id="invoicing">
+        <h2>Invoicing</h2>
+        <p>Generate and manage invoices effortlessly.</p>
+    </section>
+
+    <!-- Payroll Section -->
+    <section id="payroll">
+        <h2>Payroll</h2>
+        <p>Streamline payroll management and payslip generation.</p>
+    </section>
+
+    <!-- Accounts Section -->
+    <section id="accounts">
+        <h2>Accounts</h2>
+        <p>Comprehensive accounting services for your business.</p>
+    </section>
+
+    <!-- HR Hub Section -->
+    <section id="hr-hub">
+        <h2>HR Hub</h2>
+        <p>Manage HR tasks and employee data efficiently.</p>
+    </section>
+    </div>
+</div>
+{% endblock content %}
