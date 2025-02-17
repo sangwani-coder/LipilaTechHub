@@ -1,0 +1,179 @@
+{% extends 'layout.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <!--Quick actions -->
+    <div class="dashboard-actions-btns">
+        <!-- Collect Payment button-->
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
+            Collect Payment
+        </button>
+        
+        <!-- Withdraw Funds button-->
+        {% if pending_withdrawals %}
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawDetailModal" disabled>
+            Pending PayOut: K{{ pending_withdrawals.0.amount | comma_format }}
+        </button>
+        {% else %}
+        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawModal">
+            Disburse Funds
+        </button>
+        {% endif %}
+        <!-- Share Payment Link Dropdown -->
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+                aria-expanded="false">
+                Share Payment Link
+            </button>
+            <div class="dropdown-menu">
+                <a class="dropdown-item"
+                    href="mailto:?subject=Payment Link&body=Here is your payment link: {{ payment_link }}"
+                    target="_blank">
+                    <i class="fas fa-envelope"></i> Share via Email
+                </a>
+                <a class="dropdown-item" href="sms:?body=Here is your payment link: {{ payment_link }}" target="_blank">
+                    <i class="fas fa-sms"></i> Share via SMS
+                </a>
+                <a class="dropdown-item"
+                    href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                </a>
+                <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">
+                    <i class="fas fa-copy"></i> Copy Link
+                </button>
+            </div>
+        </div>
+        <!-- Generate QR Code button-->
+        <a class="btn btn-primary" href="">Generate QR Code</a>
+    </div>
+
+    <h1 class="summary-header">Summary</h1>
+    {% if tpin %} <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+    {% if unique_id%} <p><strong>Pay Code:</strong> {{ unique_id}}</p> {% endif %}
+
+    <!-- Summary Section -->
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <div class="card-icon balance-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h3 class="collections">K{{ total_collected | comma_format }}</h3>
+            <p>Total Collected</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+            <h3 class="balance">K{{ available_balance | comma_format }}</h3>
+            <p>Balance</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon daily-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <h3 class="balance">K{{ total_collected_today | comma_format }}</h3>
+            <p>Collected Today</p>
+        </div>
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <h3 class="credit">
+                {% if discount_type == 'percentage' %}
+                {{ discount_value }}%
+                {% else %}
+                K{{ discount_value | comma_format }}
+                {% endif %}
+            </h3>
+            <p>Discount Credit</p>
+        </div>
+    </div>
+
+    <!-- Collection Log -->
+    <div class="table-container">
+        <h5>Recent Transactions</h5>
+        <a>
+            <li><a href="{% url 'lipila:transaction_history' %}">Details</a></li>
+        </a>
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Amount (K)</th>
+                    <th>Status</th>
+                    <th>Transaction Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>
+                        {{ transaction.status }}
+                    </td>
+                    <td>
+                        {{ transaction.transaction_type }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Import modal templates -->
+    {% include 'lipila/_modal.html' %}
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last updated: <strong>{{ request.session.last_login }}</strong></p>
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
+
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}
