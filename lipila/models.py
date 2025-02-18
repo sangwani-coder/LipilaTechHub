@@ -179,15 +179,19 @@ class LipilaPromotionDiscount(models.Model):
         Check if the discount is currently valid.
         """
         now = timezone.now()
-        if self.start_time <= now and (not self.end_time or now <= self.end_time):
-            if self.active_days:
-                days = [day.strip().lower() for day in self.active_days.split(',')]
-                if now.strftime("%A").lower() not in days:
+        try:
+            if self.start_time <= now and (not self.end_time or now <= self.end_time):
+                if self.active_days:
+                    days = [day.strip().lower() for day in self.active_days.split(',')]
+                    if now.strftime("%A").lower() not in days:
+                        return False
+                if self.max_purchases and self.usage_count >= self.max_purchases:
                     return False
-            if self.max_purchases and self.usage_count >= self.max_purchases:
-                return False
-            return True
-        return False
+                return True
+            return False
+        except TypeError:
+            return False
+        
 
     def __str__(self):
         return f"{self.business.name} - {self.discount_type} ({self.value})"

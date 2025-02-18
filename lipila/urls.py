@@ -15,7 +15,8 @@ from .views.payment_views import (
     )
 from .views.account_views import(
     login_view, logout_view, 
-    register_user, register_consumer, register_business
+    register_account_admin, register_consumer, register_business,
+    activate_business,
 )
 
 from .views.profile_views import (
@@ -88,8 +89,9 @@ urlpatterns = [
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('register/', register_consumer, name='register_consumer'),
-    path('register/admin/', register_user, name='register'),
+    path('register/admin/', register_account_admin, name='register'),
     path('register/business/', register_business, name='register_business'),
+    path('activate/<uidb64>/<token>/', activate_business, name='activate_business'),
     # Template Views urls
     path('success/', TemplateView.as_view(template_name='success.html'), name='success'), 
     path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'), 

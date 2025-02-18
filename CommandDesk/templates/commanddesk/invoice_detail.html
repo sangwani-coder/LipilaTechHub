@@ -25,7 +25,9 @@
         {% endif %}
     </div>
     <!-- Edit link -->
+    {% if invoice %}
     <a class="btn btn-primary" href="{% url 'invoice_edit' invoice.invoice_number %}">Edit</a>
+    {% endif %}
 
     <div class="table-containe">
         <!-- Header Section -->
@@ -43,7 +45,7 @@
             {% else %}
             <p><strong>Quotation No:</strong> {{ invoice.quote_number }}</p>
             <p><strong>Valid Till:</strong> {{ invoice.valid_to|date:"d-m-Y H:i:s" }}</p>
-            {{% endif %}}
+            {% endif %}
             <p><strong>Bill To:</strong> {{ invoice.customer }}</p>
             <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
             <p><strong>Status:</strong> {{ invoice.status }}</p>
@@ -80,6 +82,7 @@
         </div>
     </div>
     <!-- Share Link Link Dropdown -->
+    {% if invoice %}
         <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
@@ -103,5 +106,6 @@
                 </button>
             </div>
         </div>
+    {% endif %}
 </div>
 {% endblock %}

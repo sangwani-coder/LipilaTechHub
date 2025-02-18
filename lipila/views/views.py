@@ -47,16 +47,24 @@ def index(request):
 @custom_login_required
 def dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    business = get_user_business(request.user)
-
     # manage staff users, redirect to admin dashboard
+    print('getting dashboard')
     if request.user.is_staff:
         return redirect(reverse("admin_dashboard"))
-
+    print('dashboard')        
+    business = get_user_business(request.user)
+    print(business)
     if business:
+        if not business.is_active:
+            messages.warning(request, 
+                f"Your business account {business.name} is \
+                currently unverified. Please check your email to verify.")
         request.session["business_name"] = business.name
         request.session["unique_id"] = business.unique_id
         request.session["business_category"] = business.category
+        request.session['is_active'] = business.is_active
+        request.session['is_verified'] = business.is_verified
+        request.session['is_premium'] = business.is_premium
     else:
         return redirect(
             reverse("lipila:consumer_dashboard", kwargs={"user": request.user})

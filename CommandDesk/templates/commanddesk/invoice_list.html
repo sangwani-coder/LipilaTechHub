@@ -49,7 +49,7 @@
                 {% for invoice in invoices %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'invoice_detail' invoice.id invoice %}">{{ invoice.invoice_number }}</a></td>
+                    <td><a href="{% url 'invoice_detail' invoice.id %}">{{ invoice.invoice_number }}</a></td>
                     <td>{{ invoice.bill_to }}</td>
                     <td>{{ invoice.total_amount | comma_format}}</td>
                     <td>{{ invoice.due_date }}</td>

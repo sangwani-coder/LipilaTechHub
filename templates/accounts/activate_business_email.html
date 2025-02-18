@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Activate Your Business Account</title>
+</head>
+<body>
+    <p>Hi {{ user.username }},</p>
+    <p>Please click the link below to activate your business account:</p>
+    <p>
+        <a href="http://{{ domain }}{% url 'activate_business' uidb64=uid token=token %}">
+            Activate Account
+        </a>
+    </p>
+    <p>If you didn't request this, please ignore this email.</p>
+</body>
+</html>

@@ -11,14 +11,14 @@ from .views import (
 urlpatterns = [
     path('lbs/', views.index, name='index'),
     # dashboard
-    path('lbs/dashboard/', views.admin_dashboard_view, name='admin_dashboard'),
+    path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
     # Customer Management URLS
     path('lbs/customer/detail/<str:id>/', views.customer_detail, name='customer_detail'),
     path('lbs/customer/edit/<int:id>/', views.customer_edit, name='customer_edit'),
     path('lbs/customers/create/', views.customers_create, name='customers_create'),
     path('lbs/customers/list/', views.customers_list, name='customers_list'),
     # Invoice Management URLS
-    path('lbs/invoice/detail/<str:id>/invoice_type/', views.invoice_detail, name='invoice_detail'),
+    path('lbs/invoice/detail/<str:id>/', views.invoice_detail, name='invoice_detail'),
     path('lbs/invoice/edit/<str:id>/', views.invoice_edit, name='invoice_edit'),
     path('lbs/invoices/list/', views.invoice_list_view, name='invoice_list'),
     path('lbs/invoice/create/bill-to/<int:bill_to_id>/', views.invoice_bill_to, name='invoice_bill_to'),

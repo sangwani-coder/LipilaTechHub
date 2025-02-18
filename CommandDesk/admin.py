@@ -146,8 +146,6 @@ class TransactionAdmin(admin.ModelAdmin):
         Mark selected transactions as failed.
         """
         queryset.update(status="failed")
-    make_failed.short_description = "Mark as failed"
-    make_successful.short_description = "Mark as successful"
     actions = [make_successful, make_failed]
 
                                           
@@ -172,6 +170,32 @@ class BusinessAdmin(admin.ModelAdmin):
         'mobile_money_number',
     )
     search_fields = ("name", "owner__username")
+
+    def make_verified(self, request, queryset):
+        """
+        Mark selected businesses as verified.
+        """
+        queryset.update(is_verified=True)
+
+    def make_premium(self, request, queryset):
+        """
+        Mark selected businesses as premium.
+        """
+        queryset.update(is_premium=True)
+
+    def make_active(self, request, queryset):
+        """
+        Mark selected businesses as active.
+        """
+        queryset.update(is_active=True)
+
+    def deactivate_account(self, request, queryset):
+        """
+        Deactivate selected accounts.
+        """
+        queryset.update(is_active=False)
+
+    actions = [make_verified, make_premium, make_active, deactivate_account]
 
 @admin.register(PaymentRequest)
 class PaymentRequestAdmin(admin.ModelAdmin):

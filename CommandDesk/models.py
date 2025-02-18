@@ -233,14 +233,12 @@ class Businesse(BusinessEntity):
     bank_account_name = models.CharField(max_length=100, blank=True, null=True)
     pay_later_enabled = models.BooleanField(default=False)
     discount_enabled = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     is_premium = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
     logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
-    nickname = models.CharField(max_length=100, blank=True, null=True)
-        
     
     def save(self, *args, **kwargs):
         if not self.unique_id:

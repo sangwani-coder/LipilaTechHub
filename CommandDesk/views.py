@@ -14,7 +14,7 @@ from django.utils import timezone
 from CommandDesk.decorators import custom_login_required
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
-from .models import Bill, Invoice, InvoiceItem, Transaction, Businesse, Customer
+from .models import Bill, Invoice, InvoiceItem, Transaction, Businesse, Customer, Quote
 from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm, QuoteForm
 from .utils import total_amount_collected_for_user, create_transaction
 
@@ -250,14 +250,22 @@ def invoice_list_view(request):
     return render(request, "commanddesk/invoice_list.html", {"invoices": invoices})
 
 @custom_login_required
-def invoice_detail(request, id, invoice_type):
-    if invoice_type == "invoice":
-        invoice = get_object_or_404(Invoice, pk=id)
-    elif invoice_type == "quote":
-        invoice = get_object_or_404(Quote, pk=id)
+def invoice_detail(request, id):
+    try:
+        invoice = get_object_or_404(Invoice, id=id)
+        invoice_type = 'invoice'
+        invoice_number = invoice.invoice_number
+    except Http404:
+        pass
+    try:
+        invoice = get_object_or_404(Quote, id=id)
+        invoice_type = 'quotation'
+        invoice_number = invoice.invoice_number
+    except Http404:
+        invoice = None
     business = get_user_business(request.user)
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/invoice/payment/{invoice.invoice_number}/"
+        f"http://localhost:8000/invoice/payment/{invoice_number}/"
     )
     context = {
         "invoice": invoice,
