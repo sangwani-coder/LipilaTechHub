@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}Detail Invoice {% endblock %}
+{% block title %}Quote | Invoice  Detail {% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 <link href="{% static 'css/util.css' %}" rel="stylesheet">
@@ -37,10 +37,15 @@
 
         <!-- Invoice Details -->
         <div class="details">
+            {% if invoice_type == 'invoice' %}
             <p><strong>Invoice No:</strong> {{ invoice.invoice_number }}</p>
-            <p><strong>Bill To:</strong> {{ invoice.bill_to }}</p>
-            <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
             <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% else %}
+            <p><strong>Quotation No:</strong> {{ invoice.quote_number }}</p>
+            <p><strong>Valid Till:</strong> {{ invoice.valid_to|date:"d-m-Y H:i:s" }}</p>
+            {{% endif %}}
+            <p><strong>Bill To:</strong> {{ invoice.customer }}</p>
+            <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
             <p><strong>Status:</strong> {{ invoice.status }}</p>
         </div>
 

@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Businesse, KYCData, Expense
+from .models import KYCData, Expense
+from CommandDesk.models import Businesse
 
 
 class ExpenseForm(forms.ModelForm):

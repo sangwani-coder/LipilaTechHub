@@ -9,7 +9,8 @@ from django.contrib.auth import login, authenticate
 
 # Custom modules
 from lipila.forms import UserRegistrationForm, BusinesseForm
-from lipila.models import Businesse, UserPayLaterAccount
+from lipila.models import UserPayLaterAccount
+from CommandDesk.models import Businesse
 
 
 def register_consumer(request):

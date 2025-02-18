@@ -25,8 +25,8 @@ from CommandDesk.utils import (
 )
 from CommandDesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction, Invoice
-from lipila.models import Businesse, LipilaPromotionDiscount
+from CommandDesk.models import Transaction, Invoice, Businesse
+from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
     get_invoices_for_bill_to,

@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from lipila.models import Businesse
+from CommandDesk.models import Businesse
 from django.views.decorators.csrf import csrf_exempt
 
 @csrf_exempt

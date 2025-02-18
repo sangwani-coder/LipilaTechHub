@@ -7,9 +7,9 @@ from django.contrib import messages
 
 # Custom modules
 from api.utils import generate_reference
-from lipila.models import Businesse, Product, PosTransaction, Discount
+from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
-
+from CommandDesk.models import Businesse
 
 @custom_login_required
 def add_product(request):

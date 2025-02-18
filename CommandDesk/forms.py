@@ -1,6 +1,5 @@
 from django import forms
-from .models import Bill, Invoice, InvoiceItem
-from lipila.models import Customer
+from .models import Bill, Invoice, InvoiceItem, Quote, Customer
 
 class BillForm(forms.ModelForm):
     class Meta:
@@ -31,8 +30,21 @@ class InvoiceForm(forms.ModelForm):
             'due_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
         }
-        
 
+
+class QuoteForm(forms.ModelForm):
+    class Meta:
+        model = Quote
+        fields = [
+            'name', 
+            'description', 
+            'valid_to', 
+        ]
+        widgets = {
+            'valid_to': forms.DateInput(attrs={'type': 'date'}),
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
+        
 
 class CustomerForm(forms.ModelForm):
     class Meta:

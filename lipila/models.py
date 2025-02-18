@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.conf import settings
 from decimal import Decimal
 from CommandDesk.globals import PROVINCES
-from CommandDesk.models import BusinessEntity
+from CommandDesk.models import BusinessEntity, Businesse
 
 
 
@@ -46,41 +46,6 @@ class PayLaterFee(models.Model):
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     created_at =  models.DateTimeField(auto_now=True)
-
-
-class Businesse(BusinessEntity):
-    BUSINESS_CATEGORY = (
-        ("school", "School"),
-        ("restaurant", "Restaurant"),
-        ("retail", "Retail"),
-        ("service", "Service"),
-        ("grocery", "Grocery"),
-        ("finance", "Finance"),
-        ("other", "Other"),
-    )
-    nickname = models.CharField(max_length=100, blank=True, null=True)
-    category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
-    tax_id_number = models.CharField(max_length=100, blank=True, null=True)
-    pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
-    bank_name = models.CharField(max_length=100, blank=True, null=True)
-    bank_account_number = models.CharField(max_length=100, blank=True, null=True)
-    bank_branch = models.CharField(max_length=100, blank=True, null=True)
-    bank_account_name = models.CharField(max_length=100, blank=True, null=True)
-    pay_later_enabled = models.BooleanField(default=False)
-    discount_enabled = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
-    is_premium = models.BooleanField(default=False)
-    is_verified = models.BooleanField(default=False)
-    mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
-    mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
-    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
-    nickname = models.CharField(max_length=100, blank=True, null=True)
-        
-    
-    def save(self, *args, **kwargs):
-        if not self.unique_id:
-            self.unique_id = Businesse.objects.generate_unique_id()
-        super().save(*args, **kwargs)
 
 
 class Product(models.Model):
@@ -379,16 +344,3 @@ class KYCData(models.Model):
     def __str__(self):
         return f"KYC Data for {self.user.username}"
 
-
-class Customer(models.Model):
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
-    phone = models.CharField(max_length=10)
-    address = models.TextField()
-    email = models.EmailField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.first_name} {self.last_name}"
-    

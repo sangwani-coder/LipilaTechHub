@@ -3,8 +3,9 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 # Custom modules
-from lipila.models import Businesse, KYCData
+from lipila.models import KYCData
 from lipila.forms import UserEditForm, KYCEditForm, BusinesseForm
+from CommandDesk.models import Businesse
 
 
 @custom_login_required

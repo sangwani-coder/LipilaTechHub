@@ -1,4 +1,3 @@
-from CommandDesk.decorators import custom_login_required
 from django.utils.timezone import now
 from django.shortcuts import render
 from django.urls import reverse
@@ -16,14 +15,14 @@ from rest_framework import status
 # Custom modules
 from api.models import DisbursementRequest
 from api.utils import generate_reference
-from CommandDesk.models import Transaction
+from CommandDesk.decorators import custom_login_required
+from CommandDesk.models import Transaction, Businesse
 from CommandDesk.utils import (
     create_transaction,
     update_transaction_status,
     request_withdrawal,
     process_withdrawal,
 )
-from lipila.models import Businesse
 from lipila.utils import generate_pdf_receipt, get_user_business, save_pos_transaction
 
 # Get the API URLs from the settings

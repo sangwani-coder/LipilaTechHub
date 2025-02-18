@@ -8,8 +8,8 @@ import json
 from weasyprint import HTML
 from decimal import Decimal
 
-from CommandDesk.models import Invoice, Transaction
-from .models import Businesse, PosTransaction, PayLaterTransaction, Customer, LipilaPromotionDiscount
+from CommandDesk.models import Invoice, Transaction, Businesse, Customer
+from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
 from smartskool.models import School, LoanVendor
 
 

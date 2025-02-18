@@ -91,8 +91,8 @@ urlpatterns = [
     path('register/admin/', register_user, name='register'),
     path('register/business/', register_business, name='register_business'),
     # Template Views urls
-    path('success/', TemplateView.as_view(template_name="success.html"), name='success'), 
-    path('failure/', TemplateView.as_view(template_name="failed.html"), name='fail'), 
+    path('success/', TemplateView.as_view(template_name='success.html'), name='success'), 
+    path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'), 
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

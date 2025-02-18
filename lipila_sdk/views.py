@@ -1,26 +1,27 @@
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from api.utils import generate_reference
+from django.views.decorators.csrf import csrf_exemptce
 import requests
 from django.conf import settings
 from django.contrib import messages
 from lipila.models import Businesse
-from CommandDesk.utils import update_transaction_status, create_transaction
-from .models import AppRegistration
 from django.db.models import Q
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, authenticate
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.urls import reverse
+from django.contrib.auth import logout
+
+from api.utils import generate_referen
+from CommandDesk.decorators import custom_login_required
+from CommandDesk.utils import update_transaction_status, create_transaction
+from CommandDesk.models import Businesse
+from .models import AppRegistration
+from .forms import AppRegistrationForm
+
 
 MTN_API_URL = settings.MTN_API_URL
 AIRTEL_API_URL = settings.AIRTEL_API_URL
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
-
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from CommandDesk.decorators import custom_login_required
-from .models import AppRegistration
-from .forms import AppRegistrationForm
-from django.urls import reverse
-from django.contrib.auth import logout
 
 def docs_view(request):
     return render(request, "lipila_sdk/docs.html")

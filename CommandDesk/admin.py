@@ -2,14 +2,13 @@ from django.contrib import admin
 
 from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import (
-    Businesse,
     BusinessPayLaterSetting,
     UserPayLaterAccount,
     LipilaPromotionDiscount,
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Invoice, InvoiceItem
+from .models import Transaction, Invoice, InvoiceItem, Businesse
 from lipila.models import KYCData, Expense, Budget
 
 
