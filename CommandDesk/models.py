@@ -279,7 +279,11 @@ class Invoice(models.Model):
         ("ZMW", "ZMW"),
         ("ZAR", "ZAR"),
     )
-
+    TAX_CALCULATION_CHOICES = (
+            ('reverse', 'reverse'),
+            ('forward', 'forward'),
+        )
+    
     class InvoiceStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
         PAID = "PAID", _("Paid")
@@ -306,6 +310,7 @@ class Invoice(models.Model):
     updated_at = models.DateField(blank=True, null=True)
      # Add a related_name to access items
     items = GenericRelation("InvoiceItem", related_query_name="invoice")
+    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.PositiveIntegerField(default=0)
     discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
 
@@ -370,6 +375,9 @@ class Quote(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
      # Add a related_name to access items
     items = GenericRelation("InvoiceItem", related_query_name="quote")
+    tax_calc_type = models.CharField(max_length=10, choices=Invoice.TAX_CALCULATION_CHOICES, default='forward')
+    tax = models.PositiveIntegerField(default=0)
+    discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
 
     def __str__(self):
         return f"Invoice {self.invoice_number} - {self.name}"

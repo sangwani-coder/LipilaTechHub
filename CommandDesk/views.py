@@ -16,7 +16,7 @@ from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
 from .models import Bill, Invoice, InvoiceItem, Transaction, Businesse, Customer, Quote
 from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm, QuoteForm
-from .utils import total_amount_collected_for_user, create_transaction
+from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
 
 now = timezone.localtime(timezone.now())
 InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
@@ -288,14 +288,24 @@ def invoice_detail(request, id):
         f"http://localhost:8000/lbs/billing/details/{invoice_number}/?type={invoice_type}"
     )
     discount = 0
-    tax = 0
+    # calculate VAT
+    if invoice.tax_calc_type == 'forward':
+        net_amount = invoice.total_amount
+        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
+    if invoice.tax_calc_type == 'reverse':
+        total_amount = invoice.total_amount
+        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
+    
+    
     context = {
         "invoice": invoice,
         "share_link": share_link,
         "business": business,
         "invoice_type": invoice_type,
         'discount': discount,
-        'tax': tax,
+        'tax_amount': response['vat_amount'],
+        'net_amount': response['net_amount'],
+        'total_price': response['total_price'],
     }
     return render(request, "commanddesk/invoice_detail.html", context)
 
@@ -311,11 +321,11 @@ def invoice_edit(request, id):
     InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
 
     if request.method == "POST":
-        print('data submitted')
-        print(request.POST)
         # Process the main invoice form
         invoice.name = request.POST.get("name")
         invoice.due_date = request.POST.get("due_date")
+        invoice.tax = request.POST.get("tax")
+        invoice.tax_calc_type = request.POST.get("tax_calc_type")
         invoice.save()
 
         # Process the formset
@@ -349,6 +359,8 @@ def invoice_edit(request, id):
         initial_data = {
             'name': invoice.name,
             'due_date': invoice.due_date,
+            'tax': invoice.tax,
+            'tax_calc_type': invoice.tax_calc_type,
         }
 
         # Pre-fill the formset with existing items
@@ -368,6 +380,7 @@ def invoice_edit(request, id):
         'invoice': invoice,
         'formset': formset,
         'initial_data': initial_data,
+        'invoice_type': request.GET.get('type', 'invoice'),
     })
 
 @csrf_exempt

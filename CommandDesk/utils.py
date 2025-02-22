@@ -11,6 +11,40 @@ from api.models import PaymentRequest, DisbursementRequest
 today = now().date()
 
 
+def calculate_vat(net_amount=None, total_price=None, vat_rate=0.16, mode="forward"):
+    """
+    Calculate VAT and related amounts based on the specified mode.
+
+    Args:
+        net_amount (float): The price excluding VAT (required for forward calculation).
+        total_price (float): The total price including VAT (required for reverse calculation).
+        vat_rate (float): The VAT rate as a decimal (e.g., 16% = 0.16).
+        mode (str): The calculation mode ("forward" or "reverse").
+
+    Returns:
+        dict: A dictionary containing the net amount, VAT amount, and total price.
+    """
+    if mode == "forward":
+        if net_amount is None:
+            raise ValueError("net_amount is required for forward calculation.")
+        # Forward calculation: net_amount -> total_price
+        vat_amount = net_amount * Decimal(vat_rate/100)
+        total_price = net_amount + vat_amount
+    elif mode == "reverse":
+        if total_price is None:
+            raise ValueError("total_price is required for reverse calculation.")
+        # Reverse calculation: total_price -> net_amount
+        net_amount = total_price / (1 + Decimal(vat_rate/100))
+        vat_amount = total_price - net_amount
+    else:
+        raise ValueError("Invalid mode. Use 'forward' or 'reverse'.")
+
+    return {
+        "net_amount": round(net_amount, 2),  # Round to 2 decimal places
+        "vat_amount": round(vat_amount, 2),  # Round to 2 decimal places
+        "total_price": round(total_price, 2),  # Round to 2 decimal places
+    }
+
 def request_withdrawal(
     user: User, amount: str, payee_msisdn: str, wallet_type: str
 ) -> Transaction:

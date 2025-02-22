@@ -27,7 +27,11 @@
             {% endif %}
         </div>
     <div class="row">
+        {% if invoice_type == 'invoice' %}
         <h1>Edit Invoice</h1>
+        {% else %}
+        <h1>Edit Quotation</h1>
+        {% endif %}
         <form method="post">
             {% csrf_token %}
             <!-- Main Invoice Fields -->
@@ -43,7 +47,18 @@
                 <label for="due_date">Due Date:</label>
                 <input type="date" id="due_date" name="due_date" value="{{ initial_data.due_date|date:'Y-m-d' }}" required>
             </div>
-
+            <div>
+                <label for="tax_calc_type">Tax Calculation Type:</label>
+                <!-- list options for tax calculation -->
+                <select name="tax_calc_type" id="tax_calc_type">
+                    <option value="forward" {% if initial_data.tax_calc_type == 'forward' %}selected{% endif %}>Forward</option>
+                    <option value="reverse" {% if initial_data.tax_calc_type == 'reverse' %}selected{% endif %}>Reverse</option>
+                </select>
+             <div>
+                <label for="tax">Tax:</label>
+                <input type="number" id="tax" name="tax" value="{{ initial_data.tax }}" required>
+            </div>
+            
             <h5>Invoice Items</h5>
 
             <!-- Dynamic Item Forms -->

@@ -24,12 +24,19 @@ class InvoiceForm(forms.ModelForm):
         fields = [
             'name', 
             'description', 
-            'due_date', 
+            'due_date',
+            'tax_calc_type',
+            'tax',
         ]
         widgets = {
             'due_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
+            'tax_calc_type': forms.Select(choices=Invoice.TAX_CALCULATION_CHOICES)
         }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Customize the discount field queryset if needed
+        self.fields["discount"].queryset = Discount.objects.all()
 
 
 class QuoteForm(forms.ModelForm):
@@ -38,12 +45,19 @@ class QuoteForm(forms.ModelForm):
         fields = [
             'name', 
             'description', 
-            'due_date', 
+            'due_date',
+            'tax_calc_type',
+            'tax',
         ]
         widgets = {
             'due_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
+            'tax_calc_type': forms.Select(choices=Invoice.TAX_CALCULATION_CHOICES)
         }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Customize the discount field queryset if needed
+        self.fields["discount"].queryset = Discount.objects.all()
         
 
 class CustomerForm(forms.ModelForm):
