@@ -438,14 +438,22 @@ def pay_invoice(request, identifier):
     business = get_object_or_404(Businesse, owner=invoice.created_by)
     items = invoice.items.all()
     discount = 0
-    tax = 0
+    # calculate VAT
+    if invoice.tax_calc_type == 'forward':
+        net_amount = invoice.total_amount
+        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
+    if invoice.tax_calc_type == 'reverse':
+        total_amount = invoice.total_amount
+        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
     context = {
         'invoice': invoice,
         'invoice_type': invoice_t,
         'items':items,
         'business':business,
         'discount': discount,
-        'tax': tax,
+        'tax_amount': response['vat_amount'],
+        'net_amount': response['net_amount'],
+        'total_price': response['total_price'],
         }
     return render(request, "commanddesk/invoice_payment.html", context)
 

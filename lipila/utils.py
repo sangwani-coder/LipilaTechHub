@@ -8,6 +8,7 @@ import json
 from weasyprint import HTML
 from decimal import Decimal
 
+from CommandDesk.utils import calculate_vat
 from CommandDesk.models import Invoice, Transaction, Businesse, Customer
 from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
 from smartskool.models import School, LoanVendor
@@ -236,6 +237,13 @@ def generate_pdf_invoice(business, invoice):
     Returns:
         PDF file.
     """
+    # calculate VAT
+    if invoice.tax_calc_type == 'forward':
+        net_amount = invoice.total_amount
+        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
+    if invoice.tax_calc_type == 'reverse':
+        total_amount = invoice.total_amount
+        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
     discount = 0
     tax = 0
     context = {
@@ -243,7 +251,9 @@ def generate_pdf_invoice(business, invoice):
         "invoice": invoice,
         "items": invoice.items.all(),
         "discount": discount,
-        "tax": tax,
+        'tax_amount': response['vat_amount'],
+        'net_amount': response['net_amount'],
+        'total_price': response['total_price'],
     }
     html = render_to_string("invoice_download.html", context)
     pdf = HTML(string=html).write_pdf()
