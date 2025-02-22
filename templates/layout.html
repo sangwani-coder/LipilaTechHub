@@ -53,12 +53,20 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Sales
+                                Billing
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="{% url 'quotation_create' %}"
                                    data-description="Create and send quotations to your customers.">
                                    Create Quotation
+                                </a>
+                                <a class="dropdown-item" href="{% url 'invoice_list' 'quotations' %}"
+                                   data-description="View and manage invoices for your customers.">
+                                   Manage Quotations
+                                </a>
+                                <a class="dropdown-item" href="{% url 'invoice_list' 'invoices' %}"
+                                   data-description="View and manage invoices for your customers.">
+                                   Manage Invoices
                                 </a>
                             </div>
                         </li>
@@ -70,10 +78,6 @@
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="{% url 'lipila:pending_withdrawals' %}">      Disburse</a>
-                                <a class="dropdown-item" href="{% url 'invoice_list' %}"
-                                   data-description="View and manage invoices for your customers.">
-                                   Manage Invoices
-                                </a>
                                 <a class="dropdown-item" href="{% url 'lipila:transaction_history' %}"
                                    data-description="View and manage all financial transactions.">
                                    Transactions
@@ -137,7 +141,7 @@
                                 </a>
                                 <a class="dropdown-item" href="{% url 'customers_list' %}"
                                    data-description="View and manage your list of customers.">
-                                   View Customers
+                                   Manage Customers
                                 </a>
                             </div>
                         </li>

@@ -3,6 +3,7 @@ from CommandDesk.decorators import custom_login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.db.models import Q
@@ -48,12 +49,9 @@ def index(request):
 def dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     # manage staff users, redirect to admin dashboard
-    print('getting dashboard')
     if request.user.is_staff:
         return redirect(reverse("admin_dashboard"))
-    print('dashboard')        
     business = get_user_business(request.user)
-    print(business)
     if business:
         if not business.is_active:
             messages.warning(request, 

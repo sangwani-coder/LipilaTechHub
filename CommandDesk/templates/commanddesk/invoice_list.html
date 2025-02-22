@@ -30,7 +30,41 @@
             </ul>
             {% endif %}
         </div>
-       
+       {% if invoice_type == 'quotations' %}
+        <h3>Quotes</h3>
+        
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Quote Number</th>
+                    <th>Bill To</th>
+                    <th>Amount(ZWM)</th>
+                    <th>Valid to</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quote in quotes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'invoice_detail' quote.id %}">{{ quote.invoice_number }}</a></td>
+                    <td>{{ quote.customer }}</td>
+                    <td>{{ quote.total_amount | comma_format}}</td>
+                    <td>{{ quote.due_date }}</td>
+                    <td>{{ quote.status }}</td>
+                    <td>
+                        <a href="{% url 'invoice_detail' quote.id %}">Detail</a>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No quotes to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
         <h3>OutGoing Invoices</h3>
         
         <table class="transaction-table">
@@ -50,7 +84,7 @@
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td><a href="{% url 'invoice_detail' invoice.id %}">{{ invoice.invoice_number }}</a></td>
-                    <td>{{ invoice.bill_to }}</td>
+                    <td>{{ invoice.customer }}</td>
                     <td>{{ invoice.total_amount | comma_format}}</td>
                     <td>{{ invoice.due_date }}</td>
                     <td>{{ invoice.status }}</td>
@@ -64,6 +98,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        {% endif %}
     </div>
 
 </div>

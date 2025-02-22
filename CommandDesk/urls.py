@@ -9,7 +9,7 @@ from .views import (
 )
 
 urlpatterns = [
-    path('lbs/', views.index, name='index'),
+    path('', views.index, name='index'),
     # dashboard
     path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
     # Customer Management URLS
@@ -20,9 +20,9 @@ urlpatterns = [
     # Invoice Management URLS
     path('lbs/invoice/detail/<str:id>/', views.invoice_detail, name='invoice_detail'),
     path('lbs/invoice/edit/<str:id>/', views.invoice_edit, name='invoice_edit'),
-    path('lbs/invoices/list/', views.invoice_list_view, name='invoice_list'),
+    path('lbs/sales/lists/<str:invoice_type>/', views.invoice_list_view, name='invoice_list'),
     path('lbs/invoice/create/bill-to/<int:bill_to_id>/', views.invoice_bill_to, name='invoice_bill_to'),
-    path('lbs/invoice/payment/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
+    path('lbs/billing/details/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
     # Quotation Management URLS
     path('lbs/quotation/create/', views.quotation_create, name='quotation_create'),
     # Bill Management URLS

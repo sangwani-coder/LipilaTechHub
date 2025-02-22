@@ -1,4 +1,4 @@
-from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db import models
@@ -250,14 +250,28 @@ class Customer(models.Model):
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
-    phone = models.CharField(max_length=10)
-    address = models.TextField()
-    email = models.EmailField()
+    phone = models.CharField(max_length=10, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
+
+
+class Discount(models.Model):
+    DISCOUNT_TYPES = [
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
+    ]
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
+    value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
     
+    def __str__(self):
+        if self.discount_type == 'fixed':
+            return f"({self.value}ZMW)"
+        return f"({self.value}%)"
+
 
 class Invoice(models.Model):
     CURRENCY = (
@@ -289,7 +303,12 @@ class Invoice(models.Model):
         max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    paid_at = models.DateField(blank=True, null=True)
+    updated_at = models.DateField(blank=True, null=True)
+     # Add a related_name to access items
+    items = GenericRelation("InvoiceItem", related_query_name="invoice")
+    tax = models.PositiveIntegerField(default=0)
+    discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
+
 
     def __str__(self):
         return f"Invoice {self.invoice_number} - {self.name}"
@@ -331,7 +350,7 @@ class Quote(models.Model):
 
 
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    quote_number = models.CharField(
+    invoice_number = models.CharField(
         max_length=12, unique=True, editable=False
     )  # User-friendly number
     created_by = models.ForeignKey(
@@ -343,12 +362,14 @@ class Quote(models.Model):
     name = models.CharField(max_length=255, verbose_name="Invoice Lable", blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    valid_to = models.DateTimeField(blank=True, null=True)
+    due_date = models.DateTimeField(blank=True, null=True) # Valid to
     status = models.CharField(
         max_length=10, choices=QuoteStatus.choices, default=QuoteStatus.DRAFT
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+     # Add a related_name to access items
+    items = GenericRelation("InvoiceItem", related_query_name="quote")
 
     def __str__(self):
         return f"Invoice {self.invoice_number} - {self.name}"
@@ -361,27 +382,27 @@ class Quote(models.Model):
     @property
     def is_overdue(self):
         return (
-            self.valid_to
-            and now() > self.valid_to
+            self.due_date
+            and now() > self.due_date
             and self.status == self.QuoteStatus.SENT
         )
 
     def save(self, *args, **kwargs):
         # Generate a short quote number if it doesn't exist
-        if not self.quote_number:
-            last_invoice = Quote.objects.order_by("id").last()
+        if not self.invoice_number:
+            last_quote = Quote.objects.order_by("id").last()
             new_number = 1 if not last_quote else last_quote.id + 1
-            self.quote_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
+            self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
         super().save(*args, **kwargs)
 
 
 class InvoiceItem(models.Model):
-    invoice = models.ForeignKey(
-        "Invoice", on_delete=models.SET_NULL, null=True, blank=True, related_name="items"
-    )
-    quote = models.ForeignKey(
-        "Quote", on_delete=models.SET_NULL, null=True, blank=True, related_name="items"
-        )
+    # Generic Foreign Key fields
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    # Item fields
     name = models.CharField(max_length=255, verbose_name="Item Name")
     description = models.CharField(max_length=255, blank=True, null=True)
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])

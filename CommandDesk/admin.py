@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.contenttypes.admin import GenericTabularInline
 
 from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import (
@@ -8,25 +9,28 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Invoice, InvoiceItem, Businesse
+from .models import Transaction, Invoice, InvoiceItem, Businesse, Quote, Discount
 from lipila.models import KYCData, Expense, Budget
 
 
-class InvoiceItemInline(admin.TabularInline):
+class InvoiceItemInline(GenericTabularInline):
     model = InvoiceItem
     extra = 1  # Number of empty forms to display
 
 @admin.register(Invoice)
 class InvoiceAdmin(admin.ModelAdmin):
     inlines = [InvoiceItemInline]
-    list_display = ("invoice_number", "name", "total_amount", "status", "created_at")
+    list_display = ("invoice_number", "name", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
     readonly_fields = ("total_amount",)
-    search_fields = ("invoice_number",)
+    list_filter = ("invoice_number",)
 
 
-@admin.register(InvoiceItem)
-class InvoiceItemAdmin(admin.ModelAdmin):
-    list_display = ("invoice", "description", "quantity", "unit_price", "total_amount")
+@admin.register(Quote)
+class QuoteAdmin(admin.ModelAdmin):
+    inlines = [InvoiceItemInline]
+    list_display = ("invoice_number", "name", "total_amount", "status", "created_at", "updated_at")
+    readonly_fields = ("total_amount",)
+    list_filter = ("invoice_number",)
 
 
 @admin.register(Budget)
@@ -149,8 +153,6 @@ class TransactionAdmin(admin.ModelAdmin):
     actions = [make_successful, make_failed]
 
                                           
-
-
 @admin.register(Businesse)
 class BusinessAdmin(admin.ModelAdmin):
     list_display = (

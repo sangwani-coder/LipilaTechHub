@@ -38,10 +38,10 @@ class QuoteForm(forms.ModelForm):
         fields = [
             'name', 
             'description', 
-            'valid_to', 
+            'due_date', 
         ]
         widgets = {
-            'valid_to': forms.DateInput(attrs={'type': 'date'}),
+            'due_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
         }
         

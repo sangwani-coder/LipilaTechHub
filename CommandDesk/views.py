@@ -196,9 +196,11 @@ def invoice_bill_to(request, bill_to_id):
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid Customer ID provided.")
-        return redirect("invoice_list")
-
+        return redirect("invoice_list", 'invoices' )
+    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
     if request.method == "POST":
+        print('data submitted')
+        print(request.POST)
         formset = InvoiceItemFormSet(request.POST, prefix='form')
         if formset.is_valid():
             name = request.POST.get("name")
@@ -209,11 +211,13 @@ def invoice_bill_to(request, bill_to_id):
                 customer=customer,
                 due_date=due_date,
             )
+            content_type = ContentType.objects.get_for_model(Invoice)
 
             for form in formset:
                 if form.cleaned_data:
                     InvoiceItem.objects.create(
-                        invoice=invoice,
+                        content_type=content_type,
+                        object_id=invoice.id,
                         name=form.cleaned_data['name'],
                         description=form.cleaned_data['description'],
                         quantity=form.cleaned_data['quantity'],
@@ -221,7 +225,7 @@ def invoice_bill_to(request, bill_to_id):
                     )
 
             messages.success(request, "Invoice created successfully.")
-            return redirect("invoice_detail", invoice.id, 'invoice')
+            return redirect("invoice_detail", invoice.id)
         else:
             formset = InvoiceItemFormSet(prefix='form')
             item_form = InvoiceItemForm()
@@ -242,12 +246,32 @@ def invoice_bill_to(request, bill_to_id):
         })
 
 @custom_login_required
-def invoice_list_view(request):
+def invoice_list_view(request, invoice_type):
     """
-    List all invoices created by the authenticated user.
+    List all invoices/quotations created by the authenticated user.
+
+    Args:
+        invoice_type (str): The type of invoice to list. Can be either 'invoice' or 'quotation'.
     """
+    quotes = Quote.objects.filter(created_by=request.user).order_by('-created_at')
     invoices = Invoice.objects.filter(created_by=request.user).order_by('-created_at')
-    return render(request, "commanddesk/invoice_list.html", {"invoices": invoices})
+
+    # add invoice paginators
+    invoice_paginator = Paginator(invoices, 10)
+    page_number = request.GET.get('page')
+    invoices = invoice_paginator.get_page(page_number)
+    # add quote paginator
+    quote_paginator = Paginator(quotes, 10)
+    quotes = quote_paginator.get_page(page_number)
+
+
+    context = {
+        "invoices": invoices,
+        "quotes": quotes,
+        "invoice_type": invoice_type,
+    }
+    return render(request, "commanddesk/invoice_list.html", context)
+    
 
 @custom_login_required
 def invoice_detail(request, id):
@@ -256,32 +280,39 @@ def invoice_detail(request, id):
         invoice_type = 'invoice'
         invoice_number = invoice.invoice_number
     except Http404:
-        pass
-    try:
         invoice = get_object_or_404(Quote, id=id)
         invoice_type = 'quotation'
         invoice_number = invoice.invoice_number
-    except Http404:
-        invoice = None
     business = get_user_business(request.user)
-    payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/invoice/payment/{invoice_number}/"
+    share_link = request.build_absolute_uri(
+        f"http://localhost:8000/lbs/billing/details/{invoice_number}/?type={invoice_type}"
     )
+    discount = 0
+    tax = 0
     context = {
         "invoice": invoice,
-        "payment_link": payment_url,
+        "share_link": share_link,
         "business": business,
         "invoice_type": invoice_type,
+        'discount': discount,
+        'tax': tax,
     }
     return render(request, "commanddesk/invoice_detail.html", context)
 
 @custom_login_required
 def invoice_edit(request, id):
     # Fetch the invoice and its items
-    invoice = get_object_or_404(Invoice, invoice_number=id)
+    try:
+        invoice = get_object_or_404(Invoice, invoice_number=id)
+        content_type = ContentType.objects.get_for_model(Invoice)
+    except Http404:
+        invoice = get_object_or_404(Quote, invoice_number=id)
+        content_type = ContentType.objects.get_for_model(Quote)
     InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
 
     if request.method == "POST":
+        print('data submitted')
+        print(request.POST)
         # Process the main invoice form
         invoice.name = request.POST.get("name")
         invoice.due_date = request.POST.get("due_date")
@@ -291,13 +322,17 @@ def invoice_edit(request, id):
         formset = InvoiceItemFormSet(request.POST, prefix='form')
         if formset.is_valid():
             # Delete existing items to avoid duplicates
-            InvoiceItem.objects.filter(invoice=invoice).delete()
+            if isinstance(invoice, Invoice):
+                InvoiceItem.objects.filter(invoice=invoice).delete()
+            else:
+                InvoiceItem.objects.filter(quote=invoice).delete()
 
             # Save new items
             for form in formset:
                 if form.cleaned_data:
                     InvoiceItem.objects.create(
-                        invoice=invoice,
+                        content_type=content_type,
+                        object_id=invoice.id,
                         name=form.cleaned_data['name'],
                         description=form.cleaned_data['description'],
                         quantity=form.cleaned_data['quantity'],
@@ -307,8 +342,8 @@ def invoice_edit(request, id):
             messages.success(request, "Invoice updated successfully.")
             return redirect("invoice_detail", invoice.id)
         else:
-            # Print formset errors for debugging
-            print(formset.errors)
+            # formset errors for debugging
+            messages.error(request, f"Please correct the errors below. {formset.errors}")
     else:
         # Pre-fill the form with existing invoice data
         initial_data = {
@@ -339,11 +374,19 @@ def invoice_edit(request, id):
 def pay_invoice(request, identifier):
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+    invoice_t = request.GET.get('type', None)
      # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
-        invoice = get_object_or_404(Invoice, uuid=identifier)
+        # get parameter
+        if invoice_t == 'invoice':
+            invoice = get_object_or_404(Invoice, invoice_number=identifier)
+        else:
+            invoice = get_object_or_404(Quote, uuid=identifier)
     else:
-        invoice = get_object_or_404(Invoice, invoice_number=identifier)
+        if invoice_t == 'invoice':
+            invoice = get_object_or_404(Invoice, invoice_number=identifier)
+        else:
+            invoice = get_object_or_404(Quote, invoice_number=identifier)        
     
     request.session['invoice_number'] = str(invoice.uuid)
     if request.method == "POST":
@@ -381,9 +424,17 @@ def pay_invoice(request, identifier):
             })
     business = get_object_or_404(Businesse, owner=invoice.created_by)
     items = invoice.items.all()
-    return render(request, "commanddesk/invoice_payment.html", {
-        "invoice": invoice, "items":items, 'business':business
-        })
+    discount = 0
+    tax = 0
+    context = {
+        'invoice': invoice,
+        'invoice_type': invoice_t,
+        'items':items,
+        'business':business,
+        'discount': discount,
+        'tax': tax,
+        }
+    return render(request, "commanddesk/invoice_payment.html", context)
 
 def quotation_create(request):
     """
@@ -392,22 +443,28 @@ def quotation_create(request):
     # Get all customers for a business
     business = get_user_business(request.user)
     customers = Customer.objects.filter(business=business)
+    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
     if request.method == "POST":
+        print('data submitted')
+        print(request.POST)
         formset = InvoiceItemFormSet(request.POST, prefix='form')
+        customer = get_object_or_404(Customer, id=request.POST.get('bill_to'))
         if formset.is_valid():
             name = request.POST.get("name")
-            valid_to = request.POST.get("valid_to")
+            due_date = request.POST.get("due_date")
             quote = Quote.objects.create(
                 name=name,
                 created_by=request.user,
                 customer=customer,
-                valid_to=valid_to,
+                due_date=due_date,
             )
+            content_type = ContentType.objects.get_for_model(Quote)
 
             for form in formset:
                 if form.cleaned_data:
                     InvoiceItem.objects.create(
-                        qoute=quote,
+                        content_type=content_type,
+                        object_id=quote.id,
                         name=form.cleaned_data['name'],
                         description=form.cleaned_data['description'],
                         quantity=form.cleaned_data['quantity'],
@@ -415,7 +472,7 @@ def quotation_create(request):
                     )
 
             messages.success(request, "Quote created successfully.")
-            return redirect("invoice_detail", quote.id, 'quote')
+            return redirect("invoice_detail", quote.id)
         else:
             formset = InvoiceItemFormSet(prefix='form')
             item_form = InvoiceItemForm()

@@ -40,9 +40,11 @@
             </div>
             <div>
                 <label for="bill_to">Bill To:</label>
+                <a href="{% url 'customers_create' %}">ADD New Customer +</a>
                 <!-- Customer choices -->
                 <select name="bill_to" required>
                     <option value="">Select Customer</option>
+                    <!-- Create new customer -->
                     {% for customer in customers %}
                         <option value="{{ customer.id }}">{{ customer.first_name }} {{ customer.last_name }}</option>
                     {% endfor %}
@@ -72,7 +74,7 @@
             <button type="submit">Create Quotation</button>
         </form>
         {% else %}
-        <a href="{% url 'customers_create' %}">ADD New Customer</a>        
+        <a href="{% url 'customers_create' %}">ADD New Customer + </a>        
         {% endif %}
     </div>
 </div>

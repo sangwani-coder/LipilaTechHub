@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}Quote | Invoice  Detail {% endblock %}
+{% block title %}Billing Details {% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 <link href="{% static 'css/util.css' %}" rel="stylesheet">
@@ -39,15 +39,31 @@
 
         <!-- Invoice Details -->
         <div class="details">
+            <div class="invoice-heading header">
             {% if invoice_type == 'invoice' %}
-            <p><strong>Invoice No:</strong> {{ invoice.invoice_number }}</p>
-            <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
-            {% else %}
-            <p><strong>Quotation No:</strong> {{ invoice.quote_number }}</p>
-            <p><strong>Valid Till:</strong> {{ invoice.valid_to|date:"d-m-Y H:i:s" }}</p>
+                <h2>Invoice</h2>
+                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% else %}      
+                <h2>Quotation</h2>
+                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% endif %}
-            <p><strong>Bill To:</strong> {{ invoice.customer }}</p>
-            <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+            </div>
+            <h2>BILL TO</h2>
+            <p>{{ invoice.customer }}</p>
+            <!-- Use if statement if adress email and phone -->
+            {% if invoice.customer.address %}
+            <p>{{ invoice.customer.address }}</p>
+            {% endif %}
+            {% if invoice.customer.email %}
+            <p>{{ invoice.customer.email }}</p>
+            {% endif %}
+            {% if invoice.customer.phone %}
+            <p>{{ invoice.customer.phone }}</p>
+            {% endif %}
             <p><strong>Status:</strong> {{ invoice.status }}</p>
         </div>
 
@@ -75,10 +91,11 @@
                 {% endfor %}
             </tbody>
         </table>
-
-        <!-- Total Amount -->
-        <div class="total">
-            <p>Total: {{ invoice.total_amount |comma_format }} {{ invoice.currency }}</p>
+        <!-- Discount and tax -->
+      <div class="total">
+            <p><strong>Discount{{invoice.discount}}:</strong> {{ discount | comma_format }}</p>
+            <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax |comma_format }}</p>
+            <p><strong>Sub Total:</strong> K{{ invoice.total_amount | comma_format }}</p>
         </div>
     </div>
     <!-- Share Link Link Dropdown -->
@@ -86,22 +103,22 @@
         <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
-                Share Invoice Payment Link
+                Share
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item"
                     <a class="download" href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">Download</a>
                 </a>
                 <a class="dropdown-item"
-                    href="mailto:?subject=Payment Link&body=Here is your invoice payment link: {{ payment_link }}"
+                    href="mailto:?subject=Payment Link&body=Here is your invoice payment link: {{ share_link }}"
                     target="_blank">
                     <i class="fas fa-envelope"></i> Share via Email
                 </a>
                 <a class="dropdown-item"
-                    href="https://wa.me/?text=Here%20is%20your%20invoice%20payment%20link:%20{{ payment_link }}" target="_blank">
+                    href="https://wa.me/?text=Here%20is%20your%20invoice%20payment%20link:%20{{ share_link }}" target="_blank">
                     <i class="fab fa-whatsapp"></i> Share via WhatsApp
                 </a>
-                <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">
+                <button class="dropdown-item" onclick="copyToClipboard('{{ share_link }}')">
                     <i class="fas fa-copy"></i> Copy Link
                 </button>
             </div>

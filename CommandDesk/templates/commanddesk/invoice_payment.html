@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}Pay Invoice - Lipila{% endblock %}
+{% block title %}Billing Details {% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 <link href="{% static 'css/util.css' %}" rel="stylesheet">
@@ -17,17 +17,18 @@
         </ul>
     </div>
     {% endif %}
-    {% if invoice.status == "PAID" %}
-        <h2 class="header">Invoice already paid.</h2>
-        <p>PAID: {{ invoice.paid_at }}</p>
-    {% else %}
-    <h2 class="header">Pay Invoice</h2>
+    {% if invoice_type == 'invoice' %}
+        {% if invoice.status == "PAID" %}
+            <p>PAID: {{ invoice.paid_at }}</p>
+        {% else %}
+            <p>NOT PAID</p>
+        {% endif %}
     {% endif %}
     <div class="invoice">
         <!-- Header Section -->
         <div class="header">
-            <p> Invoice Date: {{ invoice.created_at }}</p>
-            <h2>{{ invoice.created_by }} {{ business.address }}</h2>
+            <h2>{{ business.name }}</h2>
+            <p>{{ business.address }}</p>
             <p>Tax ID: {{business.tax_id_number}}</p>
             <p></p>
             <p>{{ business.phone }} | {{ business.email }}</p>
@@ -35,14 +36,32 @@
 
         <!-- Transaction Details -->
         <div class="details">
-            <div id="sale">
-                <h4>SALES INVOICE</h4>
-                <p><strong>Status:</strong> {{ invoice.status | upper }}</p>
+            <div class="invoice-heading header">
+            {% if invoice_type == 'invoice' %}
+                <h2>Invoice</h2>
+                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% else %}      
+                <h2>Quotation</h2>
+                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% endif %}
             </div>
-            <p><strong>Invoice No:</strong> <span>{{ invoice.invoice_number }}</span></p>
-            <p><strong>Bill From:</strong> <span>{{ invoice.created_by }}</span></p>
-            <p><strong>Bill To:</strong> <span>{{ invoice.bill_to }}</span></p>
-            <p><strong>Due Date:</strong> <span>{{ invoice.due_date }}</span></
+            <h2>BILL TO</h2>
+            <p>{{ invoice.customer }}</p>
+            <!-- Use if statement if adress email and phone -->
+            {% if invoice.customer.address %}
+            <p>{{ invoice.customer.address }}</p>
+            {% endif %}
+            {% if invoice.customer.email %}
+            <p>{{ invoice.customer.email }}</p>
+            {% endif %}
+            {% if invoice.customer.phone %}
+            <p>{{ invoice.customer.phone }}</p>
+            {% endif %}
+            <p><strong>Status:</strong> {{ invoice.status }}</p>
         </div>
 
         <!-- Items Table -->
@@ -79,7 +98,9 @@
 
         <!-- Total Amount -->
         <div class="total">
-            <p>Total: K{{ invoice.total_amount | comma_format }}</p>
+            <p><strong>Discount{{invoice.discount}}:</strong> {{ discount | comma_format }}</p>
+            <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax |comma_format }}</p>
+            <p><strong>Sub Total:</strong> K{{ invoice.total_amount | comma_format }}</p>
         </div>
         <!-- Footer Section -->
         <div class="footer-1">

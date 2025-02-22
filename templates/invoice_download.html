@@ -184,9 +184,10 @@
             {% endif %}
             <div class="receipt">
                 <!-- Header Section -->
+            <!-- Header Section -->
             <div class="header">
-                <p> Invoice Date: {{ invoice.created_at }}</p>
-                <h2>{{ invoice.created_by }} {{ business.address }}</h2>
+                <h2>{{ business.name }}</h2>
+                <p>{{ business.address }}</p>
                 <p>Tax ID: {{business.tax_id_number}}</p>
                 <p></p>
                 <p>{{ business.phone }} | {{ business.email }}</p>
@@ -195,15 +196,26 @@
             <!-- Transaction Details -->
             <div class="details">
                 <div id="sale">
-                    <h4>SALES INVOICE</h4>
+                    <h4>TAX INVOICE</h4>
+                    <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                    <p><strong>Invoice Date:</strong> {{ invoice.created_at }}</p>
+                    <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
                     <p><strong>Status:</strong> {{ invoice.status | upper }}</p>
                 </div>
-                <p><strong>Invoice No:</strong> <span>{{ invoice.invoice_number }}</span></p>
-                <p><strong>Bill From:</strong> <span>{{ invoice.created_by }}</span></p>
-                <p><strong>Bill To:</strong> <span>{{ invoice.bill_to }}</span></p>
-                <p><strong>Due Date:</strong> <span>{{ invoice.due_date }}</span></p>
+                <h2>BILL TO</h2>
+                <p>{{ invoice.customer }}</p>
+                <!-- Use if statement if adress email and phone -->
+                {% if invoice.customer.address %}
+                <p>{{ invoice.customer.address }}</p>
+                {% endif %}
+                {% if invoice.customer.email %}
+                <p>{{ invoice.customer.email }}</p>
+                {% endif %}
+                {% if invoice.customer.phone %}
+                <p>{{ invoice.customer.phone }}</p>
+                {% endif %}
+                
             </div>
-
             <!-- Items Table -->
             {% if invoice.items %}
             <h4>Items</h4>
@@ -236,7 +248,9 @@
             {% endif %}
                 <!-- Total Amount -->
                 <div class="total">
-                    <p>Total: K{{ invoice.total_amount | comma_format }}</p>
+                    <p><strong>Discount{{invoice.discount}}:</strong> {{ discount | comma_format }}</p>
+                    <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax |comma_format }}</p>
+                    <p><strong>Sub Total:</strong> K{{ invoice.total_amount | comma_format }}</p>
                 </div>
                 <!-- Footer Section -->
                 <div class="footer-1">
