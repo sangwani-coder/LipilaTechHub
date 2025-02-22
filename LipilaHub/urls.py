@@ -7,6 +7,7 @@ handler404 = custom_404_view
 handler500 = custom_500_view
 
 urlpatterns = [
+    path('admin/doc/', include('django.contrib.admindocs.urls')),
     path('admin/', admin.site.urls),
     path('', include('CommandDesk.urls')),
     path('api/', include(('api.urls', 'api'), namespace='api')),
