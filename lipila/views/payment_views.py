@@ -105,8 +105,13 @@ def complete_payment_view(request):
         try:
             related_entity = Businesse.objects.get(unique_id=unique_id)
         except Businesse.DoesNotExist:
-            messages.error(request, "Store not found.")
-            return render(request, "failed.html", status=404)
+            messages.error(request, "Payee Not found!")
+            data = {
+                "message": "Payee Not found!",
+                "success": False,
+                "fail_url": failure_url,
+            }
+            return JsonResponse(data, status=404)
 
         # Determine the endpoint to call
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL

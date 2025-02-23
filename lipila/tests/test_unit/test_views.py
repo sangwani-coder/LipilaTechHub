@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from django.conf import settings
 from unittest.mock import patch
-
+import json
 from lipila.models import Businesse, LipilaPromotionDiscount as Discount
 from CommandDesk.models import Transaction
 
@@ -64,6 +64,9 @@ class BillCollectionViewPostTests(TestCase):
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
             "amount": "250",
@@ -94,8 +97,10 @@ class BillCollectionViewPostTests(TestCase):
             "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'success.html')
         mock_post.assert_called_with(self.airtel_api_url + '?transaction=payment', json={
             "payer": "260971234567",
             "amount": "250",
@@ -106,7 +111,7 @@ class BillCollectionViewPostTests(TestCase):
         })       
 
     @patch('requests.post')
-    def test_submit_payment_view_failure(self, mock_post):
+    def test_submit_payment_view_failure_mtn(self, mock_post):
         # Simulate a failed API request
         mock_post.return_value.status_code = 400
         response = self.client.post(self.payment_url, {
@@ -117,7 +122,10 @@ class BillCollectionViewPostTests(TestCase):
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'failed.html')
+        parsed_response = response.json()
+        self.assertIn('fail_url', parsed_response)
+        self.assertFalse(parsed_response['success'])
+        
 
     def test_submit_payment_view_invalid_client(self):
         self.client.logout()
@@ -130,7 +138,9 @@ class BillCollectionViewPostTests(TestCase):
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)
-        self.assertTemplateUsed(response, 'failed.html')
+        parsed_response = response.json()
+        self.assertIn('fail_url', parsed_response)
+        self.assertFalse(parsed_response['success'])
     
 
 class DiscountPaymentTest(TestCase):
