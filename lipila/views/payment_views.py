@@ -62,8 +62,10 @@ def process_payment_view(request, unique_id):
             if business.discounts.is_active:
                 if business.discounts.discount_type == "percentage":
                     customer_discount = business.discounts.value / 100
+                else:
+                    customer_discount = business.discounts.value / business.discounts.max_purchases
             else:
-                customer_discount = business.discounts.value / business.discounts.max_purchases
+                customer_discount = 0
             min_purchase_amount = business.discounts.min_purchase_amount
             max_purchase_amount = business.discounts.max_purchase_amount
             discount_type = business.discounts.discount_type
