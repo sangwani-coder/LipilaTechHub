@@ -1,13 +1,14 @@
-from django.test import TestCase
-from django.contrib.auth.models import User
-from lipila.models import Businesse, LipilaPromotionDiscount as Discount
-from smartskool.models import School, LoanVendor
-from lipila.utils import get_user_business, apply_discount
 from decimal import Decimal
 from datetime import timedelta
+from django.test import TestCase
+from django.contrib.auth.models import User
 from django.utils.timezone import now
 from unittest.mock import patch
 from unittest import skip
+
+from lipila.utils import get_user_business, apply_discount
+from lipila.models import Businesse, LipilaPromotionDiscount as Discount
+from smartskool.models import School, LoanVendor
 
 
 class TestApplyDiscount(TestCase):

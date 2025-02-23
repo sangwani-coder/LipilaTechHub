@@ -146,7 +146,7 @@ def create_transaction(
     return transaction
 
 
-def update_transaction_status(reference: str, transaction_type: str):
+def update_transaction_status(reference: str, status_update: str):
     """
     Update the status of a transaction based on the reference and type.
     Args:
@@ -154,21 +154,14 @@ def update_transaction_status(reference: str, transaction_type: str):
         transaction_type: options [collection, disbursement]
     """
     try:
-        status_update = DisbursementRequest.objects.get(
-            user_reference_id=reference
-        ).status
-    except DisbursementRequest.DoesNotExist:
-        pass
-    try:
-        status_update = PaymentRequest.objects.get(
-            user_reference_id=reference
-        ).status
-    except PaymentRequest.DoesNotExist:
-        status_update = "failed"
-    transaction = Transaction.objects.get(reference=reference)
-    transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
-    transaction.save()
-    
+        transaction = Transaction.objects.get(reference=reference)
+        transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
+        transaction.save()
+        return True, "Transaction updated successfully."
+    except Transaction.DoesNotExist:
+        message = f"Transaction with reference {reference} not found."
+        return False, message
+        
         
 def total_collected_for_user(user: User) -> int:
     """

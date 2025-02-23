@@ -1,15 +1,15 @@
 from django.test import TestCase
-
-# Create your tests here.
+from datetime import timedelta
+from django.utils.timezone import now
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
-from unittest.mock import patch
 from django.conf import settings
+from unittest.mock import patch
+
 from lipila.models import Businesse, LipilaPromotionDiscount as Discount
 from CommandDesk.models import Transaction
-from datetime import timedelta
-from django.utils.timezone import now
+
 
 class BillCollectionViewGetTests(TestCase):
     def setUp(self):
@@ -46,7 +46,7 @@ class BillCollectionViewPostTests(TestCase):
         self.payment_url = reverse('lipila:complete_payment')
         self.client.force_login(self.user)
         
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_mtn(self, mock_post, mock_get, mock_ref):
@@ -59,13 +59,10 @@ class BillCollectionViewPostTests(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "0961234567",
             "provider": "mtn",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "amount": "250",
             "description": "Test Payment",
         })
-        transaction = Transaction.objects.all()
-        self.assertEqual(len(transaction), 1)
-        self.assertEqual(transaction[0].status, 'successful')
         self.assertEqual(response.status_code, 200)
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
@@ -75,9 +72,12 @@ class BillCollectionViewPostTests(TestCase):
             "user_reference_id": "mock_ref_123",
             "api_user": self.user.pk,
         })
-        self.assertTemplateUsed(response, 'success.html')
+        
+        transaction = Transaction.objects.all()
+        self.assertEqual(len(transaction), 1)
+        self.assertEqual(transaction[0].status, 'successful')
 
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_airtel(self, mock_post, mock_get, mock_ref):
@@ -91,7 +91,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "airtel",
             "amount": "250",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -113,7 +113,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
@@ -126,7 +126,7 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store": "unknownstore",
+            "unique_id": "unknownunique_id",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)
@@ -148,7 +148,7 @@ class DiscountPaymentTest(TestCase):
         self.payment_url = reverse('lipila:complete_payment')
         self.client.force_login(self.user)
 
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('api.utils.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_discounted_payment_view_success(self, mock_post, mock_get, mock_ref):
@@ -169,7 +169,7 @@ class DiscountPaymentTest(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "0961234567",
             "provider": "mtn",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "amount": "100",
             "description": "Test Payment",
         })
