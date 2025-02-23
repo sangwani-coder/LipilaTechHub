@@ -131,38 +131,44 @@ def apply_discount(customer, total_payment):
     Returns:
         tuple: (updated_total_payment, discount_value, discount_applied_flag)
     """
-    active_discounts = LipilaPromotionDiscount.objects.filter(
-        business=customer,
-        start_time__lte=now(),
-        end_time__gte=now(),
-    ).order_by('-value')  # Prioritize higher discounts
+    discount, created = LipilaPromotionDiscount.objects.get_or_create(
+        business=customer, defaults={'business', customer}
+    )
+    if created:
+        active_discounts = created
 
-    for discount in active_discounts:
-        # checf if discoutn is active
-        if discount.is_active():
-            # Check if the total payment meets the minimum purchase requirement
-            if total_payment >= discount.min_purchase_amount and discount.usage_count < discount.max_purchases:
-                discount_value = Decimal(0)
+    if discount.is_active():
+        # Check if the total payment meets the minimum purchase requirement
+        if total_payment >= discount.min_purchase_amount and discount.usage_count < discount.max_purchases:
+            discount_value = Decimal(0)
 
-                if discount.discount_type == 'percentage':
-                    discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
-                elif discount.discount_type == 'fixed':
-                    discount_value = (discount.value / discount.max_purchases).quantize(Decimal('0.01'))
+            if discount.discount_type == 'percentage':
+                discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
+            elif discount.discount_type == 'fixed':
+                discount_value = discount.value
 
-                # Ensure the discount does not exceed the total payment
-                discount_value = min(discount_value, total_payment)
+            # Ensure the discount does not exceed the total payment
+            discount_value = min(discount_value, total_payment)
 
-                # Update the discount usage count atomically
-                LipilaPromotionDiscount.objects.filter(id=discount.id).update(usage_count=F('usage_count') + 1)
+            # Calculate the new total payment after applying the discount
+            updated_total = total_payment - discount_value
 
-                # Calculate the new total payment after applying the discount
-                updated_total = total_payment - discount_value
-
-                return updated_total, discount_value, True
+            return updated_total, discount, True
 
     # No discount applied
     return total_payment, Decimal(0), False
 
+
+def update_discount_usage_count(discount):
+    """
+    Update the discount usage count atomically
+
+    Args:
+        discount: LipilaPromotioanDiscount object.
+    """
+    discount = LipilaPromotionDiscount.objects.get(id=discount.id)
+    discount.usage_count += 1
+    discount.save()
 
 
 def get_user_business(user):

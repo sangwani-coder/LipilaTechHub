@@ -9,7 +9,7 @@ from django.utils import timezone
 now = timezone.localtime(timezone.now())
 
 # Custom models
-from lipila.utils import apply_discount
+from lipila.utils import apply_discount, get_user_business, update_discount_usage_count
 from api.utils import generate_reference
 from CommandDesk.decorators import custom_login_required
 from CommandDesk.utils import (
@@ -119,11 +119,12 @@ def complete_payment_view(request):
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
         owner = related_entity.owner
+        # Save the transaction in the business' Collections before applying promo discount
         transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, provider, description=description
         )
-        # Apply discount if available
-        updated_total, discount_value, applied = apply_discount(
+        # Apply discount
+        updated_total, discount, applied = apply_discount(
             related_entity, Decimal(amount)
         )
         # Make the POST request to the API endpoint
@@ -151,6 +152,8 @@ def complete_payment_view(request):
             if payment_status_response.status_code == 200:
                 status_update = payment_status_response.json().get("message")
                 update_transaction_status(transaction.reference, status_update)
+                if applied:
+                    update_discount_usage_count(discount)
                 data = {
                     "message": "Payment received successfully.",
                     "success": True,
