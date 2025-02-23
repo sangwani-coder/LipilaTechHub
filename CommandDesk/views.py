@@ -35,6 +35,7 @@ def admin_dashboard_view(request):
     }
     return render(request, "commanddesk/dashboard.html", context)
 
+
 # Billing Views
 @custom_login_required
 def create_bill_view(request):
@@ -104,6 +105,7 @@ def bill_list_view(request):
 def bill_detail_view(request, reference):
     bill = get_object_or_404(Bill, reference=reference, client=request.user)
     return render(request, 'commanddesk/bill_detail.html', {'bill': bill})
+
 
 def contact_us_view(request):
     if request.method == "POST":

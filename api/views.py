@@ -79,7 +79,7 @@ class MtnTransactionViewSet(viewsets.ModelViewSet):
         transaction_type = self.request.query_params.get('transaction')
         if transaction_type == 'disbursement':
             return DisbursementRequest.objects.all()
-        elif transaction_type == 'collection':
+        elif transaction_type == 'payment':
             return PaymentRequest.objects.all()
         
     def get_serializer_class(self):
@@ -139,11 +139,12 @@ class MtnTransactionViewSet(viewsets.ModelViewSet):
             instance = queryset.get(transaction_id=transaction_id)
         except queryset.model.DoesNotExist:
             return Response({"detail": "Collection not found"}, status=status.HTTP_404_NOT_FOUND)
+        
 
         # Determine whether to check payment or disbursement status
         if transaction_type == 'disbursement':
             response = MtnMomoService.get_transaction_status(transaction_id, 'transfer')
-        elif transaction_type == 'collection':
+        elif transaction_type == 'payment':
             response = MtnMomoService.get_payment_status(transaction_id)
         else:
             return Response({"detail": "Invalid transaction type."}, status=status.HTTP_400_BAD_REQUEST)

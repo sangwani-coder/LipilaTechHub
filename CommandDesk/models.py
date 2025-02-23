@@ -189,30 +189,6 @@ class Transaction(models.Model):
         )
 
 
-class Bill(BusinessEntity):
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    reference = models.CharField(max_length=50, unique=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    from_date = models.DateField()
-    to_date = models.DateField()
-    status = models.CharField(
-        max_length=10,
-        choices=[("pending", "Pending"), ("paid", "Paid")],
-        default="pending",
-    )
-
-    def __str__(self):
-        return f"{self.name} - {self.amount}"
-
-    def save(self, *args, **kwargs):
-        if not self.reference:
-            self.reference = f"BL{random.randint(100000, 999999)}"
-        super().save(*args, **kwargs)
-
-
-
 class Businesse(BusinessEntity):
     BUSINESS_CATEGORY = (
         ("school", "School"),
@@ -243,6 +219,37 @@ class Businesse(BusinessEntity):
     def save(self, *args, **kwargs):
         if not self.unique_id:
             self.unique_id = Businesse.objects.generate_unique_id()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+class Bill(BusinessEntity):
+    bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
+    bill_number = models.CharField(max_length=50, unique=False)
+    reference = models.CharField(max_length=50, null=True, blank= True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    from_date = models.DateTimeField()
+    to_date = models.DateTimeField()
+    status = models.CharField(
+        max_length=10,
+        choices=[("pending", "Pending"), ("paid", "Paid")],
+        default="pending",
+    )
+    items = GenericRelation("InvoiceItem", related_query_name="invoice")
+
+    @property
+    def total_amount(self):
+        # Calculate the total amount by summing up all items
+        return sum(item.total_amount for item in self.items.all())
+
+    def __str__(self):
+        return f"{self.bill_number} - {self.amount}"
+
+    def save(self, *args, **kwargs):
+        if not self.bill_number:
+            self.bill_number = Bill.objects.generate_unique_id()
         super().save(*args, **kwargs)
 
 

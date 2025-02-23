@@ -4,7 +4,7 @@ from .models import Bill, Invoice, InvoiceItem, Quote, Customer
 class BillForm(forms.ModelForm):
     class Meta:
         model = Bill
-        fields = ['owner', 'discount', 'amount']  # Include 'amount' for prepopulating
+        fields = ['owner', 'bill_to', 'from_date', 'to_date']  # Include 'amount' for prepopulating
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

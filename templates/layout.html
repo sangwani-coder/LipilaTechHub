@@ -70,20 +70,6 @@
                                 </a>
                             </div>
                         </li>
-                        <!-- Accounts Dropdown -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Accounting
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="{% url 'lipila:pending_withdrawals' %}">      Disburse</a>
-                                <a class="dropdown-item" href="{% url 'lipila:transaction_history' %}"
-                                   data-description="View and manage all financial transactions.">
-                                   Transactions
-                                </a>
-                            </div>
-                        </li>
                         {% endif %}
                         {% else %}
 
@@ -128,81 +114,103 @@
                         <li class="nav-item"><a class="nav-link" href="{% url 'contact_us' %}">Contact us</a></li>
                         {% endif %}
                         {% if request.session.is_active %}
-                        <!-- Customers Dropdown -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Customers
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="{% url 'customers_create' %}"
-                                   data-description="Add a new customer to your database.">
-                                   Add Customer
+                            <!-- Customers Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Customers
                                 </a>
-                                <a class="dropdown-item" href="{% url 'customers_list' %}"
-                                   data-description="View and manage your list of customers.">
-                                   Manage Customers
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                    <a class="dropdown-item" href="{% url 'customers_create' %}"
+                                       data-description="Add a new customer to your database.">
+                                       Add Customer
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'customers_list' %}"
+                                       data-description="View and manage your list of customers.">
+                                       Manage Customers
+                                    </a>
+                                </div>
+                            </li>
+                            {% if request.session.is_verified%}
+                            <!-- Accounts Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Accounting
                                 </a>
-                            </div>
-                        </li>
-                        <!-- Costs Dropdown -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Costs
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="{% url 'customers_list' %}"
-                                   data-description="Create and manage cost estimates for projects.">
-                                   Estimates
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                    <a class="dropdown-item" href="{% url 'lipila:pending_withdrawals' %}">      Disburse</a>
+                                    <a class="dropdown-item" href="{% url 'lipila:transaction_history' %}"
+                                       data-description="View and manage all financial transactions.">
+                                       Transactions
+                                    </a>
+                                </div>
+                            </li>
+                            <!-- HR Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    HR
                                 </a>
-                                <a class="dropdown-item" href="{% url 'lipila:list_user_invoices' %}"
-                                   data-description="View and pay costs on the platform.">
-                                   Platform Costs
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                    <a class="dropdown-item" href="{% url 'hr_employees' %}"
+                                       data-description="Manage employee records and information.">
+                                       Employees
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'hr_payroll' %}"
+                                       data-description="Process and manage payroll for employees.">
+                                       Payroll
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'hr_leave' %}"
+                                       data-description="Manage employee leave requests and balances.">
+                                       Leave Management
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'hr_recruitment' %}"
+                                       data-description="Manage recruitment and hiring processes.">
+                                       Recruitment
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'hr_performance' %}"
+                                       data-description="Track and evaluate employee performance.">
+                                       Performance Reviews
+                                    </a>
+                                </div>
+                            </li>
+                               <!-- Products Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Products
                                 </a>
-                            </div>
-                        </li>
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                    <a class="dropdown-item" href="{% url 'lipila:add_product' %}"
+                                       data-description="Add a new product to your inventory.">
+                                       Add Product
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'lipila:list_products' %}"
+                                       data-description="View and manage your list of products.">
+                                       Manage Products
+                                    </a>
+                                </div>
+                                 <!-- Costs Dropdown -->
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        Costs
+                                    </a>
+                                    <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                         <a class="dropdown-item" href="{% url 'lipila:billing' %}"
+                                           data-description="View and pay costs on the platform.">
+                                           Pending
+                                        </a>
+                                        <a class="dropdown-item" href="{% url 'lipila:billing' %}"
+                                           data-description="View and pay costs on the platform.">
+                                           Paid
+                                        </a>
+                                    </div>
+                                </li>
+                            {% endif %}
+                        {% endif %}
 
-                        {% if request.session.is_verified %}
-                        <!-- HR Dropdown -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                HR
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="{% url 'hr_employees' %}"
-                                   data-description="Manage employee records and information.">
-                                   Employees
-                                </a>
-                                <a class="dropdown-item" href="{% url 'hr_payroll' %}"
-                                   data-description="Process and manage payroll for employees.">
-                                   Payroll
-                                </a>
-                                <a class="dropdown-item" href="{% url 'hr_leave' %}"
-                                   data-description="Manage employee leave requests and balances.">
-                                   Leave Management
-                                </a>
-                                <a class="dropdown-item" href="{% url 'hr_recruitment' %}"
-                                   data-description="Manage recruitment and hiring processes.">
-                                   Recruitment
-                                </a>
-                                <a class="dropdown-item" href="{% url 'hr_performance' %}"
-                                   data-description="Track and evaluate employee performance.">
-                                   Performance Reviews
-                                </a>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {% if request.session.is_premium %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'lipila:pos' %}">POS</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'lipila:list_products' %}">My Products</a>
-                        </li>
-                        {% endif%}
-                        {% if developer %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'console' %}">SDK</a></li>
-                        {% endif %}
-                        {% endif %}
                     </ul>
                     <!-- Right-aligned items -->
                     <ul class="navbar-nav ml-auto">

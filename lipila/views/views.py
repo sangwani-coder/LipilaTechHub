@@ -2,6 +2,7 @@ from django.http import HttpResponse, FileResponse, JsonResponse
 from CommandDesk.decorators import custom_login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.contenttypes.models import ContentType
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -26,7 +27,7 @@ from CommandDesk.utils import (
 )
 from CommandDesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction, Invoice, Businesse
+from CommandDesk.models import Transaction, Invoice, Businesse, Bill, InvoiceItem
 from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
@@ -43,7 +44,46 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 def index(request):
     return render(request, "lipila/index.html")
-   
+
+
+@custom_login_required
+def billing_view(request):
+    name = request.session.get("business_name")
+    unique_id = request.session.get("unique_id")
+    business = Businesse.objects.get(unique_id=unique_id)
+    owner = User.objects.get(pk=1)
+    from_date = now
+    to_date = now
+    invoice, created = Bill.objects.get_or_create(
+        bill_to=business,
+        defaults = {
+                'owner': owner,
+                'bill_to':business,
+                'from_date':now,
+                'to_date':now,
+            }
+        )
+    content_type = ContentType.objects.get_for_model(Bill)
+    if created:
+        invoice = created
+        InvoiceItem.objects.create(
+                        content_type=content_type,
+                        object_id=invoice.id,
+                        name='platform fee',
+                        description='platfrom costs',
+                        quantity=1,
+                        unit_price=0,
+                    )
+    # Pass context to template
+    context = {
+        "business": business,
+        "invoice": invoice,
+        'tax_amount': 0,
+        'net_amount': bill.total_amount,
+        'total_price': bill.total_amount,
+    }
+    return render(request, "lipila/admin/billing.html", context)
+
 
 @custom_login_required
 def dashboard_view(request):
@@ -186,32 +226,6 @@ def get_client_name(request):
             return JsonResponse("Invalid Store Id", safe=False, status=404)
     else:
         return JsonResponse({"error": "Invalid request method."}, status=405)
-
-
-@custom_login_required
-def billing_view(request):
-    name = request.session.get("business_name")
-    unique_id = request.session.get("unique_id")
-    # Get total collections for the current user
-    total_collections = total_amount_collected_for_user(request.user, "all")
-    # Calculate the pending fee (3% of total collections)
-    processing_fee = float(total_collections) * 0.03
-    # Platform fee per transaction
-    platform_fee = 0.01
-
-    # Total bill
-    total_costs = total_costs_for_business(request.user)
-
-    # Pass context to template
-    context = {
-        "total_collections": total_collections,
-        "processing_fee": processing_fee,
-        "platform_fee": platform_fee,
-        "total_costs": total_costs,
-        "name": name,
-        "unique_id": unique_id,
-    }
-    return render(request, "lipila/admin/billing.html", context)
 
 
 @custom_login_required
@@ -360,27 +374,6 @@ def generate_invoice_pdf(request, pk):
     response["Content-Disposition"] = f'attachment; filename="invoice_{pk}.pdf"'
 
     return response
-
-
-@custom_login_required
-def list_user_invoices(request):
-    """
-    List all the invoices billed to the user.
-    """
-    try:
-        bill_to_object = Businesse.objects.get(owner=request.user)
-    except Businesse.DoesNotExist:
-        bill_to_object = User.objects.get(id=request.user.id)
-    invoices = get_invoices_for_bill_to(bill_to_object)
-
-    context = {
-        "invoices": invoices,
-    }
-    try:
-        request.session["business_name"]
-        return render(request, "lipila/admin/invoices_list.html", context)
-    except KeyError:
-        return render(request, "lipila/regular/invoices_list.html", context)
 
 
 @custom_login_required

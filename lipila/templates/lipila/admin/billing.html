@@ -1,30 +1,149 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-
-{% block title %}Billing{% endblock title %}
+{% block title %}Billing Details {% endblock %}
 {% block extrastylesheets %}
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link href="{% static 'css/util.css' %}" rel="stylesheet">
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="billing-container">
-    <h1>Billing Details</h1>
-    <div class="billing-card">
-        <h3>Total Collections</h3>
-        <p>K{{ total_collections| comma_format}}</p>
+<div class="invoice-payment">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
     </div>
-    <div class="billing-card">
-        <h3>Processing Fee (3%)</h3>
-        <p>K{{ processing_fee | comma_format }}</p>
-    </div>
-    <div class="billing-card">
-        <h3>Platform Fee</h3>
-        <p>K{{ platform_fee|floatformat:2 | comma_format }}</p>
-    </div>
-    <div class="billing-card total-bill">
-        <h3>Total Bill</h3>
-        <p>K{{ total_bill| comma_format }}</p>
-    </div>
+    {% endif %}
+    {% if invoice %}
+    {% if invoice_type == 'invoice' %}
+        {% if invoice.status == "PAID" %}
+            <p>PAID: {{ invoice.paid_at }}</p>
+        {% else %}
+            <p>NOT PAID</p>
+        {% endif %}
+    {% endif %}
+    <div class="invoice">
+        <!-- Header Section -->
+        <div class="header">
+            <h2>{{ business.name }}</h2>
+            <p>{{ business.address }}</p>
+            <p>Tax ID: {{business.tax_id_number}}</p>
+            <p></p>
+            <p>{{ business.phone }} | {{ business.email }}</p>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="details">
+            <div class="invoice-heading header">
+            {% if invoice_type == 'invoice' %}
+                <h2>Invoice</h2>
+                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% else %}      
+                <h2>Quotation</h2>
+                <p><strong>#</strong> {{ invoice.bill_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>From:</strong> {{ invoice.from_date|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>To:</strong> {{ invoice.to_date|date:"d-m-Y H:i:s" }}</p>
+            {% endif %}
+            </div>
+            <h2>BILL TO</h2>
+            <p>{{ invoice.bill_to }}</p>
+            <!-- Use if statement if adress email and phone -->
+            {% if invoice.customer.address %}
+            <p>{{ invoice.customer.address }}</p>
+            {% endif %}
+            {% if invoice.customer.email %}
+            <p>{{ invoice.customer.email }}</p>
+            {% endif %}
+            {% if invoice.customer.phone %}
+            <p>{{ invoice.customer.phone }}</p>
+            {% endif %}
+            <p><strong>Status:</strong> {{ invoice.status }}</p>
+        </div>
+
+        <!-- Items Table -->
+        {% if invoice.items %}
+        <h4>Items</h4>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    {% if item.description %}
+                    <td>{{ item.description }}</td>
+                    {% else %}
+                    <td></td>
+                    {% endif %}
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price | comma_format}}</td>
+                    <td id="subTotal">{{ item.total_amount | comma_format}}</td
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% endif %}
+
+        <!-- Total Amount -->
+        <div class="total">
+            <p><strong>Net Amount:</strong> {{ net_amount | comma_format }}</p>
+            <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax_amount |comma_format }}</p>
+            <p><strong>Sub Total:</strong> K{{ total_price | comma_format }}</p>
+        </div>
+        <!-- Footer Section -->
+        <div class="footer-1">
+            <h1 class="brand">LBS Invoicing</h1>
+        </div>
+        
+   
+    <!-- include modal -->
+    {% include 'lipila/_modal_invoice.html' %}
+
+    {% if invoice.status == "pending" %}
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
+        Now</button>
+    {% endif %}
+    
+    <a class="download" href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">Download</a>
+    {% else %}
+    <h4>You Have no pending bills </h4>
+    {% endif %}
 </div>
-{% endblock content %}
+{% endblock %}
+{% block extrascripts %}
+<script type="text/javascript">
+    $(document).ready(function () {
+        // calculate total amount
+        var total = 0;
+        $('#subTotal').each(function () {
+            total += parseFloat($(this).text().replace(/,/g, ''));
+        });
+        $('#total').text(total);
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
+
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}
