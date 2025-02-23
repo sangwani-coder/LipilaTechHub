@@ -1,8 +1,7 @@
 from django.test import TestCase
+from django.core.cache import cache
 from unittest.mock import patch
 from api.momo import MtnMomo
-from django.core.cache import cache
-
 
 class MtnMomoTestCase(TestCase):
 

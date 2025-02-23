@@ -1,8 +1,8 @@
 """Defines classes and methods that interact with the airtel momo api"""
-from api.utils import make_request
 import json
 from django.conf import settings
 from rest_framework.response import Response
+from api.utils import make_request
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
 from api.utils import generate_transaction_id
 
