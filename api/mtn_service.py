@@ -6,11 +6,10 @@ from .utils import make_request
 redis_client = settings.REDIS_CLIENT
 
 class MtnMomoService:
-    BASE_URL = "https://sandbox.momodeveloper.mtn.com"  # Update with the correct base URL
-    x_target_environment = "sandbox"  # Update with the correct target environment
+    BASE_URL = "https://sandbox.momodeveloper.mtn.com"  # Update with the production URL
+    x_target_environment = "sandbox"
     col_subscription_key = settings.MTN_COLLECTIONS_KEY
     dis_subscription_key = settings.MTN_DISBURSEMENT_KEY
-
     @staticmethod
     def get_payment_status(transaction_id: str) -> Response:
         """Checks the status of a payment transaction.

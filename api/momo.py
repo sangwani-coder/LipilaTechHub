@@ -276,9 +276,6 @@ class MTNBase:
 
 class MtnMomo(MTNBase):
     """Handles Mtn Momo Collections and Disbursement API interactions.
-
-    Args:
-        x_reference_id(str): unique uuid version4.
     """
 
     def request_to_pay(self, transaction_id:str, amount: str, payer: str) -> Response:
@@ -299,10 +296,10 @@ class MtnMomo(MTNBase):
         payload = {
             "amount": amount,
             "currency": 'EUR',
-            "externalId": 'lipilaPatron',
+            "externalId": 'LBS',
             "payer": {"partyIdType": "MSISDN", "partyId": payer},
-            "payerMessage": f"Collect Payment from {payer}",
-            "payeeNote": "Payment for services"
+            "payerMessage": "Pay for services",
+            "payeeNote": f"Collect Payment from {payer}"
         }
         headers = {
             'X-Reference-Id': transaction_id,
@@ -331,7 +328,7 @@ class MtnMomo(MTNBase):
         payload = {
             "amount": amount,
             "currency": 'EUR',
-            "externalId": '',
+            "externalId": 'LBS',
             "payee": {"partyIdType": "MSISDN", "partyId": payee},
             "payerMessage": f"Send money to {payee}",
             "payeeNote": "Lipila PayOut"
