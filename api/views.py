@@ -161,6 +161,11 @@ class MtnTransactionViewSet(viewsets.ModelViewSet):
 
 class AirtelTransactionViewSet(viewsets.ModelViewSet):
     """ViewSet for handling both Payment and Disbursement Requests via Airtel MoMo API."""
+    # Initialize Airtel MoMo API client
+    airtel_momo = AirtelMomo()
+    client_id = settings.AIRTEL_CLIENT_ID
+    client_secret = settings.AIRTEL_CLIENT_SECRET_KEY
+    access_token = airtel_momo.authorization(client_id, client_secret)
 
     def get_queryset(self):
         """Return the appropriate queryset based on the transaction type."""
@@ -186,22 +191,15 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
         serializer.save(transaction_id=transaction_id)
 
         amount = serializer.validated_data['amount']
-
-        # Initialize Airtel MoMo API client
-        airtel_momo = AirtelMomo()
-        client_id = settings.AIRTEL_CLIENT_ID
-        client_secret = settings.AIRTEL_CLIENT_SECRET_KEY
-        access_token = airtel_momo.authorization(client_id, client_secret)
-
+        
         # Handle Payment Request
         if transaction_type == 'disbursement':
             payee = serializer.validated_data['payee']
             pin = ''  # Pin should be passed in the request or configured
             reference = ''  # Customize this as per the logic
             transaction = {}  # Adjust the transaction details
-
             try:
-                response = airtel_momo.disburse(pin, reference, payee, transaction=transaction)
+                response = self.airtel_momo.disburse(pin, reference, payee, transaction=transaction)
                 if response.status_code == 202:
                     serializer.save(status="pending")
                     return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -216,8 +214,8 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
             reference = serializer.validated_data['reference']
             
             try:
-                response = airtel_momo.request_payment(
-                    access_token=access_token,
+                response = self.airtel_momo.request_payment(
+                    access_token=self.access_token,
                     reference=reference,
                     subscriber={"msisdn": msisdn, "country": "ZM", "currency": "ZMW"},
                     transaction={"amount": amount, "currency": "ZMW", "country": "ZM", "id": transaction_id}
@@ -225,9 +223,7 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
                 if response.status_code == 200:
                     response_json = response.json()
                     if response_json.get('status') == 'success':
-                        transaction = self.perform_create(serializer)
-                        transaction.status = 'pending'
-                        transaction.save()
+                        serializer.save(status="pending")
                         return Response({'message': 'Payment request initiated successfully', 'transaction': serializer.data}, status=status.HTTP_201_CREATED)
                     return Response({'error': response_json.get('message', 'failed to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)
                 return Response({'error': 'failed to initiate payment: Invalid response from Airtel Momo'}, status=status.HTTP_502_BAD_GATEWAY)
@@ -236,27 +232,58 @@ class AirtelTransactionViewSet(viewsets.ModelViewSet):
                 return Response({'error': f'Request to Airtel Momo API failed: {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
         else:
             return JsonResponse({"error": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
-            
-        
-    def perform_create(self, serializer):
-        """Save the transaction."""
-        return serializer.save()
 
+    def list(self, request, *args, **kwargs):
+        """Get the transaction status from Airtel API using transaction_id."""
+        transaction_type = request.query_params.get('transaction')
+        transaction_id = request.query_params.get('transaction_id')
+        
+        if not transaction_id:
+            return Response({"detail": "Collection ID is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Use get_queryset to dynamically fetch the correct model and then filter by transaction_id
+        queryset = self.get_queryset()
+        try:
+            instance = queryset.get(transaction_id=transaction_id)
+        except queryset.model.DoesNotExist:
+            return Response({"detail": "Collection not found"}, status=status.HTTP_404_NOT_FOUND)
+        
+
+        # Determine whether to check payment or disbursement status
+        if transaction_type == 'disbursement':
+            response = self.airtel_momo.get_transaction_status(transaction_id, 'disbursements', 1)
+        elif transaction_type == 'payment':
+            response = self.airtel_momo.get_transaction_status(transaction_id, 'payments', 1)
+        else:
+            return Response({"detail": "Invalid transaction type."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Update and return transaction status if the API call is successful
+        if response.status_code == 200:
+            instance.status = response.json().get('status', 'UNKNOWN')
+            instance.save()
+            serializer = self.get_serializer(instance)
+            return Response(serializer.data)
+
+        return Response({"detail": response.data}, status=response.status_code)
+        
 
 class TransactionHistoryView(views.APIView):
+    """
+    Retrieves all the Transactions for a user matching API key.
+    """
     def get(self, request):
 
-        transaction_id = request.query_params.get('transaction_id')
+        transaction_id = request.query_params.get('api_key')
 
-        if not transaction_id:
-            return Response({"error": "Collection_id is missing"}, status=400)
+        if not api_key:
+            return Response({"error": "api_key is missing"}, status=400)
 
         try:
-            payment = PaymentRequest.objects.get(transaction_id=transaction_id)
+            payment = PaymentRequest.objects.filter(api_key=api_key)
             serializer = PaymentRequestSerializer(payment)
             return Response(serializer.data, status=200)
         except PaymentRequest.DoesNotExist:
-            return Response({"message": "transaction not found"}, status=404)
+            return Response({"message": "No transactions found"}, status=404)
   
 
 class APIRegularUserLoginView(ObtainAuthToken):
@@ -290,7 +317,7 @@ class APILogoutView(views.APIView):
 
 class StatusCheckView(views.APIView):
     """
-    View to check the status of the Lipila Momo API.
+    Checks the status of the Lipila Momo API.
     """
     def get(self, request, *args, **kwargs):
         return Response({"status": "API is up and running"}, status=status.HTTP_200_OK)
