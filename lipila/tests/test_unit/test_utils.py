@@ -46,8 +46,6 @@ class TestApplyDiscount(TestCase):
         self.assertEqual(updated_total, Decimal(90))
         self.assertTrue(applied)
         
-
-    # @skip("This test is failing because the code is not implemented properly")
     def test_apply_discount_on_wednesday(self):
         # Calculate a date that is a Wednesday
         current_day = now()
