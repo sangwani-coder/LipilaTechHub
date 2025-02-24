@@ -44,7 +44,7 @@ class BillCollectionViewPostTests(TestCase):
         self.payment_url = reverse('lipila:complete_payment')
         self.client.force_login(self.user)
         
-    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_mtn(self, mock_post, mock_get, mock_ref):
@@ -78,7 +78,7 @@ class BillCollectionViewPostTests(TestCase):
         self.assertEqual(len(transaction), 1)
         self.assertEqual(transaction[0].status, 'successful')
 
-    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_airtel(self, mock_post, mock_get, mock_ref):
@@ -155,7 +155,7 @@ class DiscountPaymentTest(TestCase):
         self.airtel_api_url = settings.AIRTEL_API_URL
         self.payment_url = reverse('lipila:complete_payment')
 
-    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_discount_payment_zero_success(self, mock_post, mock_get, mock_ref):
@@ -192,7 +192,7 @@ class DiscountPaymentTest(TestCase):
         
 
 
-    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_discount_payment_percentage_success(self, mock_post, mock_get, mock_ref):
@@ -233,7 +233,7 @@ class DiscountPaymentTest(TestCase):
         })
 
 
-    @patch('lipila.views.payment_views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_discount_payment_fixed_success(self, mock_post, mock_get, mock_ref):

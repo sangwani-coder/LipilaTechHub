@@ -4,35 +4,33 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 # Custom modules
-from .views import budgetflow_views, inventorymanager_views, views
-from .views.payment_views import (
+from .views import budget, generic
+from .views.payment import (
     initiate_payment_view, 
     process_payment_view, 
     complete_payment_view, 
     pay_later_view,
     start_invoice_payment,
     request_withdraw_view,
-    )
-from .views.account_views import(
-    login_view, logout_view, 
-    register_account_admin, register_consumer, register_business,
-    activate_business,
-)
-
-from .views.profile_views import (
-    profile_preview, business_profile_preview,
-    profile_edit, business_profile_edit)
-
-from .views.disbursement_views import (
     disbursement_transactions,
     approve_withdrawal, reject_withdrawal,
     mtn_disbursement_view, AirtelDisbursementView,
     list_pending_withdrawals,
     )
+from .views.auth import(
+    login_view, logout_view, 
+    register_account_admin, register_consumer, register_business,
+    activate_business,
+)
+
+from .views.profile import (
+    profile_preview, business_profile_preview,
+    profile_edit, business_profile_edit)
+
 
 urlpatterns = [
     # Discounts urls
-    path('discounts/', views.discounts_view, name='discounts'),
+    path('discounts/', generic.discounts_view, name='discounts'),
     # Payment URLS
     path('payment/complete/', complete_payment_view, name='complete_payment'),
     path('bill/payment/momo/<int:unique_id>/', process_payment_view, name='process_payment'),
@@ -41,20 +39,20 @@ urlpatterns = [
     path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
     path('withdraw/', request_withdraw_view, name='withdraw'),
     # user expense tracker
-    path('tools/add/expense/', budgetflow_views.ExpenseCreateView.as_view(), name='add_expense'),  #
-    path('tools/expense-tracker/<str:user>/', budgetflow_views.ExpenseListView.as_view(), name='expense_tracker'),
-    path('tools/budget-maker/<str:user>/', budgetflow_views.budget_maker, name='budget_maker'),
+    path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),  #
+    path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(), name='expense_tracker'),
+    path('tools/budget-maker/<str:user>/', budget.budget_maker, name='budget_maker'),
     # profile management url
     path('profile/preview/', profile_preview, name='profile'),
     path('profile/business/preview/<str:unique_id>/', business_profile_preview, name='business_profile_preview'),
     path('profile/edit/', profile_edit, name='profile_edit'),
     path('profile/business/edit/', business_profile_edit, name='business_profile_edit'),
-    path('', views.index, name='index'),
+    path('', generic.index, name='index'),
     # Information URLS - services, terms and privacy
-    path('info/services/', views.about_services_view, name='about_services'),
-    path('info/help/', views.help_view, name='help'),
-    path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
-    path('info/terms/', views.terms_view, name='terms'),
+    path('info/services/', generic.about_services_view, name='about_services'),
+    path('info/help/', generic.help_view, name='help'),
+    path('info/privacy-policy/', generic.privacy_policy_view, name='privacy_policy'),
+    path('info/terms/', generic.terms_view, name='terms'),
     # Disbursement urls
     path('withdrawals/<int:pk>/approve/', approve_withdrawal, name='approve_withdrawal'),
     path('withdrawals/<int:pk>/reject/', reject_withdrawal, name='reject_withdrawal'),
@@ -63,28 +61,20 @@ urlpatterns = [
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     path('disbursements/transaction/history/', disbursement_transactions, name='transactions'),
     # Transaction history URLS
-    path('transactions/generate/invoice/<int:pk>/', views.generate_invoice_pdf, name='generate_invoice'),
-    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/', views.generate_receipt, name='generate_receipt'),
-    path('transactions/receipt/<int:pk>/', views.download_receipt, name='download_receipt'),
-    path('transactions/report/<int:reference>/', views.transaction_details_view, name='transaction_detail'),
-    path('transactions/report/download/', views.transaction_report_view, name='download_report'),
-    path('transaction/history/', views.transaction_history_view, name='transaction_history'),
-    # POS management URLS
-    path('pos/process/transact/', inventorymanager_views.process_pos_cash_transaction, name='process_cash_transaction'),
-    path('pos/', inventorymanager_views.pos_view, name='pos'),
-    path('products/add/', inventorymanager_views.add_product, name='add_product'),
-    path('products/add/discount/<int:pk>/', inventorymanager_views.add_discount, name='add_discount'),
-    path('products/list/', inventorymanager_views.list_products, name='list_products'),
-    path('products/edit/<int:pk>/', inventorymanager_views.edit_product, name='edit_product'),
-    path('products/delete/<int:pk>/', inventorymanager_views.delete_product, name='delete_product'),
+    path('transactions/generate/invoice/<int:pk>/', generic.generate_invoice_pdf, name='generate_invoice'),
+    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/', generic.generate_receipt, name='generate_receipt'),
+    path('transactions/receipt/<int:pk>/', generic.download_receipt, name='download_receipt'),
+    path('transactions/report/<int:reference>/', generic.transaction_details_view, name='transaction_detail'),
+    path('transactions/report/download/', generic.transaction_report_view, name='download_report'),
+    path('transaction/history/', generic.transaction_history_view, name='transaction_history'),    
     # Customer bill management URLS
-    path('billing/my-bills/', views.billing_view, name='billing'),
-    path('billing/', views.billing_view, name='billing'),
-    path('get_client_name/', views.get_client_name, name='get_client_name'),
+    path('billing/my-bills/', generic.billing_view, name='billing'),
+    path('billing/', generic.billing_view, name='billing'),
+    path('get_client_name/', generic.get_client_name, name='get_client_name'),
     # General authenicated user URLS
-    path('dashboard/<str:user>/', views.consumer_dashboard_view, name='consumer_dashboard'),
-    path('dashboard/', views.dashboard_view, name='dashboard'),
-    path('generate_qr_code_pdf/<str:unique_id>/', views.generate_pdf, name='generate_pdf'),
+    path('dashboard/<str:user>/', generic.consumer_dashboard_view, name='consumer_dashboard'),
+    path('dashboard/', generic.dashboard_view, name='dashboard'),
+    path('generate_qr_code_pdf/<str:unique_id>/', generic.generate_pdf, name='generate_pdf'),
     # Account management URLS
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),

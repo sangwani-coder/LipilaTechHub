@@ -201,6 +201,9 @@ class BusinessAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentRequest)
 class PaymentRequestAdmin(admin.ModelAdmin):
+    """
+    Admin class for PaymentRequest model.
+    """
     list_display = (
         "api_user",
         "payer",
@@ -215,6 +218,9 @@ class PaymentRequestAdmin(admin.ModelAdmin):
 
 @admin.register(DisbursementRequest)
 class DisbursementRequestAdmin(admin.ModelAdmin):
+    """
+    Admin class for DisbursementRequest model.
+    """
     list_display = (
         "api_user",
         "payee",

@@ -182,7 +182,7 @@ class LipilaPromotionDiscount(models.Model):
         try:
             if self.start_time <= now and (not self.end_time or now <= self.end_time):
                 if self.active_days:
-                    days = [day.strip().lower() for day in self.active_days.split(',')]
+                    days = [day.strip("()' ").lower() for day in self.active_days.split(',')]
                     if now.strftime("%A").lower() not in days:
                         return False
                 if self.max_purchases and self.usage_count >= self.max_purchases:
@@ -192,6 +192,13 @@ class LipilaPromotionDiscount(models.Model):
         except TypeError:
             return False
         
+    def update_usage_count(self):
+        """
+        Update the usage count of the discount.
+        """
+        self.usage_count += 1
+        self.save()
+
 
     def __str__(self):
         return f"{self.business.name} - {self.discount_type} ({self.value})"

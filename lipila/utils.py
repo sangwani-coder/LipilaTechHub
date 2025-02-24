@@ -11,18 +11,6 @@ from decimal import Decimal
 from CommandDesk.utils import calculate_vat
 from CommandDesk.models import Invoice, Transaction, Businesse, Customer
 from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
-from smartskool.models import School, LoanVendor
-
-
-def add_transaction(business, amount, transaction_type):
-    """
-    Adds a transaction (collection or disbursement) for a business.
-    """
-    return Transaction.objects.create(
-        business=business,
-        amount=amount,
-        transaction_type=transaction_type
-    )
 
 
 def get_total_costs(business):
@@ -131,32 +119,31 @@ def apply_discount(customer, total_payment):
     Returns:
         tuple: (updated_total_payment, discount_value, discount_applied_flag)
     """
-    discount, created = LipilaPromotionDiscount.objects.get_or_create(
-        business=customer, defaults={'business', customer}
-    )
-    if created:
-        active_discounts = created
+    try:
+        discount = LipilaPromotionDiscount.objects.get(
+            business=customer
+        )
 
-    if discount.is_active():
-        # Check if the total payment meets the minimum purchase requirement
-        if total_payment >= discount.min_purchase_amount and discount.usage_count < discount.max_purchases:
-            discount_value = Decimal(0)
+        if discount.is_active():
+            # Check if the total payment meets the minimum purchase requirement
+            if total_payment >= discount.min_purchase_amount and discount.usage_count < discount.max_purchases:
+                discount_value = Decimal(0)
 
-            if discount.discount_type == 'percentage':
-                discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
-            elif discount.discount_type == 'fixed':
-                discount_value = discount.value
+                if discount.discount_type == 'percentage':
+                    discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
+                elif discount.discount_type == 'fixed':
+                    discount_value = discount.value
 
-            # Ensure the discount does not exceed the total payment
-            discount_value = min(discount_value, total_payment)
+                # Ensure the discount does not exceed the total payment
+                discount_value = min(discount_value, total_payment)
 
-            # Calculate the new total payment after applying the discount
-            updated_total = total_payment - discount_value
+                # Calculate the new total payment after applying the discount
+                updated_total = total_payment - discount_value
 
-            return updated_total, discount, True
-
-    # No discount applied
-    return total_payment, Decimal(0), False
+                return updated_total, discount, True
+        return total_payment, Decimal(0), False
+    except LipilaPromotionDiscount.DoesNotExist:
+        return total_payment, Decimal(0), False
 
 
 def update_discount_usage_count(discount):
@@ -169,43 +156,22 @@ def update_discount_usage_count(discount):
     discount = LipilaPromotionDiscount.objects.get(id=discount.id)
     discount.usage_count += 1
     discount.save()
+    discount.refresh_from_db()
 
 
 def get_user_business(user):
     """
     Fetch the business associated with a user.
     Returns:
-        BusinessEntity instance if it exists, None otherwise.
+        BusinessEntity instance if it exists, None otherwise options[Business, School, LoanVendor.
     """
-    business_models = [School, LoanVendor, Businesse]
+    business_models = [Businesse]
     for model in business_models:
         try:
             return model.objects.get(owner=user)
         except model.DoesNotExist:
             continue
     return None
-
-
-def save_pos_transaction(business, items, cost, cash, change):
-    """
-    Save a POS transaction.
-    Args:
-        business: BusinessEntity instance.
-        items: JSON object containing the items in the transaction.
-        cost: Decimal.
-        cash: Decimal.
-        change: Decimal.
-    Returns:
-        PosTransaction instance.
-    """
-    transaction = PosTransaction.objects.create(
-        business=business,
-        item=items,
-        cost=cost,
-        cash=cash,
-        change=change
-    )
-    return transaction
 
 
 def generate_pdf_receipt(business, transaction, receipt_type='Original'):
