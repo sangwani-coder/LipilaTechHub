@@ -142,13 +142,9 @@ def about(request):
     return render(request, "commanddesk/about.html")
 
 # Customer views
-@custom_login_required
-def customer_detail(request, id):
-    customer = get_object_or_404(Customer, id=id)
-    return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
 
 @custom_login_required
-def customers_create(request):
+def customer_create(request):
     if request.method == "POST":
         form = CustomerForm(request.POST)
         if form.is_valid():
@@ -156,10 +152,15 @@ def customers_create(request):
             customer.business = Businesse.objects.get(owner=request.user)
             customer.save()
             messages.success(request, "Customer created successfully.")
-            return redirect("customers_list")
+            return redirect("customer_list")
     else:
         form = CustomerForm()
     return render(request, "commanddesk/customer_add.html", {"form": form})
+
+@custom_login_required
+def customer_detail(request, id):
+    customer = get_object_or_404(Customer, id=id)
+    return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
 
 @custom_login_required
 def customer_edit(request, id):
@@ -169,13 +170,13 @@ def customer_edit(request, id):
         if form.is_valid():
             form.save()
             messages.success(request, "Customer updated successfully.")
-            return redirect("customers_list")
+            return redirect("customer_list")
     else:
         form = CustomerForm(instance=customer)
     return render(request, "commanddesk/customer_edit.html", {"form": form})
 
 @custom_login_required
-def customers_list(request):
+def customer_list(request):
     if request.user.is_staff:
         customers = Businesse.objects.all().order_by('-created_at')
     else:
@@ -184,7 +185,7 @@ def customers_list(request):
     context = {
         "customers": customers,
     }
-    return render(request, "commanddesk/customers_list.html", context)
+    return render(request, "commanddesk/customer_list.html", context)
 
 # Accounts views
 def accounts_reports_view(request):
