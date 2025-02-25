@@ -1,5 +1,6 @@
 from django.test import TestCase    
 from django.contrib.auth.models import User
+from CommandDesk.models import Businesse
 
 class BaseTestCase(TestCase):
     """
@@ -13,7 +14,7 @@ class BaseTestCase(TestCase):
         cls.business = Businesse.objects.create(
             name='Test Business',
             unique_id='123456',
-            owner=self.user,
+            owner=cls.user,
             category='retail'
         )
         
