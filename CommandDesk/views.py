@@ -11,7 +11,7 @@ from django.forms import formset_factory
 from django.core.paginator import Paginator
 from django.utils import timezone
 
-from CommandDesk.decorators import custom_login_required
+from CommandDesk.decorators import custom_login_required, premium_account_required
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
 from .models import Bill, Document, DocumentItem, Transaction, Businesse, Customer
@@ -142,7 +142,7 @@ def about(request):
     return render(request, "commanddesk/about.html")
 
 # Customer views
-
+@premium_account_required
 @custom_login_required
 def customer_create(request):
     if request.method == "POST":
