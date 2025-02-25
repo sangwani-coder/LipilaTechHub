@@ -27,7 +27,7 @@ from CommandDesk.utils import (
 )
 from CommandDesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction, Invoice, Businesse, Bill, InvoiceItem
+from CommandDesk.models import Transaction, Document, Businesse, Bill, DocumentItem
 from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
@@ -66,7 +66,7 @@ def billing_view(request):
     content_type = ContentType.objects.get_for_model(Bill)
     if created:
         invoice = created
-        InvoiceItem.objects.create(
+        DocumentItem.objects.create(
                         content_type=content_type,
                         object_id=invoice.id,
                         name='platform fee',
@@ -367,7 +367,10 @@ def generate_receipt(request, pk, receipt_type):
 
 
 def generate_invoice_pdf(request, pk):
-    invoice = get_object_or_404(Invoice, id=pk)
+    """
+    
+    """
+    invoice = get_object_or_404(Document, id=pk)
     business = get_user_business(request.user)
     pdf = generate_pdf_invoice(business, invoice)
     response = HttpResponse(pdf, content_type="application/pdf")

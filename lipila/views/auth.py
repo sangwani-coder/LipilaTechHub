@@ -6,7 +6,6 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
-
 from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
@@ -100,6 +99,8 @@ def activate_business(request, uidb64, token):
 
 
 def login_view(request):
+    next_url = request.GET.get("next", reverse("lipila:dashboard"))  # Default to dashboard
+
     if request.method == "POST":
         username_or_email = request.POST.get("username_or_email")
         password = request.POST.get("password")
@@ -108,44 +109,37 @@ def login_view(request):
         user = authenticate(request, username=username_or_email, password=password)
 
         if user is None:
-            # If no user is found with the username, try email authentication
-            from django.contrib.auth.models import User
-
             try:
                 user_obj = User.objects.get(email=username_or_email)
-                user = authenticate(
-                    request, username=user_obj.username, password=password
-                )
+                user = authenticate(request, username=user_obj.username, password=password)
             except User.DoesNotExist:
                 user = None
 
         if user is not None:
             login(request, user)
             messages.success(
-                request,
-                "Successfully logged in. Welcome to Lipila online Bill Transaction",
+                request, "Successfully logged in. Welcome to Lipila online Bill Transaction"
             )
+
+            # Determine redirection based on user type
             try:
                 Businesse.objects.get(owner=user)
                 success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
             except Businesse.DoesNotExist:
-                success_url = request.build_absolute_uri(reverse("lipila:consumer_dashboard", kwargs={"user": user.username}))
-                success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
-            data = {
-                'success_url': success_url,
-                'success': True
-            }
-            return JsonResponse(data)
-        else:
-            fail_url = requests.build_absolute_uri(reverse("lipila:login"))
-            data = {
-                'fail_url': fail_url,
-                'success': False
-            }
-            return JsonResponse(data)
-            messages.error(request, "Invalid credentials. Please try again.")
+                success_url = request.build_absolute_uri(
+                    reverse("lipila:consumer_dashboard", kwargs={"user": user.username})
+                )
 
-    return render(request, "accounts/login.html")
+            # Redirect to `next` if it exists, otherwise use the determined success_url
+            redirect_url = request.POST.get("next", success_url)
+            return JsonResponse({'success_url': redirect_url, 'success': True})
+
+        else:
+            messages.error(request, "Invalid credentials. Please try again.")
+            fail_url = request.build_absolute_uri(reverse("lipila:login"))
+            return JsonResponse({'fail_url': fail_url, 'success': False})
+
+    return render(request, "accounts/login.html", {"next": next_url})
 
 
 def logout_view(request):

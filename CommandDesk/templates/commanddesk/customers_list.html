@@ -58,8 +58,9 @@
                     <td>{{ customer.address }}</td>
                     <td>{{ customer.phone }}</td>
                     <td>
-                        <a href="{% url 'invoice_bill_to' customer.id %}">Invoice</a> |
-                        <a href="{% url 'customer_detail' customer.id %}">Edit</a>
+                        <a href="{% url 'document_create' customer.id %}?type=quote">Quote</a> |
+                        <a href="{% url 'document_create' customer.id %}?type=invoice">Invoice</a> |
+                        <a href="{% url 'document_detail' customer.id %}">Edit</a>
                     </td>
                 </tr>
                 {% empty %}

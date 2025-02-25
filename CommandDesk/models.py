@@ -1,13 +1,15 @@
-from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
-from django.contrib.contenttypes.models import ContentType
-from django.db import models
-from django.db import models
-from django.core.validators import MinValueValidator
-from django.contrib.auth import get_user_model
+
 import random
 import uuid
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
+from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
+from django.contrib.contenttypes.models import ContentType
+from django.core.validators import MinValueValidator
+from django.contrib.auth import get_user_model
+
+
 from .globals import PROVINCES, DISTRICTS
 from api.models import WALLET_TYPE
 
@@ -237,7 +239,7 @@ class Bill(BusinessEntity):
         choices=[("pending", "Pending"), ("paid", "Paid")],
         default="pending",
     )
-    items = GenericRelation("InvoiceItem", related_query_name="invoice")
+    items = GenericRelation("DocumentItem", related_query_name="invoice")
 
     @property
     def total_amount(self):
@@ -280,79 +282,19 @@ class Discount(models.Model):
         return f"({self.value}%)"
 
 
-class Invoice(models.Model):
-    CURRENCY = (
-        ("USD", "USD"),
-        ("ZMW", "ZMW"),
-        ("ZAR", "ZAR"),
-    )
-    TAX_CALCULATION_CHOICES = (
-            ('reverse', 'reverse'),
-            ('forward', 'forward'),
-        )
-    
+class Document(models.Model):
+    """
+    Stores data for Invoice, Quote or Receipt documents.
+    """
+    class DocumentType(models.TextChoices):
+        INVOICE = "INVOICE", _("Invoice")
+        QUOTE = "QUOTE", _("Quote")
+        RECEIPT = "RECEIPT", _("Receipt")
+
     class InvoiceStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
         PAID = "PAID", _("Paid")
         CANCELLED = "CANCELLED", _("Cancelled")
-
-    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    invoice_number = models.CharField(
-        max_length=12, unique=True, editable=False
-    )  # User-friendly number
-    created_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="invoices"
-    )
-    customer = models.ForeignKey(
-        "Customer", on_delete=models.SET_NULL, null=True, related_name="invoices"
-    )
-    name = models.CharField(max_length=255, verbose_name="Invoice Title")
-    description = models.TextField(blank=True, null=True)
-    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    due_date = models.DateTimeField(blank=True, null=True)
-    status = models.CharField(
-        max_length=10, choices=InvoiceStatus.choices, default=InvoiceStatus.PENDING
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateField(blank=True, null=True)
-     # Add a related_name to access items
-    items = GenericRelation("InvoiceItem", related_query_name="invoice")
-    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
-    tax = models.PositiveIntegerField(default=0)
-    discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
-
-
-    def __str__(self):
-        return f"Invoice {self.invoice_number} - {self.name}"
-
-    @property
-    def total_amount(self):
-        # Calculate the total amount by summing up all items
-        return sum(item.total_amount for item in self.items.all())
-
-    @property
-    def is_overdue(self):
-        return (
-            self.due_date
-            and now() > self.due_date
-            and self.status == self.InvoiceStatus.PENDING
-        )
-
-    def save(self, *args, **kwargs):
-        # Generate a short invoice number if it doesn't exist
-        if not self.invoice_number:
-            last_invoice = Invoice.objects.order_by("id").last()
-            new_number = 1 if not last_invoice else last_invoice.id + 1
-            self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
-        super().save(*args, **kwargs)
-
-
-class Quote(models.Model):
-    CURRENCY = (
-        ("USD", "USD"),
-        ("ZMW", "ZMW"),
-        ("ZAR", "ZAR"),
-    )
 
     class QuoteStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
@@ -360,58 +302,80 @@ class Quote(models.Model):
         ACCEPTED = "ACCEPTED", _("Accepted")
         DECLINED = "DECLINED", _("Declined")
 
+    class ReceiptStatus(models.TextChoices):
+        PENDING = "PENDING", _("Pending")
+        PAID = "PAID", _("Paid")
+        CANCELLED = "CANCELLED", _("Cancelled")
+
+    CURRENCY = (
+        ("USD", "USD"),
+        ("ZMW", "ZMW"),
+        ("ZAR", "ZAR"),
+    )
+
+    TAX_CALCULATION_CHOICES = (
+        ('reverse', 'reverse'),
+        ('forward', 'forward'),
+    )
 
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    invoice_number = models.CharField(
-        max_length=12, unique=True, editable=False
-    )  # User-friendly number
+    document_number = models.CharField(max_length=12, unique=True, editable=False)
     created_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="quotes"
+        User, on_delete=models.SET_NULL, null=True, related_name="documents"
     )
     customer = models.ForeignKey(
-        "Customer", on_delete=models.SET_NULL, null=True, related_name="quotes"
+        "Customer", on_delete=models.SET_NULL, null=True, related_name="documents"
     )
-    name = models.CharField(max_length=255, verbose_name="Invoice Lable", blank=True, null=True)
+    document_type = models.CharField(
+        max_length=10, choices=DocumentType.choices, default=DocumentType.INVOICE
+    )
+    name = models.CharField(max_length=255, verbose_name="Title")
     description = models.TextField(blank=True, null=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    due_date = models.DateTimeField(blank=True, null=True) # Valid to
-    status = models.CharField(
-        max_length=10, choices=QuoteStatus.choices, default=QuoteStatus.DRAFT
-    )
+    due_date = models.DateTimeField(blank=True, null=True)
+    status = models.CharField(max_length=10)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-     # Add a related_name to access items
-    items = GenericRelation("InvoiceItem", related_query_name="quote")
-    tax_calc_type = models.CharField(max_length=10, choices=Invoice.TAX_CALCULATION_CHOICES, default='forward')
+    items = GenericRelation("DocumentItem", related_query_name="document")
+    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.PositiveIntegerField(default=0)
     discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
 
     def __str__(self):
-        return f"Invoice {self.invoice_number} - {self.name}"
+        return f"{self.get_document_type_display()} {self.document_number} - {self.name}"
 
     @property
     def total_amount(self):
-        # Calculate the total amount by summing up all items
         return sum(item.total_amount for item in self.items.all())
 
     @property
     def is_overdue(self):
-        return (
-            self.due_date
-            and now() > self.due_date
-            and self.status == self.QuoteStatus.SENT
-        )
+        if self.document_type == self.DocumentType.INVOICE:
+            return self.due_date and now() > self.due_date and self.status == self.InvoiceStatus.PENDING
+        elif self.document_type == self.DocumentType.QUOTE:
+            return self.due_date and now() > self.due_date and self.status == self.QuoteStatus.SENT
+        return False
 
     def save(self, *args, **kwargs):
-        # Generate a short quote number if it doesn't exist
-        if not self.invoice_number:
-            last_quote = Quote.objects.order_by("id").last()
-            new_number = 1 if not last_quote else last_quote.id + 1
-            self.invoice_number = f"LIP-{new_number:06d}"  # Format as LIP-000001
+        if not self.document_number:
+            last_document = Document.objects.filter(document_type=self.document_type).order_by("id").last()
+            new_number = 1 if not last_document else last_document.id + 1
+            self.document_number = f"LIP-{new_number:06d}"  
+        
+        if self.document_type == self.DocumentType.INVOICE:
+            if self.status not in dict(self.InvoiceStatus.choices):
+                self.status = self.InvoiceStatus.PENDING
+        elif self.document_type == self.DocumentType.QUOTE:
+            if self.status not in dict(self.QuoteStatus.choices):
+                self.status = self.QuoteStatus.DRAFT
+        elif self.document_type == self.DocumentType.RECEIPT:
+            if self.status not in dict(self.ReceiptStatus.choices):
+                self.status = self.ReceiptStatus.PENDING
+
         super().save(*args, **kwargs)
 
 
-class InvoiceItem(models.Model):
+class DocumentItem(models.Model):
     # Generic Foreign Key fields
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()

@@ -14,12 +14,12 @@ from django.utils import timezone
 from CommandDesk.decorators import custom_login_required
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
-from .models import Bill, Invoice, InvoiceItem, Transaction, Businesse, Customer, Quote
-from .forms import BillForm, InvoiceForm, CustomerForm, InvoiceItemForm, QuoteForm
+from .models import Bill, Document, DocumentItem, Transaction, Businesse, Customer
+from .forms import BillForm, DocumentForm, CustomerForm, DocumentItemForm
 from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
 
 now = timezone.localtime(timezone.now())
-InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
+DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
 @custom_login_required
 def admin_dashboard_view(request):
@@ -171,6 +171,10 @@ def customer_edit(request, id):
             form.save()
             messages.success(request, "Customer updated successfully.")
             return redirect("customer_list")
+        else:
+            messages.error(request, 'Plese correct the errors below!')
+            form = CustomerForm(instance=customer)
+            return render(request, "commanddesk/customer_edit.html", {"form": form})
     else:
         form = CustomerForm(instance=customer)
     return render(request, "commanddesk/customer_edit.html", {"form": form})
@@ -185,189 +189,195 @@ def customer_list(request):
     context = {
         "customers": customers,
     }
-    return render(request, "commanddesk/customer_list.html", context)
+    return render(request, "commanddesk/customers_list.html", context)
 
 # Accounts views
 def accounts_reports_view(request):
     return render(request, 'accounts/reports.html')
 
 # Invoice Views
-
 @custom_login_required
-def invoice_bill_to(request, bill_to_id):
+def document_create(request, bill_to_id):
+    """
+    Creates a document (invoice, quote, or receipt) for a customer.
+
+    Args:
+        bill_to_id (int): The ID of the customer to bill.
+    """
     try:
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid Customer ID provided.")
-        return redirect("invoice_list", 'invoices' )
-    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
+        return redirect("document_list", 'documents')
+
+    document_type = request.GET.get("type", Document.INVOICE)  # Default to Invoice
+    DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
+
     if request.method == "POST":
-        print('data submitted')
-        print(request.POST)
-        formset = InvoiceItemFormSet(request.POST, prefix='form')
+        formset = DocumentItemFormSet(request.POST, prefix='form')
         if formset.is_valid():
             name = request.POST.get("name")
             due_date = request.POST.get("due_date")
-            invoice = Invoice.objects.create(
+
+            document = Document.objects.create(
                 name=name,
                 created_by=request.user,
                 customer=customer,
                 due_date=due_date,
+                document_type=document_type,  # Assign the selected document type
             )
-            content_type = ContentType.objects.get_for_model(Invoice)
+            content_type = ContentType.objects.get_for_model(Document)
 
             for form in formset:
                 if form.cleaned_data:
-                    InvoiceItem.objects.create(
+                    DocumentItem.objects.create(
                         content_type=content_type,
-                        object_id=invoice.id,
+                        object_id=document.id,
                         name=form.cleaned_data['name'],
                         description=form.cleaned_data['description'],
                         quantity=form.cleaned_data['quantity'],
                         unit_price=form.cleaned_data['unit_price'],
                     )
 
-            messages.success(request, "Invoice created successfully.")
-            return redirect("invoice_detail", invoice.id)
+            messages.success(request, f"{document.get_document_type_display()} created successfully.")
+            return redirect("document_detail", document.id)
         else:
-            formset = InvoiceItemFormSet(prefix='form')
-            item_form = InvoiceItemForm()
             messages.error(request, f"Please correct the errors below. {formset.errors}")
-            return render(request, "commanddesk/invoice_create.html", {
-                "item_form": item_form,
-                'bill_to': customer,
-                'formset': formset,
-            })
-    else:
-        formset = InvoiceItemFormSet(prefix='form')
-        item_form = InvoiceItemForm()
 
-        return render(request, "commanddesk/invoice_create.html", {
-            "item_form": item_form,
-            'bill_to': customer,
-            'formset': formset,
-        })
+    else:
+        formset = DocumentItemFormSet(prefix='form')
+
+    return render(request, "commanddesk/document_create.html", {
+        "document_type": document_type,
+        'bill_to': customer,
+        'formset': formset,
+    })
+
 
 @custom_login_required
-def invoice_list_view(request, invoice_type):
+def document_list(request, document_type):
     """
-    List all invoices/quotations created by the authenticated user.
+    List all documents/quotations created by the authenticated user.
 
     Args:
-        invoice_type (str): The type of invoice to list. Can be either 'invoice' or 'quotation'.
+        document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
     """
-    quotes = Quote.objects.filter(created_by=request.user).order_by('-created_at')
-    invoices = Invoice.objects.filter(created_by=request.user).order_by('-created_at')
+    if not document_type:
+        messages.error(request, "Invalid document type provided.")
+        return redirect("document_list", 'documents')
 
-    # add invoice paginators
-    invoice_paginator = Paginator(invoices, 10)
+    if document_type == 'invoice':
+        documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_at')
+    elif document_type == 'quote':
+        documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_at')
+    elif document_type == 'receipt':
+        documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
+    else:
+        documents = Document.objects.all(created_by=request.user).order_by('-created_at')
+
+    document_paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
-    invoices = invoice_paginator.get_page(page_number)
-    # add quote paginator
-    quote_paginator = Paginator(quotes, 10)
-    quotes = quote_paginator.get_page(page_number)
-
-
+    documents = document_paginator.get_page(page_number)
+    
     context = {
-        "invoices": invoices,
-        "quotes": quotes,
-        "invoice_type": invoice_type,
+        "documents": documents,
+        "document_type": document_type,
     }
-    return render(request, "commanddesk/invoice_list.html", context)
+    return render(request, "commanddesk/document_list.html", context)
     
 
 @custom_login_required
-def invoice_detail(request, id):
+def document_detail(request, id):
+    """
+    Display details of an invoice or quotation.
+    Args:
+        id (int): The ID of the invoice or quotation to display.
+    """
     try:
-        invoice = get_object_or_404(Invoice, id=id)
-        invoice_type = 'invoice'
-        invoice_number = invoice.invoice_number
+        document = get_object_or_404(Document, id=id)
     except Http404:
-        invoice = get_object_or_404(Quote, id=id)
-        invoice_type = 'quotation'
-        invoice_number = invoice.invoice_number
+        messages.error(request, "Invalid document ID provided.")
+        return redirect("document_list", 'documents')
+
     business = get_user_business(request.user)
     share_link = request.build_absolute_uri(
-        f"http://localhost:8000/lbs/billing/details/{invoice_number}/?type={invoice_type}"
+        f"http://localhost:8000/lbs/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
-    if invoice.tax_calc_type == 'forward':
-        net_amount = invoice.total_amount
-        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
-    if invoice.tax_calc_type == 'reverse':
-        total_amount = invoice.total_amount
-        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
+    if document.tax_calc_type == 'forward':
+        net_amount = document.total_amount
+        response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
+    if document.tax_calc_type == 'reverse':
+        total_amount = document.total_amount
+        response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     
     
     context = {
-        "invoice": invoice,
+        "document": document,
         "share_link": share_link,
         "business": business,
-        "invoice_type": invoice_type,
+        "document_type": document_type,
         'discount': discount,
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
     }
-    return render(request, "commanddesk/invoice_detail.html", context)
+    return render(request, "commanddesk/document_detail.html", context)
 
 @custom_login_required
-def invoice_edit(request, id):
-    # Fetch the invoice and its items
-    try:
-        invoice = get_object_or_404(Invoice, invoice_number=id)
-        content_type = ContentType.objects.get_for_model(Invoice)
-    except Http404:
-        invoice = get_object_or_404(Quote, invoice_number=id)
-        content_type = ContentType.objects.get_for_model(Quote)
-    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
+def document_edit(request, id):
+    """
+    Edit an invoice, quote, or receipt.
+
+    Args:
+        id (int): The ID of the document to edit.
+    """
+    document = get_object_or_404(Document, document_number=id)  # Use the unified model
+    content_type = ContentType.objects.get_for_model(Document)
+    DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
     if request.method == "POST":
-        # Process the main invoice form
-        invoice.name = request.POST.get("name")
-        invoice.due_date = request.POST.get("due_date")
-        invoice.tax = request.POST.get("tax")
-        invoice.tax_calc_type = request.POST.get("tax_calc_type")
-        invoice.save()
+        # Process the main document form
+        document.name = request.POST.get("name")
+        document.due_date = request.POST.get("due_date")
+        document.tax = request.POST.get("tax")
+        document.tax_calc_type = request.POST.get("tax_calc_type")
+        document.save()
 
         # Process the formset
-        formset = InvoiceItemFormSet(request.POST, prefix='form')
+        formset = DocumentItemFormSet(request.POST, prefix='form')
         if formset.is_valid():
             # Delete existing items to avoid duplicates
-            if isinstance(invoice, Invoice):
-                InvoiceItem.objects.filter(invoice=invoice).delete()
-            else:
-                InvoiceItem.objects.filter(quote=invoice).delete()
+            DocumentItem.objects.filter(document=document).delete()
 
             # Save new items
             for form in formset:
                 if form.cleaned_data:
-                    InvoiceItem.objects.create(
+                    DocumentItem.objects.create(
                         content_type=content_type,
-                        object_id=invoice.id,
+                        object_id=document.id,
                         name=form.cleaned_data['name'],
                         description=form.cleaned_data['description'],
                         quantity=form.cleaned_data['quantity'],
                         unit_price=form.cleaned_data['unit_price'],
                     )
 
-            messages.success(request, "Invoice updated successfully.")
-            return redirect("invoice_detail", invoice.id)
+            messages.success(request, f"{document.get_document_type_display()} updated successfully.")
+            return redirect("document_detail", document.id)
         else:
-            # formset errors for debugging
             messages.error(request, f"Please correct the errors below. {formset.errors}")
     else:
-        # Pre-fill the form with existing invoice data
+        # Pre-fill the form with existing document data
         initial_data = {
-            'name': invoice.name,
-            'due_date': invoice.due_date,
-            'tax': invoice.tax,
-            'tax_calc_type': invoice.tax_calc_type,
+            'name': document.name,
+            'due_date': document.due_date,
+            'tax': document.tax,
+            'tax_calc_type': document.tax_calc_type,
         }
 
         # Pre-fill the formset with existing items
-        items = invoice.items.all()
+        items = document.items.all()
         initial_items = [
             {
                 'name': item.name,
@@ -377,45 +387,39 @@ def invoice_edit(request, id):
             }
             for item in items
         ]
-        formset = InvoiceItemFormSet(initial=initial_items, prefix='form')
+        formset = DocumentItemFormSet(initial=initial_items, prefix='form')
 
-    return render(request, "commanddesk/invoice_edit.html", {
-        'invoice': invoice,
+    return render(request, "commanddesk/document_edit.html", {
+        'document': document,
         'formset': formset,
         'initial_data': initial_data,
-        'invoice_type': request.GET.get('type', 'invoice'),
+        'document_type': document.document_type,  # Pass document type to the template
     })
+
 
 @csrf_exempt
 def pay_invoice(request, identifier):
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
-    invoice_t = request.GET.get('type', None)
+    document_t = request.GET.get('type', None)
      # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
-        # get parameter
-        if invoice_t == 'invoice':
-            invoice = get_object_or_404(Invoice, invoice_number=identifier)
-        else:
-            invoice = get_object_or_404(Quote, uuid=identifier)
+        invoice = get_object_or_404(Document, document_number=identifier)
     else:
-        if invoice_t == 'invoice':
-            invoice = get_object_or_404(Invoice, invoice_number=identifier)
-        else:
-            invoice = get_object_or_404(Quote, invoice_number=identifier)        
-    
-    request.session['invoice_number'] = str(invoice.uuid)
+        invoice = get_object_or_404(Document, document_number=identifier)
+        
+    request.session['document_number'] = str(document.uuid)
     if request.method == "POST":
-        if invoice.status == Invoice.InvoiceStatus.PAID:
+        if document.status == Document.InvoiceStatus.PAID:
             messages.error(request, "This invoice has already been paid.")
-            return redirect('invoice_payment', identifier=str(invoice.uuid))
+            return redirect('document_payment', identifier=str(document.uuid))
 
         payment_amount = request.POST.get('amount')
         payment_option = request.POST.get('pay_later')
-        if not payment_amount or float(payment_amount) != float(invoice.amount):
+        if not payment_amount or float(payment_amount) != float(document.amount):
             messages.error(request, "Invalid payment amount.")
-            return redirect('invoice_payment', identifier=str(invoice.uuid))
-        business = get_object_or_404(Businesse, owner=invoice.created_by)
+            return redirect('invoice_payment', identifier=str(document.uuid))
+        business = get_object_or_404(Businesse, owner=document.created_by)
         transaction_id = generate_reference()
         if payment_option:
             # Create a transaction for the payment
@@ -431,26 +435,26 @@ def pay_invoice(request, identifier):
             transaction.save()
 
         # Mark invoice as paid (add payment gateway integration here)
-        invoice.status = Invoice.InvoiceStatus.PAID
-        invoice.save()
+        document.status = Document.InvoiceStatus.PAID
+        document.save()
         
         messages.success(request, "Payment successful. Thank you!")
         return JsonResponse({
             "success": True, "message": "Payment successful.", "success_url": success_url
             })
-    business = get_object_or_404(Businesse, owner=invoice.created_by)
-    items = invoice.items.all()
+    business = get_object_or_404(Businesse, owner=document.created_by)
+    items = document.items.all()
     discount = 0
     # calculate VAT
-    if invoice.tax_calc_type == 'forward':
-        net_amount = invoice.total_amount
-        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
-    if invoice.tax_calc_type == 'reverse':
-        total_amount = invoice.total_amount
-        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
+    if document.tax_calc_type == 'forward':
+        net_amount = document.total_amount
+        response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
+    if document.tax_calc_type == 'reverse':
+        total_amount = document.total_amount
+        response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     context = {
         'invoice': invoice,
-        'invoice_type': invoice_t,
+        'document_type': document_t,
         'items':items,
         'business':business,
         'discount': discount,
@@ -459,62 +463,6 @@ def pay_invoice(request, identifier):
         'total_price': response['total_price'],
         }
     return render(request, "commanddesk/invoice_payment.html", context)
-
-def quotation_create(request):
-    """
-    Creates a quote for a customer listed in the system.
-    """
-    # Get all customers for a business
-    business = get_user_business(request.user)
-    customers = Customer.objects.filter(business=business)
-    InvoiceItemFormSet = formset_factory(InvoiceItemForm, extra=1)
-    if request.method == "POST":
-        print('data submitted')
-        print(request.POST)
-        formset = InvoiceItemFormSet(request.POST, prefix='form')
-        customer = get_object_or_404(Customer, id=request.POST.get('bill_to'))
-        if formset.is_valid():
-            name = request.POST.get("name")
-            due_date = request.POST.get("due_date")
-            quote = Quote.objects.create(
-                name=name,
-                created_by=request.user,
-                customer=customer,
-                due_date=due_date,
-            )
-            content_type = ContentType.objects.get_for_model(Quote)
-
-            for form in formset:
-                if form.cleaned_data:
-                    InvoiceItem.objects.create(
-                        content_type=content_type,
-                        object_id=quote.id,
-                        name=form.cleaned_data['name'],
-                        description=form.cleaned_data['description'],
-                        quantity=form.cleaned_data['quantity'],
-                        unit_price=form.cleaned_data['unit_price'],
-                    )
-
-            messages.success(request, "Quote created successfully.")
-            return redirect("invoice_detail", quote.id)
-        else:
-            formset = InvoiceItemFormSet(prefix='form')
-            item_form = InvoiceItemForm()
-            messages.error(request, f"Please correct the errors below.")
-            return render(request, "commanddesk/quotation_create.html", {
-                "item_form": item_form,
-                'formset': formset,
-                "customers": customers,
-            })
-    else:
-        formset = InvoiceItemFormSet(prefix='form')
-        item_form = InvoiceItemForm()
-
-        return render(request, "commanddesk/quotation_create.html", {
-            "item_form": item_form,
-            'formset': formset,
-            "customers": customers,
-        })
 
 # Hr views
 def hr_employees_view(request):

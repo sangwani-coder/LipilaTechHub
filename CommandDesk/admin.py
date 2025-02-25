@@ -9,28 +9,21 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Invoice, InvoiceItem, Businesse, Quote, Discount
+from .models import Transaction, Document, DocumentItem, Businesse, Discount
 from lipila.models import KYCData, Expense, Budget
 
 
-class InvoiceItemInline(GenericTabularInline):
-    model = InvoiceItem
+class DocumentItemInline(GenericTabularInline):
+    model = DocumentItem
     extra = 1  # Number of empty forms to display
 
-@admin.register(Invoice)
-class InvoiceAdmin(admin.ModelAdmin):
-    inlines = [InvoiceItemInline]
-    list_display = ("invoice_number", "name", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
+@admin.register(Document)
+class Document(admin.ModelAdmin):
+    inlines = [DocumentItemInline]
+    list_display = ("document_number", "name", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
     readonly_fields = ("total_amount",)
-    list_filter = ("invoice_number",)
-
-
-@admin.register(Quote)
-class QuoteAdmin(admin.ModelAdmin):
-    inlines = [InvoiceItemInline]
-    list_display = ("invoice_number", "name", "total_amount", "status", "created_at", "updated_at")
-    readonly_fields = ("total_amount",)
-    list_filter = ("invoice_number",)
+    list_filter = ("document_number",)
+    search_fields = ("document_number", "name")
 
 
 @admin.register(Budget)

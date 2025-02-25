@@ -9,7 +9,7 @@ from weasyprint import HTML
 from decimal import Decimal
 
 from CommandDesk.utils import calculate_vat
-from CommandDesk.models import Invoice, Transaction, Businesse, Customer
+from CommandDesk.models import Document, Transaction, Businesse, Customer
 from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
 
 
@@ -53,7 +53,7 @@ def get_invoices_for_bill_to(bill_to_object):
     Retrieve invoices billed to user
     """
     content_type = ContentType.objects.get_for_model(bill_to_object.__class__)
-    return Invoice.objects.filter(
+    return Document.objects.filter(
         bill_to_content_type=content_type,
         bill_to_object_id=bill_to_object.id
     )
@@ -204,7 +204,7 @@ def generate_pdf_invoice(business, invoice):
     Generate invoice
     Args:
         business (Businesse): The business entity for which the receipt is generated.
-        invoice (Invoice): The invoice details to be included in the receipt.
+        invoice (Document): The invoice details to be included in the receipt.
 
     Returns:
         PDF file.

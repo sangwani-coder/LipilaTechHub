@@ -26,7 +26,7 @@ from CommandDesk.utils import (
 
 )
 from lipila.models import PayLaterFee, PayLaterTransaction
-from CommandDesk.models import Invoice, Businesse, Transaction
+from CommandDesk.models import Document, Businesse, Transaction
 
 # Define api urls
 MTN_API_URL = settings.MTN_API_URL
@@ -301,12 +301,12 @@ def start_invoice_payment(request):
     if request.method == "POST":
         invoice_number = request.POST.get("invoice_number")
         try:
-            invoice_uuid = Invoice.objects.get(invoice_number=invoice_number).uuid
+            invoice_uuid = Document.objects.get(invoice_number=invoice_number).uuid
             success_url = request.build_absolute_uri(
                 reverse("invoice_payment", kwargs={"identifier": invoice_uuid})
             )
             return JsonResponse({"success": True, "success_url": success_url})
-        except Invoice.DoesNotExist:
+        except Document.DoesNotExist:
             messages.error(request, "Invoice not found.")
             return JsonResponse(
                 {

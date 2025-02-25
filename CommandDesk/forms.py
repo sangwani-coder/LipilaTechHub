@@ -1,5 +1,5 @@
 from django import forms
-from .models import Bill, Invoice, InvoiceItem, Quote, Customer
+from .models import Bill, Document, DocumentItem, Customer
 
 class BillForm(forms.ModelForm):
     class Meta:
@@ -10,17 +10,17 @@ class BillForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['amount'].widget.attrs['readonly'] = True  # Make 'amount' read-only
 
-class InvoiceItemForm(forms.ModelForm):
+class DocumentItemForm(forms.ModelForm):
     class Meta:
-        model = InvoiceItem
+        model = DocumentItem
         fields = ['name', 'quantity', 'unit_price', 'description']
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
         }
 
-class InvoiceForm(forms.ModelForm):
+class DocumentForm(forms.ModelForm):
     class Meta:
-        model = Invoice
+        model = Document
         fields = [
             'name', 
             'description', 
@@ -31,28 +31,7 @@ class InvoiceForm(forms.ModelForm):
         widgets = {
             'due_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
-            'tax_calc_type': forms.Select(choices=Invoice.TAX_CALCULATION_CHOICES)
-        }
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Customize the discount field queryset if needed
-        self.fields["discount"].queryset = Discount.objects.all()
-
-
-class QuoteForm(forms.ModelForm):
-    class Meta:
-        model = Quote
-        fields = [
-            'name', 
-            'description', 
-            'due_date',
-            'tax_calc_type',
-            'tax',
-        ]
-        widgets = {
-            'due_date': forms.DateInput(attrs={'type': 'date'}),
-            'description': forms.Textarea(attrs={'rows': 3}),
-            'tax_calc_type': forms.Select(choices=Invoice.TAX_CALCULATION_CHOICES)
+            'tax_calc_type': forms.Select(choices=Document.TAX_CALCULATION_CHOICES)
         }
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
