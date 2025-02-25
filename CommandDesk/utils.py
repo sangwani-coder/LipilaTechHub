@@ -7,6 +7,7 @@ from decimal import Decimal
 from .models import Transaction
 from api.utils import generate_reference
 from api.models import PaymentRequest, DisbursementRequest
+
 # Get today's date
 today = now().date()
 
@@ -165,7 +166,7 @@ def update_transaction_status(reference: str, status_update: str):
         
 def total_collected_for_user(user: User) -> int:
     """
-    Calculates the total transactions for a given user.
+    Calculates the total collection transactions for a given user.
 
     Args:
         user: The User instance.
@@ -174,31 +175,33 @@ def total_collected_for_user(user: User) -> int:
     Returns:
         The total number of successful transactions for the user.
     """
-    total = Transaction.objects.filter(owner=user, status="successful").count()
+    total = Transaction.objects.filter(
+        owner=user, status="successful", transaction_type="collection"
+        ).count()
 
     return total or 0
 
 
 def total_amount_collected_for_user(user: User, period: str) -> int:
     """
-    Calculates the total amount of transactions for a given user.
+    Calculates the total amount of collection transactions for a given user.
 
     Args:
         user: The User instance.
         period: The period to calculate totals. options [all, today]
 
     Returns:
-        The total amount of successful  transactions for the user.
+        The total amount of successful collection transactions for the user.
     """
 
     if period == "all":
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful"
+            owner=user, status="successful",transaction_type="collection"
         ).aggregate(total=Sum("amount"))["total"]
     elif period == "today":
         # Filter transactions for today
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful", created_at__date=today
+            owner=user, status="successful", created_at__date=today, transaction_type="collection"
         ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0
@@ -218,12 +221,12 @@ def total_withdrawn_for_user(user: User, period: str) -> int:
 
     if period == "all":
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful"
+            owner=user, status="successful", transaction_type="withdrawal"
         ).aggregate(total=Sum("amount"))["total"]
     elif period == "today":
         # Filter transactions for today
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful", created_at__date=today
+            owner=user, status="successful", created_at__date=today, transaction_type="withdrawal"
         ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0
@@ -254,14 +257,14 @@ def total_costs_for_business(owner):
     pending_withdrawable_amount = total_collections - total_withdrawn
 
     # Calculate costs only on collections that haven't been withdrawn yet
-    collection_costs = pending_withdrawable_amount * collection_percentage
-    estimated_disbursement_costs = pending_withdrawable_amount * disbursement_percentage
+    collection_costs = round(pending_withdrawable_amount * collection_percentage, 2)
+    estimated_disbursement_costs = round(pending_withdrawable_amount * disbursement_percentage, 2)
 
     # Calculate platform costs based on pending withdrawals (assuming 1 transaction per withdrawal)
-    platform_costs = (
+    platform_costs = round((
         Transaction.objects.filter(
             owner=owner, transaction_type="collection", status="successful"
         ).count()
-    ) * platform_cost_per_txn
+    ) * platform_cost_per_txn, 2)
 
     return collection_costs, estimated_disbursement_costs, platform_costs
