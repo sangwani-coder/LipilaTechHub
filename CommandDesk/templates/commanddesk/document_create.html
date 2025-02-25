@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Create Document {% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+ <style>
+        .item-form {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .item-form input {
+            margin-right: 10px;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="row">
+        <h1>Create {{document_type}}</h1>
+        <form method="post">
+            {% csrf_token %}
+            <!-- Include the management form -->
+            {{ formset.management_form }}
+            <!-- Main Invoice Fields -->
+            <div>
+                <label for="name">Invoice Title:</label>
+                <input type="text" id="name" name="name" value="{{bill_to}}" required>
+            </div>
+            <div>
+                <label for="bill_to">Bill To:</label>
+                <input type="text" id="bill_to" name="bill_to" value="{{bill_to}}" readonly>
+            </div>
+            <div>
+                <label for="due_date">Due Date</label>
+                <input type="date" name="due_date" required>
+                        
+            <h5>Invoice Items</h5>
+
+           <!-- Dynamic Item Forms -->
+            <div id="item-forms">
+                {% for form in formset %}
+                    <div class="item-form">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Add Item Button -->
+            <button type="button" id="add-item">Add Item</button>
+            <!-- Button to remove form -->
+            <button type="button" id="remove-item">Remove Item</button>
+
+            <!-- Submit Button -->
+            <button type="submit">Create Invoice</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extrascripts %}
+ <!-- JavaScript to Add New Item Forms -->
+        <script>
+            let itemCount = 0; // Start counting from 0
+            document.getElementById("add-item").addEventListener("click", function () {
+                const itemForms = document.getElementById("item-forms");
+                const newItemForm = document.createElement("div");
+                newItemForm.classList.add("item-form");
+                newItemForm.innerHTML = `
+                    <label for="id_form-${itemCount}-name">Name:</label>
+                    <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
+                    <label for="id_form-${itemCount}-quantity">Quantity:</label>
+                    <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
+                    <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
+                    <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
+                    <label for="id_form-${itemCount}-description">Description:</label>
+                    <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
+                `;
+                itemForms.appendChild(newItemForm);
+                itemCount++;
+
+                // Update the TOTAL_FORMS count in the management form
+                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+                totalForms.value = itemCount;
+            });
+        </script>
+
+        <!-- Javascript to remove New Item Form -->
+        <script>
+            document.getElementById("remove-item").addEventListener("click", function () {
+            const itemForms = document.getElementById("item-forms");
+            const itemForm = itemForms.lastElementChild;
+            if (itemForm) {
+                itemForms.removeChild(itemForm);
+                itemCount--;
+
+                // Update the TOTAL_FORMS count in the management form
+                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+                totalForms.value = itemCount;
+            }
+        });
+        </script>
+{% endblock %}

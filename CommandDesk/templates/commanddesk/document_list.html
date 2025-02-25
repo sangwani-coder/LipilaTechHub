@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Documents{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pos-container">
+    <div class="table-container">
+        <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">
+                    {% if message.tags == "success" %}
+                    <i class="fa fa-check-circle"></i>
+                    {% elif message.tags == "error" %}
+                    <i class="fa fa-exclamation-circle"></i>
+                    {% elif message.tags == "warning" %}
+                    <i class="fa fa-exclamation-triangle"></i>
+                    {% elif message.tags == "info" %}
+                    <i class="fa fa-info-circle"></i>
+                    {% endif %}
+                    {{message.tags}}: {{ message }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <h3>{{document_type}}'s</h3>
+        
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Quote Number</th>
+                    <th>Bill To</th>
+                    <th>Amount(ZWM)</th>
+                    <th>Valid to</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'invoice_detail' document.id %}">{{ document.invoice_number }}</a></td>
+                    <td>{{ document.customer }}</td>
+                    <td>{{ document.total_amount | comma_format}}</td>
+                    <td>{{ document.due_date }}</td>
+                    <td>{{ document.status }}</td>
+                    <td>
+                        <a href="{% url 'invoice_detail' document.id %}">Detail</a>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No documents to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
