@@ -210,7 +210,7 @@ def document_create(request, bill_to_id):
         messages.error(request, "Invalid Customer ID provided.")
         return redirect("document_list", 'documents')
 
-    document_type = request.GET.get("type", Document.INVOICE)  # Default to Invoice
+    document_type = request.GET.get("type", 'INVOICE')  # Default to Invoice
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
     if request.method == "POST":
@@ -218,13 +218,15 @@ def document_create(request, bill_to_id):
         if formset.is_valid():
             name = request.POST.get("name")
             due_date = request.POST.get("due_date")
+            # transform the due date to a timezone aware datetime object
+            aware_due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
 
             document = Document.objects.create(
                 name=name,
                 created_by=request.user,
                 customer=customer,
-                due_date=due_date,
-                document_type=document_type,  # Assign the selected document type
+                due_date=aware_due_date,
+                document_type=document_type,
             )
             content_type = ContentType.objects.get_for_model(Document)
 
@@ -317,7 +319,7 @@ def document_detail(request, id):
         "document": document,
         "share_link": share_link,
         "business": business,
-        "document_type": document_type,
+        "document_type": document.document_type,
         'discount': discount,
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
@@ -340,7 +342,8 @@ def document_edit(request, id):
     if request.method == "POST":
         # Process the main document form
         document.name = request.POST.get("name")
-        document.due_date = request.POST.get("due_date")
+        due_date  = request.POST.get("due_date")
+        document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
         document.tax = request.POST.get("tax")
         document.tax_calc_type = request.POST.get("tax_calc_type")
         document.save()

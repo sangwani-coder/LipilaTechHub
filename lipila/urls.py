@@ -61,7 +61,7 @@ urlpatterns = [
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     path('disbursements/transaction/history/', disbursement_transactions, name='transactions'),
     # Transaction history URLS
-    path('transactions/generate/invoice/<int:pk>/', generic.generate_invoice_pdf, name='generate_invoice'),
+    path('transactions/generate/invoice/<int:pk>/', generic.generate_document, name='generate_document'),
     path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/', generic.generate_receipt, name='generate_receipt'),
     path('transactions/receipt/<int:pk>/', generic.download_receipt, name='download_receipt'),
     path('transactions/report/<int:reference>/', generic.transaction_details_view, name='transaction_detail'),

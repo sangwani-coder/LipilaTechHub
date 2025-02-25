@@ -268,20 +268,6 @@ class Customer(models.Model):
         return f"{self.first_name} {self.last_name}"
 
 
-class Discount(models.Model):
-    DISCOUNT_TYPES = [
-        ('percentage', 'Percentage'),
-        ('fixed', 'Fixed Amount'),
-    ]
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
-    value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
-    
-    def __str__(self):
-        if self.discount_type == 'fixed':
-            return f"({self.value}ZMW)"
-        return f"({self.value}%)"
-
-
 class Document(models.Model):
     """
     Stores data for Invoice, Quote or Receipt documents.
@@ -307,6 +293,15 @@ class Document(models.Model):
         PAID = "PAID", _("Paid")
         CANCELLED = "CANCELLED", _("Cancelled")
 
+    class Discount(models.Model):
+        DISCOUNT_TYPES = [
+            ('percentage', 'Percentage'),
+            ('fixed', 'Fixed Amount'),
+        ]
+        discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
+        value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
+        
+    
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
@@ -338,8 +333,8 @@ class Document(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     items = GenericRelation("DocumentItem", related_query_name="document")
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
-    tax = models.PositiveIntegerField(default=0)
-    discount = models.ForeignKey(Discount, default=1, on_delete=models.CASCADE)
+    tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, related_name='document')
 
     def __str__(self):
         return f"{self.get_document_type_display()} {self.document_number} - {self.name}"
@@ -360,7 +355,13 @@ class Document(models.Model):
         if not self.document_number:
             last_document = Document.objects.filter(document_type=self.document_type).order_by("id").last()
             new_number = 1 if not last_document else last_document.id + 1
-            self.document_number = f"LIP-{new_number:06d}"  
+            # prefix the doc number with Q if Quote, I if Invoice, R if Receipt
+            if self.document_type == self.DocumentType.INVOICE:
+                self.document_number = f"INV-{new_number:06d}"
+            elif self.document_type == self.DocumentType.QUOTE:
+                self.document_number = f"QUO-{new_number:06d}"
+            elif self.document_type == self.DocumentType.RECEIPT:
+                self.document_number = f"REC-{new_number:06d}"  
         
         if self.document_type == self.DocumentType.INVOICE:
             if self.status not in dict(self.InvoiceStatus.choices):

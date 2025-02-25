@@ -199,7 +199,7 @@ def generate_pdf_receipt(business, transaction, receipt_type='Original'):
     return pdf
 
 
-def generate_pdf_invoice(business, invoice):
+def generate_pdf_document(business, invoice):
     """
     Generate invoice
     Args:

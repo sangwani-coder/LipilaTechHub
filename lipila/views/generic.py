@@ -32,7 +32,7 @@ from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
     get_invoices_for_bill_to,
-    generate_pdf_receipt, generate_pdf_invoice,
+    generate_pdf_receipt, generate_pdf_document,
     get_user_business,
     generate_transactions_statement_pdf,
 )
@@ -366,13 +366,13 @@ def generate_receipt(request, pk, receipt_type):
     return response
 
 
-def generate_invoice_pdf(request, pk):
+def generate_document(request, pk):
     """
     
     """
-    invoice = get_object_or_404(Document, id=pk)
+    document = get_object_or_404(Document, id=pk)
     business = get_user_business(request.user)
-    pdf = generate_pdf_invoice(business, invoice)
+    pdf = generate_pdf_document(business, document)
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="invoice_{pk}.pdf"'
 

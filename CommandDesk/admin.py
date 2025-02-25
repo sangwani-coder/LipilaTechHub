@@ -9,7 +9,7 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Document, DocumentItem, Businesse, Discount
+from .models import Transaction, Document, DocumentItem, Businesse
 from lipila.models import KYCData, Expense, Budget
 
 
