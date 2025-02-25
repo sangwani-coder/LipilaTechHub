@@ -10,7 +10,7 @@ from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
-
+from django.contrib.auth.models import User
 # Custom modules
 from lipila.forms import UserRegistrationForm, BusinesseForm, BusinessSignupForm
 from lipila.models import UserPayLaterAccount
@@ -118,7 +118,7 @@ def login_view(request):
         if user is not None:
             login(request, user)
             messages.success(
-                request, "Successfully logged in. Welcome to Lipila online Bill Transaction"
+                request, "Successfully logged in. Welcome to LBS."
             )
 
             # Determine redirection based on user type

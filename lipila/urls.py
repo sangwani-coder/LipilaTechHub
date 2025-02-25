@@ -79,7 +79,7 @@ urlpatterns = [
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('register/', register_consumer, name='register_consumer'),
-    path('register/admin/', register_account_admin, name='register'),
+    path('register/admin/', register_account_admin, name='register_account_admin'),
     path('register/business/', register_business, name='register_business'),
     path('activate/<uidb64>/<token>/', activate_business, name='activate_business'),
     # Template Views urls

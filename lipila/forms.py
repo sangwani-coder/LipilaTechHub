@@ -105,9 +105,7 @@ class BusinessSignupForm(forms.ModelForm):
         model = Businesse
         fields = [
             "name",
-            'nickname',
             "address",
-            "phone",
             "province",
             "district",
             "category",
