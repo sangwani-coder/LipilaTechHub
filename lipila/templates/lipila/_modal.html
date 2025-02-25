@@ -127,7 +127,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="cash-form" method="post" action="{% url 'lipila:process_cash_transaction' %}">
+                <form id="cash-form" method="post" action="">
                     {% csrf_token %}
                     <input type="hidden" name="items" id="cash-items-json">
                     <label for="cost">Total Cost:</label>
