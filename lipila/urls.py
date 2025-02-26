@@ -28,6 +28,11 @@ from .views.profile import (
     profile_edit, business_profile_edit)
 
 
+from .views.erp import (
+    hr_employees_view, hr_payroll_view, hr_leave_view,
+    hr_recruitment_view, hr_performance_view, hr_payslip_view
+    )
+
 urlpatterns = [
     # Discounts urls
     path('discounts/', generic.discounts_view, name='discounts'),
@@ -84,7 +89,15 @@ urlpatterns = [
     path('activate/<uidb64>/<token>/', activate_business, name='activate_business'),
     # Template Views urls
     path('success/', TemplateView.as_view(template_name='success.html'), name='success'), 
-    path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'), 
+    path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
+
+    # HR URLs
+    path('hr/employees/', hr_employees_view, name='hr_employees'),
+    path('hr/payroll/', hr_payroll_view, name='hr_payroll'),
+    path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
+    path('hr/leave/', hr_leave_view, name='hr_leave'),
+    path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
+    path('hr/performance/', hr_performance_view, name='hr_performance'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

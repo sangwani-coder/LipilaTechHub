@@ -3,9 +3,6 @@ from . import views
 from django.urls import path
 from .views import (
     cost_estimates_view, platform_costs_view,
-    accounts_reports_view,
-    hr_employees_view, hr_payroll_view, 
-    hr_leave_view, hr_recruitment_view, hr_performance_view,
 )
 
 urlpatterns = [
@@ -36,12 +33,5 @@ urlpatterns = [
     path('lbs/costs/platform/', platform_costs_view, name='platform_costs'),
 
     # Accounts URLs
-    path('lbs/accounts/reports/', accounts_reports_view, name='accounts_reports'),
-    
-    # HR URLs
-    path('lbs/hr/employees/', hr_employees_view, name='hr_employees'),
-    path('lbs/hr/payroll/', hr_payroll_view, name='hr_payroll'),
-    path('lbs/hr/leave/', hr_leave_view, name='hr_leave'),
-    path('lbs/hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
-    path('lbs/hr/performance/', hr_performance_view, name='hr_performance'),
+    # path('lbs/accounts/reports/', accounts_reports_view, name='accounts_reports'),
 ]

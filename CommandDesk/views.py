@@ -467,22 +467,6 @@ def pay_invoice(request, identifier):
         }
     return render(request, "commanddesk/invoice_payment.html", context)
 
-# Hr views
-def hr_employees_view(request):
-    return render(request, 'hr/employees.html')
-
-def hr_payroll_view(request):
-    return render(request, 'hr/payroll.html')
-
-def hr_leave_view(request):
-    return render(request, 'hr/leave.html')
-
-def hr_recruitment_view(request):
-    return render(request, 'hr/recruitment.html')
-
-def hr_performance_view(request):
-    return render(request, 'hr/performance.html')
-
 # costs views
 def cost_estimates_view(request):
     return render(request, 'costs/estimates.html')
