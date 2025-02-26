@@ -85,7 +85,7 @@ def activate_business(request, uidb64, token):
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
         business = Businesse.objects.get(pk=uid)
-    except (TypeError, ValueError, OverflowError, Business.DoesNotExist):
+    except (TypeError, ValueError, OverflowError, Businesse.DoesNotExist):
         business = None
 
     if business is not None and business_activation_token.check_token(business, token):

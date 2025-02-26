@@ -33,7 +33,7 @@
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Submit
+        <button type="submit" id="register-btn">Submit
             <span class="loader" style="display: none;"></span>
         </button>
     </form>

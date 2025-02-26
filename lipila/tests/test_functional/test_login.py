@@ -4,6 +4,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+import time
+
 from .base import FunctionalTest
 from CommandDesk.models import Businesse
 User = get_user_model()
@@ -53,7 +55,7 @@ class LoginTest(FunctionalTest):
         password_field.send_keys("testpassword")
         login_button.click()
 
-
+        time.sleep(2)
         # Wait for JavaScript-based redirection by checking URL change
         WebDriverWait(self.BROWSER, 10).until(
             lambda driver: driver.current_url != self.live_server_url + reverse("lipila:login")
