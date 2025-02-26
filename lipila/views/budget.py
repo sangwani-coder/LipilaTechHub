@@ -24,13 +24,16 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'lipila/regular/expense_add.html'  # Path to your template
-    success_url = reverse_lazy('expense-tracker')  # Redirect after successful addition
+    success_url = reverse_lazy('lipila:add_expense')  # Redirect after successful addition
 
     def form_valid(self, form):
         # Automatically associate the expense with the logged-in user
         form.instance.user = self.request.user
         return super().form_valid(form)
 
+    # return a redirect to expense_tracker
+    def get_success_url(self):
+        return reverse_lazy('lipila:expense_tracker', kwargs={'user': self.request.user})
 
 @custom_login_required
 def expense_tracker(request, user):

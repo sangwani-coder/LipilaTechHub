@@ -1,4 +1,4 @@
-{% extends 'layout_regular.html' %}
+{% extends 'layout.html' %}
 
 {% block content %}
 <h1>Add New Expense</h1>
@@ -7,6 +7,6 @@
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit" class="btn btn-success">Save Expense</button>
-    <a href="{% url 'lipila:expense_tracker' %}" class="btn btn-secondary">Cancel</a>
+    <a href="{% url 'lipila:expense_tracker' request.user %}" class="btn btn-secondary">Cancel</a>
 </form>
 {% endblock %}
