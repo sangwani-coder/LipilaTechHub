@@ -130,7 +130,6 @@ async function handleSubmit(event, checkPayLater = false) {
 				window.location.href = data.fail_url; // Redirect to failure URL
 			}
 		} else {
-			console.error(response);
 			alert('An error occurred while processing your request.');
 		}
 	} catch (error) {

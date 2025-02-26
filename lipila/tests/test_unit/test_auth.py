@@ -126,6 +126,22 @@ class AuthManagementViewsTests(TestCase):
         business.refresh_from_db()
         self.assertTrue(business.is_active)
 
+    def test_invalid_business_activation(self):
+        """Test an invalid token does not activate a business."""
+        user = User.objects.create_user(username="bizowner", email="bizowner@example.com", password="password123")
+        business = Businesse.objects.create(owner=user, name="Test Biz", is_active=False)
+
+        uid = urlsafe_base64_encode(force_bytes(business.pk))
+        invalid_token = "invalid-token"
+
+        activation_url = reverse("lipila:activate_business", kwargs={"uidb64": uid, "token": invalid_token})
+        response = self.client.get(activation_url, follow=True)
+
+        business.refresh_from_db()
+        self.assertFalse(business.is_active)
+
+        self.assertContains(response, "Invalid activation link.")
+
     def test_login_view_success(self):
         """Test the login view with valid credentials."""
         # Simulate a POST request with valid credentials

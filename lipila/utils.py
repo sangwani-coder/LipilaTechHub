@@ -4,6 +4,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.contrib.contenttypes.models import ContentType
 from django.template.loader import render_to_string
+from django.conf import settings
+from django.contrib.auth.models import User
 import json
 from weasyprint import HTML
 from decimal import Decimal
@@ -67,7 +69,10 @@ def total_payments(user):
     Returns:
         Decimal.
     """
-    return user.pay_outs.aggregate(total=Sum('amount'))['total'] or 0
+    try:
+        return user.payouts.aggregate(total=Sum('amount'))['total'] or 0
+    except User.payouts.RelatedObjectDoesNotExist:
+        return  0 
 
 
 def can_business_offer_credit(business, amount):

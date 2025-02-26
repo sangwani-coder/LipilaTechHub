@@ -34,7 +34,24 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'lipila:dashboard' %}">Dashboard</a>
                         </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Tools
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="dropdown-item" href="{% url 'lipila:budget_maker' request.user %}"
+                                   data-description="Create and manage budgets for your business.">
+                                   Budget Maker
+                                </a>
+                                <a class="dropdown-item" href="{% url 'lipila:expense_tracker' request.user %}"
+                                   data-description="Manage expenses and track spending.">
+                                   Expense Tracker
+                                </a>
+                            </div>
+                        </li>
                     </ul>
+                    
                     {% endif %}
                     {% if request.user.is_staff %}
                     <ul class="navbar-nav">
@@ -204,7 +221,11 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                {{ request.session.business_name }}
+                                {% if request.session.business_name %}
+                                    {{ request.session.business_name }}
+                                {% else %}
+                                    {{request.user}}
+                                {% endif %}
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="">

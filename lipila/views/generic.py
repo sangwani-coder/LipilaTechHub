@@ -193,15 +193,25 @@ def consumer_dashboard_view(request, user):
 
     if business:
         return redirect(reverse("lipila:dashboard"))
-    payments_list = Transaction.objects.filter(payer=user)
+    payments_list = Transaction.objects.filter(payer=user).order_by("-created_at")
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     payments = paginator.get_page(page_number)
+    try:
+        credit_limit = user.pay_later_account.credit_limit
+        available_credit = user.pay_later_account.available_credit
+        outstanding_balance = user.pay_later_account.outstanding_balance
+
+    except User.pay_later_account.RelatedObjectDoesNotExist:
+        credit_limit = 0
+        available_credit = 0
+        outstanding_balance = 0
+        
     context = {
         "payments": payments,
-        "pay_later_limit": user.pay_later_account.credit_limit,
-        "available_credit": user.pay_later_account.available_credit,
-        "outstanding_balance": user.pay_later_account.outstanding_balance,
+        "pay_later_limit": credit_limit,
+        "available_credit": available_credit,
+        "outstanding_balance": outstanding_balance,
         "total_payments": total_payments(user),
     }
     return render(request, "lipila/regular/dashboard.html", context)

@@ -99,7 +99,7 @@ def activate_business(request, uidb64, token):
 
 
 def login_view(request):
-    next_url = request.GET.get("next", reverse("lipila:dashboard"))  # Default to dashboard
+    next_url = request.GET.get("next", reverse("lipila:dashboard"))
 
     if request.method == "POST":
         username_or_email = request.POST.get("username_or_email")
@@ -117,9 +117,7 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            messages.success(
-                request, "Successfully logged in. Welcome to LBS."
-            )
+            messages.success(request, "Successfully logged in. Welcome to LBS.")
 
             # Determine redirection based on user type
             try:
@@ -130,14 +128,21 @@ def login_view(request):
                     reverse("lipila:consumer_dashboard", kwargs={"user": user.username})
                 )
 
-            # Redirect to `next` if it exists, otherwise use the determined success_url
-            redirect_url = request.POST.get("next", success_url)
-            return JsonResponse({'success_url': redirect_url, 'success': True})
+            # If request is AJAX, return JSON
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'success_url': success_url, 'success': True})
+
+            # Otherwise, do a normal redirect (for non-AJAX requests)
+            return redirect(success_url)
 
         else:
             messages.error(request, "Invalid credentials. Please try again.")
             fail_url = request.build_absolute_uri(reverse("lipila:login"))
-            return JsonResponse({'fail_url': fail_url, 'success': False})
+
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'fail_url': fail_url, 'success': False})
+
+            return redirect("lipila:login")
 
     return render(request, "accounts/login.html", {"next": next_url})
 
