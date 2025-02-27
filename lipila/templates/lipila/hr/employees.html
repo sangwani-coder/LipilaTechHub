@@ -1,0 +1,108 @@
+{% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}Employees{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="dashboard-header">
+        <h1>Employees</h1>
+        <p>View and manage all your employees in one place.</p>
+    </div>
+    {% include 'lipila/_modal.html' %}
+
+    <!-- Collection Table -->
+    <div class="table-container">
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Employee ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Dapartment</th>
+                    <th>Job Title</th>
+                    <th>Hire Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                {% for employee in employees %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ employee.created_at.date | date:"d-m-Y" }}</td>
+                    <td>{{ employee.created_at.time | time:"H:i:s" }}</td>
+                    <td>K{{ employee.amount | comma_format }}</td>
+                    <td>{{ employee.payer_msisdn }}</td>                    
+                    <td>{{ employee.transaction_type }}</td>
+                    <td>{{ employee.reference }}</td>
+                    <td>
+                        <span class="status {{ employee.status }}">{{ employee.status }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Add to Payroll</a>
+                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Remove</a>
+                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Advance</a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5">No employees found for the selected filters.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if employees.has_previous %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ employees.previous_page_number }}">&laquo;
+            Previous</a>
+        {% endif %}
+        <span>Page {{ employees.number }} of {{ employees.paginator.num_pages }}</span>
+        {% if employees.has_next %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ employees.next_page_number }}">Next
+            &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('report');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}

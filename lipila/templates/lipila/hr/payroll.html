@@ -1,0 +1,142 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %} Payroll Template {% endblock %}
+{% block extrastylesheets %}
+    <style>
+       
+       
+        h2 {
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+        .summary {
+            font-weight: bold;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="container">
+        <h2>Payroll Template</h2>
+        
+        <h3>Header Section</h3>
+        <p><strong>Company Name:</strong> [Your Company Name]</p>
+        <p><strong>Payroll Period:</strong> [Start Date] to [End Date]</p>
+        <p><strong>Pay Date:</strong> [Date]</p>
+        <p><strong>Prepared By:</strong> [Name/Department]</p>
+        
+        <h3>Employee Information</h3>
+        <table>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>Job Title</th>
+                <th>Pay Rate</th>
+                <th>Hours Worked</th>
+                <th>Overtime Hours</th>
+                <th>Total Hours</th>
+            </tr>
+            <tr>
+                <td>001</td>
+                <td>John Doe</td>
+                <td>Sales</td>
+                <td>Sales Rep</td>
+                <td>$20/hour</td>
+                <td>40</td>
+                <td>5</td>
+                <td>45</td>
+            </tr>
+            <tr>
+                <td>002</td>
+                <td>Jane Smith</td>
+                <td>HR</td>
+                <td>HR Manager</td>
+                <td>$60,000/year</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>N/A</td>
+            </tr>
+        </table>
+
+        <h3>Earnings</h3>
+        <table>
+            <tr>
+                <th>Employee ID</th>
+                <th>Regular Pay</th>
+                <th>Overtime Pay</th>
+                <th>Bonuses</th>
+                <th>Commissions</th>
+                <th>Other Earnings</th>
+                <th>Total Earnings</th>
+            </tr>
+            <tr>
+                <td>001</td>
+                <td>$800</td>
+                <td>$150</td>
+                <td>$0</td>
+                <td>$200</td>
+                <td>$0</td>
+                <td>$1,150</td>
+            </tr>
+        </table>
+        
+        <h3>Deductions</h3>
+        <table>
+            <tr>
+                <th>Employee ID</th>
+                <th>Taxes</th>
+                <th>Social Security</th>
+                <th>Medicare</th>
+                <th>Health Insurance</th>
+                <th>Retirement</th>
+                <th>Other Deductions</th>
+                <th>Total Deductions</th>
+            </tr>
+            <tr>
+                <td>001</td>
+                <td>$150</td>
+                <td>$71.30</td>
+                <td>$16.68</td>
+                <td>$50</td>
+                <td>$100</td>
+                <td>$0</td>
+                <td>$388</td>
+            </tr>
+        </table>
+        
+        <h3>Net Pay</h3>
+        <table>
+            <tr>
+                <th>Employee ID</th>
+                <th>Total Earnings</th>
+                <th>Total Deductions</th>
+                <th>Net Pay</th>
+            </tr>
+            <tr>
+                <td>001</td>
+                <td>$1,150</td>
+                <td>$388</td>
+                <td>$762</td>
+            </tr>
+        </table>
+
+        <h3>Summary Section</h3>
+        <p><strong>Total Payroll Cost:</strong> $1,150</p>
+        <p><strong>Total Taxes Withheld:</strong> $150</p>
+        <p><strong>Total Deductions:</strong> $388</p>
+        <p><strong>Number of Employees Paid:</strong> 1</p>
+    </div>
+{% endblock %}
