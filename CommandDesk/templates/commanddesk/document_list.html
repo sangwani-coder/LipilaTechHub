@@ -8,31 +8,10 @@
 <link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
-    <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message.tags }}">
-                    {% if message.tags == "success" %}
-                    <i class="fa fa-check-circle"></i>
-                    {% elif message.tags == "error" %}
-                    <i class="fa fa-exclamation-circle"></i>
-                    {% elif message.tags == "warning" %}
-                    <i class="fa fa-exclamation-triangle"></i>
-                    {% elif message.tags == "info" %}
-                    <i class="fa fa-info-circle"></i>
-                    {% endif %}
-                    {{message.tags}}: {{ message }}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
+<div class="container">
         <h3>{{document_type}}'s</h3>
-        
-        <table class="transaction-table">
+    <div class="table-container">
+        <table class="list-table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -48,23 +27,24 @@
                 {% for document in documents %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'document_detail' document.id %}">{{ document.invoice_number }}</a></td>
+                    <td><a href="{% url 'document_detail' document.id %}">{{ document.document_number }}</a></td>
                     <td>{{ document.customer }}</td>
                     <td>{{ document.total_amount | comma_format}}</td>
                     <td>{{ document.due_date }}</td>
                     <td>{{ document.status }}</td>
                     <td>
                         <a href="{% url 'document_detail' document.id %}">Detail</a>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">No documents to display</td>
+                    <td colspan="4">No {{document_type}}'s to display</td>
+                    <td><a href="{% url 'customer_list' %}">Manage Customers</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-
 </div>
 
 {% endblock %}

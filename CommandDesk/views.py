@@ -182,7 +182,7 @@ def customer_edit(request, id):
 @custom_login_required
 def customer_list(request):
     if request.user.is_staff:
-        customers = Businesse.objects.all().order_by('-created_at')
+        customers = Businesse.objects.filter().order_by('-created_at')
     else:
         business = get_object_or_404(Businesse, owner=request.user)
         customers = Customer.objects.filter(business=business).order_by('-created_at')
@@ -211,22 +211,29 @@ def document_create(request, bill_to_id):
         return redirect("document_list", 'documents')
 
     document_type = request.GET.get("type", 'INVOICE')  # Default to Invoice
+    doc_types = ['INVOICE', 'QUOTE']
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
     if request.method == "POST":
+        if document_type.upper() not in doc_types:
+            messages.error(request, f"Invalid Document type selected")
+            formset = DocumentItemFormSet(prefix='form')
+            return render(request, "commanddesk/document_create.html", {
+                "document_type": document_type,
+                'bill_to': customer,
+                'formset': formset,
+            })
         formset = DocumentItemFormSet(request.POST, prefix='form')
         if formset.is_valid():
-            name = request.POST.get("name")
             due_date = request.POST.get("due_date")
             # transform the due date to a timezone aware datetime object
             aware_due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
 
             document = Document.objects.create(
-                name=name,
                 created_by=request.user,
                 customer=customer,
                 due_date=aware_due_date,
-                document_type=document_type,
+                document_type=document_type.upper(),
             )
             content_type = ContentType.objects.get_for_model(Document)
 
@@ -245,6 +252,12 @@ def document_create(request, bill_to_id):
             return redirect("document_detail", document.id)
         else:
             messages.error(request, f"Please correct the errors below. {formset.errors}")
+            formset = DocumentItemFormSet(prefix='form')
+            return render(request, "commanddesk/document_create.html", {
+                "document_type": document_type,
+                'bill_to': customer,
+                'formset': formset,
+            })
 
     else:
         formset = DocumentItemFormSet(prefix='form')
@@ -275,7 +288,7 @@ def document_list(request, document_type):
     elif document_type == 'receipt':
         documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
     else:
-        documents = Document.objects.all(created_by=request.user).order_by('-created_at')
+        documents = Document.objects.filter(created_by=request.user).order_by('-created_at')
 
     document_paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
@@ -341,7 +354,6 @@ def document_edit(request, id):
 
     if request.method == "POST":
         # Process the main document form
-        document.name = request.POST.get("name")
         due_date  = request.POST.get("due_date")
         document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
         document.tax = request.POST.get("tax")
@@ -373,7 +385,6 @@ def document_edit(request, id):
     else:
         # Pre-fill the form with existing document data
         initial_data = {
-            'name': document.name,
             'due_date': document.due_date,
             'tax': document.tax,
             'tax_calc_type': document.tax_calc_type,

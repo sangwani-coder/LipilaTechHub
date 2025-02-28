@@ -15,15 +15,6 @@
 {% endblock %}
 {% block content %}
 <div class="container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <!-- Edit link -->
     {% if document %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>

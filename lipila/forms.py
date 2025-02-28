@@ -41,6 +41,10 @@ class UserEditForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "email"]
+        # make email readonly
+        widgets = {
+            'email': forms.TextInput(attrs={'readonly': 'readonly'}),
+        }
 
 
 class UserRegistrationForm(forms.ModelForm):
@@ -80,6 +84,7 @@ class BusinesseForm(forms.ModelForm):
             'bank_branch',
             'bank_account_name',
             'bank_account_number',
+            'mobile_money_provider',
             'mobile_money_account_name',
             'mobile_money_number',
         ]

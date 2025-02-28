@@ -286,8 +286,20 @@ tr:hover {
     }
 }
 
-/* Status Styling */
-.transaction-table .status {
+/* Table Container */
+.table-container {
+    width: 100%;
+    overflow-x: auto; /* Enable horizontal scrolling */
+}
+
+/* Table Styles */
+.list-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* Minimum width to ensure table doesn't break */
+}
+
+.list-table .status {
     display: inline-block;
     padding: 5px 10px;
     border-radius: 12px;
@@ -297,36 +309,36 @@ tr:hover {
     text-transform: capitalize;
 }
 
-.transaction-table .status.Completed {
+.list-table .status.Completed {
     background-color: #28a745;
     color: #fff;
 }
 
-.transaction-table .status.Pending {
+.list-table .status.Pending {
     background-color: #ffc107;
     color: #000;
 }
 
-.transaction-table .status.Failed {
+.list-table .status.Failed {
     background-color: #dc3545;
     color: #fff;
 }
 
 /* No Transactions Message */
-.transaction-table tbody tr td[colspan="5"] {
+.list-table tbody tr td[colspan="5"] {
     text-align: center;
     font-style: italic;
     color: #999;
 }
 
-.transaction-table th, 
-.transaction-table td {
+.list-table th, 
+.list-table td {
     padding: 10px;
     text-align: center;
     border: 1px solid #ddd;
 }
 
-.transaction-table th {
+.list-table th {
     background: #3498db;
     color: #fff;
     font-size: 16px;

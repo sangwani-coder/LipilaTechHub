@@ -7,15 +7,6 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="transaction-receipt">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <h2>Transaction Detail</h2>
     <p><strong>Transaction Number:</strong> {{ transaction.id }}</p>
     <p><strong>Date:</strong> {{ transaction.created_at }}</p>

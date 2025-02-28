@@ -106,17 +106,7 @@
                                 <!-- Invoicing -->
                                 <a class="dropdown-item" href="{% url 'lipila:about_services' %}#invoicing"
                                    data-description="Generate and manage invoices effortlessly.">
-                                   Invoicing
-                                </a>
-                                <!-- Payroll -->
-                                <a class="dropdown-item" href="{% url 'lipila:about_services' %}#payroll"
-                                   data-description="Streamline payroll management and payslip generation.">
-                                   Payroll
-                                </a>
-                                <!-- Accounts -->
-                                <a class="dropdown-item" href="{% url 'lipila:about_services' %}#accounts"
-                                   data-description="Comprehensive accounting services for your business.">
-                                   Accounts
+                                   Smart Invoicing
                                 </a>
                                 <!-- HR Hub -->
                                 <a class="dropdown-item" href="{% url 'lipila:about_services' %}#hr-hub"
@@ -172,23 +162,15 @@
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                     <a class="dropdown-item" href="{% url 'lipila:hr_employees' %}"
                                        data-description="Manage employee records and information.">
-                                       Employees
+                                       Manage Employees
                                     </a>
                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll' %}"
                                        data-description="Process and manage payroll for employees.">
                                        Payroll
                                     </a>
-                                    <a class="dropdown-item" href="{% url 'lipila:hr_leave' %}"
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
                                        data-description="Manage employee leave requests and balances.">
-                                       Leave Management
-                                    </a>
-                                    <a class="dropdown-item" href="{% url 'lipila:hr_recruitment' %}"
-                                       data-description="Manage recruitment and hiring processes.">
-                                       Recruitment
-                                    </a>
-                                    <a class="dropdown-item" href="{% url 'lipila:hr_performance' %}"
-                                       data-description="Track and evaluate employee performance.">
-                                       Performance Reviews
+                                       Add Employee
                                     </a>
                                 </div>
                             </li>
@@ -249,9 +231,29 @@
         </div>
     </div>
 </div>
-
+<section>
+    <div class="message-container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">
+                {% if message.tags == "success" %}
+                <i class="fa fa-check-circle"></i>
+                {% elif message.tags == "error" %}
+                <i class="fa fa-exclamation-circle"></i>
+                {% elif message.tags == "warning" %}
+                <i class="fa fa-exclamation-triangle"></i>
+                {% elif message.tags == "info" %}
+                <i class="fa fa-info-circle"></i>
+                {% endif %}
+                {{message.tags}}: {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
 <main>
-
     {% block content %}
     {% endblock %}
 </main>

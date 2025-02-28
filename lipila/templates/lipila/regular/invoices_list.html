@@ -7,9 +7,8 @@
 <link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
-    <div class="table-container">
-        <div class="message-container">
+<div class="container">
+    <div class="message-container">
             {% if messages %}
             <ul class="messages">
                 {% for message in messages %}
@@ -29,10 +28,11 @@
             </ul>
             {% endif %}
         </div>
+    <div class="table-container">
        {% if invoice_type == 'quotation' %}
         <h3>Quotes</h3>
         
-        <table class="transaction-table">
+        <table class="list-table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -72,7 +72,7 @@
          <h3>Invoices</h3>
         }
         
-        <table class="transaction-table">
+        <table class="list-table">
             <thead>
                 <tr>
                     <th>#</th>

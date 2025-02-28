@@ -32,7 +32,7 @@ def business_profile_preview(request, unique_id):
     context = {
         'business_profile': business,
     }
-    return render(request, 'profile/business_profile_preview.html', context)
+    return render(request, 'profile/profile_preview_business.html', context)
 
 
 def profile_edit(request):
@@ -83,6 +83,6 @@ def business_profile_edit(request):
         business_form =BusinesseForm(instance=business)
 
     context = {
-        'business_form': business_form,
+        'form': business_form,
     }
-    return render(request, 'profile/business_profile.html', context)
+    return render(request, 'profile/profile_edit_business.html', context)

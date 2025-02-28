@@ -87,7 +87,7 @@ class DocumentViewsTest(TestCase):
             "form-0-unit_price": "50.00",
         }
         # create url with parameter type=quote to url
-        url = reverse("document_create", args=[self.customer.id]) + "?type=QUOTE"
+        url = reverse("document_create", args=[self.customer.id]) + "?type=quote"
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse("document_detail", args=[Document.objects.latest("id").id]))

@@ -22,7 +22,6 @@ class DocumentForm(forms.ModelForm):
     class Meta:
         model = Document
         fields = [
-            'name', 
             'description', 
             'due_date',
             'tax_calc_type',

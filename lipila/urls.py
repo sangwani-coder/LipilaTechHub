@@ -29,7 +29,7 @@ from .views.profile import (
 
 
 from .views.erp import (
-    hr_employees_view, hr_payroll_view, hr_leave_view,
+    hr_employees_view, hr_payroll_view, hr_employee_add_view,
     hr_recruitment_view, hr_performance_view, hr_payslip_view
     )
 
@@ -95,7 +95,7 @@ urlpatterns = [
     path('hr/employees/', hr_employees_view, name='hr_employees'),
     path('hr/payroll/', hr_payroll_view, name='hr_payroll'),
     path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
-    path('hr/leave/', hr_leave_view, name='hr_leave'),
+    path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
     path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
     path('hr/performance/', hr_performance_view, name='hr_performance'),
 ]

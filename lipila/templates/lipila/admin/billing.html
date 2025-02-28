@@ -8,14 +8,6 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-    </div>
     {% endif %}
     {% if invoice %}
     {% if invoice_type == 'invoice' %}
@@ -38,18 +30,18 @@
         <!-- Transaction Details -->
         <div class="details">
             <div class="invoice-heading header">
-            {% if invoice_type == 'invoice' %}
-                <h2>Invoice</h2>
-                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
-                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
-                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
-            {% else %}      
-                <h2>Quotation</h2>
-                <p><strong>#</strong> {{ invoice.bill_number }}</p>
-                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
-                <p><strong>From:</strong> {{ invoice.from_date|date:"d-m-Y H:i:s" }}</p>
-                <p><strong>To:</strong> {{ invoice.to_date|date:"d-m-Y H:i:s" }}</p>
-            {% endif %}
+                {% if invoice_type == 'invoice' %}
+                    <h2>Invoice</h2>
+                    <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                    <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                    <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+                {% else %}      
+                    <h2>Quotation</h2>
+                    <p><strong>#</strong> {{ invoice.bill_number }}</p>
+                    <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                    <p><strong>From:</strong> {{ invoice.from_date|date:"d-m-Y H:i:s" }}</p>
+                    <p><strong>To:</strong> {{ invoice.to_date|date:"d-m-Y H:i:s" }}</p>
+                {% endif %}
             </div>
             <h2>BILL TO</h2>
             <p>{{ invoice.bill_to }}</p>
@@ -68,33 +60,36 @@
 
         <!-- Items Table -->
         {% if invoice.items %}
-        <h4>Items</h4>
-        <table class="items">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Quantity</th>
-                    <th>Unit Price</th>
-                    <th>Total</th
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                <tr>
-                    <td>{{ item.name }}</td>
-                    {% if item.description %}
-                    <td>{{ item.description }}</td>
-                    {% else %}
-                    <td></td>
-                    {% endif %}
-                    <td>{{ item.quantity }}</td>
-                    <td>{{ item.unit_price | comma_format}}</td>
-                    <td id="subTotal">{{ item.total_amount | comma_format}}</td
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-container">
+
+            <h4>Items</h4>
+            <table class="list-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        {% if item.description %}
+                        <td>{{ item.description }}</td>
+                        {% else %}
+                        <td></td>
+                        {% endif %}
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit_price | comma_format}}</td>
+                        <td id="subTotal">{{ item.total_amount | comma_format}}</td
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
         {% endif %}
 

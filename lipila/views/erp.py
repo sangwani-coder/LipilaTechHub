@@ -151,8 +151,8 @@ def hr_payslip_view(request):
 def hr_payroll_view(request):
     return render(request, 'lipila/hr/payroll.html')
 
-def hr_leave_view(request):
-    return render(request, 'lipila/hr/leave.html')
+def hr_employee_add_view(request):
+    return render(request, 'lipila/hr/employee_add.html')
 
 def hr_recruitment_view(request):
     return render(request, 'lipila/hr/recruitment.html')

@@ -6,21 +6,33 @@
 {% endblock %}
 {% block content %}
 <div class="container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <div class="row">
         <div class="col-md-12">
             <h1>Update Customer Details</h1>
             <form method="post">
                 {% csrf_token %}
-                {{ form }}
+                <div class="form-row">
+                    <div class="form-field">
+                        {{form.first_name.label_tag}}
+                        {{form.first_name}}
+                    </div>
+                    <div class="form-field">
+                        {{form.last_name.label_tag}}
+                        {{form.last_name}}
+                    </div>
+                    <div>
+                        {{form.phone.label_tag}}
+                        {{form.phone}}
+                    </div>
+                    <div>
+                        {{form.email.label_tag}}
+                        {{form.email}}
+                    </div>
+                    <div>
+                        {{form.address.label_tag}}
+                        {{form.address}}
+                    </div>
+                </div>
                 <button type="submit" class="btn btn-primary">Update Customer</button>
             </form>
         </div>

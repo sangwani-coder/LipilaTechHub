@@ -2,30 +2,7 @@
 {% load static %}
 {% block title %} Payroll Template {% endblock %}
 {% block extrastylesheets %}
-    <style>
-       
-       
-        h2 {
-            text-align: center;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-        th {
-            background-color: #007BFF;
-            color: white;
-        }
-        .summary {
-            font-weight: bold;
-        }
-    </style>
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 {% endblock %}
 {% block content %}
     <div class="container">

@@ -10,7 +10,7 @@ from django.core.validators import MinValueValidator
 from django.contrib.auth import get_user_model
 
 
-from .globals import PROVINCES, DISTRICTS
+from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
 from api.models import WALLET_TYPE
 
 User = get_user_model()
@@ -214,6 +214,7 @@ class Businesse(BusinessEntity):
     is_active = models.BooleanField(default=False)
     is_premium = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
+    mobile_money_provider = models.CharField(max_length=15, choices=MOBILE_MONEY_PROVIDERS, blank=True, null=True)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
     logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
@@ -324,7 +325,6 @@ class Document(models.Model):
     document_type = models.CharField(
         max_length=10, choices=DocumentType.choices, default=DocumentType.INVOICE
     )
-    name = models.CharField(max_length=255, verbose_name="Title")
     description = models.TextField(blank=True, null=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     due_date = models.DateTimeField(blank=True, null=True)
@@ -334,7 +334,7 @@ class Document(models.Model):
     items = GenericRelation("DocumentItem", related_query_name="document")
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, related_name='document')
+    discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')
 
     def __str__(self):
         return f"{self.get_document_type_display()} {self.document_number} - {self.name}"
@@ -361,7 +361,9 @@ class Document(models.Model):
             elif self.document_type == self.DocumentType.QUOTE:
                 self.document_number = f"QUO-{new_number:06d}"
             elif self.document_type == self.DocumentType.RECEIPT:
-                self.document_number = f"REC-{new_number:06d}"  
+                self.document_number = f"REC-{new_number:06d}"
+            else:
+                raise ValueError('Invalid Document type specified')
         
         if self.document_type == self.DocumentType.INVOICE:
             if self.status not in dict(self.InvoiceStatus.choices):

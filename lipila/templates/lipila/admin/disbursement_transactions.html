@@ -10,32 +10,12 @@
 
 {% block content %}
 <div class="lipila-dashboard container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">
-                {% if message.tags == "success" %}
-                <i class="fa fa-check-circle"></i>
-                {% elif message.tags == "error" %}
-                <i class="fa fa-exclamation-circle"></i>
-                {% elif message.tags == "warning" %}
-                <i class="fa fa-exclamation-triangle"></i>
-                {% elif message.tags == "info" %}
-                <i class="fa fa-info-circle"></i>
-                {% endif %}
-                {{message.tags}}: {{ message }}
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <div class="dashboard-header">
         <h1>Payout Transaction History</h1>
     </div>    
     <!-- Collection Table -->
     <div class="table-container">
-        <table class="transaction-table">
+        <table class="list-table">
             <thead>
                 <tr>
                     <th>#</th>

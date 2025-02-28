@@ -8,30 +8,9 @@
 {% block content %}
 <div class="pos-container">
     <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message.tags }}">
-                    {% if message.tags == "success" %}
-                    <i class="fa fa-check-circle"></i>
-                    {% elif message.tags == "error" %}
-                    <i class="fa fa-exclamation-circle"></i>
-                    {% elif message.tags == "warning" %}
-                    <i class="fa fa-exclamation-triangle"></i>
-                    {% elif message.tags == "info" %}
-                    <i class="fa fa-info-circle"></i>
-                    {% endif %}
-                    {{message.tags}}: {{ message }}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
         <h2>Discounts</h2>
-        <div class="discounts-list">
             {% if discounts %}
-            <table class="transaction-table">
+            <table class="list-table">
                 <thead>
                     <tr>
                         <th>Value</th>
@@ -70,7 +49,6 @@
             {% else %}
             <p>No discounts to display</p>
             {% endif %}
-        </div>
     </div>
 </div>
 {% endblock %}

@@ -3,30 +3,10 @@
 {% block title %}Profile Preview{% endblock %}
 {% block extrastylesheets %}
 <link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
-<style>
-    .verified-text {
-        color: green;
-        font-weight: bold;
-    }
-
-    .not-verified-text {
-        color: red;
-        font-weight: bold;
-    }
-</style>
 {% endblock extrastylesheets %}
 
 {% block content %}
 <div class="container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <h2>Profile Preview</h2>
     <div class="row">
 

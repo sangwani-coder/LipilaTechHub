@@ -20,7 +20,7 @@ class DocumentItemInline(GenericTabularInline):
 @admin.register(Document)
 class Document(admin.ModelAdmin):
     inlines = [DocumentItemInline]
-    list_display = ("document_number", "name", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
+    list_display = ("document_number", "customer", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
     readonly_fields = ("total_amount",)
     list_filter = ("document_number",)
     search_fields = ("document_number", "name")
@@ -161,6 +161,7 @@ class BusinessAdmin(admin.ModelAdmin):
         "is_verified",
         "is_active",
         "is_premium",
+        "mobile_money_provider",
         'mobile_money_account_name',
         'mobile_money_number',
     )

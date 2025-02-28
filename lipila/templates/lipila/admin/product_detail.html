@@ -9,21 +9,12 @@ Product Detail
 <link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
+<div class="container">
      <!--Quick actions -->
     <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message}}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
         <h3>Product Details</h3>
         <!-- Product detail -->
-        <table class="transaction-table">
+        <table class="list-table">
             <thead>
                 <tr>
                     <th>Name</th>
