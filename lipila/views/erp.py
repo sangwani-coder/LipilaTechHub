@@ -151,6 +151,11 @@ def hr_payslip_view(request):
 def hr_payroll_view(request):
     return render(request, 'lipila/hr/payroll.html')
 
+@custom_login_required
+def hr_payroll_create_view(request):
+    return render(request, 'lipila/hr/payroll_create.html')
+
+@custom_login_required
 def hr_employee_add_view(request):
     return render(request, 'lipila/hr/employee_add.html')
 

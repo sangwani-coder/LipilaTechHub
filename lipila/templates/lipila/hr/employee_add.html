@@ -9,11 +9,17 @@
     <div class="row">
         <div class="col-md-12">
             <h1>Add an Employee </h1>
+            {% if form %}
             <form method="post">
                 {% csrf_token %}
                 {{ form }}
                 <button type="submit" class="btn btn-primary">Add</button>
             </form>
+            {%else %}
+            <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:dashboard' %}"> Dashboard</a></p>
+            {% endif %}
         </div>
     </div>
 </div>

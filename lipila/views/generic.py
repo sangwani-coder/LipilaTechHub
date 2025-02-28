@@ -65,7 +65,7 @@ def billing_view(request):
         )
     content_type = ContentType.objects.get_for_model(Bill)
     if created:
-        invoice = created
+        invoice = Bill.objects.get(bill_to=business)
         DocumentItem.objects.create(
                         content_type=content_type,
                         object_id=invoice.id,
@@ -74,13 +74,12 @@ def billing_view(request):
                         quantity=1,
                         unit_price=0,
                     )
-    # Pass context to template
     context = {
         "business": business,
         "invoice": invoice,
         'tax_amount': 0,
-        'net_amount': bill.total_amount,
-        'total_price': bill.total_amount,
+        'net_amount': invoice.total_amount,
+        'total_price': invoice.total_amount,
     }
     return render(request, "lipila/admin/billing.html", context)
 

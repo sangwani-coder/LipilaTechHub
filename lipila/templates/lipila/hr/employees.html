@@ -21,6 +21,7 @@
     {% include 'lipila/_modal.html' %}
 
     <!-- Collection Table -->
+    {% if employees %}
     <div class="table-container">
         <table class="list-table">
             <thead>
@@ -66,7 +67,11 @@
             </tbody>
         </table>
     </div>
-
+    {% else %}
+     <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:dashboard' %}"> Dashboard</a></p>
+    {% endif %}
     <!-- Pagination -->
     <div class="pagination">
         {% if employees.has_previous %}

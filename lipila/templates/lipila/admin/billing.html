@@ -8,7 +8,6 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
-    {% endif %}
     {% if invoice %}
     {% if invoice_type == 'invoice' %}
         {% if invoice.status == "PAID" %}
@@ -30,23 +29,16 @@
         <!-- Transaction Details -->
         <div class="details">
             <div class="invoice-heading header">
-                {% if invoice_type == 'invoice' %}
-                    <h2>Invoice</h2>
-                    <p><strong>#</strong> {{ invoice.invoice_number }}</p>
-                    <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
-                    <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
-                {% else %}      
-                    <h2>Quotation</h2>
-                    <p><strong>#</strong> {{ invoice.bill_number }}</p>
-                    <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
-                    <p><strong>From:</strong> {{ invoice.from_date|date:"d-m-Y H:i:s" }}</p>
-                    <p><strong>To:</strong> {{ invoice.to_date|date:"d-m-Y H:i:s" }}</p>
-                {% endif %}
+                <h2>Invoice</h2>
+                <p><strong>#</strong> {{ invoice.bill_number }}</p>
+                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Period:</strong> {{ invoice.from_date }} TO {{ invoice.to_date }}</p>
+                
             </div>
             <h2>BILL TO</h2>
             <p>{{ invoice.bill_to }}</p>
             <!-- Use if statement if adress email and phone -->
-            {% if invoice.customer.address %}
+            {% if invoice.bill_to.business.address %}
             <p>{{ invoice.customer.address }}</p>
             {% endif %}
             {% if invoice.customer.email %}
@@ -113,7 +105,7 @@
         Now</button>
     {% endif %}
     
-    <a class="download" href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">Download</a>
+    <a class="download" href="{% url 'lipila:generate_document' invoice.id %}" target="_blank">Download</a>
     {% else %}
     <h4>You Have no pending bills </h4>
     {% endif %}

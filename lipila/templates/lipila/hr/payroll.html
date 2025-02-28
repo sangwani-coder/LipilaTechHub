@@ -6,15 +6,15 @@
 {% endblock %}
 {% block content %}
     <div class="container">
-        <h2>Payroll Template</h2>
+        <h2>Payroll</h2>
         
-        <h3>Header Section</h3>
-        <p><strong>Company Name:</strong> [Your Company Name]</p>
-        <p><strong>Payroll Period:</strong> [Start Date] to [End Date]</p>
-        <p><strong>Pay Date:</strong> [Date]</p>
-        <p><strong>Prepared By:</strong> [Name/Department]</p>
+        <p><strong>Company Name:</strong> {{request.session.business_name}}</p>
+        <p><strong>Payroll Period:</strong> {{payroll.period }}</p>
+        <p><strong>Pay Date:</strong> {{payroll.created_at}}</p>
+        <p><strong>Prepared By:</strong> request.user</p>
         
-        <h3>Employee Information</h3>
+        <h6>Employee Information</h6>
+        {% if employees %}
         <table>
             <tr>
                 <th>Employee ID</th>
@@ -35,16 +35,6 @@
                 <td>40</td>
                 <td>5</td>
                 <td>45</td>
-            </tr>
-            <tr>
-                <td>002</td>
-                <td>Jane Smith</td>
-                <td>HR</td>
-                <td>HR Manager</td>
-                <td>$60,000/year</td>
-                <td>N/A</td>
-                <td>N/A</td>
-                <td>N/A</td>
             </tr>
         </table>
 
@@ -109,11 +99,15 @@
                 <td>$762</td>
             </tr>
         </table>
-
-        <h3>Summary Section</h3>
+        <h6>Summary</h6>
         <p><strong>Total Payroll Cost:</strong> $1,150</p>
         <p><strong>Total Taxes Withheld:</strong> $150</p>
         <p><strong>Total Deductions:</strong> $388</p>
         <p><strong>Number of Employees Paid:</strong> 1</p>
+        {% else %}
+         <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:dashboard' %}"> Dashboard</a></p>
+        {% endif %}
     </div>
 {% endblock %}
