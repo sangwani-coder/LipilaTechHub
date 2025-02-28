@@ -1,0 +1,150 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+{% block title %}Edit Business Profile{% endblock %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="container">
+    <h2>Edit Business Profile</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h6>General Information</h6>
+        <div class="form-row">
+            <div class="form-field">
+                {{form.name.label_tag}}
+                {{form.name}}
+                {% if form.name.errors %}
+                    <div class="error">{{ form.name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.nickname.label_tag}}
+                {{form.nickname}}
+                {% if form.nickname.errors %}
+                    <div class="error">{{ form.nickname.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.tax_id_number.label_tag}}
+                {{form.tax_id_number}}
+                {% if form.tax_id_number.errors %}
+                    <div class="error">{{ form.tax_id_number.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.pacra_registration_number.label_tag}}
+                {{form.pacra_registration_number}}
+                {% if form.pacra_registration_number.errors %}
+                    <div class="error">{{ form.pacra_registration_number.errors }}</div>
+                {% endif %}
+            </div>
+             <div class="form-field">
+                {{form.logo.label_tag}}
+                {{form.logo}}
+                {% if form.logo.errors %}
+                    <div class="error">{{ form.logo.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <h6> Contact Information</h6>
+        <div class="form-row">
+            <div class="form-field">
+                {{form.email.label_tag}}
+                {{form.email}}
+                {% if form.email.errors %}
+                    <div class="error">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.phone.label_tag}}
+                {{form.phone}}
+                {% if form.phone.errors %}
+                    <div class="error">{{ form.phone.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.website.label_tag}}
+                {{form.website}}
+                {% if form.website.errors %}
+                    <div class="error">{{ form.website.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-field">
+                {{form.address.label_tag}}
+                {{form.address}}
+                {% if form.address.errors %}
+                    <div class="error">{{ form.address.errors }}</div>
+                {% endif %}
+            </div>
+             <div class="form-field">
+                {{form.province.label_tag}}
+                {{form.province}}
+                {% if form.province.errors %}
+                    <div class="error">{{ form.province.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.district.label_tag}}
+                {{form.district}}
+                {% if form.district.errors %}
+                    <div class="error">{{ form.district.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <h6> Bank Information</h6>
+        <div class="form-row">
+            <div class="form-field">
+                {{form.bank_name.label_tag}}
+                {{form.bank_name}}
+                {% if form.bank_name.errors %}
+                    <div class="error">{{ form.bank_name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.bank_account_name.label_tag}}
+                {% if form.bank_account_name.errors %}
+                    <div class="error">{{ form.bank_account_name.errors }}</div>
+                {% endif %}
+                {{form.bank_account_name}}
+            </div>
+            <div class="form-field">
+                {{form.bank_account_number.label_tag}}
+                {{form.bank_account_number}}
+                {% if form.bank_account_number.errors %}
+                    <div class="error">{{ form.bank_account_number.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <h6> Mobile Money Information</h6>
+        <div class="form-row">
+            <div class="form-field">
+                {{form.mobile_money_provider.label_tag}}
+                {{form.mobile_money_provider}}
+                {% if form.mobile_money_provider.errors %}
+                    <div class="error">{{ form.mobile_money_provider.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.mobile_money_account_name.label_tag}}
+                {{form.mobile_money_account_name}}
+                {% if form.mobile_money_account_name.errors %}
+                    <div class="error">{{ form.mobile_money_account_name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.mobile_money_number.label_tag}}
+                {{form.mobile_money_number}}
+                {% if form.mobile_money_number.errors %}
+                    <div class="error">{{ form.mobile_money_number.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}
