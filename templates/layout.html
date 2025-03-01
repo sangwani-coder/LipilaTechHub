@@ -57,6 +57,10 @@
                                 Sales
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="dropdown-item" href="{% url 'create_invoice_quote'%}"
+                                   data-description="Create Invoice or Quote">
+                                   Create Invoice / Quote
+                                </a>
                                 <a class="dropdown-item" href="{% url 'document_list' 'quote' %}"
                                    data-description="View and manage invoices for your customers.">
                                    Manage Quotations
@@ -79,14 +83,9 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Solutions
+                                Our Solutions
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <!-- Pay Now -->
-                                <a class="dropdown-item" href="{% url 'lipila:about_services' %}#pay-now"
-                                   data-description="Instant mobile money payments for businesses.">
-                                   Pay Now
-                                </a>
                                 <!-- Invoicing -->
                                 <a class="dropdown-item" href="{% url 'lipila:about_services' %}#invoicing"
                                    data-description="Generate and manage invoices effortlessly.">
@@ -136,15 +135,15 @@
                                        Manage Employees
                                     </a>
                                      <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
-                                       data-description="Manage employee leave requests and balances.">
+                                       data-description="Add a new employee to the database">
                                        Add Employee
                                     </a>
                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll' %}"
-                                       data-description="Process and manage payroll for employees.">
+                                       data-description="Manage existing payrolls.">
                                        Manage Payroll
                                     </a>
                                      <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
-                                       data-description="Process and manage payroll for employees.">
+                                       data-description="Create a new payroll.">
                                        Create Payroll
                                     </a>
                                 </div>
@@ -185,7 +184,7 @@
                                 {% endif %}
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                <a class="dropdown-item" href="">
+                                <a class="dropdown-item" href="#">
                                    Account ID: {{request.session.unique_id}}
                                 </a>
                                 <a class="dropdown-item" href="{% url 'lipila:profile' %}">

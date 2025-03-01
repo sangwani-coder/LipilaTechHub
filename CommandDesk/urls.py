@@ -15,7 +15,8 @@ urlpatterns = [
     path('lbs/customers/create/', views.customer_create, name='customer_create'),
     path('lbs/customers/list/', views.customer_list, name='customer_list'),
     # Invoice Management URLS
-    path('lbs/documents/create//<int:bill_to_id>/', views.document_create, name='document_create'),
+    path('lbs/documents/create/invoice/quote/', views.create_invoice_quote, name='create_invoice_quote'),
+    path('lbs/documents/create/<int:bill_to_id>/', views.document_create, name='document_create'),
     path('lbs/documents/detail/<str:id>/', views.document_detail, name='document_detail'),
     path('lbs/documents/edit/<str:id>/', views.document_edit, name='document_edit'),
     path('lbs/documents/<str:document_type>/', views.document_list, name='document_list'),

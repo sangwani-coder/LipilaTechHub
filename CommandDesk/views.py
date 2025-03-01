@@ -195,6 +195,29 @@ def customer_list(request):
 def accounts_reports_view(request):
     return render(request, 'accounts/reports.html')
 
+@custom_login_required
+def create_invoice_quote(request):
+    """
+    Creates an invoice or quote and redirects the user to edit the document.
+    Gives option user to selecte customer to bill and type of document.
+    """
+    business = get_user_business(request.user)
+    if request.method == "POST":
+        document_type = request.POST.get("document_type")
+        customer_id = request.POST.get("customer_id")
+        customer = get_object_or_404(Customer, id=customer_id)
+
+        document = Document.objects.create(
+                created_by=request.user,
+                customer=customer,
+                document_type=document_type.upper(),
+            )
+        return redirect("document_edit", id=document.document_number)
+    customers = Customer.objects.filter(business=business)
+    context = {"customers": customers}
+    return render(request, "commanddesk/create_invoice_quote.html", {"customers": customers})
+
+
 # Invoice Views
 @custom_login_required
 def document_create(request, bill_to_id):

@@ -1,8 +1,30 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %}About Us - Lipila Technologies: Innovating for Your Success{% endblock title %}
+{% block title %}About Us - Lipila Business Suite: Innovating for Your Success{% endblock title %}
 {% block content %}
+{% block extrastylesheets %}
+<style type="text/css">
+	.image.featured img {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
 
+.button.icon.solid.fa-check-circle {
+    background-color: #FF0000; /* Red color */
+    color: #FFF; /* White text */
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.button.icon.solid.fa-check-circle:hover {
+    background-color: #CC0000; /* Darker red on hover */
+    transform: translateY(-2px); /* Slight lift on hover */
+}
+</style>
+{% endblock %}
 <!-- Main Wrapper -->
 <div id="main-wrapper">
 	<div class="wrapper style2">
@@ -13,48 +35,44 @@
 					<article>
 						<header class="major">
 							<h2>About Us</h2>
-							<p>Your Partner in Digital Transformation</p>
+							<p>Innovation for Your Success</p>
 						</header>
 
-						<span class="image featured"><img src="" alt="About Us Image" /></span>
+						<span class="image featured"><img src="{% static 'images/img2.jpg' %}" alt="About Us Image" /></span>
 
-						<p>We are a Zambian software company committed to driving innovation and empowering businesses
-							and individuals through cutting-edge technology solutions. Our mission is to create
-							impactful
-							software that simplifies lives, enhances productivity, and bridges the gap between
-							technology
-							and accessibility for people across Zambia and beyond.</p>
+						<p>Welcome to <strong>Lipila Business Suite (LBS)</strong>, your trusted partner in driving business growth and innovation across Africa and beyond. Our mission is to provide reliable, cutting-edge technology solutions that empower businesses of all sizes to thrive in a rapidly evolving digital landscape.</p>
 
-						<p>Our journey began with a vision to redefine the possibilities of technology in Zambia.
-							Through dedication, creativity, and a relentless pursuit of excellence, we’ve built a
-							reputation
-							for delivering robust, scalable, and user-centric software solutions tailored to the unique
-							needs of our clients.</p>
+						<p>At LBS, we believe that technology is the key to unlocking business potential. Our suite of tools and services is designed to simplify operations, enhance efficiency, and connect businesses with their customers seamlessly. From mobile money payments and invoicing to payroll management and HR solutions, we are committed to delivering solutions that make a real difference.</p>
+
+						<h3>Our Mission</h3>
+						<p>Our mission is to empower businesses with innovative, user-friendly, and scalable solutions that drive success. We aim to bridge the gap between technology and accessibility, ensuring that businesses across Africa and beyond can leverage the power of digital tools to achieve their goals.</p>
 
 						<h3>What Sets Us Apart</h3>
-						<p>At the heart of our company is a passionate team of developers, designers, and innovators
-							who believe in the transformative power of technology. We prioritize collaboration,
-							integrity,
-							and quality in every project we undertake. Whether it’s a custom application, an educational
-							platform, or a payment gateway, our solutions are designed with the user in mind, ensuring
-							they are intuitive and impactful.</p>
-
-						<p>We’re not just building software; we’re building solutions that empower our clients to
-							achieve
-							their goals. From small businesses to large enterprises, we work closely with every partner
-							to
-							ensure their success and satisfaction.</p>
+						<p>At LBS, we stand out because of our:</p>
+						<ul>
+							<li><strong>Reliability:</strong> Our solutions are built to be robust, secure, and dependable, ensuring your business runs smoothly.</li>
+							<li><strong>Innovation:</strong> We continuously innovate to provide cutting-edge tools that meet the evolving needs of modern businesses.</li>
+							<li><strong>Customer-Centric Approach:</strong> We prioritize your needs, offering personalized support and solutions tailored to your unique challenges.</li>
+							<li><strong>Commitment to Africa:</strong> We understand the unique challenges and opportunities in the African market, and our solutions are designed with this in mind.</li>
+						</ul>
 
 						<h3>Our Vision for the Future</h3>
-						<p>We envision a future where technology is a tool for growth and equality. By continuing to
-							innovate and adapt, we aim to be at the forefront of digital transformation in Zambia,
-							leading
-							the charge towards a smarter, more connected world.</p>
+						<p>We envision a future where every business, regardless of size or location, has access to the tools and technology they need to succeed. By leveraging innovation and collaboration, we aim to be at the forefront of digital transformation, driving economic growth and creating opportunities across Africa and beyond.</p>
+
+						<h3>Why Choose LBS?</h3>
+						<p>Whether you're a small business owner or a large enterprise, LBS is here to support your journey. Our comprehensive suite of services includes:</p>
+						<ul>
+							<li><strong>Invoicing and Quotes:</strong> Create professional invoices and quotes effortlessly.</li>
+							<li><strong>Payroll Management:</strong> Streamline payroll processes and generate payslips with ease.</li>
+							<li><strong>Mobile Money Payments:</strong> Simplify payment collection and broaden your customer reach.</li>
+							<li><strong>HR Solutions:</strong> Manage employee records, leave, and performance reviews efficiently.</li>
+							<li><strong>Accounting Tools:</strong> Track expenses, generate reports, and manage taxes seamlessly.</li>
+						</ul>
+
 						<footer>
-							<a href="#" class="button icon solid fa-check-circle">Contact Us</a>
+							<a href="{% url 'contact_us' %}" class="button icon solid fa-check-circle">Contact Us</a>
 						</footer>
 					</article>
-
 				</div>
 			</div>
 		</div>

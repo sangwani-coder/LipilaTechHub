@@ -331,7 +331,7 @@ class Document(models.Model):
     status = models.CharField(max_length=10)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    items = GenericRelation("DocumentItem", related_query_name="document")
+    items = GenericRelation("DocumentItem", related_query_name="document", blank=True, null=True)
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')

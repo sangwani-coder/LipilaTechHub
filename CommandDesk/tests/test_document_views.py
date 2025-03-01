@@ -15,7 +15,6 @@ class DocumentViewsTest(TestCase):
         self.customer = Customer.objects.create(
             first_name="Test Customer", last_name="Last", business=self.business)
         self.document = Document.objects.create(
-            name="Test Document",
             created_by=self.user,
             customer=self.customer,
         )
@@ -27,6 +26,15 @@ class DocumentViewsTest(TestCase):
             quantity=1,
             unit_price=100.00,
         )
+
+    def test_create_invoice_quote_get(self):
+        """Test the Invoice or quote creation form is displayed correctly."""
+        self.client.login(username="testuser", password="testpass")
+        response = self.client.get(reverse("create_invoice_quote"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "commanddesk/create_invoice_quote.html")
+        self.assertIn("customers", response.context)
+
 
     def test_document_create_get(self):
         """Test the document creation form is displayed correctly."""
@@ -44,7 +52,6 @@ class DocumentViewsTest(TestCase):
         """Test creating a document of type INVOICE with valid data."""
         self.client.login(username="testuser", password="testpass")
         data = {
-            "name": "New Invoice",
             "due_date": "2023-12-31",
             "form-TOTAL_FORMS": "1",
             "form-INITIAL_FORMS": "0",
@@ -61,7 +68,6 @@ class DocumentViewsTest(TestCase):
 
         # Verify the document was created
         document = Document.objects.latest("id")
-        self.assertEqual(document.name, "New Invoice")
         self.assertEqual(document.items.count(), 1)
         self.assertEqual(document.document_type, "INVOICE")
         self.assertEqual(document.document_number[:3], "INV")
@@ -75,7 +81,6 @@ class DocumentViewsTest(TestCase):
         """Test creating a document of type QUOTE with valid data."""
         self.client.login(username="testuser", password="testpass")
         data = {
-            "name": "New Quote",
             "due_date": "2023-12-31",
             "form-TOTAL_FORMS": "1",
             "form-INITIAL_FORMS": "0",
@@ -94,7 +99,6 @@ class DocumentViewsTest(TestCase):
 
         # Verify the document was created
         document = Document.objects.latest("id")
-        self.assertEqual(document.name, "New Quote")
         self.assertEqual(document.items.count(), 1)
         self.assertEqual(document.document_type, "QUOTE")
         self.assertEqual(document.document_number[:3], "QUO")
@@ -136,7 +140,6 @@ class DocumentViewsTest(TestCase):
         """Test editing a document with valid data."""
         self.client.login(username="testuser", password="testpass")
         data = {
-            "name": "Updated Invoice",
             "due_date": "2023-12-31",
             "tax": "16.00",
             "tax_calc_type": "forward",
@@ -155,7 +158,6 @@ class DocumentViewsTest(TestCase):
 
         # Verify the document was updated
         document = Document.objects.get(id=self.document.id)
-        self.assertEqual(document.name, "Updated Invoice")
         self.assertEqual(document.items.count(), 1)
 
         # Verify the success message

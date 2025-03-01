@@ -31,12 +31,12 @@
             <div class="invoice-heading header">
             {% if invoice_type == 'invoice' %}
                 <h2>Invoice</h2>
-                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>#</strong> {{ invoice.document_number }}</p>
                 <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
                 <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% else %}      
                 <h2>Quotation</h2>
-                <p><strong>#</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>#</strong> {{ invoice.document_number }}</p>
                 <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
                 <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% endif %}

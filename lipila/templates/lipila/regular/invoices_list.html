@@ -89,7 +89,7 @@
                 {% for invoice in invoices %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'invoice_payment' invoice.invoice_number %}">{{ invoice.invoice_number }}</a></td>
+                    <td><a href="{% url 'invoice_payment' invoice.document_number %}">{{ invoice.document_number }}</a></td>
                     <td>{{ invoice.created_by }}</td>
                     <td>{{ invoice.bill_to }}</td>
                     <td>{{invoice.currency}} {{ invoice.amount}}</td>
@@ -98,7 +98,7 @@
                     {% if invoice.status == 'PAID' %}
                     <td>Already Paid</td>
                     {% else %}
-                    <td><a href="{% url 'document_detail' invoice.invoice_number %}">Pay</td>
+                    <td><a href="{% url 'document_detail' invoice.document_number %}">Pay</td>
                     {% endif %}
                 </tr>
                 {% empty %}

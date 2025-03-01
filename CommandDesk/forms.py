@@ -38,6 +38,7 @@ class DocumentForm(forms.ModelForm):
         self.fields["discount"].queryset = Discount.objects.all()
         
 
+
 class CustomerForm(forms.ModelForm):
     class Meta:
         model = Customer

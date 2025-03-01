@@ -7,35 +7,81 @@
 {% block content %}
 <div class="pay-now-info">
     <div class="container">
-        <!-- Pay Now Section -->
-    <section id="pay-now">
-        <h2>Pay Now</h2>
-        <p>Instant mobile money payments for businesses.</p>
-    </section>
-
-    <!-- Invoicing Section -->
-    <section id="invoicing">
-        <h2>Invoicing</h2>
-        <p>Generate and manage invoices effortlessly.</p>
-    </section>
-
-    <!-- Payroll Section -->
-    <section id="payroll">
-        <h2>Payroll</h2>
-        <p>Streamline payroll management and payslip generation.</p>
-    </section>
-
-    <!-- Accounts Section -->
-    <section id="accounts">
-        <h2>Accounts</h2>
-        <p>Comprehensive accounting services for your business.</p>
-    </section>
-
-    <!-- HR Hub Section -->
-    <section id="hr-hub">
-        <h2>HR Hub</h2>
-        <p>Manage HR tasks and employee data efficiently.</p>
-    </section>
+        <h2>Our Services</h2>
+        <div class="row">
+            <!-- Smart Invoicing System -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">Smart Invoicing System</div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="invoicingTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="service-tab" data-toggle="tab" href="#service" role="tab">Service</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="price-tab" data-toggle="tab" href="#price" role="tab">Price</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="faq-tab" data-toggle="tab" href="#faq" role="tab">FAQ</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active" id="service" role="tabpanel">
+                                <p>Our invoicing system allows you to generate and manage invoices and quotes effortlessly.</p>
+                                <a href="#" class="btn btn-primary">Get Started</a>
+                            </div>
+                            <div class="tab-pane fade" id="price" role="tabpanel">
+                                <p>Pricing plans are available on request. Contact us for more details.</p>
+                                <a href="#" class="btn btn-primary">Contact Us</a>
+                            </div>
+                            <div class="tab-pane fade" id="faq" role="tabpanel">
+                                <p>Q: Can I customize my invoices? A: Yes, you can add your logo and business details.</p>
+                                <p>Q: Can I send invoices via email? A: Yes, you can email invoices directly to your clients.</p>
+                                <p>Q: Can I track payments? A: Yes, you can track payments and send reminders to clients.</p>
+                                <p>Q: Can I create recurring invoices? A: Yes, you can set up recurring invoices for regular clients.</p>
+                                <p>Q: Can I download reports? A: Yes, you can download reports for your records.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Smart Payroll System -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">Smart Payroll System</div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="payrollTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="service2-tab" data-toggle="tab" href="#service2" role="tab">Service</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="price2-tab" data-toggle="tab" href="#price2" role="tab">Price</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="faq2-tab" data-toggle="tab" href="#faq2" role="tab">FAQ</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active" id="service2" role="tabpanel">
+                                <p>Our payroll system simplifies payroll processing and payslip generation, including NHIMA, ZRA, and NAPSA deductions.</p>
+                                <a href="#" class="btn btn-primary">Get Started</a>
+                            </div>
+                            <div class="tab-pane fade" id="price2" role="tabpanel">
+                                <p>Pricing details are available on request. Contact us for more information.</p>
+                                <a href="#" class="btn btn-primary">Contact Us</a>
+                            </div>
+                            <div class="tab-pane fade" id="faq2" role="tabpanel">
+                                <p>Q: Does this handle tax deductions? A: Yes, we handle NHIMA, ZRA, and NAPSA deductions automatically.</p>
+                                <p>Q: Can I generate payslips? A: Yes, you can generate payslips for your employees.</p>
+                                <p>Q: Can I export payroll data? A: Yes, you can export payroll data for reporting purposes.</p>
+                                <p>Q: Can I set up multiple pay rates? A: Yes, you can set up different pay rates for employees.</p>
+                                <p>Q: Can I track leave balances? A: Yes, you can track leave balances for employees.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock content %}
