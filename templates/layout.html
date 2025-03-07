@@ -148,24 +148,48 @@
                                     </a>
                                 </div>
                             </li>
-                            
-                                 <!-- Costs Dropdown -->
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                                       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        Costs
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    SM
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_employees' %}"
+                                       data-description="Manage student records and information.">
+                                       Manage Students
                                     </a>
-                                    <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                         <a class="dropdown-item" href="{% url 'lipila:billing' %}"
-                                           data-description="View and pay costs on the platform.">
-                                           Pending
-                                        </a>
-                                        <a class="dropdown-item" href="{% url 'lipila:billing' %}"
-                                           data-description="View and pay costs on the platform.">
-                                           Paid
-                                        </a>
-                                    </div>
-                                </li>
+                                     <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
+                                       data-description="Add a new student to the database">
+                                       Add Student
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_payroll' %}"
+                                       data-description="Manage existing classrooms.">
+                                       Manage Classrooms
+                                    </a>
+                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
+                                       data-description="Create a new classroom.">
+                                       Create Classroom
+                                    </a>
+                                </div>
+                            </li>
+                        
+                             <!-- Costs Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Costs
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                     <a class="dropdown-item" href="{% url 'lipila:billing' %}"
+                                       data-description="View and pay costs on the platform.">
+                                       Pending
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'lipila:billing' %}"
+                                       data-description="View and pay costs on the platform.">
+                                       Paid
+                                    </a>
+                                </div>
+                            </li>
                             {% endif %}
                         {% endif %}
 
