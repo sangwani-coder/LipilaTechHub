@@ -291,7 +291,6 @@ def document_create(request, bill_to_id):
         'formset': formset,
     })
 
-
 @custom_login_required
 def document_list(request, document_type):
     """
@@ -323,8 +322,8 @@ def document_list(request, document_type):
     }
     return render(request, "commanddesk/document_list.html", context)
     
-
 @custom_login_required
+@csrf_exempt
 def document_detail(request, id):
     """
     Display details of an invoice or quotation.
@@ -432,6 +431,21 @@ def document_edit(request, id):
         'initial_data': initial_data,
         'document_type': document.document_type,  # Pass document type to the template
     })
+
+
+@custom_login_required
+def document_delete(request, id):
+    """
+    Delete an invoice, quote, or receipt.
+
+    Args:
+        id (int): The ID of the document to delete.
+    """
+    if request.method == 'POST':
+        document = get_object_or_404(Document, id=id)
+        document.delete()
+        messages.success(request, f"Document number {document.document_number} deleted successfully.")
+        return redirect("document_list", 'documents')
 
 
 @csrf_exempt

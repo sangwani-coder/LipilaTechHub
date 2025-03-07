@@ -19,6 +19,7 @@ urlpatterns = [
     path('lbs/documents/create/<int:bill_to_id>/', views.document_create, name='document_create'),
     path('lbs/documents/detail/<str:id>/', views.document_detail, name='document_detail'),
     path('lbs/documents/edit/<str:id>/', views.document_edit, name='document_edit'),
+    path('lbs/documents/delete/<str:id>/', views.document_delete, name='document_delete'),
     path('lbs/documents/<str:document_type>/', views.document_list, name='document_list'),
     path('lbs/billing/details/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
     # Bill Management URLS
