@@ -69,10 +69,10 @@
             {% endif %}
             </div>
             <h2>BILL TO</h2>
-            <p>{{ document.customer }}</p>
+            <p>{{ document.customer.first_name }} {{ document.customer.last_name }}</p>
             <!-- Use if statement if adress email and phone -->
-            {% if document.customer.address %}
-            <p>{{ document.customer.address }}</p>
+            {% if document.item.description %}
+            <p>{{ document.item.description }}</p>
             {% endif %}
             {% if document.customer.email %}
             <p>{{ document.customer.email }}</p>
@@ -99,7 +99,7 @@
                 {% for item in document.items.all %}
                 <tr>
                     <td>{{ item.name }}</td>
-                    <td>{{ item.description }}</td>
+                    <td>{% if item.description %} {{ item.description }} {% else %} N/A {% endif %}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.unit_price }}</td>
                     <td>{{ item.total_amount | comma_format}}</td>

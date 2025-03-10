@@ -13,6 +13,7 @@
 <div class="lipila-dashboard container">
     <!--Quick actions -->
     <div class="dashboard-actions-btns">
+        <a class="btn btn-primary" href="{% url 'create_invoice_quote' %}">Quote | Invoice</a>
         <!-- Collect Payment button-->
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
             Collect Payment
@@ -85,19 +86,24 @@
             <div class="card-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3 class="credit">
-                {% if discount_type == 'percentage' %}
-                {{ discount_value }}%
-                {% else %}
-                K{{ discount_value | comma_format }}
-                {% endif %}
-            </h3>
-            <p>Discount Credit</p>
+            <h3 class="credit">K{{ pending_collections | comma_format }}</h3>
+            <p>Pending Collections</p>
         </div>
     </div>
 
     <!-- Collection Log -->
     <div class="table-container">
+        <h5>Recent Activity</h5>
+        <div>
+          <ul>
+            {% for activity in recent_activity %}
+            <a href="#"><li>{{ activity }}</li></a>
+            {% empty %}
+            <li>No activities to display</li>
+            {% endfor %}
+        </ul>
+        </div>
+        {% if transactions %}
         <h5>Recent Transactions</h5>
         <a>
             <li><a href="{% url 'lipila:transaction_history' %}">Details</a></li>
@@ -133,7 +139,7 @@
             </tbody>
         </table>
     </div>
-
+    {% endif%}
     <!-- Import modal templates -->
     {% include 'lipila/_modal.html' %}
     <!-- Footer -->

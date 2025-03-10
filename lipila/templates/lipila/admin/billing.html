@@ -8,7 +8,7 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
-    {% if invoice %}
+    {% if net_amount %}
     {% if invoice_type == 'invoice' %}
         {% if invoice.status == "PAID" %}
             <p>PAID: {{ invoice.paid_at }}</p>
@@ -30,7 +30,7 @@
         <div class="details">
             <div class="invoice-heading header">
                 <h2>Invoice</h2>
-                <p><strong>#</strong> {{ invoice.bill_number }}</p>
+                <p><strong>#</strong> {{ invoice.unique_id }}</p>
                 <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
                 <p><strong>Period:</strong> {{ invoice.from_date }} TO {{ invoice.to_date }}</p>
                 

@@ -9,7 +9,12 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
-        <h3>{{document_type}}'s</h3>
+        <ul>
+            <li>
+                <a href="{% url 'create_invoice_quote' %}">New {{document_type}}</a>
+            </li>
+        </ul>
+    <h3>{{document_type}}'s</h3>
     <div class="table-container">
         <table class="list-table">
             <thead>

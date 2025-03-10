@@ -24,6 +24,7 @@ from CommandDesk.utils import (
     total_amount_collected_for_user,
     update_transaction_status,
     total_costs_for_business,
+    recent_activities,
 )
 from CommandDesk.decorators import custom_login_required
 
@@ -129,12 +130,22 @@ def dashboard_view(request):
     total_collected_today = Transaction.get_total_collections_for_period(
         request.user, start_time, end_time
     )
+    # Sum all invoice pending amounts total
+    invoices = Document.objects.filter(
+        created_by=request.user, status="PENDING"
+    ).order_by("-created_at")
+
+    pending_collections = 0
+    for invoice in invoices:
+        pending_collections += invoice.total_amount
 
     # Payment URL
     payment_url = request.build_absolute_uri(
         f"http://localhost:8000/lws/bill/payment/momo/{business.unique_id}/?business={business.name}"
     )
 
+    # Get recent activities
+    recent_activity = recent_activities(request.user)
     # Convert total costs from Decimal to float for readability
     costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
     # aggregate costs
@@ -166,6 +177,7 @@ def dashboard_view(request):
         "tpin": business.tax_id_number,
         "total_collected": total_collections,
         "total_collected_today": total_collected_today,
+        "recent_activity": recent_activity,
         "available_balance": float(available_balance),
         "withdraw_balance": withdraw_balance[0],
         "early_withdraw_cost": early_withdraw_cost,
@@ -176,6 +188,7 @@ def dashboard_view(request):
         "business_category": business.category,
         "payment_link": payment_url,
         "discount_value": discount_value,
+        "pending_collections": pending_collections,
         "customer_discount": customer_discount,
         "min_purchase_amount": min_purchase_amount,
         "max_purchase_amount": max_purchase_amount,

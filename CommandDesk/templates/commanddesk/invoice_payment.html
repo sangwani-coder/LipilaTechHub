@@ -8,7 +8,6 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
-    {% endif %}
     {% if invoice_type == 'invoice' %}
         {% if invoice.status == "PAID" %}
             <p>PAID: {{ invoice.paid_at }}</p>
@@ -42,7 +41,7 @@
             {% endif %}
             </div>
             <h2>BILL TO</h2>
-            <p>{{ invoice.customer }}</p>
+            <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
             <!-- Use if statement if adress email and phone -->
             {% if invoice.customer.address %}
             <p>{{ invoice.customer.address }}</p>
@@ -107,7 +106,7 @@
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
         Now</button>
     {% endif %}
-    <a class="download" href="{% url 'lipila:generate_invoice' invoice.id %}" target="_blank">Download</a>
+    <a class="download" href="{% url 'lipila:generate_document' invoice.id %}" target="_blank">Download</a>
 </div>
 {% endblock %}
 {% block extrascripts %}

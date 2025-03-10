@@ -19,8 +19,7 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Lastname</th>
-                    <th>Firstname</th>
+                    <th>Name</th>
                     <th>Email</th>
                     <th>Address</th>
                     <th>Phone</th>
@@ -31,10 +30,9 @@
                 {% for customer in customers %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td>{{ customer.last_name }}</td>
-                    <td>{{ customer.first_name }}</td>
-                    <td>{{ customer.email }}</td>
-                    <td>{{ customer.address }}</td>
+                    <td> {{ customer.first_name }} {{ customer.last_name }}</td>
+                    <td>{% if customer.email %} {{ customer.email }} {% else %} N/A {% endif %}</td>
+                    <td>{% if customer.address %} {{ customer.address }} {% else %} N/A {% endif %}</td>
                     <td>{{ customer.phone }}</td>
                     <td>
                         <a href="{% url 'document_create' customer.id %}?type=quote">Quote</a> |

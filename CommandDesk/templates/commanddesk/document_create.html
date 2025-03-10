@@ -10,8 +10,6 @@
         <h1>Create {{document_type}}</h1>
         <form method="post">
             {% csrf_token %}
-            <!-- Include the management form -->
-            {{ formset.management_form }}
             <div class="form-row">
                 <div class="form-field">
                     <label for="bill_to">Bill To:</label>
@@ -67,15 +65,15 @@
 </div>
 {% endblock %}
 {% block extrascripts %}
- <!-- JavaScript to Add New Item Forms -->
-        <script>
-            let itemCount = 0; // Start counting from 0
-            document.getElementById("add-item").addEventListener("click", function () {
-                const itemForms = document.getElementById("item-forms");
-                const newItemForm = document.createElement("div");
-                newItemForm.classList.add("form-row");
-                newItemForm.innerHTML = `
-                      <div class="form-field">
+ <script>
+    let itemCount = {{ formset.total_form_count }}; // Initialize with the current number of forms
+
+    document.getElementById("add-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const newItemForm = document.createElement("div");
+        newItemForm.classList.add("form-row");
+        newItemForm.innerHTML = `
+                       <div class="form-field">
                         <label for="id_form-${itemCount}-name">Item Name:</label>
                         <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
                     </div>
@@ -92,28 +90,25 @@
                         <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
                     </div>
                 `;
-                itemForms.appendChild(newItemForm);
-                itemCount++;
+        itemForms.appendChild(newItemForm);
+        itemCount++;
 
-                // Update the TOTAL_FORMS count in the management form
-                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
-                totalForms.value = itemCount;
-            });
-        </script>
+        // Update the TOTAL_FORMS value in the management form
+        const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+        totalFormsInput.value = itemCount;
+    });
 
-        <!-- Javascript to remove New Item Form -->
-        <script>
-            document.getElementById("remove-item").addEventListener("click", function () {
-            const itemForms = document.getElementById("item-forms");
-            const itemForm = itemForms.lastElementChild;
-            if (itemForm) {
-                itemForms.removeChild(itemForm);
-                itemCount--;
+    document.getElementById("remove-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const itemForm = itemForms.lastElementChild;
+        if (itemForm) {
+            itemForms.removeChild(itemForm);
+            itemCount--;
 
-                // Update the TOTAL_FORMS count in the management form
-                const totalForms = document.getElementById("id_form-TOTAL_FORMS");
-                totalForms.value = itemCount;
-            }
-        });
-        </script>
+            // Update the TOTAL_FORMS value in the management form
+            const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+            totalFormsInput.value = itemCount;
+        }
+    });
+</script>
 {% endblock %}

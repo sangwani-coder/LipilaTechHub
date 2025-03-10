@@ -230,7 +230,7 @@ class Businesse(BusinessEntity):
 
 class Bill(BusinessEntity):
     bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
-    bill_number = models.CharField(max_length=50, unique=False)
+    bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
     reference = models.CharField(max_length=50, null=True, blank= True)
     created_at = models.DateTimeField(auto_now_add=True)
     from_date = models.DateTimeField()
@@ -248,11 +248,11 @@ class Bill(BusinessEntity):
         return sum(item.total_amount for item in self.items.all())
 
     def __str__(self):
-        return f"{self.bill_number} - {self.amount}"
+        return f"{self.unique_number} - {self.amount}"
 
     def save(self, *args, **kwargs):
-        if not self.bill_number:
-            self.bill_number = Bill.objects.generate_unique_id()
+        if not self.unique_id:
+            self.unique_id = Bill.objects.generate_unique_id()
         super().save(*args, **kwargs)
 
 
@@ -266,7 +266,8 @@ class Customer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name}"
+        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
+        return f"{created_at}: Customer-{self.first_name} {self.last_name}"
 
 
 class Document(models.Model):
@@ -337,11 +338,19 @@ class Document(models.Model):
     discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')
 
     def __str__(self):
-        return f"{self.get_document_type_display()} {self.document_number} - {self.name}"
+        # return date and time from created at
+        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
+        return f"{created_at}: {self.get_document_type_display()}-{self.document_number} - K{self.total_amount}"
 
     @property
     def total_amount(self):
+        """
+        Sums up all invoices created by user matching given status
+        returns:
+        total_amount: Total amount of invoices
+        """
         return sum(item.total_amount for item in self.items.all())
+
 
     @property
     def is_overdue(self):

@@ -4,13 +4,31 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils.timezone import now
 from decimal import Decimal
-from .models import Transaction
+from .models import Transaction, Customer, Businesse
 from api.utils import generate_reference
 from api.models import PaymentRequest, DisbursementRequest
-
 # Get today's date
 today = now().date()
 
+def recent_activities(user, limit=5):
+    """
+    Get the most recent activities for a given user.Related to
+    Document, Customer creation.
+    Args:
+        user: The User instance.
+        limit: The number of activities to return.
+    Returns:
+        A list of the most recent activities for the user.
+    """
+    # get documents created today
+    documents = user.documents.filter(created_at__date=today).order_by("-created_at")[:limit]
+    transactions = Transaction.objects.filter(owner=user).order_by("-created_at")[:limit]
+    business = Businesse.objects.get(owner=user)
+    customers = Customer.objects.filter(business=business).order_by("-created_at")[:limit]
+
+    activities = list(documents) + list(transactions) + list(customers)
+    activities.sort(key=lambda x: x.created_at, reverse=True)
+    return activities[:limit]
 
 def calculate_vat(net_amount=None, total_price=None, vat_rate=0.16, mode="forward"):
     """

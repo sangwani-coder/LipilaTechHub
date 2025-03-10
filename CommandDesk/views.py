@@ -291,76 +291,6 @@ def document_create(request, bill_to_id):
         'formset': formset,
     })
 
-@custom_login_required
-def document_list(request, document_type):
-    """
-    List all documents/quotations created by the authenticated user.
-
-    Args:
-        document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
-    """
-    if not document_type:
-        messages.error(request, "Invalid document type provided.")
-        return redirect("document_list", 'documents')
-
-    if document_type == 'invoice':
-        documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_at')
-    elif document_type == 'quote':
-        documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_at')
-    elif document_type == 'receipt':
-        documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
-    else:
-        documents = Document.objects.filter(created_by=request.user).order_by('-created_at')
-
-    document_paginator = Paginator(documents, 10)
-    page_number = request.GET.get('page')
-    documents = document_paginator.get_page(page_number)
-    
-    context = {
-        "documents": documents,
-        "document_type": document_type,
-    }
-    return render(request, "commanddesk/document_list.html", context)
-    
-@custom_login_required
-@csrf_exempt
-def document_detail(request, id):
-    """
-    Display details of an invoice or quotation.
-    Args:
-        id (int): The ID of the invoice or quotation to display.
-    """
-    try:
-        document = get_object_or_404(Document, id=id)
-    except Http404:
-        messages.error(request, "Invalid document ID provided.")
-        return redirect("document_list", 'documents')
-
-    business = get_user_business(request.user)
-    share_link = request.build_absolute_uri(
-        f"http://localhost:8000/lbs/billing/details/{document.document_number}/?type={document.document_type}"
-    )
-    discount = 0
-    # calculate VAT
-    if document.tax_calc_type == 'forward':
-        net_amount = document.total_amount
-        response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
-    if document.tax_calc_type == 'reverse':
-        total_amount = document.total_amount
-        response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
-    
-    
-    context = {
-        "document": document,
-        "share_link": share_link,
-        "business": business,
-        "document_type": document.document_type,
-        'discount': discount,
-        'tax_amount': response['vat_amount'],
-        'net_amount': response['net_amount'],
-        'total_price': response['total_price'],
-    }
-    return render(request, "commanddesk/document_detail.html", context)
 
 @custom_login_required
 def document_edit(request, id):
@@ -432,6 +362,77 @@ def document_edit(request, id):
         'document_type': document.document_type,  # Pass document type to the template
     })
 
+@custom_login_required
+def document_list(request, document_type):
+    """
+    List all documents/quotations created by the authenticated user.
+
+    Args:
+        document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
+    """
+    if not document_type:
+        messages.error(request, "Invalid document type provided.")
+        return redirect("document_list", 'documents')
+
+    if document_type == 'invoice':
+        documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_at')
+    elif document_type == 'quote':
+        documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_at')
+    elif document_type == 'receipt':
+        documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
+    else:
+        documents = Document.objects.filter(created_by=request.user).order_by('-created_at')
+
+    document_paginator = Paginator(documents, 10)
+    page_number = request.GET.get('page')
+    documents = document_paginator.get_page(page_number)
+    
+    context = {
+        "documents": documents,
+        "document_type": document_type,
+    }
+    return render(request, "commanddesk/document_list.html", context)
+    
+@custom_login_required
+@csrf_exempt
+def document_detail(request, id):
+    """
+    Display details of an invoice or quotation.
+    Args:
+        id (int): The ID of the invoice or quotation to display.
+    """
+    try:
+        document = get_object_or_404(Document, id=id)
+    except Http404:
+        messages.error(request, "Invalid document ID provided.")
+        return redirect("document_list", 'documents')
+
+    business = get_user_business(request.user)
+    share_link = request.build_absolute_uri(
+        f"http://localhost:8000/lbs/billing/details/{document.document_number}/?type={document.document_type}"
+    )
+    discount = 0
+    # calculate VAT
+    if document.tax_calc_type == 'forward':
+        net_amount = document.total_amount
+        response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
+    if document.tax_calc_type == 'reverse':
+        total_amount = document.total_amount
+        response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
+    
+    
+    context = {
+        "document": document,
+        "share_link": share_link,
+        "business": business,
+        "document_type": document.document_type,
+        'discount': discount,
+        'tax_amount': response['vat_amount'],
+        'net_amount': response['net_amount'],
+        'total_price': response['total_price'],
+    }
+    return render(request, "commanddesk/document_detail.html", context)
+
 
 @custom_login_required
 def document_delete(request, id):
@@ -455,9 +456,9 @@ def pay_invoice(request, identifier):
     document_t = request.GET.get('type', None)
      # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
-        invoice = get_object_or_404(Document, document_number=identifier)
+        document = get_object_or_404(Document, document_number=identifier)
     else:
-        invoice = get_object_or_404(Document, document_number=identifier)
+        document = get_object_or_404(Document, document_number=identifier)
         
     request.session['document_number'] = str(document.uuid)
     if request.method == "POST":
@@ -504,7 +505,7 @@ def pay_invoice(request, identifier):
         total_amount = document.total_amount
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     context = {
-        'invoice': invoice,
+        'invoice': document,
         'document_type': document_t,
         'items':items,
         'business':business,
