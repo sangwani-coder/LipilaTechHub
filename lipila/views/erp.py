@@ -142,7 +142,15 @@ def invoice(request):
 
 # Hr views
 def hr_employees_view(request):
-    return render(request, 'lipila/hr/employees.html')
+    employees = get_user_business(request.user).employees.all()
+    context = {
+        "employees": employees,
+    }
+    return render(request, 'lipila/hr/employees.html', context)
+
+@custom_login_required
+def hr_employee_add_view(request):
+    return render(request, 'lipila/hr/employee_add.html')
 
 def hr_payslip_view(request):
     return render(request, 'lipila/hr/payslip.html')
@@ -155,9 +163,7 @@ def hr_payroll_view(request):
 def hr_payroll_create_view(request):
     return render(request, 'lipila/hr/payroll_create.html')
 
-@custom_login_required
-def hr_employee_add_view(request):
-    return render(request, 'lipila/hr/employee_add.html')
+
 
 def hr_recruitment_view(request):
     return render(request, 'lipila/hr/recruitment.html')

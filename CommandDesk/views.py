@@ -449,6 +449,29 @@ def document_delete(request, id):
         return redirect("document_list", 'documents')
 
 
+@custom_login_required
+def update_doc_status(request, id):
+    """
+    Updates the document status based on status
+    Invoice is paid Quote is sent
+    Args:
+        id (int): The ID of the invoice to mark as paid.
+    """
+    if request.method == 'POST':
+        document = get_object_or_404(Document, id=id)
+        status = request.POST.get('status')
+        print(status)
+        if status == 'sent':
+            document.status = Document.QuoteStatus.SENT
+            messages.success(request, f"Quote {document.document_number} sent to customer.")
+        elif status == 'paid':
+            document.status = Document.InvoiceStatus.PAID
+            messages.success(request, f"Invoice {document.document_number} marked as paid.")
+        else:
+            messages.info(request, "Unknown status provided.")
+        document.save()
+        return redirect("document_detail", document.id)
+
 @csrf_exempt
 def pay_invoice(request, identifier):
     success_url = request.build_absolute_uri(reverse("lipila:success"))

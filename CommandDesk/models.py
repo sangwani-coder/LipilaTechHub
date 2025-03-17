@@ -270,6 +270,86 @@ class Customer(models.Model):
         return f"{created_at}: Customer-{self.first_name} {self.last_name}"
 
 
+class Department(models.Model):
+    name = models.CharField(max_length=100)
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='departments')
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+class Employee(models.Model):
+    EMPLOYMENT_TYPE_CHOICES = [
+        ('FULL_TIME', 'Full-Time'),
+        ('PART_TIME', 'Part-Time'),
+        ('CONTRACT', 'Contract'),
+    ]
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
+    job_title = models.CharField(max_length=100)
+    phone = models.CharField(max_length=10, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    hire_date = models.DateField()
+    employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_TYPE_CHOICES)
+    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)  # For salaried employees
+    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)  # For hourly employees
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.job_title})"
+
+
+class PayrollPeriod(models.Model):
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='payroll_periods')
+    start_date = models.DateField()
+    end_date = models.DateField()
+    pay_date = models.DateField()
+
+    def __str__(self):
+        return f"Payroll Period: {self.start_date} to {self.end_date}"
+
+
+class PayrollRecord(models.Model):
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='payroll_records')
+    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payroll_records')
+    hours_worked = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    overtime_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    bonus = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    commission = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    other_earnings = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    # Deductions
+    federal_tax = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    state_tax = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    social_security = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    medicare = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    health_insurance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    def total_earnings(self):
+        if self.employee.salary:
+            regular_pay = self.employee.salary / 26  # Bi-weekly pay for salaried employees
+        else:
+            regular_pay = self.employee.hourly_rate * self.hours_worked
+        overtime_pay = self.employee.hourly_rate * 1.5 * self.overtime_hours if self.employee.hourly_rate else 0
+        return regular_pay + overtime_pay + self.bonus + self.commission + self.other_earnings
+
+    def total_deductions(self):
+        return (
+            self.federal_tax + self.state_tax + self.social_security + self.medicare +
+            self.health_insurance + self.retirement_contributions + self.other_deductions
+        )
+
+    def net_pay(self):
+        return self.total_earnings() - self.total_deductions()
+
+    def __str__(self):
+        return f"Payroll Record for {self.employee} ({self.payroll_period})"
+
 class Document(models.Model):
     """
     Stores data for Invoice, Quote or Receipt documents.
@@ -407,3 +487,6 @@ class DocumentItem(models.Model):
         # Calculate the total amount for the item
         self.total_amount = self.quantity * self.unit_price
         super().save(*args, **kwargs)
+
+
+

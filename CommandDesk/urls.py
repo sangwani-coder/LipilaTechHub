@@ -18,6 +18,7 @@ urlpatterns = [
     path('lbs/documents/create/invoice/quote/', views.create_invoice_quote, name='create_invoice_quote'),
     path('lbs/documents/create/<int:bill_to_id>/', views.document_create, name='document_create'),
     path('lbs/documents/detail/<str:id>/', views.document_detail, name='document_detail'),
+    path('lbs/documents/status/update/<str:id>/', views.update_doc_status, name='document_status'),
     path('lbs/documents/edit/<str:id>/', views.document_edit, name='document_edit'),
     path('lbs/documents/delete/<str:id>/', views.document_delete, name='document_delete'),
     path('lbs/documents/<str:document_type>/', views.document_list, name='document_list'),

@@ -44,6 +44,20 @@
             </div>
         </div>
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
+        <div class="">
+            <!-- send document to be set to paid if Invoice -->
+            <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
+                {% csrf_token %}
+                <input type="hidden" value="{{document.id}}" name="document-id">
+                {% if document_type == 'INVOICE' %}
+                <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
+                <input type="hidden" name="status" value="paid">
+                {% elif document_type == 'QUOTE' %}
+                <input type="hidden" name="status" value="sent">
+                <button type="button" class="btn btn-success" id="set-paid">Mark Sent</button>
+                {% endif %}
+            </form>
+        </div>
     {% endif %}
 
     <div class="table-containe">
@@ -130,18 +144,28 @@ and ask user to confirm before submit.
  -->
  <script>
    document.getElementById('delete-doc').addEventListener('click', function (event) {
-    console.log('Delete button clicked');
-
+    
     // Prevent the default form submission
     event.preventDefault();
 
     // Show the confirmation dialog
     if (confirm('Are you sure you want to delete this document?')) {
-        console.log('User confirmed deletion');
         document.getElementById('delete-form').submit(); // Submit the form
     } else {
-        console.log('User canceled deletion');
-        // Do nothing or perform another action
+        console.log('User cancelled deletion');
+    }
+});
+
+   document.getElementById('set-paid').addEventListener('click', function (event) {
+    
+    // Prevent the default form submission
+    event.preventDefault();
+
+    // Show the confirmation dialog
+    if (confirm('Confrim Document update?')) {
+        document.getElementById('status-update').submit(); // Submit the form
+    } else {
+        console.log('User cancelled deletion');
     }
 });
 </script>

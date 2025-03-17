@@ -33,6 +33,8 @@
                     <th>Dapartment</th>
                     <th>Job Title</th>
                     <th>Hire Date</th>
+                    <th>Employment Type</th>
+                    <th>Salary</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -42,14 +44,16 @@
                 {% for employee in employees %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td>{{ employee.created_at.date | date:"d-m-Y" }}</td>
-                    <td>{{ employee.created_at.time | time:"H:i:s" }}</td>
-                    <td>K{{ employee.amount | comma_format }}</td>
-                    <td>{{ employee.payer_msisdn }}</td>                    
-                    <td>{{ employee.transaction_type }}</td>
-                    <td>{{ employee.reference }}</td>
+                    <td>{{ employee.id }}</td>
+                    <td>{{ employee.first_name }}</td>
+                    <td>{{ employee.last_name }}</td>
+                    <td>{{ employee.department }}</td>
+                    <td>{{ employee.job_title }}</td>
+                    <td>{{ employee.hire_date | date:"d-m-Y" }}</td>
+                    <td>{{ employee.employment_type }}</td>
+                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
                     <td>
-                        <span class="status {{ employee.status }}">{{ employee.status }}</span>
+                        <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
                     </td>
                     <td>
                         <a href="{% url 'lipila:transaction_detail' employee.id %}">Add to Payroll</a>
