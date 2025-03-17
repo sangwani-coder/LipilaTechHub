@@ -370,17 +370,20 @@ def document_list(request, document_type):
     Args:
         document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
     """
-    if not document_type:
-        messages.error(request, "Invalid document type provided.")
-        return redirect("document_list", 'documents')
-
+    document_type = request.GET.get('document_type', 'invoice')  # Default to 'invoice'
+    status = request.GET.get('status', '')
+  
     if document_type == 'invoice':
         documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_at')
+        if status:
+            documents = documents.filter(status=status)
     elif document_type == 'quote':
         documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_at')
+        if status:
+            documents = documents.filter(status=status)
     elif document_type == 'receipt':
         documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
-    else:
+    elif document_type == 'all':
         documents = Document.objects.filter(created_by=request.user).order_by('-created_at')
 
     document_paginator = Paginator(documents, 10)

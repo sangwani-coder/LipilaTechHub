@@ -9,21 +9,43 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
-        <ul>
-            <li>
-                <a href="{% url 'create_invoice_quote' %}">New {{document_type}}</a>
-            </li>
-        </ul>
-    <h3>{{document_type}}'s</h3>
+    <!-- Filter Form -->
+    <form method="get" action="{% url 'document_list' document_type %}" class="filter-form">
+        <label for="document_type">Document Type:</label>
+        <select name="document_type" id="document_type">
+            <option value="all" {% if request.GET.document_type == "all" %}selected{% endif %}>All</option>
+            <option value="invoice" {% if request.GET.document_type == "invoice" %}selected{% endif %}>Invoice</option>
+            <option value="quote" {% if request.GET.document_type == "quote" %}selected{% endif %}>Quote</option>
+        </select>
+
+        <label for="status">Filter by Status:</label>
+        <select name="status" id="status">
+            <option value="">All</option>
+            {% if request.GET.document_type == "invoice" %}
+                <option value="PENDING" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+                <option value="PAID" {% if request.GET.status == "paid" %}selected{% endif %}>Paid</option>
+            {% elif request.GET.document_type == "quote" %}
+                <option value="DRAFT" {% if request.GET.status == "draft" %}selected{% endif %}>Draft</option>
+                <option value="SENT" {% if request.GET.status == "sent" %}selected{% endif %}>Sent</option>
+                <option value="ACCEPTED" {% if request.GET.status == "accepted" %}selected{% endif %}>Accepted</option>
+                <option value="DECLINED" {% if request.GET.status == "rejected" %}selected{% endif %}>Rejected</option>
+            {% endif %}
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
+    <!-- Document List -->
+    <h3>{{ document_type|title }}'s</h3>
     <div class="table-container">
         <table class="list-table">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Quote Number</th>
+                    <th>Document Number</th>
                     <th>Bill To</th>
-                    <th>Amount(ZWM)</th>
-                    <th>Valid to</th>
+                    <th>Amount (ZWM)</th>
+                    <th>Valid To</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -34,7 +56,7 @@
                     <td>{{ forloop.counter }}</td>
                     <td><a href="{% url 'document_detail' document.id %}">{{ document.document_number }}</a></td>
                     <td>{{ document.customer }}</td>
-                    <td>{{ document.total_amount | comma_format}}</td>
+                    <td>{{ document.total_amount | comma_format }}</td>
                     <td>{{ document.due_date }}</td>
                     <td>{{ document.status }}</td>
                     <td>
@@ -43,13 +65,31 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">No {{document_type}}'s to display</td>
-                    <td><a href="{% url 'customer_list' %}">Manage Customers</a></td>
+                    <td colspan="7">No {{ document_type }}'s to display</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    <div class="pagination">
+        {% if documents.has_previous %}
+        <a href="?page=1">First</a>
+        <a href="?page={{ documents.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span class="current">Page {{ documents.number }} of {{ documents.paginator.num_pages }}</span>
+        {% if documents.has_next %}
+        <a href="?page={{ documents.next_page_number }}">Next</a>
+        <a href="?page={{ documents.paginator.num_pages }}">Last</a>
+        {% endif %}
+    <ul>
+        <li>
+            {% if document_type == 'all' %}
+            <a class="btn btn-secondary" href="{% url 'create_invoice_quote' %}">Create New Document</a>
+            {% else %}
+            <a class="btn btn-secondary" href="{% url 'create_invoice_quote' %}">Create New {{ document_type }}</a>
+            {% endif %}
+        </li>
+    </ul>
 </div>
-
+ 
 {% endblock %}

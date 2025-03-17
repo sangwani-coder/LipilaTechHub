@@ -54,24 +54,16 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Sales
+                                Sales Documents
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <a class="dropdown-item" href="{% url 'create_invoice_quote'%}"
                                    data-description="Create Invoice or Quote">
-                                   Create Invoice / Quote
+                                   Create Document
                                 </a>
-                                <a class="dropdown-item" href="{% url 'document_list' 'quote' %}"
-                                   data-description="View and manage invoices for your customers.">
-                                   Manage Quotations
-                                </a>
-                                <a class="dropdown-item" href="{% url 'document_list' 'invoice' %}"
-                                   data-description="View and manage invoices for your customers.">
-                                   Manage Invoices
-                                </a>
-                                <a class="dropdown-item" href="{% url 'document_list' 'receipt' %}"
-                                   data-description="View and manage invoices for your customers.">
-                                   Manage Receipts
+                                <a class="dropdown-item" href="{% url 'document_list' 'all' %}"
+                                   data-description="View and manage invoices/quotes/receipt.">
+                                   Manage Documents
                                 </a>
                             </div>
                         </li>

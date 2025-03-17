@@ -20,7 +20,7 @@
 <div class="container">
     <!-- Edit link -->
     {% if document %}
-    <div class="btn-group">
+     <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share
@@ -43,21 +43,26 @@
                 </button>
             </div>
         </div>
+        {% if document_type == 'INVOICE' and document.status != 'PAID' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
-        <div class="">
-            <!-- send document to be set to paid if Invoice -->
+        <!-- send document to be set to paid if Invoice -->
+        <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
+            {% csrf_token %}
+            <input type="hidden" value="{{document.id}}" name="document-id">
+            <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
+            <input type="hidden" name="status" value="paid">
+        </form>
+        {% endif %}
+        {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
+        <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
+         <!-- send document to be set to paid if Invoice -->
             <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
                 {% csrf_token %}
                 <input type="hidden" value="{{document.id}}" name="document-id">
-                {% if document_type == 'INVOICE' %}
-                <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
-                <input type="hidden" name="status" value="paid">
-                {% elif document_type == 'QUOTE' %}
                 <input type="hidden" name="status" value="sent">
                 <button type="button" class="btn btn-success" id="set-paid">Mark Sent</button>
-                {% endif %}
             </form>
-        </div>
+        {% endif %}
     {% endif %}
 
     <div class="table-containe">
