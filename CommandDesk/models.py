@@ -228,7 +228,19 @@ class Businesse(BusinessEntity):
         return f"{self.name}"
 
 
-class Bill(BusinessEntity):
+class Bill(models.Model):
+    CURRENCY = (
+        ("USD", "USD"),
+        ("ZMW", "ZMW"),
+        ("ZAR", "ZAR"),
+    )
+
+    TAX_CALCULATION_CHOICES = (
+        ('reverse', 'reverse'),
+        ('forward', 'forward'),
+    )
+
+
     bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
     bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
     reference = models.CharField(max_length=50, null=True, blank= True)
@@ -240,7 +252,10 @@ class Bill(BusinessEntity):
         choices=[("pending", "Pending"), ("paid", "Paid")],
         default="pending",
     )
+    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     items = GenericRelation("DocumentItem", related_query_name="invoice")
+    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
+    tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     @property
     def total_amount(self):
@@ -248,11 +263,11 @@ class Bill(BusinessEntity):
         return sum(item.total_amount for item in self.items.all())
 
     def __str__(self):
-        return f"{self.unique_number} - {self.amount}"
+        return f"{self.bill_number} - {self.total_amount}"
 
     def save(self, *args, **kwargs):
-        if not self.unique_id:
-            self.unique_id = Bill.objects.generate_unique_id()
+        if not self.bill_number:
+            self.bill_number = Bill.objects.generate_unique_id()
         super().save(*args, **kwargs)
 
 
@@ -349,6 +364,7 @@ class PayrollRecord(models.Model):
 
     def __str__(self):
         return f"Payroll Record for {self.employee} ({self.payroll_period})"
+
 
 class Document(models.Model):
     """

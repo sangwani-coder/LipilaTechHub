@@ -74,7 +74,7 @@ urlpatterns = [
     path('transaction/history/', generic.transaction_history_view, name='transaction_history'),    
     # Customer bill management URLS
     path('billing/my-bills/', generic.billing_view, name='billing'),
-    path('billing/', generic.billing_view, name='billing'),
+    path('billing/my-bills/', generic.billing_view, name='billing'),
     path('get_client_name/', generic.get_client_name, name='get_client_name'),
     # General authenicated user URLS
     path('dashboard/<str:user>/', generic.consumer_dashboard_view, name='consumer_dashboard'),

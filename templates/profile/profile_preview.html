@@ -47,12 +47,19 @@
             {% else %}
             Not Provided(Required)
             {% endif %}
-         </p>
+            </p>
             <p><strong>Place of Work:</strong> {{ kyc_data.place_of_work }}</p>
             <p><strong>Mobile Money Number:</strong> {{ kyc_data.mobile_money_number }}</p>
             <p><strong>Mobile Money Name:</strong> {{ kyc_data.mobile_money_account_name }}</p>
-            </div>
-           
+        </div>
+        {% if request.session.business_name %}
+        <div class="col-md-12">
+            <h4>Business Information</h4>
+            <p><strong>Business Name:</strong> {{ request.session.business_name }}</p>
+            <p><strong>Business Email:</strong> {{ request.business_email }}</p>
+            <p><strong>Business Phone:</strong> {{ request.business_phone }}</p>
+            <p><strong>Business Address:</strong> {{ request.business_address }}</p>
+        {% endif %} 
     </div>
 </div>
 {% endblock %}

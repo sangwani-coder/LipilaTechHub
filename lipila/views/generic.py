@@ -29,6 +29,7 @@ from CommandDesk.utils import (
 from CommandDesk.decorators import custom_login_required
 
 from CommandDesk.models import Transaction, Document, Businesse, Bill, DocumentItem
+from CommandDesk.utils import calculate_vat
 from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
@@ -62,6 +63,7 @@ def billing_view(request):
                 'bill_to':business,
                 'from_date':now,
                 'to_date':now,
+                'tax':16,
             }
         )
     content_type = ContentType.objects.get_for_model(Bill)
@@ -75,6 +77,7 @@ def billing_view(request):
                         quantity=1,
                         unit_price=0,
                     )
+    tax_amount = calculate_vat(net_amount=invoice.total_amount, vat_rate=16)
     context = {
         "business": business,
         "invoice": invoice,

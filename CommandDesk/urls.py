@@ -23,10 +23,6 @@ urlpatterns = [
     path('lbs/documents/delete/<str:id>/', views.document_delete, name='document_delete'),
     path('lbs/documents/<str:document_type>/', views.document_list, name='document_list'),
     path('lbs/billing/details/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
-    # Bill Management URLS
-    path('lbs/create_bill/', views.create_bill_view, name='bill_create'),
-    path('lbs/bills/', views.bill_list_view, name='bill_list'),
-    path('lbs/bills/<str:reference>/', views.bill_detail_view, name='bill_detail'),
     # Information Page URLS
     path('lbs/contact-us/', views.contact_us_view, name='contact_us'),
     path('lbs/about/us/', views.about, name='about'),
