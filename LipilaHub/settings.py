@@ -151,15 +151,15 @@ if env('DB') == "sqlite3":
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-else:
+elif env('DB') == 'postgres':
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': env("PSQL_NAME"),
-            'USER': env("PSQL_USER"),
-            'PASSWORD': env("PSQL_PASSWORD"),
-            'HOST': env("PSQL_HOST"),
-            'PORT': 5432,
+            'ENGINE': 'django.db.backends.postgresql_psycopg2',
+            'NAME': env("DB_NAME"),
+            'USER': env("DB_USER"),
+            'PASSWORD': env("DB_PASSWORD"),
+            'HOST': env("DB_HOST"),
+            'PORT': env("DB_PORT"),
         }
     }
 
