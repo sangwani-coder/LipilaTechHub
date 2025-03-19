@@ -490,3 +490,5 @@ def privacy_policy_view(request):
 
 def about_services_view(request):
     return render(request, "lipila/info/services.html")
+
+

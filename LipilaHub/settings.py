@@ -47,7 +47,9 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
-
+    
+    'django.contrib.sites',
+    'django.contrib.flatpages',
     'django.contrib.admindocs',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -58,6 +60,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'django.contrib.flatpages.middleware.FlatpageFallbackMiddleware',
     'django.contrib.admindocs.middleware.XViewMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -79,6 +82,7 @@ REST_FRAMEWORK = {
     # ),
 }
 
+SITE_ID = 1
 
 if env('EMAIL_ENV') == 'console':
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

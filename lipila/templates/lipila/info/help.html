@@ -1,7 +1,69 @@
-{% extends 'layout.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - My Django App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section h2 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        .section p {
+            margin: 10px 0;
+        }
+        .section ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .section ul li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Help Center</h1>
 
-{% block title %}Help | Lipila{% endblock %}
-{% load static %}
+    <div class="section">
+        <h2>Creating an Invoice</h2>
+        <p>Follow these steps to create an invoice:</p>
+        <ul>
+            <li>Go to the <strong>Invoices</strong> page.</li>
+            <li>Click the <strong>Create Invoice</strong> button.</li>
+            <li>Fill in the required details, such as customer name, items, and amounts.</li>
+            <li>Click <strong>Save</strong> to generate the invoice.</li>
+        </ul>
+    </div>
 
-{% block content %}
-{% endblock content%}
+    <div class="section">
+        <h2>Creating a Quote</h2>
+        <p>Follow these steps to create a quote:</p>
+        <ul>
+            <li>Go to the <strong>Quotes</strong> page.</li>
+            <li>Click the <strong>Create Quote</strong> button.</li>
+            <li>Fill in the required details, such as customer name, items, and amounts.</li>
+            <li>Click <strong>Save</strong> to generate the quote.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>FAQs</h2>
+        <p><strong>Q: How do I edit an invoice?</strong></p>
+        <p>A: Go to the <strong>Invoices</strong> page, find the invoice you want to edit, and click the <strong>Edit</strong> button.</p>
+
+        <p><strong>Q: Can I delete a quote?</strong></p>
+        <p>A: Yes, go to the <strong>Quotes</strong> page, find the quote you want to delete, and click the <strong>Delete</strong> button.</p>
+    </div>
+</body>
+</html>
