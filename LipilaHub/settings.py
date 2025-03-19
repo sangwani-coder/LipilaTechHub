@@ -18,7 +18,7 @@ DEBUG = env('DEBUG')
 ALLOWED_HOSTS = ["localhost", ".lipila.tech", "52.175.44.65"]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://lbs.lipila.tech',  "http://localhost"]
+    'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
 # Airtel and MTN API Config
 
@@ -210,36 +210,8 @@ MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Content Security Policy
-# CSP_IMG_SRC = ("'self'")
-# CSP_STYLE_SRC = ("'self'")
-# CSP_SCRIPT_SRC = ("'self'", "localhost:3000")
-# CSP_INCLUDE_NONCE_IN = ['script-src']
-# CSP_FRAME_ANCESTORS = ['localhost:3000']
-
 SECURE_CONTENT_TYPE_NOSNIFF = True
 CORS_ORIGIN_ALLOW_ALL = True
-
-# CORS_ORIGIN_WHITELIST = [
-#     "http://127.0.0.1:3000",
-# ]
-# CORS_ALLOW_CREDENTIALS = True
-# CORS_ALLOW_ALL_ORIGINS = True
-# CORS_ALLOW_METHODS = [
-#     'GET',
-#     'POST',
-#     'PUT',
-#     'DELETE',
-#     'OPTIONS',
-# ]
-
-# CORS_ALLOW_HEADERS = [
-#     'content-type',
-#     'authorization',
-#     'x-requested-with',
-#     'x-csrftoken',
-# ]
-
 
 LOGIN_URL = 'lipila:login'  # Adjust this to your actual login URL
 
