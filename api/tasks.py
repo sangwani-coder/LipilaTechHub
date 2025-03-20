@@ -3,6 +3,7 @@
 from celery import shared_task, Celery
 from .models import PaymentRequest, DisbursementRequest
 from .momo import MtnMomo
+from django.conf import settings
 
 # celery = Celery('tasks', broker='amqp://guest@localhost//') #!
 # import os

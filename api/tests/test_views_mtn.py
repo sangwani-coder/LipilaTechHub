@@ -49,7 +49,7 @@ class MtnDisbursementTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         
 
-    @patch('api.views.MtnMomoService.get_transaction_status')
+    @patch('api.views.MtnMomo.get_transaction_status')
     def test_retrieve_disbursement_status_success(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -67,7 +67,7 @@ class MtnDisbursementTests(APITestCase):
         disbursement.refresh_from_db()
         self.assertEqual(disbursement.status, 'successful')
 
-    @patch('api.views.MtnMomoService.get_transaction_status')
+    @patch('api.views.MtnMomo.get_transaction_status')
     def test_retrieve_disbursement_status_failed(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -142,7 +142,7 @@ class MtnCollectionTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
                
 
-    @patch('api.views.MtnMomoService.get_payment_status')
+    @patch('api.views.MtnMomo.get_payment_status')
     def test_retrieve_payment_status_success(self, mock_get_status):
         """Test retrieval of payment status."""
         # Mock MTN API response
@@ -158,7 +158,7 @@ class MtnCollectionTests(APITestCase):
         payment.refresh_from_db()
         self.assertEqual(payment.status, 'successful')
 
-    @patch('api.views.MtnMomoService.get_payment_status')
+    @patch('api.views.MtnMomo.get_payment_status')
     def test_retrieve_payment_status_failed(self, mock_get_status):
         """Test retrieval of payment status."""
         # Create a payment transaction for retrieval

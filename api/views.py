@@ -15,12 +15,12 @@ from .serializers import PaymentRequestSerializer, DisbursementRequestSerializer
 from .models import PaymentRequest, DisbursementRequest
 from .momo import MtnMomo, AirtelMomo
 from .utils import generate_transaction_id
-from .mtn_service import MtnMomoService
 
 cache = settings.REDIS_CLIENT
 
 from .utils import update_transaction_status
 
+mtn_client = MtnMomo()
 @csrf_exempt
 def check_payment_status(request, reference_id, transaction_type):
     """Endpoint to manually check the status of a payment transaction."""
@@ -30,13 +30,13 @@ def check_payment_status(request, reference_id, transaction_type):
                 transaction_id = DisbursementRequest.objects.get(user_reference_id=reference_id).transaction_id
             except DisbursementRequest.DoesNotExist:
                 return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-            response = MtnMomoService.get_transaction_status(transaction_id, 'transfer')
+            response = mtn_client.get_transaction_status(transaction_id, 'transfer')
         elif transaction_type == "payment":
             try:
                 transaction_id = PaymentRequest.objects.get(user_reference_id=reference_id).transaction_id
             except PaymentRequest.DoesNotExist:
                 return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-            response = MtnMomoService.get_payment_status(transaction_id)
+            response = mtn_client.get_payment_status(transaction_id)
         else:
             return JsonResponse({'status': 'error', "message": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
         if response.status_code == 200:
@@ -143,9 +143,9 @@ class MtnTransactionViewSet(viewsets.ModelViewSet):
 
         # Determine whether to check payment or disbursement status
         if transaction_type == 'disbursement':
-            response = MtnMomoService.get_transaction_status(transaction_id, 'transfer')
+            response = mtn_client.get_transaction_status(transaction_id, 'transfer')
         elif transaction_type == 'payment':
-            response = MtnMomoService.get_payment_status(transaction_id)
+            response = mtn_client.get_payment_status(transaction_id)
         else:
             return Response({"detail": "Invalid transaction type."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -275,11 +275,11 @@ class TransactionHistoryView(views.APIView):
 
         transaction_id = request.query_params.get('api_key')
 
-        if not api_key:
+        if not transaction_id:
             return Response({"error": "api_key is missing"}, status=400)
 
         try:
-            payment = PaymentRequest.objects.filter(api_key=api_key)
+            payment = PaymentRequest.objects.filter(api_key=transaction_id)
             serializer = PaymentRequestSerializer(payment)
             return Response(serializer.data, status=200)
         except PaymentRequest.DoesNotExist:

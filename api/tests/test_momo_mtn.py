@@ -1,10 +1,7 @@
 from django.test import TestCase
-import fakeredis
-import redis
 from unittest.mock import patch
 from unittest import skip
 from api.momo import MtnMomo
-from api.mtn_service import MtnMomoService
 
 class MtnMomoTestCase(TestCase):
 
@@ -12,7 +9,6 @@ class MtnMomoTestCase(TestCase):
         self.reference_id = 'test_ref'
         self.transaction_id = 'test_id'
         self.mtn_momo = MtnMomo()
-        self.mtn_service = MtnMomoService()
 
     @patch('api.momo.redis_client.get')
     @patch('api.momo.make_request')
@@ -87,7 +83,7 @@ class MtnMomoTestCase(TestCase):
         mock_make_request.return_value = mock_response
         mock_redis.return_value = 'test_api_token'
 
-        response = self.mtn_service.get_payment_status(
+        response = self.mtn_momo.get_payment_status(
             transaction_id=self.transaction_id)
 
         mock_make_request.assert_called_once_with(

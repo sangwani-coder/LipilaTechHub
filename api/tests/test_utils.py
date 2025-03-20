@@ -30,11 +30,11 @@ class TestInitializeMtnSandboxAndTokens(TestCase):
                 
         # Assert sandbox provisioning and token retrieval were called
         self.assertTrue(mock_instance.provision_sandbox.called)
-        self.assertTrue(mock_instance.get_api_token.called)
+        self.assertTrue(mock_instance.get_access_token.called)
         
         # Verify calls for the specific endpoints
-        calls = [mock_instance.get_api_token.call_args_list[0][0][0],  # First endpoint
-                 mock_instance.get_api_token.call_args_list[1][0][0]]  # Second endpoint
+        calls = [mock_instance.get_access_token.call_args_list[0][0][0],  # First endpoint
+                 mock_instance.get_access_token.call_args_list[1][0][0]]  # Second endpoint
         self.assertIn("collection", calls)
         self.assertIn("disbursement", calls)
 
@@ -55,7 +55,7 @@ class TestInitializeMtnSandboxAndTokens(TestCase):
             self.assertIn("Failed to initialize MTN collection sandbox and token", log.output[0])
         
         # Ensure the second endpoint still runs after the first failure
-        mock_instance.get_api_token.assert_called_once_with("disbursement")
+        mock_instance.get_access_token.assert_called_once_with("disbursement")
 
 
 class TestGenerateReference(TestCase):
