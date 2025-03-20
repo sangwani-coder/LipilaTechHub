@@ -66,7 +66,7 @@ def mtn_callback(request):
             return JsonResponse({"error": "Invalid JSON payload."}, status=status.HTTP_400_BAD_REQUEST)
     
     # If request method is not POST, return Method Not Allowed
-    return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+    return JsonResponse({'status': 'OK', "message": "Endpoint ready"}, status=status.HTTP_200_OK)
 
 
 class MtnTransactionViewSet(viewsets.ModelViewSet):
