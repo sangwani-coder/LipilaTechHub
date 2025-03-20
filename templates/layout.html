@@ -15,6 +15,12 @@
     <link rel="stylesheet" href="{% static 'css/main.css' %}"/>
     {% block extrastylesheets %}
     {% endblock extrastylesheets %}
+    <style>
+        .dashboard-link {
+            position: fixed;
+            right: 65px;
+        }
+    </style>
 </head>
 
 <body id="body" class="homepage is-preload">
@@ -22,21 +28,14 @@
     <div id="header-wrapper">
         <div class="container">
             <!-- Main Nav -->
-            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <nav class="navbar fixed-top navbar-light bg-light bg-body-tertiary">
                 <a id="lbs-brand" class="navbar-brand" href="{% url 'index' %}">LBS</a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
                         aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
-                    {% if request.user.is_authenticated %}
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'lipila:dashboard' %}">Dashboard</a>
-                        </li>
-                    </ul>
                     
-                    {% endif %}
                     {% if request.user.is_staff %}
                     <ul class="navbar-nav">
                         <li class="nav-item">
@@ -66,8 +65,6 @@
                         </li>
                         {% endif %}
                         {% else %}
-
-                        <li class="nav-item active"><a class="nav-link" href="{% url 'index' %}">Home</a></li>
                         <!-- Solutions -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
@@ -110,78 +107,76 @@
                                     </a>
                                 </div>
                             </li>
-                            {% if request.session.is_verified%}
-                            </li>
+                        {% endif %}
+                        {% if request.session.is_verified %}
                             <!-- HR Dropdown -->
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     HR
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                     <a class="dropdown-item" href="{% url 'lipila:hr_employees' %}"
-                                       data-description="Manage employee records and information.">
-                                       Manage Employees
+                                    data-description="Manage employee records and information.">
+                                    Manage Employees
                                     </a>
-                                     <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
-                                       data-description="Add a new employee to the database">
-                                       Add Employee
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
+                                    data-description="Add a new employee to the database">
+                                    Add Employee
                                     </a>
                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll' %}"
-                                       data-description="Manage existing payrolls.">
-                                       Manage Payroll
+                                    data-description="Manage existing payrolls.">
+                                    Manage Payroll
                                     </a>
-                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
-                                       data-description="Create a new payroll.">
-                                       Create Payroll
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
+                                    data-description="Create a new payroll.">
+                                    Create Payroll
                                     </a>
                                 </div>
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     SM
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                     <a class="dropdown-item" href="{% url 'lipila:hr_employees' %}"
-                                       data-description="Manage student records and information.">
-                                       Manage Students
+                                    data-description="Manage student records and information.">
+                                    Manage Students
                                     </a>
-                                     <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
-                                       data-description="Add a new student to the database">
-                                       Add Student
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_employee_add' %}"
+                                    data-description="Add a new student to the database">
+                                    Add Student
                                     </a>
                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll' %}"
-                                       data-description="Manage existing classrooms.">
-                                       Manage Classrooms
+                                    data-description="Manage existing classrooms.">
+                                    Manage Classrooms
                                     </a>
-                                     <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
-                                       data-description="Create a new classroom.">
-                                       Create Classroom
+                                    <a class="dropdown-item" href="{% url 'lipila:hr_payroll_create' %}"
+                                    data-description="Create a new classroom.">
+                                    Create Classroom
                                     </a>
                                 </div>
                             </li>
                         
-                             <!-- Costs Dropdown -->
+                            <!-- Costs Dropdown -->
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
-                                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Costs
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                                     <a class="dropdown-item" href="{% url 'lipila:billing' %}"
-                                       data-description="View and pay costs on the platform.">
-                                       Pending
+                                    <a class="dropdown-item" href="{% url 'lipila:billing' %}"
+                                    data-description="View and pay costs on the platform.">
+                                    Pending
                                     </a>
                                     <a class="dropdown-item" href="{% url 'lipila:billing' %}"
-                                       data-description="View and pay costs on the platform.">
-                                       Paid
+                                    data-description="View and pay costs on the platform.">
+                                    Paid
                                     </a>
                                 </div>
                             </li>
-                            {% endif %}
                         {% endif %}
-
                     </ul>
                     <ul class="navbar-nav">
                         <li>
@@ -242,7 +237,14 @@
         </ul>
         {% endif %}
     </div>
+   
 </section>
+<div class="dashboard-link">
+    {% if request.user.is_authenticated %}
+    {% comment %} Add Button to dashboard {% endcomment %}
+    <a href="{% url 'lipila:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+    {% endif %}
+</div>
 <main>
     {% block content %}
     {% endblock %}
