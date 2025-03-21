@@ -15,12 +15,6 @@
     <link rel="stylesheet" href="{% static 'css/main.css' %}"/>
     {% block extrastylesheets %}
     {% endblock extrastylesheets %}
-    <style>
-        .dashboard-link {
-            position: fixed;
-            right: 65px;
-        }
-    </style>
 </head>
 
 <body id="body" class="homepage is-preload">
@@ -28,13 +22,19 @@
     <div id="header-wrapper">
         <div class="container">
             <!-- Main Nav -->
-            <nav class="navbar fixed-top navbar-light bg-light bg-body-tertiary">
+            <nav class="navbar navbar-expand-lg fixed-top navbar-light bg-light">
                 <a id="lbs-brand" class="navbar-brand" href="{% url 'index' %}">LBS</a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
                         aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                    <div class="dashboard-link">
+                        {% if request.user.is_authenticated %}
+                        {% comment %} Add Button to dashboard {% endcomment %}
+                        <a href="{% url 'lipila:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+                        {% endif %}
+                    </div>
                     
                     {% if request.user.is_staff %}
                     <ul class="navbar-nav">
@@ -239,12 +239,6 @@
     </div>
    
 </section>
-<div class="dashboard-link">
-    {% if request.user.is_authenticated %}
-    {% comment %} Add Button to dashboard {% endcomment %}
-    <a href="{% url 'lipila:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
-    {% endif %}
-</div>
 <main>
     {% block content %}
     {% endblock %}
