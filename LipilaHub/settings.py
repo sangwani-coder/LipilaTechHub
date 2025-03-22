@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG = env('DEBUG')
+DEBUG = False
 
 ALLOWED_HOSTS = ["localhost", ".lipila.tech", "52.175.44.65"]
 
@@ -84,20 +84,28 @@ REST_FRAMEWORK = {
 }
 
 SITE_ID = 1
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = env('EMAIL_HOST')
+EMAIL_PORT = env('EMAIL_PORT')
+EMAIL_USE_TLS = env('EMAIL_USE_TLS')
+EMAIL_HOST_USER = env('EMAIL_ID')
+EMAIL_HOST_PASSWORD = env('EMAIL_PW')
 
-if env('EMAIL_ENV') == 'console':
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    EMAIL_BACKEND = env('EMAIL_BACKEND')
-    EMAIL_HOST = env('EMAIL_HOST')
-    EMAIL_PORT = env('EMAIL_PORT')
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = env('EMAIL_ID')
-    EMAIL_HOST_PASSWORD = env('EMAIL_PW')
+DEFAULT_FROM_EMAIL = 'lipila.info@gmail.com'
 
-    DEFAULT_FROM_EMAIL = 'noreply<no_reply@domain.com>'
-    RECIPIENT_LIST = ['info@lipila.tech', EMAIL_HOST_USER]
+ADMIN_USER_NAME=env("ADMIN_USER_NAME", default="Admin user")
+ADMIN_USER_EMAIL=env("ADMIN_USER_EMAIL", default=None)
 
+MANAGERS=[]
+ADMINS=[]
+
+if all([ADMIN_USER_NAME, ADMIN_USER_EMAIL]):
+    ADMINS +=[
+
+        (f'{ADMIN_USER_NAME}', f'{ADMIN_USER_EMAIL}')
+
+    ]
+    MANAGERS=ADMINS
 
 REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 REDIS_PORT = os.getenv('REDIS_PORT', 6379)

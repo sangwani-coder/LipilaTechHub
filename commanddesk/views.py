@@ -38,14 +38,13 @@ def admin_dashboard_view(request):
 
 def contact_us_view(request):
     if request.method == "POST":
-        name = request.POST.get("business_name")
         email = request.POST.get("email")
         subject = request.POST.get("subject")
         message = request.POST.get("message")
 
         # Prepare email content
-        email_subject = f"New Inquiry about {subject.capitalize()} from {name}"
-        email_body = f"Name: {name}\nEmail: {email}\nSubject: {subject}\n\nMessage:\n{message}"
+        email_subject = f"New Inquiry about {subject.capitalize()} from {email}"
+        email_body = f"Email: {email}\nSubject: {subject}\n\nMessage:\n{message}"
         sender_email = settings.DEFAULT_FROM_EMAIL
         recipient_emails = ['info@lipila.tech', 'zyambopeter1@gmail.com']
 

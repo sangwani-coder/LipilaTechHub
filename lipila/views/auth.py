@@ -72,7 +72,7 @@ def register_business(request):
                     business_activation_token.make_token(business)
                 ])}
                 """
-            send_mail(subject, message, "noreply@lipila.com", [business.owner.email])
+            send_mail(subject, message, "noreply@lbs.lipila.tech", [business.owner.email])
 
             messages.success(request, "Business account created. Please check your email to activate it.")
             return redirect("lipila:dashboard")
