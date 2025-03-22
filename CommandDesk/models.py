@@ -105,6 +105,9 @@ class Transaction(models.Model):
         blank=True,
     )
 
+    class Meta:
+        db_table = 'commanddesk_transaction'
+
     def __str__(self):
         return f"{self.transaction_type.capitalize()} - {self.owner} - {self.amount}"
 
@@ -219,6 +222,9 @@ class Businesse(BusinessEntity):
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
     logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
     
+    class Meta:
+        db_table = 'commanddesk_businesse'
+
     def save(self, *args, **kwargs):
         if not self.unique_id:
             self.unique_id = Businesse.objects.generate_unique_id()
@@ -228,7 +234,7 @@ class Businesse(BusinessEntity):
         return f"{self.name}"
 
 
-class Bill(models.Model):
+class Billing(models.Model):
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
@@ -239,7 +245,6 @@ class Bill(models.Model):
         ('reverse', 'reverse'),
         ('forward', 'forward'),
     )
-
 
     bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
     bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
@@ -257,6 +262,9 @@ class Bill(models.Model):
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
+    class Meta:
+        db_table = 'commanddesk_billing'
+
     @property
     def total_amount(self):
         # Calculate the total amount by summing up all items
@@ -267,7 +275,7 @@ class Bill(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.bill_number:
-            self.bill_number = Bill.objects.generate_unique_id()
+            self.bill_number = Billing.objects.generate_unique_id()
         super().save(*args, **kwargs)
 
 
@@ -280,6 +288,9 @@ class Customer(models.Model):
     email = models.EmailField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        db_table = 'commanddesk_customer'
+
     def __str__(self):
         created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
         return f"{created_at}: Customer-{self.first_name} {self.last_name}"
@@ -289,6 +300,9 @@ class Department(models.Model):
     name = models.CharField(max_length=100)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='departments')
 
+    class Meta:
+        db_table = 'commanddesk_department'
+
     def __str__(self):
         return f"{self.name}"
 
@@ -297,7 +311,7 @@ class Employee(models.Model):
     EMPLOYMENT_TYPE_CHOICES = [
         ('FULL_TIME', 'Full-Time'),
         ('PART_TIME', 'Part-Time'),
-        ('CONTRACT', 'Contract'),
+            ('CONTRACT', 'Contract'),
     ]
     company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
     first_name = models.CharField(max_length=50)
@@ -313,6 +327,9 @@ class Employee(models.Model):
     hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)  # For hourly employees
     is_active = models.BooleanField(default=True)
 
+    class Meta:
+        db_table = 'commanddesk_employee'
+
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.job_title})"
 
@@ -322,6 +339,9 @@ class PayrollPeriod(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     pay_date = models.DateField()
+
+    class Meta:
+        db_table = 'commanddesk_payrollperiod'
 
     def __str__(self):
         return f"Payroll Period: {self.start_date} to {self.end_date}"
@@ -344,6 +364,9 @@ class PayrollRecord(models.Model):
     health_insurance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    
+    class Meta:
+        db_table = 'commanddesk_payrollrecord'
 
     def total_earnings(self):
         if self.employee.salary:
@@ -433,6 +456,9 @@ class Document(models.Model):
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')
 
+    class Meta:
+        db_table = 'commanddesk_document'
+
     def __str__(self):
         # return date and time from created at
         created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
@@ -495,6 +521,10 @@ class DocumentItem(models.Model):
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+
+    class Meta:
+        db_table = 'commanddesk_documentitem'
+
 
     def __str__(self):
         return f"{self.description} - {self.quantity} x {self.unit_price}"

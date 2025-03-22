@@ -14,8 +14,8 @@ from django.utils import timezone
 from CommandDesk.decorators import custom_login_required, premium_account_required
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
-from .models import Bill, Document, DocumentItem, Transaction, Businesse, Customer
-from .forms import BillForm, DocumentForm, CustomerForm, DocumentItemForm
+from .models import Billing, Document, DocumentItem, Transaction, Businesse, Customer
+from .forms import BillingForm, DocumentForm, CustomerForm, DocumentItemForm
 from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
 
 now = timezone.localtime(timezone.now())

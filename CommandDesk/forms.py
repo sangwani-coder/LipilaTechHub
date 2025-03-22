@@ -1,9 +1,9 @@
 from django import forms
-from .models import Bill, Document, DocumentItem, Customer
+from .models import Billing, Document, DocumentItem, Customer
 
-class BillForm(forms.ModelForm):
+class BillingForm(forms.ModelForm):
     class Meta:
-        model = Bill
+        model = Billing
         fields = ['bill_to', 'from_date', 'to_date']  # Include 'amount' for prepopulating
 
     def __init__(self, *args, **kwargs):

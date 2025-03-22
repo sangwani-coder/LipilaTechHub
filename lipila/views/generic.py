@@ -28,7 +28,7 @@ from CommandDesk.utils import (
 )
 from CommandDesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction, Document, Businesse, Bill, DocumentItem
+from CommandDesk.models import Transaction, Document, Businesse, Billing, DocumentItem
 from CommandDesk.utils import calculate_vat
 from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
@@ -56,7 +56,7 @@ def billing_view(request):
     owner = User.objects.get(pk=1)
     from_date = now
     to_date = now
-    invoice, created = Bill.objects.get_or_create(
+    invoice, created = Billing.objects.get_or_create(
         bill_to=business,
         defaults = {
                 'owner': owner,
@@ -66,9 +66,9 @@ def billing_view(request):
                 'tax':16,
             }
         )
-    content_type = ContentType.objects.get_for_model(Bill)
+    content_type = ContentType.objects.get_for_model(Billing)
     if created:
-        invoice = Bill.objects.get(bill_to=business)
+        invoice = Billing.objects.get(bill_to=business)
         DocumentItem.objects.create(
                         content_type=content_type,
                         object_id=invoice.id,

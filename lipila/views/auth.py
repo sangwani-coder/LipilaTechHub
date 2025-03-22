@@ -117,12 +117,11 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            messages.success(request, "Successfully logged in. Welcome to LBS.")
-
             # Determine redirection based on user type
             try:
                 Businesse.objects.get(owner=user)
                 success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
+                messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(
                     reverse("lipila:consumer_dashboard", kwargs={"user": user.username})

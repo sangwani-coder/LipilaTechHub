@@ -14,7 +14,7 @@ class Expense(models.Model):
         ('food', 'Food'),
         ('transport', 'Transport'),
         ('entertainment', 'Entertainment'),
-        ('bills', 'Bills'),
+        ('bills', 'Billings'),
         ('health', 'Health'),
         ('education', 'Education'),
         ('other', 'Other'),
