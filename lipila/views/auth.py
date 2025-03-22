@@ -66,8 +66,8 @@ def register_business(request):
             subject = "Activate Your Business Account"
             message = f"""
                 Hi {business.owner.username},
-                Please click the link below to activate your business account:
-                http://{current_site.domain}{reverse('lipila:activate_business', args=[
+                Please click or copy and open the link below to activate your business LBS business account:
+                https://{current_site.domain}{reverse('lipila:activate_business', args=[
                     urlsafe_base64_encode(force_bytes(business.pk)),
                     business_activation_token.make_token(business)
                 ])}

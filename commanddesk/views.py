@@ -46,7 +46,7 @@ def contact_us_view(request):
         email_subject = f"New Inquiry about {subject.capitalize()} from {email}"
         email_body = f"Email: {email}\nSubject: {subject}\n\nMessage:\n{message}"
         sender_email = settings.DEFAULT_FROM_EMAIL
-        recipient_emails = ['info@lipila.tech', 'zyambopeter1@gmail.com']
+        recipient_emails = [settings.ADMIN_USER_EMAIL]
 
         # Send email
         send_mail(

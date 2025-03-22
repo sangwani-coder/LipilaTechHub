@@ -11,26 +11,6 @@
 <div id="main-wrapper1">
     <div class="wrapper1 style1">
         <div class="inner">
-            <div class="message-container">
-                {% if messages %}
-                <ul class="messages">
-                    {% for message in messages %}
-                    <li class="{{ message.tags }}">
-                        {% if message.tags == "success" %}
-                        <i class="fa fa-check-circle"></i>
-                        {% elif message.tags == "error" %}
-                        <i class="fa fa-exclamation-circle"></i>
-                        {% elif message.tags == "warning" %}
-                        <i class="fa fa-exclamation-triangle"></i>
-                        {% elif message.tags == "info" %}
-                        <i class="fa fa-info-circle"></i>
-                        {% endif %}
-                        {{message.tags}}: {{ message }}
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            </div>
             <h2>Contact Us</h2>
             <p>Have questions about our services or need a quote? Fill out the form below, and we’ll get back to you
                 promptly.</p>
