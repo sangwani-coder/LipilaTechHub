@@ -1,137 +1,152 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %} LBS - Empowering Your Business {% endblock title %}
+{% block title %} LBS - Home {% endblock title %}
 
 {% block extrastylesheets %}
-<!-- CSS for Slideshow -->
-<style>
-    /* Slideshow Container */
-    .slideshow-container {
-        max-width: 1000px;
-        position: relative;
-        margin: auto;
-    }
-
-    /* Hide Slides by Default */
-    .mySlides {
-        display: none;
-    }
-
-    /* Slide Images */
-    .mySlides img {
-        width: 100%;
-        border-radius: 10px;
-    }
-
-    /* Caption Text */
-    .caption-text {
-        color: #fff;
-        font-size: 1.5rem;
-        font-weight: bold;
-        padding: 15px;
-        position: absolute;
-        bottom: 10px;
-        width: 100%;
-        text-align: center;
-        background-color: rgba(0, 0, 0, 0.5);
-        border-radius: 0 0 10px 10px;
-    }
-
-    .caption-text  h5 {
-        font-size: 2rem;
-        font-weight: bold;
-        color: #fff;
-    }
-
-    /* Make caption text smaller on small screens */
-    @media screen and (max-width: 600px) {
-        .caption-text {
-            font-size: 1rem;
-            font-weight: initial;
-        }
-        .caption-text h5 {
-            font-size: 1.5rem;
-        }
-    }
-
-    /* Next & Previous Buttons */
-    .prev, .next {
-        cursor: pointer;
-        position: absolute;
-        top: 50%;
-        width: auto;
-        margin-top: -22px;
-        padding: 16px;
-        color: white;
-        font-weight: bold;
-        font-size: 18px;
-        transition: 0.6s ease;
-        border-radius: 0 3px 3px 0;
-        user-select: none;
-        background-color: rgba(0, 0, 0, 0.5);
-    }
-
-    /* Position Next Button to the Right */
-    .next {
-        right: 0;
-        border-radius: 3px 0 0 3px;
-    }
-
-    /* On Hover, Add Background Color */
-    .prev:hover, .next:hover {
-        background-color: rgba(0, 0, 0, 0.8);
-    }
-
-    /* Dots for Navigation */
-    .dot {
-        cursor: pointer;
-        height: 15px;
-        width: 15px;
-        margin: 0 2px;
-        background-color: #bbb;
-        border-radius: 50%;
-        display: inline-block;
-        transition: background-color 0.6s ease;
-    }
-
-    .active, .dot:hover {
-        background-color: #717171;
-    }
-
-</style>
 {% endblock %}
 
 {% block content %}
 <!-- Main Wrapper -->
-<div id="main-wrapper">
-    <div class="wrapper style1">
-        <div class="inner">
-            <!-- Sliding Image Gallery -->
-            
+<div id="container">
+    <section class="intro-banner">
+        <header class="main-header">
+            <h2>Optimize Your business with <span class="brand"> BiSuite<span> </h2>
+            <p>
+                Powerfull, easy-to-use tools that drive business success.
+                <br>utilize the latest technology to Create and Manage <strong>Quotes</strong>, <strong>Invoices</strong>, <strong>Inventory</strong>
+                <br> Collect Mobile <strong>Payments</strong> and Generate <strong>Reports</strong>.
+            </p>
+            <div class="quick-actions">
+                <a href="{% url 'lipila:start_payment' %}" class="button icon  fa fa-dollar">Make a Payment </a>
+                <a href="{% url 'lipila:register_account_admin' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
+            </div>
+        </header>
+        <a  href="{% url 'lipila:about_services' %}">Learn More</a>
+    </section>
 
-            <!-- Brief Information Section -->
-            <section class="container box feature1" style="margin-top: 2rem;">
-                <div class="row">
-                    <div class="col-12">
-                        <header class="first major">
-                            <h2>Welcome to Lipila Business Suite (LBS)</h2>
-                            <p>
-                                At LBS, we are committed to empowering businesses with innovative and reliable technology solutions. 
-                                Our platform is designed to simplify your operations, enhance efficiency, and help you connect with your customers effortlessly. 
-                                Whether you're generating invoices, handling payroll, or managing payments, LBS has you covered.
-                            </p>
-                            <p>
-                                <strong>Our Mission:</strong> To provide cutting-edge tools that drive business success across Africa and beyond.
-                            </p>
-                            <div class="actions">
-                                <a href="{% url 'lipila:about_services' %}" class="button icon solid fa-info-circle">Learn More</a>
-                                <a href="{% url 'lipila:register_account_admin' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
-                            </div>
-                        </header>
+   <!-- Why Choose Us Section -->
+   <section class="why-choose-us">
+    <h3>Why Choose Us?</h3>
+    <p>
+        We offer a comprehensive suite of tools designed to streamline your business operations.
+        From invoicing to inventory management, our platform is built to save you time and money.
+    </p>
+    </section>
+
+    <!-- Features-->
+    <section class="features-section">
+        <h3>Our Features</h3>
+        <p>
+            Explore our wide range of features that cater to all your business needs.
+            Whether you're a small business or a large enterprise, we've got you covered.
+        </p>
+        <div class="features-row">
+            <div class="feature-item">
+                <a href="{% url 'lipila:start_payment' %}" class="service-link coming-soon">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/mobile-payment.png' %}" alt="Mobile Payment Icon">
                     </div>
-                </div>
-            </section>
+                    <h4>Mobile Payments</h4>
+                    <p>Accept payments on the go with our mobile payment solution.</p>
+                </a>
+            </div>
+            <div class="feature-item">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/quote.png' %}" alt="Quote Icon">
+                    </div>
+                    <h4>Quotes</h4>
+                    <p>Create and manage quotes for your customers.</p>
+                </a>
+            </div>
         </div>
-    </div>
+        <div class="features-row">
+            <div class="feature-item">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/invoice.png' %}" alt="Invoice Icon">
+                    </div>
+                    <h4>Invoices</h4>
+                    <p>Generate and send invoices to your customers.</p>
+                </a>
+            </div>
+            <div class="feature-item">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/payroll.png' %}" alt="Payroll Icon">
+                    </div>
+                    <h4>Payroll</h4>
+                    <p>Manage your employees' payroll with ease.</p>
+                </a>
+            </div>
+        </div>
+        <div class="features-row">
+            <div class="feature-item">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/inventory.png' %}" alt="Inventory Icon">
+                    </div>
+                    <h4>Inventory</h4>
+                    <p>Track your inventory and manage stock levels.</p>
+                </a>
+            </div>
+            <div class="feature-item">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/report.png' %}" alt="Report Icon">
+                    </div>
+                    <h4>Reports</h4>
+                    <p>Generate detailed reports to help you make informed decisions.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+    <!-- Pricing Section -->
+    <section class="pricing-section">
+        <h3>Pricing Plans</h3>
+        <p>Choose the plan that best suits your business needs.</p>
+        <div class="pricing-row">
+            <!-- Basic Plan -->
+            <div class="pricing-card">
+                <h4>Basic</h4>
+                <p class="price">K58<span>/month</span></p>
+                <ul class="features-list">
+                    <li>Create Quotes</li>
+                    <li>Generate Invoices</li>
+                    <li>Receive Mobile Money Payments</li>
+                    <li>Basic Support</li>
+                </ul>
+                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button">Get Started</a>
+            </div>
+
+            <!-- Pro Plan -->
+            <div class="pricing-card featured">
+                <h4>Pro</h4>
+                <p class="price">K232<span>/month</span></p>
+                <ul class="features-list">
+                    <li>Everything in Basic</li>
+                    <li>Advanced Reporting</li>
+                    <li>Payroll Management</li>
+                    <li>Inventory Management</li>
+                    <li>Priority Support</li>
+                </ul>
+                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
+            </div>
+
+            <!-- Enterprise Plan -->
+            <div class="pricing-card">
+                <h4>Enterprise</h4>
+                <p class="price">K1,160<span>/month</span></p>
+                <ul class="features-list">
+                    <li>Everything in Pro</li>
+                    <li>Custom Integrations</li>
+                    <li>Multiple Momo Transfers</li>
+                    <li>Dedicated Account Manager</li>
+                    <li>24/7 Premium Support</li>
+                </ul>
+                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
+            </div>
+        </div>
+    </section>
 </div>
 {% endblock content %}

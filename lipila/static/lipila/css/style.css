@@ -23,7 +23,7 @@
 }
 /* Emphasize client */
 .brand span.client {
-    color: #ff5722; /* Use a distinct accent color for the client */
+    color: #ff5722; 
     font-weight: 900; /* Extra bold for client */
     text-transform: uppercase; /* Make client name uppercase */
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3); /* Subtle shadow for prominence */
