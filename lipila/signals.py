@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import BusinessPayLaterSetting, LipilaPromotionDiscount
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 @receiver(post_save, sender=Businesse)
 def create_pay_later_settings(sender, instance, created, **kwargs):

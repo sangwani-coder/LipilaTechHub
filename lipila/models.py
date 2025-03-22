@@ -4,8 +4,8 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
 from decimal import Decimal
-from CommandDesk.globals import PROVINCES
-from CommandDesk.models import BusinessEntity, Businesse
+from commanddesk.globals import PROVINCES
+from commanddesk.models import BusinessEntity, Businesse
 
 
 
@@ -14,7 +14,7 @@ class Expense(models.Model):
         ('food', 'Food'),
         ('transport', 'Transport'),
         ('entertainment', 'Entertainment'),
-        ('bills', 'Billings'),
+        ('bills', 'Bills'),
         ('health', 'Health'),
         ('education', 'Education'),
         ('other', 'Other'),
@@ -329,7 +329,7 @@ class KYCData(models.Model):
     is_verified = models.BooleanField(default=False)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
-    Pay_later_enabled = models.BooleanField(default=False)
+    pay_later_enabled = models.BooleanField(default=False)
     discount_enabled = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):

@@ -15,7 +15,7 @@ from lipila.views.auth import (
     login_view,
 )
 from lipila.models import UserPayLaterAccount
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 from lipila.forms import UserRegistrationForm, BusinessSignupForm
 from lipila.tokens import business_activation_token
 

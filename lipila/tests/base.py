@@ -1,6 +1,6 @@
 from django.test import TestCase    
 from django.contrib.auth.models import User
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 class BaseTestCase(TestCase):
     """

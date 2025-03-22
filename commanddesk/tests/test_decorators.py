@@ -6,8 +6,8 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.http import HttpResponse
 from unittest import skip
-from CommandDesk.models import Businesse
-from CommandDesk.decorators import custom_login_required, premium_account_required
+from commanddesk.models import Businesse
+from commanddesk.decorators import custom_login_required, premium_account_required
 
 
 class PremiumUserRequiredTest(TestCase):

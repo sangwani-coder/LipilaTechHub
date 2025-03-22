@@ -2,8 +2,8 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from django.utils.timezone import now
 from decimal import Decimal
-from CommandDesk.models import Transaction
-from CommandDesk.utils import (
+from commanddesk.models import Transaction
+from commanddesk.utils import (
     calculate_vat,
     request_withdrawal,
     process_withdrawal,

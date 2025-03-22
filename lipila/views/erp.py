@@ -5,11 +5,11 @@ from django.urls import reverse
 from django.contrib import messages
 
 # Custom modules
-from CommandDesk.decorators import custom_login_required
+from commanddesk.decorators import custom_login_required
 from api.utils import generate_reference
 from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 
 @custom_login_required

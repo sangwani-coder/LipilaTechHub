@@ -1,5 +1,5 @@
 from django.http import HttpResponse, FileResponse, JsonResponse
-from CommandDesk.decorators import custom_login_required
+from commanddesk.decorators import custom_login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.contenttypes.models import ContentType
@@ -20,16 +20,16 @@ import io
 now = timezone.localtime(timezone.now())
 
 # Custom modules
-from CommandDesk.utils import (
+from commanddesk.utils import (
     total_amount_collected_for_user,
     update_transaction_status,
     total_costs_for_business,
     recent_activities,
 )
-from CommandDesk.decorators import custom_login_required
+from commanddesk.decorators import custom_login_required
 
-from CommandDesk.models import Transaction, Document, Businesse, Billing, DocumentItem
-from CommandDesk.utils import calculate_vat
+from commanddesk.models import Transaction, Document, Businesse, Bill, DocumentItem
+from commanddesk.utils import calculate_vat
 from lipila.models import  LipilaPromotionDiscount
 from lipila.utils import (
     total_payments,
@@ -56,7 +56,7 @@ def billing_view(request):
     owner = User.objects.get(pk=1)
     from_date = now
     to_date = now
-    invoice, created = Billing.objects.get_or_create(
+    invoice, created = Bill.objects.get_or_create(
         bill_to=business,
         defaults = {
                 'owner': owner,
@@ -66,9 +66,9 @@ def billing_view(request):
                 'tax':16,
             }
         )
-    content_type = ContentType.objects.get_for_model(Billing)
+    content_type = ContentType.objects.get_for_model(Bill)
     if created:
-        invoice = Billing.objects.get(bill_to=business)
+        invoice = Bill.objects.get(bill_to=business)
         DocumentItem.objects.create(
                         content_type=content_type,
                         object_id=invoice.id,

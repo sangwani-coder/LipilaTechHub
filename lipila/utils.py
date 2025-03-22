@@ -10,8 +10,8 @@ import json
 from weasyprint import HTML
 from decimal import Decimal
 
-from CommandDesk.utils import calculate_vat
-from CommandDesk.models import Document, Transaction, Businesse, Customer
+from commanddesk.utils import calculate_vat
+from commanddesk.models import Document, Transaction, Businesse, Customer
 from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
 
 

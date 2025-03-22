@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from CommandDesk.models import Businesse, Customer
+from commanddesk.models import Businesse, Customer
 
 User = get_user_model()
 

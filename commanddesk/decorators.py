@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.http import urlencode
 from django.urls import reverse
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 
 def custom_login_required(view_func):

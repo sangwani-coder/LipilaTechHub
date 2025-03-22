@@ -7,7 +7,7 @@ from django.urls import reverse
 import time
 
 from .base import FunctionalTest
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 User = get_user_model()
 
 class LoginTest(FunctionalTest):

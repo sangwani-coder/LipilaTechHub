@@ -3,8 +3,8 @@ from django.contrib.messages import get_messages
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.contenttypes.models import ContentType
-from CommandDesk.models import Document, DocumentItem, Businesse, Customer 
-from CommandDesk.forms import DocumentItemForm 
+from commanddesk.models import Document, DocumentItem, Businesse, Customer 
+from commanddesk.forms import DocumentItemForm 
 
 
 class DocumentViewsTest(TestCase):

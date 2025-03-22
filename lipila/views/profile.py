@@ -1,11 +1,11 @@
-from CommandDesk.decorators import custom_login_required
+from commanddesk.decorators import custom_login_required
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
 # Custom modules
 from lipila.models import KYCData
 from lipila.forms import UserEditForm, KYCEditForm, BusinesseForm
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 
 @custom_login_required

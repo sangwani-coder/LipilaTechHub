@@ -7,10 +7,10 @@ from django.conf import settings
 from unittest.mock import patch
 import json
 from lipila.models import LipilaPromotionDiscount as Discount
-from CommandDesk.models import Businesse, Transaction
+from commanddesk.models import Businesse, Transaction
 
 
-class BillingCollectionViewGetTests(TestCase):
+class BillCollectionViewGetTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='testuser', password='testpassword')
@@ -29,7 +29,7 @@ class BillingCollectionViewGetTests(TestCase):
         self.assertContains(response, '123456')
 
 
-class BillingCollectionViewPostTests(TestCase):
+class BillCollectionViewPostTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='test_user', password='password')

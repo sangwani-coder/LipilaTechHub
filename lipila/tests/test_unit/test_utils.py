@@ -8,7 +8,7 @@ from unittest import skip
 
 from lipila.utils import get_user_business, apply_discount, update_discount_usage_count
 from lipila.models import LipilaPromotionDiscount as Discount
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 
 
 class TestApplyDiscount(TestCase):

@@ -12,9 +12,9 @@ from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.auth.models import User
 # Custom modules
-from lipila.forms import UserRegistrationForm, BusinesseForm, BusinessSignupForm
+from lipila.forms import UserRegistrationForm, BusinessSignupForm
 from lipila.models import UserPayLaterAccount
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 from lipila.tokens import business_activation_token  # Custom token generator
 
 

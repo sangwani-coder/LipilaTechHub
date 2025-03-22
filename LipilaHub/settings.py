@@ -42,7 +42,7 @@ MTN_API_URL = env('MTN_API_URL')
 AIRTEL_API_URL = env('AIRTEL_API_URL')
 
 INSTALLED_APPS = [
-    'CommandDesk',
+    'commanddesk',
     'api',
     'lipila',
     'rest_framework',
@@ -162,6 +162,7 @@ elif env('DB') == 'postgres':
             'PASSWORD': env("DB_PASSWORD"),
             'HOST': env("DB_HOST"),
             'PORT': env("DB_PORT"),
+            'DISABLE_SERVER_SIDE_CURSORS': True,
         }
     }
 

@@ -1,5 +1,5 @@
 from django.test import TestCase
-from CommandDesk.models import Businesse
+from commanddesk.models import Businesse
 from lipila.models import BusinessPayLaterSetting, LipilaPromotionDiscount
 from .base import BaseTestCase
 

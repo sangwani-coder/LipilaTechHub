@@ -9,7 +9,7 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Document, DocumentItem, Businesse, Billing
+from .models import Transaction, Document, DocumentItem, Businesse, Bill
 from lipila.models import KYCData, Expense, Budget
 
 
@@ -18,8 +18,8 @@ class DocumentItemInline(GenericTabularInline):
     extra = 1  # Number of empty forms to display
 
 
-@admin.register(Billing)
-class BillingAdmin(admin.ModelAdmin):
+@admin.register(Bill)
+class BillAdmin(admin.ModelAdmin):
     inlines = [DocumentItemInline]
     list_display = ('bill_to', 'bill_number', 'from_date', 'to_date', 'reference', 'status')
 

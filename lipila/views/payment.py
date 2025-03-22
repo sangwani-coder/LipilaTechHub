@@ -17,8 +17,8 @@ now = timezone.localtime(timezone.now())
 from api.utils import generate_reference
 from api.models import DisbursementRequest
 from lipila.utils import apply_discount, get_user_business, update_discount_usage_count, generate_pdf_receipt
-from CommandDesk.decorators import custom_login_required
-from CommandDesk.utils import (
+from commanddesk.decorators import custom_login_required
+from commanddesk.utils import (
     create_transaction,
     update_transaction_status,
     request_withdrawal,
@@ -26,7 +26,7 @@ from CommandDesk.utils import (
 
 )
 from lipila.models import PayLaterFee, PayLaterTransaction
-from CommandDesk.models import Document, Businesse, Transaction
+from commanddesk.models import Document, Businesse, Transaction
 
 # Define api urls
 MTN_API_URL = settings.MTN_API_URL
