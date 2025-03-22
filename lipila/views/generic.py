@@ -144,7 +144,7 @@ def dashboard_view(request):
 
     # Payment URL
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/lws/bill/payment/momo/{business.unique_id}/?business={business.name}"
+        f"https://lbs.lipila.tech/lbs/payments/{business.unique_id}/?send-to={business.name}"
     )
 
     # Get recent activities
@@ -447,7 +447,7 @@ def generate_pdf(request, unique_id):
         border=4,
     )
     payment_url = request.build_absolute_uri(
-        f"http://localhost:8000/lws/bill/payment/momo/{unique_id}/?business={business.name}"
+        f"https://lbs.lipila.tech/lbs/payments/{unique_id}/?send-to={business.name}"
     )
     qr.add_data(payment_url)
     qr.make(fit=True)

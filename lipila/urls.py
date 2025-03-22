@@ -38,7 +38,7 @@ urlpatterns = [
     path('discounts/', generic.discounts_view, name='discounts'),
     # Payment URLS
     path('payment/complete/', complete_payment_view, name='complete_payment'),
-    path('bill/payment/momo/<int:unique_id>/', process_payment_view, name='process_payment'),
+    path('payments/<int:unique_id>/', process_payment_view, name='process_payment'),
     path('payment/initiate/', initiate_payment_view, name='start_payment'),
     path('bill/payment/paylater/<int:unique_id>/', pay_later_view, name='pay_later'),
     path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
