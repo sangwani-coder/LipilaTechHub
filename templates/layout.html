@@ -69,7 +69,7 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Our Solutions
+                                Services
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
                                 <!-- Invoicing -->
@@ -231,7 +231,7 @@
                 {% elif message.tags == "info" %}
                 <i class="fa fa-info-circle"></i>
                 {% endif %}
-                {{message.tags}}: {{ message }}
+                {{ message }}
             </li>
             {% endfor %}
         </ul>

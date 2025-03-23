@@ -7,15 +7,6 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
     <div id="branding">
         <h1>{{ business_name }}</h1>
         <p>Payment Code: {{ unique_id }}</p>

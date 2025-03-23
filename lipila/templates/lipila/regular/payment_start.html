@@ -7,17 +7,8 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
     <div id="branding">
-        <h3>Lipila Pay Now</h3>
+        <h3>Lipila</h3>
     </div>
 
     <form id="pay-code-form" method="post" action="{% url 'lipila:start_payment' %}">
