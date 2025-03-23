@@ -7,14 +7,14 @@
 
 {% block content %}
 <!-- Main Wrapper -->
-<div id="container">
+<div class="container">
     <section class="intro-banner">
         <header class="main-header">
-            <h2>Optimize Your business with LBS </h2>
+            <h2>Optimize Your business with LBS</h2>
             <p>
                 Powerfull, easy-to-use tools that drive business success.
-                <br>utilize the latest technology to Create and Manage <strong>Quotes</strong>, <strong>Invoices</strong>, <strong>Inventory</strong>
-                <br> Collect Mobile <strong>Payments</strong> and Generate <strong>Reports</strong>.
+                <br>utilize the latest technology to Create and Manage <a href="#">Quotes</a>, <a href="#">Invoices</a>, <a href="#">Inventory,</a>
+                <br> Collect Mobile <a href="#">Payments</a> and Generate <a href="#">Reports</a>.
             </p>
             <div class="quick-actions">
                 <a href="{% url 'lipila:start_payment' %}" class="button icon  fa fa-dollar">Make a Payment </a>
@@ -25,32 +25,72 @@
     </section>
 
    <!-- Why Choose Us Section -->
-   <section class="why-choose-us">
-    <h2>Get Started Easily</h2>
+<section class="why-choose-us">
+    <h2>Why LBS?</h2>
     <p>
-        We offer a comprehensive suite of tools designed to streamline your business operations.
-        From invoicing to inventory management, our platform is built to save you time and money.
+        LBS (Lipila Business Suite) is a web-based platform designed to empower your business with modern tools and solutions. 
+        Here’s why businesses like yours choose LBS:
     </p>
-    </section>
+    <div class="benefits-grid">
+        <!-- Benefit 1: Accessibility -->
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <img src="{% static 'images/icons/accessibility.png' %}" alt="Accessibility Icon">
+            </div>
+            <h4>Accessibility</h4>
+            <p>
+                Access your business tools from anywhere, at any time. 
+                Whether you're in the office or on the go, our web-based platform ensures you're always connected.
+            </p>
+        </div>
+
+        <!-- Benefit 2: Scalability -->
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <img src="{% static 'images/icons/scalability.png' %}" alt="Scalability Icon">
+            </div>
+            <h4>Scalability</h4>
+            <p>
+                Grow your business without limits. 
+                Our platform scales with your needs, whether you're a small startup or a large enterprise.
+            </p>
+        </div>
+
+        <!-- Benefit 3: Cost Efficiency -->
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <img src="{% static 'images/icons/cost-efficiency.png' %}" alt="Cost Efficiency Icon">
+            </div>
+            <h4>Cost Efficiency</h4>
+            <p>
+                Reduce operational costs with our all-in-one solution. 
+                No need for expensive hardware or software installations—everything is cloud-based.
+            </p>
+        </div>
+
+        <!-- Benefit 4: Real-Time Updates -->
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <img src="{% static 'images/icons/real-time.png' %}" alt="Real-Time Updates Icon">
+            </div>
+            <h4>Real-Time Updates</h4>
+            <p>
+                Stay up-to-date with real-time data and insights. 
+                Make informed decisions faster with instant access to your business metrics.
+            </p>
+        </div>
+        <a href="{% url 'contact_us' %}" class="pricing-button">Learn More</a>
+    </div>
+</section>
 
     <!-- Features-->
     <section class="features-section">
         <h3>Our Features</h3>
         <p>
-            Explore our wide range of features that cater to all your business needs.
-            Whether you're a small business or a large enterprise, we've got you covered.
+           Whether finance, Sales, HR or Inventory, LBS has the tools you need to manage your business effectively.
         </p>
         <div class="features-row">
-            <div class="feature-item">
-                <a href="{% url 'lipila:start_payment' %}" class="service-link coming-soon">
-                    <div class="service-icon">
-                        <img src="{% static 'images/icons/mobile-payment.png' %}" alt="Mobile Payment Icon">
-                    </div>
-                    <h4>Mobile Payments</h4>
-                    <p>Accept payments on the go with our mobile payment solution.</p>
-                </a>
-            </div>
-            <div class="feature-item">
+             <div class="feature-item">
                 <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/quote.png' %}" alt="Quote Icon">
@@ -59,8 +99,6 @@
                     <p>Create and manage quotes for your customers.</p>
                 </a>
             </div>
-        </div>
-        <div class="features-row">
             <div class="feature-item">
                 <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
@@ -70,8 +108,19 @@
                     <p>Generate and send invoices to your customers.</p>
                 </a>
             </div>
-            <div class="feature-item">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+        </div>
+        <div class="features-row">
+           <div class="feature-item  coming-soon">
+                <a href="{% url 'lipila:start_payment' %}" class="service-link">
+                    <div class="service-icon">
+                        <img src="{% static 'images/icons/mobile-payment.png' %}" alt="Mobile Payment Icon">
+                    </div>
+                    <h4>Mobile Payments</h4>
+                    <p>Accept and send payments on the go with our mobile payment solution.</p>
+                </a>
+            </div>
+            <div class="feature-item  coming-soon">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/payroll.png' %}" alt="Payroll Icon">
                     </div>
@@ -81,8 +130,8 @@
             </div>
         </div>
         <div class="features-row">
-            <div class="feature-item">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+            <div class="feature-item  coming-soon">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/inventory.png' %}" alt="Inventory Icon">
                     </div>
@@ -90,8 +139,8 @@
                     <p>Track your inventory and manage stock levels.</p>
                 </a>
             </div>
-            <div class="feature-item">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link coming-soon">
+            <div class="feature-item  coming-soon">
+                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/report.png' %}" alt="Report Icon">
                     </div>
@@ -147,6 +196,32 @@
                 <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
             </div>
         </div>
+    </section>
+    <!-- Testimonials Section -->
+    {% if testimonials %}
+    <section class="testimonials-section">
+        <h3>What Our Customers Say</h3>
+        <a href="{% url 'view_testimonials' %}"><h4>Testimonials</h4></a>
+        <div class="testimonials-row">
+            {% for testimony in testimonials %}
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>
+                        {{ testimony.message }}
+                    </p>
+                    <h4>{{testimony.name}}</h4>
+                    <span>{{testimony.created_at}} Rating: {{testimony.get_rating_display}}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    <!-- Contact Section -->
+    <section class="contact-section">
+        <h3>Contact Us</h3>
+        <p>Have a question or need help? Get in touch with our team.</p>
+        <a href="{% url 'contact_us' %}" class="button">Contact Us</a>
     </section>
 </div>
 {% endblock content %}

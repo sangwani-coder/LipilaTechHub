@@ -14,8 +14,12 @@ from django.utils import timezone
 from commanddesk.decorators import custom_login_required, premium_account_required
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
-from .models import Bill, Document, DocumentItem, Transaction, Businesse, Customer
-from .forms import BillForm, DocumentForm, CustomerForm, DocumentItemForm
+from .models import (
+    Bill, Document, DocumentItem, Transaction, Businesse, Customer,
+    Testimonial)
+from .forms import (
+    BillForm, DocumentForm, CustomerForm, DocumentItemForm,
+    TestimonialForm)
 from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
 
 now = timezone.localtime(timezone.now())
@@ -64,10 +68,18 @@ def contact_us_view(request):
     return render(request, "commanddesk/contact_us.html")
 
 def index(request):
-    return render(request, "index.html")
+    testimonials = Testimonial.objects.filter(is_approved=True)
+    context = {
+        "testimonials": testimonials,
+    }
+    return render(request, "index.html", context)
 
 def about(request):
     return render(request, "commanddesk/about.html")
+
+def testimony(request):
+   pass
+    
 
 # Customer views
 @premium_account_required
@@ -476,3 +488,27 @@ def cost_estimates_view(request):
 
 def platform_costs_view(request):
     return render(request, 'costs/platform.html')
+
+
+def submit_testimonial(request):
+    if request.method == 'POST':
+        form = TestimonialForm(request.POST)
+        if form.is_valid():
+            testimonial = form.save(commit=False)
+            # Link the testimonial to the authenticated user (if available)
+            if request.user.is_authenticated:
+                testimonial.user = request.user
+            # Auto Approve the testimonial if rating is above 3
+            if testimonial.rating > 3:
+                testimonial.is_approved = True
+            testimonial.save()
+            messages.success(request, 'Thank you for your testimonial!')
+            return redirect('view_testimonials')
+    else:
+        form = TestimonialForm()
+
+    return render(request, 'submit_testimonial.html', {'form': form})
+
+def view_testimonials(request):
+    testimonials = Testimonial.objects.filter(is_approved=True)
+    return render(request, 'view_testimonials.html', {'testimonials': testimonials})

@@ -57,9 +57,6 @@ class BusinessEntity(models.Model):
         return f"{self.name} - {self.unique_id}"
 
 
-User = get_user_model()
-
-
 class Transaction(models.Model):
     TRANSACTION_TYPE_CHOICES = [
         ("collection", "Collection"),
@@ -282,6 +279,30 @@ class Customer(models.Model):
     def __str__(self):
         created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
         return f"{created_at}: Customer-{self.first_name} {self.last_name}"
+
+
+class Testimonial(models.Model):
+    # Fields for the testimonial
+    name = models.CharField(max_length=100, verbose_name="Your Name")
+    email = models.EmailField(verbose_name="Your Email")
+    message = models.TextField(verbose_name="Your Testimonial")
+    rating = models.PositiveIntegerField(
+        choices=[(1, '1 Star'), (2, '2 Stars'), (3, '3 Stars'), (4, '4 Stars'), (5, '5 Stars')],
+        verbose_name="Rating"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_approved = models.BooleanField(default=False, verbose_name="Approved")
+
+
+    # Optional: Link to an authenticated user (if available)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="testimonials")
+
+    def __str__(self):
+        return f"Testimonial by {self.name} ({self.rating} stars)"
+
+    class Meta:
+        verbose_name = "Testimonial"
+        verbose_name_plural = "Testimonials"
 
 
 class Department(models.Model):

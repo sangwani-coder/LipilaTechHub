@@ -1,5 +1,11 @@
 from django import forms
-from .models import Bill, Document, DocumentItem, Customer
+from .models import Bill, Document, DocumentItem, Customer, Testimonial
+
+class TestimonialForm(forms.ModelForm):
+    class Meta:
+        model = Testimonial
+        fields = ['name', 'email', 'message', 'rating']
+
 
 class BillForm(forms.ModelForm):
     class Meta:

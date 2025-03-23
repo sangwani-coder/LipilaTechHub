@@ -9,8 +9,25 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from .models import Transaction, Document, DocumentItem, Businesse, Bill
+from .models import (
+    Transaction, Document, DocumentItem, Businesse, Bill,
+    Testimonial,
+    )
 from lipila.models import KYCData, Expense, Budget
+
+
+@admin.register(Testimonial)
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ["name", "email", "rating", "created_at", "rating", "is_approved"]
+    search_fields = ["name", "email"]
+    list_filter = ["rating"]
+
+    def approve(self, request, queryset):
+        """
+        Mark selected testimonials as approved.
+        """
+        queryset.update(is_approved=True)
+    actions = [approve]
 
 
 class DocumentItemInline(GenericTabularInline):

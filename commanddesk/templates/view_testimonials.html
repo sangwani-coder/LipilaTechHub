@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Customer Testimonials{% endblock title %}
+{% block extrastylesheets %}
+<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="container">
+    <h1>Customer Testimonials</h1>
+    {% for testimonial in testimonials %}
+    <section class="testimonials-section">
+        <div class="testimonials-row">
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>
+                        {{ testimonial.message }}
+                    </p>
+                    <h4>{{testimonial.name}}</h4>
+                    <span>{{testimonial.created_at}} Rating: {{testimonial.get_rating_display}}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+       
+    {% empty %}
+        <p>No testimonials yet. Be the first to leave one! <a href="{% url 'submit_testimonial' %}">Submit a Testimonial</a></p>
+       
+    {% endfor %}
+    <!-- Back to home -->
+    <a href="{%  url 'index' %}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock content %}
