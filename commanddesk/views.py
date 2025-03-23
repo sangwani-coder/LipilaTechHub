@@ -77,9 +77,6 @@ def index(request):
 def about(request):
     return render(request, "commanddesk/about.html")
 
-def testimony(request):
-   pass
-    
 
 # Customer views
 @premium_account_required
