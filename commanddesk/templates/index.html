@@ -24,64 +24,124 @@
         <a  href="{% url 'lipila:about_services' %}">Learn More</a>
     </section>
 
+    <!-- Use Cases Section -->
+    <section class="use-cases">
+        <h2>Use Cases</h2>
+        <p>
+            LBS is designed to meet the needs of various industries. Here’s how different sectors can benefit from our platform:
+        </p>
+        <div class="use-cases-grid">
+            <!-- Schools -->
+            <div class="use-case-card">
+                <div class="use-case-icon">
+                    <img src="{% static 'images/icons/school.png' %}" alt="School Icon">
+                </div>
+                <h4>Schools</h4>
+                <ul class="use-case-list">
+                    <li>Simplify fee collection and financial management.</li>
+                    <li>Parents can make payments online.</li>
+                    <li>Track transactions in real-time.</li>
+                </ul>
+            </div>
+
+            <!-- Retail Businesses -->
+            <div class="use-case-card">
+                <div class="use-case-icon">
+                    <img src="{% static 'images/icons/retail.png' %}" alt="Retail Icon">
+                </div>
+                <h4>Retail Businesses</h4>
+                <ul class="use-case-list">
+                    <li>Manage inventory and generate invoices.</li>
+                    <li>Accept payments seamlessly.</li>
+                    <li>Streamline operations and improve customer satisfaction.</li>
+                </ul>
+            </div>
+
+            <!-- Content Creators -->
+            <div class="use-case-card">
+                <div class="use-case-icon">
+                    <img src="{% static 'images/icons/creator.png' %}" alt="Content Creator Icon">
+                </div>
+                <h4>Content Creators</h4>
+                <ul class="use-case-list">
+                    <li>Run fundraisers and accept donations.</li>
+                    <li>Manage subscriptions with ease.</li>
+                    <li>Focus on creating content while we handle finances.</li>
+                </ul>
+            </div>
+
+            <!-- Nonprofits -->
+            <div class="use-case-card">
+                <div class="use-case-icon">
+                    <img src="{% static 'images/icons/nonprofit.png' %}" alt="Nonprofit Icon">
+                </div>
+                <h4>Nonprofits</h4>
+                <ul class="use-case-list">
+                    <li>Collect donations and manage funds.</li>
+                    <li>Generate reports effortlessly.</li>
+                    <li>Support the unique needs of nonprofit organizations.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
    <!-- Why Choose Us Section -->
-<section class="why-choose-us">
-    <h2>Why LBS?</h2>
-    <p>
-        LBS (Lipila Business Suite) is a web-based platform designed to empower your business with modern tools and solutions. 
-        Here’s why businesses like yours choose LBS:
-    </p>
-    <div class="benefits-grid">
-        <!-- Benefit 1: Accessibility -->
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <img src="{% static 'images/icons/accessibility.png' %}" alt="Accessibility Icon">
+    <section class="why-choose-us">
+        <h2>Why LBS?</h2>
+        <p>
+            LBS is a web-based platform designed to empower your business with modern tools and solutions. 
+            Here’s why businesses like yours choose LBS:
+        </p>
+        <div class="benefits-grid">
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <img src="{% static 'images/icons/cost-efficiency.png' %}" alt="Cost Efficiency Icon">
+                </div>
+                <h4>Cost Efficiency</h4>
+                <ul class="benefit-list">
+                    <li>Reduce operational costs with our all-in-one solution.</li>
+                    <li>No need for expensive hardware or software installations.</li>
+                    <li>Everything is cloud-based and cost-effective.</li>
+                </ul>
             </div>
-            <h4>Accessibility</h4>
-            <p>
-                Access your business tools from anywhere, at any time. 
-                Whether you're in the office or on the go, our web-based platform ensures you're always connected.
-            </p>
-        </div>
+            
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <img src="{% static 'images/icons/accessibility.png' %}" alt="Accessibility Icon">
+                </div>
+                <h4>Accessibility</h4>
+                <ul class="benefit-list">
+                    <li>Access your business tools from anywhere, at any time.</li>
+                    <li>Stay connected whether you're in the office or on the go.</li>
+                    <li>Web-based platform ensures seamless access.</li>
+                </ul>
+            </div>
 
-        <!-- Benefit 2: Scalability -->
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <img src="{% static 'images/icons/scalability.png' %}" alt="Scalability Icon">
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <img src="{% static 'images/icons/scalability.png' %}" alt="Scalability Icon">
+                </div>
+                <h4>Scalability</h4>
+                <ul class="benefit-list">
+                    <li>Grow your business without limits.</li>
+                    <li>Our platform scales with your needs.</li>
+                    <li>Perfect for small startups and large enterprises alike.</li>
+                </ul>
             </div>
-            <h4>Scalability</h4>
-            <p>
-                Grow your business without limits. 
-                Our platform scales with your needs, whether you're a small startup or a large enterprise.
-            </p>
-        </div>
 
-        <!-- Benefit 3: Cost Efficiency -->
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <img src="{% static 'images/icons/cost-efficiency.png' %}" alt="Cost Efficiency Icon">
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <img src="{% static 'images/icons/real-time.png' %}" alt="Real-Time Updates Icon">
+                </div>
+                <h4>Real-Time Updates</h4>
+                <ul class="benefit-list">
+                    <li>Stay up-to-date with real-time data and insights.</li>
+                    <li>Make informed decisions faster.</li>
+                    <li>Instant access to your business metrics.</li>
+                </ul>
             </div>
-            <h4>Cost Efficiency</h4>
-            <p>
-                Reduce operational costs with our all-in-one solution. 
-                No need for expensive hardware or software installations—everything is cloud-based.
-            </p>
         </div>
-
-        <!-- Benefit 4: Real-Time Updates -->
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <img src="{% static 'images/icons/real-time.png' %}" alt="Real-Time Updates Icon">
-            </div>
-            <h4>Real-Time Updates</h4>
-            <p>
-                Stay up-to-date with real-time data and insights. 
-                Make informed decisions faster with instant access to your business metrics.
-            </p>
-        </div>
-        <a href="{% url 'contact_us' %}" class="pricing-button">Learn More</a>
-    </div>
-</section>
+    </section>
 
     <!-- Features-->
     <section class="features-section">

@@ -156,6 +156,107 @@ html {
     }
 }
 
+/* Use Cases Section */
+.use-cases {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.use-cases h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #007bff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.use-cases p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #555;
+    margin-bottom: 40px;
+}
+
+/* Use Cases Grid */
+.use-cases-grid {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* Use Case Card */
+.use-case-card {
+    flex: 1 1 calc(25% - 40px);
+    max-width: 300px;
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.use-case-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Use Case Icon */
+.use-case-icon img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    margin-bottom: 20px;
+}
+
+/* Use Case Header */
+.use-case-card h4 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+/* Use Case List */
+.use-case-list {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+}
+
+.use-case-list li {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #666;
+    margin-bottom: 10px;
+    padding-left: 20px;
+    position: relative;
+}
+
+.use-case-list li::before {
+    content: "•";
+    color: #007bff;
+    position: absolute;
+    left: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .use-case-card {
+        flex: 1 1 calc(50% - 40px);
+    }
+}
+
+@media (max-width: 768px) {
+    .use-case-card {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}
+
 /* Why Choose Us Section */
 .why-choose-us {
     text-align: center;
@@ -167,7 +268,7 @@ html {
 }
 
 .why-choose-us h2 {
-    font-size: 2.6rem;
+    font-size: 2rem;
     margin-bottom: 20px;
     color: #007bff;
     text-transform: uppercase;
@@ -220,11 +321,44 @@ html {
     color: #333;
 }
 
-/* Benefit Description */
-.benefit-item p {
+/* Benefit List */
+.benefit-list {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+}
+
+.benefit-list li {
     font-size: 1rem;
     line-height: 1.5;
     color: #666;
+    margin-bottom: 10px;
+    padding-left: 20px;
+    position: relative;
+}
+
+.benefit-list li::before {
+    content: "•";
+    color: #007bff;
+    position: absolute;
+    left: 0;
+}
+
+/* Pricing Button */
+.pricing-button {
+    display: inline-block;
+    background-color: #007bff;
+    color: #fff;
+    padding: 12px 24px;
+    text-decoration: none;
+    font-size: 1rem;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+    margin-top: 20px;
+}
+
+.pricing-button:hover {
+    background-color: #0056b3;
 }
 
 /* Responsive Design */
@@ -240,8 +374,6 @@ html {
         max-width: 100%;
     }
 }
-
-
 /* Features Section */
 .features-section {
     text-align: center;
@@ -601,6 +733,27 @@ html {
     }
 }
 
+
+/*About page*/
+.image.featured img {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.button.icon.solid.fa-check-circle {
+    background-color: #FF0000; /* Red color */
+    color: #FFF; /* White text */
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.button.icon.solid.fa-check-circle:hover {
+    background-color: #CC0000; /* Darker red on hover */
+    transform: translateY(-2px); /* Slight lift on hover */
+}
 
 input,
 select,
