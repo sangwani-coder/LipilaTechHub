@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", ".lipila.tech", "52.175.44.65", "52.175.44.65:443"]
+ALLOWED_HOSTS = ["localhost", ".lipila.tech"]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
