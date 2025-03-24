@@ -58,7 +58,7 @@ function updateProvider() {
 	const noticeMomoNumber = document.getElementById('notice-m-id');
 
 	if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-		providerLogo.src = '/static/lipila/images/logos/mtn.png';
+		providerLogo.src = '/static/images/logos/mtn.png';
 		providerLogo.alt = 'mtn Mobile Money logo';
 		providerLogo.style.display = 'block';
 		hiddenProvider.value = 'mtn';
@@ -69,7 +69,7 @@ function updateProvider() {
 		}
 
 	} else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-		providerLogo.src = '/static/lipila/images/logos/airtel.png';
+		providerLogo.src = '/static/images/logos/airtel.png';
 		providerLogo.alt = 'Airtel Money logo';
 		noticeMomoNumber.innerText = mobileNumber;
 		providerLogo.style.display = 'block';

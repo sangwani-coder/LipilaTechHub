@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Profile Preview{% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 {% endblock extrastylesheets %}
 
 {% block content %}
@@ -14,7 +14,7 @@
             {% if profile.digita_photo %}
              <img src="{{ profile.digita_photo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
-            <img src="{% static 'lipila/images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
+            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
             {% endif %}
            
         </div>

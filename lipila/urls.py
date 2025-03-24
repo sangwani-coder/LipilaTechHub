@@ -57,6 +57,7 @@ urlpatterns = [
     path('info/services/', generic.about_services_view, name='about_services'),
     path('info/help/', generic.help_view, name='help'),
     path('info/privacy-policy/', generic.privacy_policy_view, name='privacy_policy'),
+    path('info/cookie-policy/', generic.cookie_policy_view, name='cookie_policy'),
     path('info/terms/', generic.terms_view, name='terms'),
     # Disbursement urls
     path('withdrawals/<int:pk>/approve/', approve_withdrawal, name='approve_withdrawal'),

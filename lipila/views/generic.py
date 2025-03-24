@@ -487,6 +487,9 @@ def terms_view(request):
 def privacy_policy_view(request):
     return render(request, "lipila/info/privacy.html")
 
+def cookie_policy_view(request):
+    return render(request, "lipila/info/cookies.html")
+
 
 def about_services_view(request):
     return render(request, "lipila/info/services.html")
