@@ -23,7 +23,6 @@ from commanddesk.utils import (
     update_transaction_status,
     request_withdrawal,
     process_withdrawal,
-
 )
 from lipila.models import PayLaterFee, PayLaterTransaction
 from commanddesk.models import Document, Businesse, Transaction
@@ -332,10 +331,6 @@ def request_withdraw_view(request):
             return render(request, "success.html")
         messages.error(request, "Transaction failed")
         return render(request, "failed.html")
-
-
-
-# Disbursement Views
 
 
 @custom_login_required
