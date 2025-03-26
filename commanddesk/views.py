@@ -238,6 +238,9 @@ def document_edit(request, id):
         id (int): The ID of the document to edit.
     """
     document = get_object_or_404(Document, document_number=id)  # Use the unified model
+    if document.status == Document.InvoiceStatus.PAID:
+        messages.error(request, "This document has already been paid.")
+        return redirect("document_detail", document.id)
     content_type = ContentType.objects.get_for_model(Document)
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 

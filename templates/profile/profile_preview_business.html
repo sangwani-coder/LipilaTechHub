@@ -10,7 +10,7 @@
     <h2>Business Profile Preview</h2>
     <div class="row">
         <div class="col-md-4">
-            {% if business_profile.log %}
+            {% if business_profile.logo %}
             <img src="{{ business_profile.logo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
             <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Logo">

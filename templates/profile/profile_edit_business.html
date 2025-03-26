@@ -47,6 +47,13 @@
                     <div class="error">{{ form.logo.errors }}</div>
                 {% endif %}
             </div>
+            <div class="form-field">
+                {{form.category.label_tag}}
+                {{form.category}}
+                {% if form.category.errors %}
+                    <div class="error">{{ form.category.errors }}</div>
+                {% endif %}
+            </div>
         </div>
         <h6> Contact Information</h6>
         <div class="form-row">
