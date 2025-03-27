@@ -11,9 +11,18 @@ from lipila.models import (
 )
 from .models import (
     Transaction, Document, DocumentItem, Businesse, Bill,
-    Testimonial,
+    Testimonial, Promotion
     )
 from lipila.models import KYCData, Expense, Budget
+
+
+
+@admin.register(Promotion)
+class PromotionAdmin(admin.ModelAdmin):
+    list_display = ('name', 'promo_type', 'start_date', 'end_date', 'is_active')
+    list_filter = ('promo_type', 'all_businesses', 'valid_days')
+    filter_horizontal = ('eligible_businesses',)
+    search_fields = ('name', 'description')
 
 
 @admin.register(Testimonial)

@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
 
 from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
@@ -221,6 +221,86 @@ class Businesse(BusinessEntity):
 
     def __str__(self):
         return f"{self.name}"
+
+
+
+class Promotion(models.Model):
+    PROMO_TYPES = (
+        ('fixed', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+    )
+    
+    DAY_CHOICES = (
+        ('mon', 'Monday'),
+        ('tue', 'Tuesday'),
+        ('wed', 'Wednesday'),
+        ('thu', 'Thursday'),
+        ('fri', 'Friday'),
+        ('sat', 'Saturday'),
+        ('sun', 'Sunday'),
+        ('all', 'All Days'),
+    )
+    
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    promo_type = models.CharField(max_length=10, choices=PROMO_TYPES)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    percentage = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        null=True, blank=True
+    )
+    
+    # Eligibility criteria
+    all_businesses = models.BooleanField(default=False)
+    eligible_businesses = models.ManyToManyField('Businesse', blank=True)
+    min_transaction_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Minimum transaction amount to qualify"
+    )
+    
+    # Timing
+    start_date = models.DateField()
+    end_date = models.DateField()
+    valid_days = models.CharField(
+        max_length=3, choices=DAY_CHOICES, default='all',
+        help_text="Specific day(s) the promotion is valid"
+    )
+    
+    # Usage limits
+    max_uses = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Maximum number of times this promo can be used (leave blank for unlimited)"
+    )
+    current_uses = models.PositiveIntegerField(default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.get_promo_type_display()})"
+
+    def is_active(self):
+        from django.utils import timezone
+        today = timezone.now().date()
+        return self.start_date <= today <= self.end_date
+
+    def check_day_eligibility(self, date=None):
+        if self.valid_days == 'all':
+            return True
+        
+        from datetime import datetime
+        date_obj = datetime.strptime(date, '%Y-%m-%d') if date else datetime.now()
+        return date_obj.strftime('%a').lower() == self.valid_days
+
+    def apply_discount(self, amount):
+        if self.promo_type == 'fixed':
+            return amount - self.amount
+        elif self.promo_type == 'percentage':
+            return amount * (1 - (self.percentage / 100))
+        return amount
+
+    class Meta:
+        ordering = ['-start_date']
 
 
 class Bill(models.Model):
