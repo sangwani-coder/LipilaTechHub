@@ -2,7 +2,8 @@ from django.urls import path
 from . import views
 from django.urls import path
 from .views import (
-    cost_estimates_view, platform_costs_view, submit_testimonial, view_testimonials,
+    cost_estimates_view, platform_costs_view, submit_testimonial, view_testimonials, 
+    lipila_promos,
 )
 
 urlpatterns = [
@@ -35,4 +36,7 @@ urlpatterns = [
     # path('lbs/accounts/reports/', accounts_reports_view, name='accounts_reports'),
     path('submit-testimonial/', submit_testimonial, name='submit_testimonial'),
     path('testimonials/', view_testimonials, name='view_testimonials'),
+    # Promos
+    path('lbs/promos/', lipila_promos, name='promos'),
+
 ]

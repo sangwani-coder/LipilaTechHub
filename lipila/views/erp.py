@@ -140,7 +140,12 @@ def invoice(request):
     return render(request, "lipila/invoice.html")
 
 
-# Hr views
+# HR Manager Views
+@custom_login_required
+def hr_dashboard_view(request):
+    return render(request, 'lipila/hr/dashboard.html')
+
+@custom_login_required
 def hr_employees_view(request):
     employees = get_user_business(request.user).employees.all()
     context = {
@@ -163,10 +168,14 @@ def hr_payroll_view(request):
 def hr_payroll_create_view(request):
     return render(request, 'lipila/hr/payroll_create.html')
 
-
-
 def hr_recruitment_view(request):
     return render(request, 'lipila/hr/recruitment.html')
 
 def hr_performance_view(request):
     return render(request, 'lipila/hr/performance.html')
+
+# School Manager Views
+def sm_dashboard_view(request):
+    return render(request, 'lipila/sm/dashboard.html')
+
+

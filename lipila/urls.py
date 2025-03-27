@@ -8,7 +8,8 @@ from .views import budget, generic
 from .views.payment import (
     initiate_payment_view, 
     process_payment_view, 
-    complete_payment_view, 
+    complete_payment_view,
+    confirm_ussd_payment, 
     pay_later_view,
     start_invoice_payment,
     request_withdraw_view,
@@ -30,7 +31,8 @@ from .views.profile import (
 
 from .views.erp import (
     hr_employees_view, hr_payroll_view, hr_payroll_create_view, hr_employee_add_view,
-    hr_recruitment_view, hr_performance_view, hr_payslip_view
+    hr_recruitment_view, hr_performance_view, hr_payslip_view, hr_dashboard_view,
+    sm_dashboard_view,
     )
 
 urlpatterns = [
@@ -43,6 +45,7 @@ urlpatterns = [
     path('bill/payment/paylater/<int:unique_id>/', pay_later_view, name='pay_later'),
     path('transactions/bill/payment/', start_invoice_payment, name='invoice_payment'),
     path('withdraw/', request_withdraw_view, name='withdraw'),
+    path('confirm/ussd/payment/', confirm_ussd_payment, name='confirm_ussd_payment'),
     # user expense tracker
     path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),  #
     path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(), name='expense_tracker'),
@@ -80,6 +83,7 @@ urlpatterns = [
     # General authenicated user URLS
     path('dashboard/<str:user>/', generic.consumer_dashboard_view, name='consumer_dashboard'),
     path('dashboard/', generic.dashboard_view, name='dashboard'),
+    path('sales/dashboard/', generic.sales_dashboard_view, name='sales_dashboard'),
     path('generate_qr_code_pdf/<str:unique_id>/', generic.generate_pdf, name='generate_pdf'),
     # Account management URLS
     path('login/', login_view, name='login'),
@@ -93,6 +97,7 @@ urlpatterns = [
     path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
 
     # HR URLs
+    path('hr/dashboard/', hr_dashboard_view, name='hr_dashboard'),
     path('hr/employees/', hr_employees_view, name='hr_employees'),
     path('hr/payroll/', hr_payroll_view, name='hr_payroll'),
     path('hr/payroll/create', hr_payroll_create_view, name='hr_payroll_create'),
@@ -100,6 +105,9 @@ urlpatterns = [
     path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
     path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
     path('hr/performance/', hr_performance_view, name='hr_performance'),
+
+    # SM
+    path('sm/dashboard/', sm_dashboard_view, name='sm_dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

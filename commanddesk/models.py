@@ -94,8 +94,8 @@ class Transaction(models.Model):
         max_length=10, choices=TRANSACTION_STATUS_CHOICES, default="pending"
     )
     wallet_type = models.CharField(
-        max_length=10,
-        choices=[("airtel", "Airtel"), ("mtn", "MTN")],
+        max_length=20,
+        choices=[("airtel", "Airtel"),('ussd', 'USSD'), ("mtn", "MTN")],
         null=True,
         blank=True,
     )
@@ -527,4 +527,17 @@ class DocumentItem(models.Model):
         super().save(*args, **kwargs)
 
 
+class Fundraiser(models.Model):
+    """
+    Model for a fundraiser campaign.
+    """
+    title = models.CharField(max_length=100)
+    description = models.TextField()
+    goal = models.DecimalField(max_digits=12, decimal_places=2)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
 
+    def __str__(self):
+        return f"{self.title} - K{self.goal}"

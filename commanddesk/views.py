@@ -512,3 +512,8 @@ def submit_testimonial(request):
 def view_testimonials(request):
     testimonials = Testimonial.objects.filter(is_approved=True)
     return render(request, 'view_testimonials.html', {'testimonials': testimonials})
+
+
+def lipila_promos(request):
+    promos = None
+    return render(request, 'promos.html', {'promos': promos})

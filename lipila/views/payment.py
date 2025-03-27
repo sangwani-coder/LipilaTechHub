@@ -123,11 +123,17 @@ def complete_payment_view(request):
             }
             return JsonResponse(data, status=404)
 
+        owner = related_entity.owner
         # Determine the endpoint to call
+        if provider == 'airtel_ussd':
+            transaction = create_transaction(
+            owner, related_entity, amount, mobile_number, user_reference_id, provider, description=description
+            )
+            return render(request, "lipila/regular/airtel_ussd.html", {"transaction": transaction})
+
         api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
 
-        owner = related_entity.owner
-        # Save the transaction in the business' Collections before applying promo discount
+        # Save the transaction in the business' Collections before applying lipila promo discount
         transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, provider, description=description
         )
@@ -181,6 +187,19 @@ def complete_payment_view(request):
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
+
+@custom_login_required
+def confirm_ussd_payment(request, pk):
+    if request.method == "POST":
+        # reference = request.POST.GET('reference')
+        transaction = Transaction.objects.get(pk=pk)
+        # if reference == transaction.reference:
+        transaction.status = "success"
+        transaction.save()
+        messages.success(request, "Payment Received Successfully.")
+        return redirect("lipila:success")
+    messages.error(request, "Method not allowed")
+    return render(request, "failed.html")
 
 @custom_login_required
 def pay_later_view(request, unique_id):
