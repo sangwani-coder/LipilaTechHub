@@ -197,6 +197,7 @@ class Businesse(BusinessEntity):
         ("other", "Other"),
     )
     nickname = models.CharField(max_length=100, blank=True, null=True)
+    tag_line = models.CharField(max_length=100, blank=True, null=True)
     category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
     tax_id_number = models.CharField(max_length=100, blank=True, null=True)
     pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)

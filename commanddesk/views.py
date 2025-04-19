@@ -492,10 +492,8 @@ def pay_invoice(request, identifier):
     discount = 0
     # calculate VAT
     if document.tax_calc_type == 'forward':
-        net_amount = document.total_amount
         response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
     if document.tax_calc_type == 'reverse':
-        total_amount = document.total_amount
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     context = {
         'invoice': document,

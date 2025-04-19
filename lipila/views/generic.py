@@ -55,14 +55,16 @@ def billing_view(request):
     business = Businesse.objects.get(unique_id=unique_id)
     owner = User.objects.get(pk=1)
     from_date = now
-    to_date = now
+    # define a date a  month from now
+    to_date = now + timezone.timedelta(days=30)
     invoice, created = Bill.objects.get_or_create(
         bill_to=business,
         defaults = {
                 'bill_to':business,
-                'from_date':now,
-                'to_date':now,
+                'from_date': from_date,
+                'to_date': to_date,
                 'tax':16,
+                'reference': 'Platform Fees',
             }
         )
     content_type = ContentType.objects.get_for_model(Bill)

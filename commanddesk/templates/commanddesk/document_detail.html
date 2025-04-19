@@ -25,7 +25,7 @@
                 Share
             </button>
             <div class="dropdown-menu">
-                <a class="dropdown-item"
+                <a class="dropdown-item">
                     <a class="download" href="{% url 'lipila:generate_document' document.id %}" target="_blank">Download</a>
                 </a>
                 <a class="dropdown-item"
@@ -44,13 +44,6 @@
         </div>
         {% if document_type == 'INVOICE' and document.status != 'PAID' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
-        <!-- send document to be set to paid if Invoice -->
-        <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
-            {% csrf_token %}
-            <input type="hidden" value="{{document.id}}" name="document-id">
-            <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
-            <input type="hidden" name="status" value="paid">
-        </form>
         {% endif %}
         {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
@@ -67,7 +60,13 @@
     <div class="table-container">
         <!-- Header Section -->
         <div class="header">
-            <h2>{{ business.name }}</h2>
+            {% if business.logo %}
+                <div class="logo-container">
+                    <img src="{{ business.logo.url }}" alt="{{ business.name }} Logo" class="business-logo">
+                </div>
+                {% endif %}
+            <h2 class="company">{{ business.name }}</h2>
+            <h3 class="tag-line">{{business.tag_line}}</h3>
             <p>{{ business.address }}</p>
             <p>{{ business.phone }} | {{ business.email }}</p>
         </div>
@@ -132,6 +131,15 @@
             <p><strong>Sub Total:</strong> K{{ total_price | comma_format }}</p>
         </div>
     </div>
+    {% if document_type == 'INVOICE' and document.status != 'PAID' %}
+        <!-- send document to be set to paid if Invoice -->
+        <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
+            {% csrf_token %}
+            <input type="hidden" value="{{document.id}}" name="document-id">
+            <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
+            <input type="hidden" name="status" value="paid">
+        </form>
+    {% endif %}
     <!-- Danger/delete section -->
     <div class="delete">
          <form id="delete-form" action="{% url 'document_delete' document.id %}" method="post">

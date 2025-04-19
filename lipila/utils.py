@@ -7,7 +7,7 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from django.contrib.auth.models import User
 import json
-from weasyprint import HTML
+from weasyprint import HTML, CSS
 from decimal import Decimal
 
 from commanddesk.utils import calculate_vat
@@ -216,13 +216,10 @@ def generate_pdf_document(business, invoice):
     """
     # calculate VAT
     if invoice.tax_calc_type == 'forward':
-        net_amount = invoice.total_amount
         response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
     if invoice.tax_calc_type == 'reverse':
-        total_amount = invoice.total_amount
         response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
     discount = 0
-    tax = 0
     context = {
         "business": business,
         "invoice": invoice,
@@ -233,7 +230,37 @@ def generate_pdf_document(business, invoice):
         'total_price': response['total_price'],
     }
     html = render_to_string("invoice_download.html", context)
-    pdf = HTML(string=html).write_pdf()
+    
+    # generate a pdf document that fits A4 page
+    pdf = HTML(string=html).write_pdf(
+        stylesheets=[CSS(string='''
+            @page {
+                size: A4;
+                margin: 0.5in;
+            }
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                font-size: 12pt;
+                line-height: 1.4;
+            }
+            .container {
+                width: 100%;
+                max-width: 100%;
+            }
+        ''')],
+        presentational_hints=True,
+        optimize_size=('fonts', 'images', 'content'),
+        size=('A4', 'portrait'),  # 210mm x 297mm
+        margins={
+            'top': '0.5in',
+            'right': '0.5in',
+            'bottom': '0.5in',
+            'left': '0.5in',
+        },
+        dpi=96,
+    )
     return pdf
 
 

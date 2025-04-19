@@ -3,7 +3,6 @@
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
 {% block extrastylesheets %}
-
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
@@ -17,7 +16,13 @@
     <div class="invoice">
         <!-- Header Section -->
         <div class="header">
-            <h2>{{ business.name }}</h2>
+            {% if business.logo %}
+            <div class="logo-container">
+                <img src="{{ business.logo.url }}" alt="{{ business.name }} Logo" class="business-logo">
+            </div>
+            {% endif %}
+            <h2 class="company">{{ business.name }}</h2>
+            <h3 class="tag-line">{{business.tag_line}}</h3>
             <p>{{ business.address }}</p>
             <p>Tax ID: {{business.tax_id_number}}</p>
             <p></p>
@@ -27,19 +32,15 @@
         <!-- Transaction Details -->
         <div class="details">
             <div class="invoice-heading header">
-            {% if invoice_type == 'invoice' %}
-                <h2>Invoice</h2>
-                <p><strong>#</strong> {{ invoice.document_number }}</p>
-                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+            {% if document_type == 'INVOICE' %}
+                <h2>Invoice <strong>#</strong> {{ invoice.document_number }}</h2>
                 <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% else %}      
-                <h2>Quotation</h2>
-                <p><strong>#</strong> {{ invoice.document_number }}</p>
-                <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
+                <h2>Quotation <strong>#</strong> {{ invoice.document_number }}</h2>
                 <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% endif %}
             </div>
-            <h2>BILL TO</h2>
+            <p><strong>BILL TO:</strong></p>
             <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
             <!-- Use if statement if adress email and phone -->
             {% if invoice.customer.address %}
@@ -60,22 +61,17 @@
         <table class="items">
             <thead>
                 <tr>
-                    <th>Name</th>
                     <th>Description</th>
                     <th>Quantity</th>
                     <th>Unit Price</th>
-                    <th>Total</th
+                    <th>Total</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in items %}
                 <tr>
                     <td>{{ item.name }}</td>
-                    {% if item.description %}
-                    <td>{{ item.description }}</td>
-                    {% else %}
-                    <td></td>
-                    {% endif %}
+                    
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.unit_price | comma_format}}</td>
                     <td id="subTotal">{{ item.total_amount | comma_format}}</td

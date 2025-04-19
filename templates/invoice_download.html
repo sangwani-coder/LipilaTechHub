@@ -42,6 +42,26 @@
         color: #666;
     }
 
+
+    /* Invoice styling */
+    .header .company{
+        font-size: 1.5em;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .header .tag-line{
+        font-size: 1.2em;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .business-logo {
+        max-width: 150px;
+        max-height: 100px;
+        object-fit: contain;
+    }
+
     .logo {
         max-width: 100px;
         height: auto;
@@ -134,6 +154,15 @@
         text-align: right;
     }
 
+    @page {
+        size: A4;
+        margin: 0.5in;
+    }
+    body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     /* make receipt responsive   */
 
     @media (max-width: 600px) {
@@ -171,13 +200,19 @@
     </style>
 </head>
 <body>
-    <main>
+    <main class="container" style="width: 100%; max-width: 100%;">
         <div class="invoice-payment">
             <div class="receipt">
                 <!-- Header Section -->
             <!-- Header Section -->
             <div class="header">
-                <h2>{{ business.name }}</h2>
+                {% comment %} {% if business.logo %} {% endcomment %}
+                <div class="logo-container">
+                    <img src="{{ business.logo.url }}" alt="" class="business-logo">
+                </div>
+                {% comment %} {% endif %} {% endcomment %}
+                <h2 class="company">{{ business.name }}</h2>
+                <h3 class="tag-line">{{business.tag_line}}</h3>
                 <p>{{ business.address }}</p>
                 <p>Tax ID: {{business.tax_id_number}}</p>
                 <p></p>
@@ -189,12 +224,11 @@
                 <div id="sale">
                     <h4>TAX INVOICE</h4>
                     <p><strong>#</strong> {{ invoice.document_number }}</p>
-                    <p><strong>Invoice Date:</strong> {{ invoice.created_at }}</p>
                     <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
                     <p><strong>Status:</strong> {{ invoice.status | upper }}</p>
                 </div>
-                <h2>BILL TO</h2>
-                <p>{{ invoice.customer }}</p>
+                <p><strong>BILL TO:</strong></p>
+                <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
                 <!-- Use if statement if adress email and phone -->
                 {% if invoice.customer.address %}
                 <p>{{ invoice.customer.address }}</p>
@@ -213,25 +247,19 @@
             <table class="items">
                 <thead>
                     <tr>
-                        <th>Name</th>
                         <th>Description</th>
                         <th>Quantity</th>
                         <th>Unit Price</th>
-                        <th>Total</th
+                        <th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in items %}
                     <tr>
                         <td>{{ item.name }}</td>
-                        {% if item.description %}
-                        <td>{{ item.description }}</td>
-                        {% else %}
-                        <td></td>
-                        {% endif %}
                         <td>{{ item.quantity }}</td>
                         <td>{{ item.unit_price | comma_format}}</td>
-                        <td id="subTotal">{{ item.total_amount | comma_format}}</td
+                        <td id="subTotal">{{ item.total_amount | comma_format}}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

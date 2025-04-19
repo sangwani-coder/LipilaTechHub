@@ -2,6 +2,30 @@
 {% load static %}
 {% block title %}Profile Preview{% endblock %}
 {% block extrastylesheets %}
+<style>
+    .profile-img {
+        max-width: 100%;
+        height: 100px;
+        border-radius: 50%;
+    }
+    .profile-id-img {
+        height: 120px;
+        width: 200px;
+        border-radius: 5px;
+    }
+
+    {% comment %} smaller screens {% endcomment %}
+    @media (max-width: 768px) {
+        .profile-img {
+            height: 80px;
+            width: 80px;
+        }
+        .profile-id-img {
+            height: 100px;
+            width: 150px;
+        }
+    }
+</style>
 
 {% endblock extrastylesheets %}
 
@@ -9,14 +33,12 @@
 <div class="container">
     <h2>Profile Preview</h2>
     <div class="row">
-
         <div class="col-md-4">
-            {% if profile.digita_photo %}
-             <img src="{{ profile.digita_photo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% if profile.digital_photo %}
+             <img src="{{ profile.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
             <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
             {% endif %}
-           
         </div>
          <!-- edit link if viwer is owner of profile -->
          
@@ -40,10 +62,10 @@
             <p><strong>Phone Number 2:</strong> {{ kyc_data.secondary_mobile }}</p>
             <p><strong>Location:</strong> {{ kyc_data.province }}-{{kyc_data.district }}</p>
             <p><strong>Address:</strong> {{ kyc_data.address }}</p>
-            <p><strong>Identification :</strong>  {{ kyc_data.id_type }}({{ kyc_data.id_number }})</p>
+            <p><strong>Identification type :</strong>  {{ kyc_data.id_type }}({{ kyc_data.id_number }})</p>
             <p><strong>Identification Image:</strong>
             {% if kyc_data.id_document %}
-             <img src="{{ kyc_data.id_document.url }}" class="img-thumbnail" alt="Identification Image">
+             <img src="{{ kyc_data.id_document.url }}" class="profile-id-img" alt="Identification Image">
             {% else %}
             Not Provided(Required)
             {% endif %}

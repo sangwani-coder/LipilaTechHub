@@ -610,3 +610,27 @@ tr:hover {
         font-size: 1.2em; /* Smaller font size for smaller screens */
     }
 }
+
+/* Invoice styling */
+.header .company{
+    font-size: 1.5em;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.header .tag-line{
+    font-size: 1.2em;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.business-logo {
+    max-width: 150px;
+    max-height: 100px;
+    object-fit: contain;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    float: left; /* Aligns the logo to the left */
+    margin-right: 15px; /* Adds spacing between the logo and the header text */
+}

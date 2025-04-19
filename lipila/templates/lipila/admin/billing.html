@@ -3,7 +3,14 @@
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
 {% block extrastylesheets %}
-
+<style>
+    #invoice-status {
+        font-size: 1.2em;
+        color: #333;
+        margin-bottom: 20px;
+        align: center;
+    }
+</style>
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="invoice-payment">
@@ -17,35 +24,29 @@
         <div class="invoice">
             <!-- Header Section -->
             <div class="header">
-                <h2>Lipila Technologies Limited</h2>
+                <h2 class="company">Lipila Technologies Limited</h2>
                 <p>3808 Jacaranda Drive Buyantanshi</p>
                 <p>Tpin: 2002756950 </p>
                 <p></p>
                 <p>+260 965604023| info.lipila.tech </p>
             </div>
-
             <!-- Transaction Details -->
             <div class="details">
                 <div class="invoice-heading header">
-                    <h2>Invoice</h2>
-                    <p><strong>#</strong> {{ invoice.bill_number }}</p>
-                    <p><strong>Created on:</strong> {{ invoice.created_at|date:"d-m-Y H:i:s" }}</p>
-                    <p><strong>Period:</strong> {{ invoice.from_date }} To {{ invoice.to_date }}</p>
+                    <h2>Invoice #{{ invoice.bill_number }}</h2>
+                    <p><strong>Billing Date:</strong> {{ invoice.from_date }} To {{ invoice.to_date }}</p>
                     
                 </div>
-                <h2>BILL TO</h2>
-                <p>{{ invoice.bill_to }}</p>
-                <!-- Use if statement if adress email and phone -->
-                {% if invoice.bill_to.business.address %}
-                <p>{{ invoice.customer.address }}</p>
-                {% endif %}
-                {% if invoice.customer.email %}
-                <p>{{ invoice.customer.email }}</p>
-                {% endif %}
-                {% if invoice.customer.phone %}
-                <p>{{ invoice.customer.phone }}</p>
-                {% endif %}
-                <p><strong>Status:</strong> {{ invoice.status }}</p>
+                <div id="invoice-status">
+                    <h6>Invoice Status: {{ invoice.status }}</h6>
+                </div>
+                <p><strong>BILL TO:</strong></p>
+                <p><strong>Name:</strong> {{ invoice.bill_to.owner.get_full_name }}</p>
+                <p><strong>Company:</strong> {{ invoice.bill_to }}</p>
+                <p><strong>Address:</strong> {{ invoice.bill_to.address }}</p>
+                <p><strong>Phone:</strong> {{ invoice.bill_to.phone }}</p>
+                <p><strong>Email:</strong> {{ invoice.bill_to.email }}</p>
+                <p><strong>Tax Number:</strong> {{ invoice.bill_to.tax_id_number }}</p>
             </div>
 
             <!-- Items Table -->
