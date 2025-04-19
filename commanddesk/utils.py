@@ -12,21 +12,21 @@ from api.models import PaymentRequest, DisbursementRequest
 today = now().date()
 
 
-def get_eligible_promotions(business, transaction_amount, date=None):
-    today = timezone.now().date() if not date else date
+# def get_eligible_promotions(business, transaction_amount, date=None):
+#     today = timezone.now().date() if not date else date
     
-    promotions = Promotion.objects.filter(
-        start_date__lte=today,
-        end_date__gte=today
-    ).filter(
-        models.Q(all_businesses=True) |
-        models.Q(eligible_businesses=business)
-    ).filter(
-        models.Q(min_transaction_amount__isnull=True) |
-        models.Q(min_transaction_amount__lte=transaction_amount)
-    )
+#     promotions = Promotion.objects.filter(
+#         start_date__lte=today,
+#         end_date__gte=today
+#     ).filter(
+#         models.Q(all_businesses=True) |
+#         models.Q(eligible_businesses=business)
+#     ).filter(
+#         models.Q(min_transaction_amount__isnull=True) |
+#         models.Q(min_transaction_amount__lte=transaction_amount)
+#     )
     
-    return [p for p in promotions if p.check_day_eligibility(date)]
+#     return [p for p in promotions if p.check_day_eligibility(date)]
 
 def recent_activities(user, limit=5):
     """
@@ -59,8 +59,11 @@ def calculate_vat(net_amount=None, total_price=None, vat_rate=0.16, mode="forwar
         mode (str): The calculation mode ("forward" or "reverse").
 
     Returns:
-        dict: A dictionary containing the net amount, VAT amount, and total price.
+        dict: A dictionary object keys[net_amount, vat_amount, total_price] with the calculated amounts.
+    Raises:
+        ValueError: If neither net_amount nor total_price is provided or if an invalid mode is specified.
     """
+
     if mode == "forward":
         if net_amount is None:
             raise ValueError("net_amount is required for forward calculation.")

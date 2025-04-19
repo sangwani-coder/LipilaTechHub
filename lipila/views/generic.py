@@ -59,7 +59,6 @@ def billing_view(request):
     invoice, created = Bill.objects.get_or_create(
         bill_to=business,
         defaults = {
-                'owner': owner,
                 'bill_to':business,
                 'from_date':now,
                 'to_date':now,
@@ -81,9 +80,9 @@ def billing_view(request):
     context = {
         "business": business,
         "invoice": invoice,
-        'tax_amount': 0,
-        'net_amount': invoice.total_amount,
-        'total_price': invoice.total_amount,
+        'tax_amount': tax_amount['vat_amount'],
+        'net_amount': tax_amount['net_amount'],
+        'total_price': tax_amount['total_price'],
     }
     return render(request, "lipila/admin/billing.html", context)
 

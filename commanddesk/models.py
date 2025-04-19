@@ -340,9 +340,27 @@ class Bill(models.Model):
     def __str__(self):
         return f"{self.bill_number} - {self.total_amount}"
 
+    def generate_unique_id(self):
+        """generates a unique id for the bill"""
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not Bill.objects.filter(bill_number=unique_id).exists():
+                return unique_id
+    def is_overdue(self):
+        return self.status == "pending" and now() > self.to_date
+    
+    def is_paid(self):
+        return self.status == "paid"
+    
+    def is_pending(self):
+        return self.status == "pending"
+
+    def is_cancelled(self):
+        return self.status == "cancelled"
+            
     def save(self, *args, **kwargs):
         if not self.bill_number:
-            self.bill_number = Bill.objects.generate_unique_id()
+            self.bill_number = self.generate_unique_id()
         super().save(*args, **kwargs)
 
 
