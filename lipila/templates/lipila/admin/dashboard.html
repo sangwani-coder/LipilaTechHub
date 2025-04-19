@@ -7,6 +7,7 @@
 
 {% endblock extrastylesheets %}
 {% block content %}
+{% include 'lipila/_modal.html' %}
 <div class="lipila-dashboard container">
     {% if request.session.is_verified %}
     <h3 class="db-header">Quick Actions</h3>
@@ -14,10 +15,10 @@
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
-           MTN Payment
+        Online Momo Payment
         </button>
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#airtelpaymentModal">
-            Airtel Payment
+            Airtel USSD Payment
          </button>
     
         <!-- Share Payment Link Dropdown -->
@@ -28,15 +29,7 @@
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item" href="{% url 'lipila:generate_pdf' unique_id %}">
-                    <i class="Fab fa-file" ></i>Generate QR Code</a>
-                <a class="dropdown-item"
-                    href="mailto:?subject=Payment Link&body=Here is your payment link: {{ payment_link }}"
-                    target="_blank">
-                    <i class="fas fa-envelope"></i> Share via Email
-                </a>
-                <a class="dropdown-item" href="sms:?body=Here is your payment link: {{ payment_link }}" target="_blank">
-                    <i class="fas fa-sms"></i> Share via SMS
-                </a>
+                    <i class="Fab fa-file" ></i>Download PDF</a>
                 <a class="dropdown-item"
                     href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
                     <i class="fab fa-whatsapp"></i> Share via WhatsApp

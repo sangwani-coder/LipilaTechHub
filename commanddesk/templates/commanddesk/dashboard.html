@@ -16,7 +16,6 @@
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
             Collect Payment
         </button>
-        
         <!-- Withdraw Funds button-->
         {% if pending_withdrawals %}
         <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawDetailModal" disabled>
@@ -34,14 +33,8 @@
                 Share Payment Link
             </button>
             <div class="dropdown-menu">
-                <a class="dropdown-item"
-                    href="mailto:?subject=Payment Link&body=Here is your payment link: {{ payment_link }}"
-                    target="_blank">
-                    <i class="fas fa-envelope"></i> Share via Email
-                </a>
-                <a class="dropdown-item" href="sms:?body=Here is your payment link: {{ payment_link }}" target="_blank">
-                    <i class="fas fa-sms"></i> Share via SMS
-                </a>
+                <a class="dropdown-item" href="{% url 'lipila:generate_pdf' unique_id %}">
+                    <i class="Fab fa-file" ></i>Download PDF</a>
                 <a class="dropdown-item"
                     href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
                     <i class="fab fa-whatsapp"></i> Share via WhatsApp

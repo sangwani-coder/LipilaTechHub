@@ -145,7 +145,7 @@
                     <!-- Action Buttons -->
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="button" id="initiate-payment" class="btn btn-primary">Initiate Payment</button>
+                        <button type="button" id="initiate-payment" class="btn btn-primary" disabled>Initiate Payment</button>
                         <button type="submit" id="confirm-payment" class="btn btn-success" style="display: none;">Confirm Payment</button>
                     </div>
                 </form>
@@ -160,7 +160,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="paymentModalLabel">Collect Online Payment(MTN)</h5>
+                <h5 class="modal-title" id="paymentModalLabel">(MTN, Airtel, Zamtel)</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -194,7 +194,7 @@
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}"
                         readonly>
                     <input type="hidden" name="items" id="momo-items-json">
-                    <button type="submit" value="momo_payment">Send Prompt
+                    <button type="submit" value="momo_payment" disabled>Send Prompt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
@@ -227,7 +227,7 @@
                     <button type="submit" value="cash_payment">Submit
                         <span class="loader" style="display: none;"></span>
                     </button>
-                    <button type="submit" name="action" value="cash_payment_receipt">Save & Print Receipt
+                    <button type="submit" name="action" value="cash_payment_receipt" disabled>Save & Print Receipt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>

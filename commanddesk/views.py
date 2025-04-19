@@ -231,58 +231,60 @@ def document_create(request, bill_to_id):
 
 @custom_login_required
 def document_edit(request, id):
-    """
-    Edit an invoice, quote, or receipt.
-
-    Args:
-        id (int): The ID of the document to edit.
-    """
-    document = get_object_or_404(Document, document_number=id)  # Use the unified model
+    document = get_object_or_404(Document, document_number=id)
     if document.status == Document.InvoiceStatus.PAID:
         messages.error(request, "This document has already been paid.")
         return redirect("document_detail", document.id)
+    
     content_type = ContentType.objects.get_for_model(Document)
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
+    
+    # Initialize initial_data here (will be used in both GET and error cases)
+    initial_data = {
+        'due_date': document.due_date,
+        'tax': document.tax,
+        'tax_calc_type': document.tax_calc_type,
+    }
 
     if request.method == "POST":
-        # Process the main document form
-        due_date  = request.POST.get("due_date")
-        document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
-        document.tax = request.POST.get("tax")
-        document.tax_calc_type = request.POST.get("tax_calc_type")
-        document.save()
+        try:
+            # Process main document form
+            due_date = request.POST.get("due_date")
+            if due_date:  # Only update if date was provided
+                document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
+            document.tax = request.POST.get("tax")
+            document.tax_calc_type = request.POST.get("tax_calc_type")
+            document.save()
 
-        # Process the formset
-        formset = DocumentItemFormSet(request.POST, prefix='form')
-        if formset.is_valid():
-            # Delete existing items to avoid duplicates
-            DocumentItem.objects.filter(document=document).delete()
+            # Process formset
+            formset = DocumentItemFormSet(request.POST, prefix='form')
+            if formset.is_valid():
+                # Delete existing items
+                DocumentItem.objects.filter(document=document).delete()
+                
+                # Save only non-empty items
+                for form in formset:
+                    if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
+                        # Skip empty forms and marked-for-deletion forms
+                        if any(form.cleaned_data.values()):  # Only save if at least one field has value
+                            DocumentItem.objects.create(
+                                content_type=content_type,
+                                object_id=document.id,
+                                name=form.cleaned_data['name'],
+                                description=form.cleaned_data['description'],
+                                quantity=form.cleaned_data['quantity'],
+                                unit_price=form.cleaned_data['unit_price'],
+                            )
 
-            # Save new items
-            for form in formset:
-                if form.cleaned_data:
-                    DocumentItem.objects.create(
-                        content_type=content_type,
-                        object_id=document.id,
-                        name=form.cleaned_data['name'],
-                        description=form.cleaned_data['description'],
-                        quantity=form.cleaned_data['quantity'],
-                        unit_price=form.cleaned_data['unit_price'],
-                    )
-
-            messages.success(request, f"{document.get_document_type_display()} updated successfully.")
-            return redirect("document_detail", document.id)
-        else:
-            messages.error(request, f"Please correct the errors below. {formset.errors}")
+                messages.success(request, f"{document.get_document_type_display()} updated successfully.")
+                return redirect("document_detail", document.id)
+            else:
+                messages.error(request, "Please correct the errors below.")
+                
+        except Exception as e:
+            messages.error(request, f"An error occurred: {str(e)}")
     else:
-        # Pre-fill the form with existing document data
-        initial_data = {
-            'due_date': document.due_date,
-            'tax': document.tax,
-            'tax_calc_type': document.tax_calc_type,
-        }
-
-        # Pre-fill the formset with existing items
+        # Pre-fill formset with existing items for GET request
         items = document.items.all()
         initial_items = [
             {
@@ -299,7 +301,7 @@ def document_edit(request, id):
         'document': document,
         'formset': formset,
         'initial_data': initial_data,
-        'document_type': document.document_type,  # Pass document type to the template
+        'document_type': document.document_type,
     })
 
 @custom_login_required

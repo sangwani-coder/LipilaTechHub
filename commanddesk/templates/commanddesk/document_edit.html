@@ -34,12 +34,7 @@
                 </div>
             </div>
             <h5>{{document_type}} Items</h5>
-            <div class="btn-group btn-group-lg" role="group" aria-label="Basic example">
-                <!-- Add Item Button -->
-                <button type="button" class="btn btn-primary" id="add-item">+</button>
-                <!-- Button to remove form -->
-                <button type="button" class="btn btn-warning" id="remove-item">-</button>
-            </div>
+            
             <!-- Dynamic Item Forms -->
             <div id="item-forms">
                 {{ formset.management_form }}
@@ -66,6 +61,12 @@
                     </div>
                 </div>
                 {% endfor %}
+            </div>
+            <div class="btn-group btn-group-lg" role="group" aria-label="Basic example">
+                <!-- Add Item Button -->
+                <button type="button" class="btn btn-primary" id="add-item">Add Item</button>
+                <!-- Button to remove form -->
+                <button type="button" class="btn btn-warning" id="remove-item">-</button>
             </div>
                 <!-- Submit Button -->
             <button type="submit" class="btn btn-primary">Save</button>
