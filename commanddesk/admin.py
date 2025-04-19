@@ -41,8 +41,8 @@ class TestimonialAdmin(admin.ModelAdmin):
 
 class DocumentItemInline(GenericTabularInline):
     model = DocumentItem
-    extra = 1  # Number of empty forms to display
-
+    extra = 1
+    can_delete = True
 
 @admin.register(Bill)
 class BillAdmin(admin.ModelAdmin):
@@ -51,7 +51,7 @@ class BillAdmin(admin.ModelAdmin):
 
 
 @admin.register(Document)
-class Document(admin.ModelAdmin):
+class DocumentAdmin(admin.ModelAdmin):
     inlines = [DocumentItemInline]
     list_display = ("document_number", "customer", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
     readonly_fields = ("total_amount",)

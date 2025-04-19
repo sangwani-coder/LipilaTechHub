@@ -237,11 +237,10 @@ def document_edit(request, id):
         return redirect("document_detail", document.id)
     
     content_type = ContentType.objects.get_for_model(Document)
-    DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
-    
-    # Initialize initial_data here (will be used in both GET and error cases)
+    DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1, can_delete=True)
+
     initial_data = {
-        'due_date': document.due_date,
+        'due_date': document.due_date if document.due_date else '',
         'tax': document.tax,
         'tax_calc_type': document.tax_calc_type,
     }
@@ -250,7 +249,7 @@ def document_edit(request, id):
         try:
             # Process main document form
             due_date = request.POST.get("due_date")
-            if due_date:  # Only update if date was provided
+            if due_date:
                 document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
             document.tax = request.POST.get("tax")
             document.tax_calc_type = request.POST.get("tax_calc_type")
@@ -259,14 +258,33 @@ def document_edit(request, id):
             # Process formset
             formset = DocumentItemFormSet(request.POST, prefix='form')
             if formset.is_valid():
-                # Delete existing items
-                DocumentItem.objects.filter(document=document).delete()
+                # Get all existing items for this document
+                existing_items = document.items.all()
+                existing_ids = set(item.id for item in existing_items)
+                submitted_ids = set()
                 
-                # Save only non-empty items
+                # Process each form in the formset
                 for form in formset:
-                    if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
-                        # Skip empty forms and marked-for-deletion forms
-                        if any(form.cleaned_data.values()):  # Only save if at least one field has value
+                    if form.cleaned_data:
+                        item_id = form.cleaned_data.get('id')
+                        
+                        # If form is marked for deletion and has an ID
+                        if form.cleaned_data.get('DELETE') and item_id:
+                            DocumentItem.objects.filter(id=item_id).delete()
+                            continue
+                            
+                        # If it's an existing item being updated
+                        if item_id:
+                            submitted_ids.add(item_id)
+                            item = existing_items.get(id=item_id)
+                            if item:
+                                item.name = form.cleaned_data['name']
+                                item.description = form.cleaned_data['description']
+                                item.quantity = form.cleaned_data['quantity']
+                                item.unit_price = form.cleaned_data['unit_price']
+                                item.save()
+                        # If it's a new item
+                        else:
                             DocumentItem.objects.create(
                                 content_type=content_type,
                                 object_id=document.id,
@@ -275,6 +293,11 @@ def document_edit(request, id):
                                 quantity=form.cleaned_data['quantity'],
                                 unit_price=form.cleaned_data['unit_price'],
                             )
+                
+                # Delete items that weren't in the submitted formset
+                items_to_delete = existing_ids - submitted_ids
+                if items_to_delete:
+                    DocumentItem.objects.filter(id__in=items_to_delete).delete()
 
                 messages.success(request, f"{document.get_document_type_display()} updated successfully.")
                 return redirect("document_detail", document.id)
@@ -288,10 +311,12 @@ def document_edit(request, id):
         items = document.items.all()
         initial_items = [
             {
+                'id': item.id,
                 'name': item.name,
                 'description': item.description,
                 'quantity': item.quantity,
                 'unit_price': item.unit_price,
+                'DELETE': False,
             }
             for item in items
         ]

@@ -2,7 +2,11 @@
 {% load static %}
 {% block title %}Document Edit{% endblock %}
 {% block extrastylesheets %}
-
+<style>
+    input[name$="-DELETE"] {
+        display: none;
+    }
+</style>
 {% endblock %}
 {% block content %}
 <div class="container">
@@ -38,8 +42,10 @@
             <!-- Dynamic Item Forms -->
             <div id="item-forms">
                 {{ formset.management_form }}
+                <!-- In your formset loop -->
                 {% for form in formset %}
-                <div class="form-row">
+                <div class="form-row" id="form-row-{{ forloop.counter0 }}">
+                    {{ form.id }}  <!-- Hidden field for item ID -->
                     <div class="form-field">
                         {{ form.name.label_tag }}
                         {{ form.name }}
@@ -50,23 +56,30 @@
                     <div class="form-field">
                         {{ form.unit_price.label_tag }}
                         {{ form.unit_price }}
+                        {% if form.unit_price.errors %}
+                            <div class="error">{{ form.unit_price.errors }}</div>
+                        {% endif %}
                     </div>
                     <div class="form-field">
                         {{ form.quantity.label_tag }}
                         {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="error">{{ form.quantity.errors }}</div>
+                        {% endif %}
                     </div>
                     <div class="form-field">
                         {{ form.description.label_tag }}
                         {{ form.description }}
                     </div>
+                    <!-- Delete checkbox (hidden by default, shown via JavaScript) -->
+                    {% comment %} {{ form.DELETE }} {% endcomment %}
+                    {% comment %} <button type="button" class="btn btn-danger remove-item" data-row-id="form-row-{{ forloop.counter0 }}">Remove</button> {% endcomment %}
                 </div>
                 {% endfor %}
             </div>
             <div class="btn-group btn-group-lg" role="group" aria-label="Basic example">
                 <!-- Add Item Button -->
                 <button type="button" class="btn btn-primary" id="add-item">Add Item</button>
-                <!-- Button to remove form -->
-                <button type="button" class="btn btn-warning" id="remove-item">-</button>
             </div>
                 <!-- Submit Button -->
             <button type="submit" class="btn btn-primary">Save</button>
@@ -84,24 +97,27 @@
         const itemForms = document.getElementById("item-forms");
         const newItemForm = document.createElement("div");
         newItemForm.classList.add("form-row");
+        newItemForm.id = `form-row-${itemCount}`;
         newItemForm.innerHTML = `
-                       <div class="form-field">
-                        <label for="id_form-${itemCount}-name">Item Name:</label>
-                        <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
-                        <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="id_form-${itemCount}-quantity">Quantity:</label>
-                        <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="id_form-${itemCount}-description">Description:</label>
-                        <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
-                    </div>
-                `;
+            <div class="form-field">
+                <label for="id_form-${itemCount}-name">Item Name:</label>
+                <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
+            </div>
+            <div class="form-field">
+                <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
+                <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
+            </div>
+            <div class="form-field">
+                <label for="id_form-${itemCount}-quantity">Quantity:</label>
+                <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
+            </div>
+            <div class="form-field">
+                <label for="id_form-${itemCount}-description">Description:</label>
+                <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
+            </div>
+            <input type="hidden" name="form-${itemCount}-DELETE" id="id_form-${itemCount}-DELETE">
+            {% comment %} <button type="button" class="btn btn-danger remove-item" data-row-id="form-row-${itemCount}">Remove</button> {% endcomment %}
+        `;
         itemForms.appendChild(newItemForm);
         itemCount++;
 
@@ -110,17 +126,27 @@
         totalFormsInput.value = itemCount;
     });
 
-    document.getElementById("remove-item").addEventListener("click", function () {
-        const itemForms = document.getElementById("item-forms");
-        const itemForm = itemForms.lastElementChild;
-        if (itemForm) {
-            itemForms.removeChild(itemForm);
-            itemCount--;
-
-            // Update the TOTAL_FORMS value in the management form
-            const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
-            totalFormsInput.value = itemCount;
+    document.getElementById("item-forms").addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-item")) {
+            const rowId = event.target.getAttribute("data-row-id");
+            const rowElement = document.getElementById(rowId);
+    
+            // Show confirmation popup
+            const confirmRemoval = confirm("Are you sure you want to remove this item?");
+            if (confirmRemoval && rowElement) {
+                // Find the DELETE checkbox/input in this row
+                const deleteInput = rowElement.querySelector('input[name*="-DELETE"]');
+                
+                if (deleteInput) {
+                    // Mark the form as deleted
+                    deleteInput.value = "on";
+                    
+                    // Hide the row (but keep it in the DOM)
+                    rowElement.style.display = "none";
+                }
+            }
         }
     });
+    
 </script>
 {% endblock %}
