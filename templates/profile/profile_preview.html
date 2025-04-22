@@ -31,21 +31,20 @@
 
 {% block content %}
 <div class="container">
-    <h2>Profile Preview</h2>
+    <h2>Profile Summary</h2>
+    <a class="btn btn-primary" href="{% url 'lipila:profile_edit' %}">Edit</a>         
+    <a class="btn btn-secondary" href="{% url 'lipila:business_profile_preview' unique_id %}" >Business Profile</a>
     <div class="row">
         <div class="col-md-4">
-            {% if profile.digital_photo %}
-             <img src="{{ profile.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% if kyc_data.digital_photo %}
+             <img src="{{ kyc_data.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
-            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
+            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="No Profile Picture">
             {% endif %}
         </div>
-         <!-- edit link if viwer is owner of profile -->
-         
-         <a href="{% url 'lipila:profile_edit' %}" class="">Edit Profile</a>
+        <!-- edit link if viwer is owner of profile -->
          
         <div class="col-md-8">
-            
             <h4>Personal Information</h4>
             <p>
                 <strong>Profile Status:</strong>

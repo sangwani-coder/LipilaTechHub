@@ -7,6 +7,9 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
+    <a class="btn btn-primary" href="{% url 'lipila:business_profile_preview' business.unique_id %}" >Preview</a>
+
+    <a class="btn btn-primary" href="{% url 'lipila:profile' %}" >Admin Profile</a>
     <h2>Edit Business Profile</h2>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}

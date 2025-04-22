@@ -6,11 +6,12 @@ from django.shortcuts import redirect, render
 from lipila.models import KYCData
 from lipila.forms import UserEditForm, KYCEditForm, BusinesseForm
 from commanddesk.models import Businesse
-
+from lipila.utils import get_user_business
 
 @custom_login_required
 def profile_preview(request):
     profile = request.user
+    business = get_user_business(profile)
     try:
         kyc_data = KYCData.objects.get(user=profile)
     except KYCData.DoesNotExist:
@@ -23,6 +24,7 @@ def profile_preview(request):
     context = {
         'profile': profile,
         'kyc_data': kyc_data,
+        'unique_id': business.unique_id if business else None,
     }
     return render(request, 'profile/profile_preview.html', context)
 
@@ -41,6 +43,9 @@ def profile_edit(request):
         kyc_data = user.kyc_data  # Access the OneToOne relationship
     except KYCData.DoesNotExist:
         kyc_data = KYCData.objects.create(user=user)  # Create if missing
+
+    business = get_user_business(user)
+    
    
     if request.method == 'POST':
         user_form = UserEditForm(request.POST, instance=user)
@@ -58,6 +63,7 @@ def profile_edit(request):
         kyc_form = KYCEditForm(instance=kyc_data)
        
     context = {
+        'unique_id': business.unique_id if business else None,
         'user_form': user_form,
         'kyc_form': kyc_form,
         'is_owner': True,
@@ -84,5 +90,6 @@ def business_profile_edit(request):
 
     context = {
         'form': business_form,
+        'business': business,
     }
     return render(request, 'profile/profile_edit_business.html', context)
