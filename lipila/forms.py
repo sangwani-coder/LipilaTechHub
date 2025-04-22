@@ -27,8 +27,6 @@ class KYCEditForm(forms.ModelForm):
             "primary_mobile",
             "secondary_mobile",
             "digital_photo",
-            "place_of_work",
-            "monthly_salary",
             'mobile_money_account_name',
             'mobile_money_number',
         ]
