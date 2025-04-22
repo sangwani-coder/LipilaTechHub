@@ -197,6 +197,7 @@ def dashboard_view(request):
         "min_purchase_amount": min_purchase_amount,
         "max_purchase_amount": max_purchase_amount,
         "discount_type": business.discounts.discount_type,
+        "business": business,
     }
 
     return render(request, "lipila/admin/dashboard.html", context)
