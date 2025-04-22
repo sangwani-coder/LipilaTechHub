@@ -378,8 +378,9 @@ def document_detail(request, id):
         return redirect("document_list", 'documents')
 
     business = get_user_business(request.user)
+    BASE_URL = settings.BASE_URL
     share_link = request.build_absolute_uri(
-        f"http://localhost:8000/lbs/billing/details/{document.document_number}/?type={document.document_type}"
+        f"{BASE_URL}/lbs/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
