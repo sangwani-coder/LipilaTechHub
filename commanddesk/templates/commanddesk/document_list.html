@@ -9,28 +9,24 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
-    <!-- Filter Form -->
+   <!-- Filter Form -->
     <form method="get" action="{% url 'document_list' document_type %}" class="filter-form">
         <label for="document_type">Document Type:</label>
         <select name="document_type" id="document_type">
-            <option value="all" {% if request.GET.document_type == "all" %}selected{% endif %}>Any</option>
+            <option value="all" {% if request.GET.document_type == "all" or not request.GET.document_type %}selected{% endif %}>All</option>
             <option value="invoice" {% if request.GET.document_type == "invoice" %}selected{% endif %}>Invoice</option>
             <option value="quote" {% if request.GET.document_type == "quote" %}selected{% endif %}>Quote</option>
         </select>
 
         <label for="status">Filter by Status:</label>
         <select name="status" id="status">
-                <option value="all" {% if request.GET.status == "all" %}selected{% endif %}>Any</option>
-                <option value="PENDING" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
-                <option value="PAID" {% if request.GET.status == "paid" %}selected{% endif %}>Paid</option>
-                <option value="DRAFT" {% if request.GET.status == "draft" %}selected{% endif %}>Draft</option>
-                <option value="SENT" {% if request.GET.status == "sent" %}selected{% endif %}>Sent</option>
-                <option value="ACCEPTED" {% if request.GET.status == "accepted" %}selected{% endif %}>Accepted</option>
-                <option value="DECLINED" {% if request.GET.status == "rejected" %}selected{% endif %}>Rejected</option>
-                <option value="DRAFT" {% if request.GET.status == "draft" %}selected{% endif %}>Draft</option>
-                <option value="SENT" {% if request.GET.status == "sent" %}selected{% endif %}>Sent</option>
-                <option value="ACCEPTED" {% if request.GET.status == "accepted" %}selected{% endif %}>Accepted</option>
-                <option value="DECLINED" {% if request.GET.status == "rejected" %}selected{% endif %}>Rejected</option>
+            <option value="" {% if request.GET.status == "" or not request.GET.status %}selected{% endif %}>Any</option>
+            <option value="DRAFT" {% if request.GET.status == "DRAFT" %}selected{% endif %}>Draft</option>
+            <option value="READY" {% if request.GET.status == "READY" %}selected{% endif %}>Ready</option>
+            <option value="PENDING" {% if request.GET.status == "PENDING" %}selected{% endif %}>Pending</option>
+            <option value="PAID" {% if request.GET.status == "PAID" %}selected{% endif %}>Paid</option>
+            <option value="SENT" {% if request.GET.status == "SENT" %}selected{% endif %}>Sent</option>
+            <option value="ACCEPTED" {% if request.GET.status == "ACCEPTED" %}selected{% endif %}>Accepted</option>
         </select>
 
         <button type="submit">Filter</button>

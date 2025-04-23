@@ -496,15 +496,19 @@ class Document(models.Model):
         RECEIPT = "RECEIPT", _("Receipt")
 
     class InvoiceStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        READY = "READY", _("Ready")
         PENDING = "PENDING", _("Pending")
         PAID = "PAID", _("Paid")
-        CANCELLED = "CANCELLED", _("Cancelled")
+        OVERDUE = "OVERDUE", _("Overdue")
 
     class QuoteStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
         SENT = "SENT", _("Sent")
         ACCEPTED = "ACCEPTED", _("Accepted")
-        DECLINED = "DECLINED", _("Declined")
+        READY = "READY", _("Ready")
+        EXPIRED = "EXPIRED", _("Expired")
+        CANCELLED = "CANCELLED", _("Cancelled")
 
     class ReceiptStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
@@ -592,7 +596,7 @@ class Document(models.Model):
         
         if self.document_type == self.DocumentType.INVOICE:
             if self.status not in dict(self.InvoiceStatus.choices):
-                self.status = self.InvoiceStatus.PENDING
+                self.status = self.InvoiceStatus.DRAFT
         elif self.document_type == self.DocumentType.QUOTE:
             if self.status not in dict(self.QuoteStatus.choices):
                 self.status = self.QuoteStatus.DRAFT

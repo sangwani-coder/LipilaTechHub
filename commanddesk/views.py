@@ -337,7 +337,7 @@ def document_list(request, document_type):
     Args:
         document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
     """
-    document_type = request.GET.get('document_type', 'invoice')  # Default to 'invoice'
+    document_type = request.GET.get('document_type', 'all')  # Default to 'invoice'
     status = request.GET.get('status', '')
   
     if document_type == 'invoice':
@@ -431,10 +431,15 @@ def update_doc_status(request, id):
     if request.method == 'POST':
         document = get_object_or_404(Document, id=id)
         status = request.POST.get('status')
-        print(status)
         if status == 'sent':
             document.status = Document.QuoteStatus.SENT
-            messages.success(request, f"Quote {document.document_number} sent to customer.")
+            messages.success(request, f"{document.document_number} Marked as sent.")
+        elif status == 'ready':
+            if document.document_type == 'QUOTE':
+                document.status = Document.QuoteStatus.READY
+            elif document.document_type == 'INVOICE':
+                document.status = Document.InvoiceStatus.READY
+            messages.success(request, f"{document.document_number} marked as ready to share.")
         elif status == 'paid':
             document.status = Document.InvoiceStatus.PAID
             messages.success(request, f"Invoice {document.document_number} marked as paid.")

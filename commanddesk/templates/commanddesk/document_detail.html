@@ -12,13 +12,27 @@
 #delete-doc {
     width: 100px;
 }
+ /* align doc-type to right */
+ .doc-type {
+    text-align: right;
+    margin-bottom: 15px;
+  }
+  .doc-type h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+  }
 </style>
 
 {% endblock %}
 {% block content %}
 <div class="container">
+    <div class="doc-type">
+        <h4>{{ document.document_type }}</h4>
+    </div>
     <!-- Edit link -->
     {% if document %}
+    {% if document.status != 'DRAFT' %}
      <div class="btn-group">
             <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
@@ -42,18 +56,20 @@
                 </button>
             </div>
         </div>
+        {% else %}
+        <!-- send document to be set to paid if Invoice -->
+        <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
+            {% csrf_token %}
+            <input type="hidden" value="{{document.id}}" name="document-id">
+            <input type="hidden" name="status" value="ready">
+            <button type="button" class="btn btn-success" id="set-paid">Mark Ready</button>
+        </form>
+        {% endif %}
         {% if document_type == 'INVOICE' and document.status != 'PAID' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
-         <!-- send document to be set to paid if Invoice -->
-            <form id="status-update" method="post" action="{% url 'document_status' document.id %}">
-                {% csrf_token %}
-                <input type="hidden" value="{{document.id}}" name="document-id">
-                <input type="hidden" name="status" value="sent">
-                <button type="button" class="btn btn-success" id="set-paid">Mark Sent</button>
-            </form>
         {% endif %}
     {% endif %}
 
@@ -74,7 +90,6 @@
         <!-- Document Details -->
         <div class="details">
             <div class="document-heading header">
-                <h2>{{document_type}}</h2>
             {% if document_type == 'INVOICE' %}
                 <p><strong>#</strong> {{ document.document_number }}</p>
                 <p><strong>Created on:</strong> {{ document.created_at|date:"d-m-Y H:i:s" }}</p>
