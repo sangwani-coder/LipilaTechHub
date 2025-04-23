@@ -231,3 +231,5 @@ LOGOUT_URL="login"
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
 TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
+
+SITE_NAME = "Lipila Business Suite"

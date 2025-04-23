@@ -135,9 +135,13 @@
                                 <a class="dropdown-item" href="{% url 'lipila:business_profile_preview' request.session.unique_id %}" class="">Settings</a>
                                 {% else %}
                                 <a class="dropdown-item" href="{% url 'lipila:profile' %}" class="">Profile</a>
+                                <a class="dropdown-item" href="{% url 'lipila:register_business' %}" class="">Add Business</a>
                                 {% endif %}
                                 {% if request.session.is_verified %}
                                 {% endif %}
+                                <a class="dropdown-item" href="{% url 'change_password' %}">
+                                   Change Password
+                                </a>
                                 <a class="dropdown-item" href="{% url 'lipila:logout' %}">
                                    Logout
                                 </a>

@@ -6,6 +6,13 @@ from .views import (
     cost_estimates_view, platform_costs_view, submit_testimonial, view_testimonials, 
     lipila_promos,
 )
+from lipila.views.auth import (
+    change_password,
+    CustomPasswordResetView,
+    CustomPasswordResetDoneView,
+    CustomPasswordResetConfirmView,
+    CustomPasswordResetCompleteView
+)
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -39,6 +46,13 @@ urlpatterns = [
     path('testimonials/', view_testimonials, name='view_testimonials'),
     # Promos
     path('lbs/promos/', lipila_promos, name='promos'),
+
+    # Accounts
+    path('change-password/', change_password, name='change_password'),
+    path('forgot-password/', CustomPasswordResetView.as_view(), name='password_reset'),
+    path('forgot-password/done/', CustomPasswordResetDoneView.as_view(), name='password_reset_done'),
+    path('reset/<uidb64>/<token>/', CustomPasswordResetConfirmView.as_view(), name='password_reset_confirm'),
+    path('reset/done/', CustomPasswordResetCompleteView.as_view(), name='password_reset_complete'),
 
 ]
 if settings.DEBUG:

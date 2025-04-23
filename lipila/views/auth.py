@@ -1,5 +1,4 @@
 
-import requests
 from django.contrib.auth import logout
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
@@ -11,6 +10,20 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.auth.models import User
+# views.py
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from django.shortcuts import render, redirect
+
+from django.contrib.auth.views import (
+    PasswordResetView, 
+    PasswordResetDoneView,
+    PasswordResetConfirmView,
+    PasswordResetCompleteView
+)
+from django.urls import reverse_lazy
+
 # Custom modules
 from lipila.forms import UserRegistrationForm, BusinessSignupForm
 from lipila.models import UserPayLaterAccount
@@ -39,6 +52,9 @@ def register_consumer(request):
  
 
 def register_account_admin(request):
+    if request.user.is_authenticated:
+        return redirect("lipila:register_business")
+
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -151,3 +167,45 @@ def logout_view(request):
     logout(request)
     return redirect(reverse("lipila:login"))
 
+
+def change_password(request):
+    """
+    Handle the password change process.
+    """
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            # Keep the user logged in after password change
+            update_session_auth_hash(request, user)
+            messages.success(request, 'Your password was successfully updated!')
+            return redirect('lipila:dashboard')  # Or wherever you want to redirect
+        else:
+            messages.error(request, 'Please correct the error below.')
+    else:
+        form = PasswordChangeForm(request.user)
+    return render(request, 'accounts/change_password.html', {'form': form})
+    
+
+class CustomPasswordResetView(PasswordResetView):
+    template_name = 'accounts/forgot_password.html'
+    email_template_name = 'accounts/password_reset_email.html'
+    subject_template_name = 'accounts/password_reset_subject.txt'
+    success_url = reverse_lazy('password_reset_done')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Override the default domain and protocol
+        context['domain'] = 'lbs.lipila.tech'
+        context['protocol'] = 'https'      
+        return context
+
+class CustomPasswordResetDoneView(PasswordResetDoneView):
+    template_name = 'accounts/password_reset_done.html'
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = 'accounts/password_reset_confirm.html'
+    success_url = reverse_lazy('password_reset_complete')
+
+class CustomPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = 'accounts/password_reset_complete.html'

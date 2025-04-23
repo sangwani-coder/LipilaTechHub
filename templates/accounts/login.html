@@ -28,6 +28,9 @@
         <button type="submit" id="login-btn">Login
             <span class="loader" style="display: none;"></span>
         </button>
+        <div class="form-group">
+            <a href="{% url 'password_reset' %}">Forgot Password?</a>
+        </div>
     </form>
     <p>Don't have an account? <a href="{% url 'lipila:register_consumer' %}">Sign up</a>.</p>
     <p><a href="{% url 'lipila:register_account_admin' %}">Business Register here</a>.</p>
