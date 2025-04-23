@@ -204,6 +204,9 @@ def generate_pdf_receipt(business, transaction, receipt_type='Original'):
     return pdf
 
 
+import os
+from django.conf import settings
+
 def generate_pdf_document(business, invoice):
     """
     Generate invoice
@@ -220,6 +223,14 @@ def generate_pdf_document(business, invoice):
     if invoice.tax_calc_type == 'reverse':
         response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
     discount = 0
+    
+    # Convert media URLs to absolute filesystem paths
+    if business.logo:
+        logo_path = os.path.join(settings.MEDIA_ROOT, business.logo.name)
+        business.logo_pdf_path = f"file://{logo_path}"
+    else:
+        business.logo_pdf_path = os.path.join(settings.STATIC_ROOT, 'images/default.jpg')
+
     context = {
         "business": business,
         "invoice": invoice,
@@ -228,31 +239,25 @@ def generate_pdf_document(business, invoice):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
+        
     }
-    html = render_to_string("invoice_download.html", context)
+    
+    html = render_to_string("doc_download.html", context)
     
     # generate a pdf document that fits A4 page
-    pdf = HTML(string=html).write_pdf(
+    pdf = HTML(
+        string=html,
+        base_url=settings.MEDIA_ROOT,  # Important for relative paths
+    ).write_pdf(
         stylesheets=[CSS(string='''
             @page {
                 size: A4;
                 margin: 0.5in;
             }
-            body {
-                width: 100%;
-                margin: 0;
-                padding: 0;
-                font-size: 12pt;
-                line-height: 1.4;
-            }
-            .container {
-                width: 100%;
-                max-width: 100%;
-            }
         ''')],
         presentational_hints=True,
         optimize_size=('fonts', 'images', 'content'),
-        size=('A4', 'portrait'),  # 210mm x 297mm
+        size=('A4', 'portrait'),
         margins={
             'top': '0.5in',
             'right': '0.5in',

@@ -503,10 +503,12 @@ def generate_document(request, pk):
     
     """
     document = get_object_or_404(Document, id=pk)
-    business = get_user_business(request.user)
+    doc_number = document.document_number
+    creator = document.created_by
+    business = get_user_business(creator)
     pdf = generate_pdf_document(business, document)
     response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="invoice_{pk}.pdf"'
+    response["Content-Disposition"] = f'attachment; filename="{doc_number}.pdf"'
 
     return response
 
