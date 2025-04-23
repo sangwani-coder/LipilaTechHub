@@ -4,29 +4,29 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils.timezone import now
 from django.utils import timezone
+from django.db.models import Q
 from decimal import Decimal
 from .models import Transaction, Customer, Businesse, Promotion
 from api.utils import generate_reference
-from api.models import PaymentRequest, DisbursementRequest
 # Get today's date
 today = now().date()
 
 
-# def get_eligible_promotions(business, transaction_amount, date=None):
-#     today = timezone.now().date() if not date else date
+def get_eligible_promotions(business, transaction_amount, date=None):
+    today = timezone.now().date() if not date else date
     
-#     promotions = Promotion.objects.filter(
-#         start_date__lte=today,
-#         end_date__gte=today
-#     ).filter(
-#         models.Q(all_businesses=True) |
-#         models.Q(eligible_businesses=business)
-#     ).filter(
-#         models.Q(min_transaction_amount__isnull=True) |
-#         models.Q(min_transaction_amount__lte=transaction_amount)
-#     )
+    promotions = Promotion.objects.filter(
+        start_date__lte=today,
+        end_date__gte=today
+    ).filter(
+        Q(all_businesses=True) |
+        Q(eligible_businesses=business)
+    ).filter(
+        Q(min_transaction_amount__isnull=True) |
+        Q(min_transaction_amount__lte=transaction_amount)
+    )
     
-#     return [p for p in promotions if p.check_day_eligibility(date)]
+    return [p for p in promotions if p.check_day_eligibility(date)]
 
 def recent_activities(user, limit=5):
     """
