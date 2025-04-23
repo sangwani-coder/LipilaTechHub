@@ -187,18 +187,43 @@ class Transaction(models.Model):
 
 
 class Businesse(BusinessEntity):
+    
     BUSINESS_CATEGORY = (
-        ("school", "School"),
-        ("restaurant", "Restaurant"),
-        ("retail", "Retail"),
-        ("service", "Service"),
-        ("grocery", "Grocery"),
-        ("finance", "Finance"),
-        ("other", "Other"),
+    ("retail", "Retail"),
+    ("food_beverage", "Food & Beverage"),
+    ("professional_services", "Professional Services"),
+    ("health_wellness", "Health & Wellness"),
+    ("education", "Education"),
+    ("technology", "Technology"),
+    ("finance_insurance", "Finance & Insurance"),
+    ("manufacturing", "Manufacturing"),
+    ("construction", "Construction"),
+    ("real_estate", "Real Estate"),
+    ("hospitality", "Hospitality"),
+    ("entertainment", "Entertainment"),
+    ("arts_culture", "Arts & Culture"),
+    ("nonprofit", "Non-Profit"),
+    ("transportation", "Transportation"),
+    ("agriculture", "Agriculture"),
+    ("energy_utilities", "Energy & Utilities"),
+    ("telecommunications", "Telecommunications"),
+    ("ecommerce", "E-Commerce"),
+    ("consulting", "Consulting"),
+    ("marketing_advertising", "Marketing & Advertising"),
+    ("legal", "Legal Services"),
+    ("automotive", "Automotive"),
+    ("beauty_personal_care", "Beauty & Personal Care"),
+    ("home_improvement", "Home Improvement"),
+    ("sports_recreation", "Sports & Recreation"),
+    ("publishing_media", "Publishing & Media"),
+    ("logistics", "Logistics & Supply Chain"),
+    ("environmental", "Environmental Services"),
+    ("government", "Government"),
+    ("other", "Other"),
     )
     nickname = models.CharField(max_length=100, blank=True, null=True)
     tag_line = models.CharField(max_length=100, blank=True, null=True)
-    category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
+    category = models.CharField(max_length=55, choices=BUSINESS_CATEGORY)
     tax_id_number = models.CharField(max_length=100, blank=True, null=True)
     pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
     bank_name = models.CharField(max_length=100, blank=True, null=True)

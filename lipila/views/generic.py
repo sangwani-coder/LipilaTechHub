@@ -100,7 +100,7 @@ def dashboard_view(request):
         if not business.is_active:
             messages.warning(request, 
                 f"Your business account {business.name} is \
-                currently unverified. Please check your email to verify.")
+                currently unverified. Please check your Email or Contact us to verify.")
         request.session["business_name"] = business.name
         request.session["unique_id"] = business.unique_id
         request.session["business_category"] = business.category
@@ -214,7 +214,7 @@ def sales_dashboard_view(request):
         if not business.is_active:
             messages.warning(request, 
                 f"Your business account {business.name} is \
-                currently unverified. Please check your email to verify.")
+                currently unverified. Please check your Email or Contact us to verify.")
         request.session["business_name"] = business.name
         request.session["unique_id"] = business.unique_id
         request.session["business_category"] = business.category
