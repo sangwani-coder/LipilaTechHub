@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Businesse, KYCData, Expense
+from .models import KYCData, Expense
+from commanddesk.models import Businesse
 
 
 class ExpenseForm(forms.ModelForm):
@@ -26,8 +27,6 @@ class KYCEditForm(forms.ModelForm):
             "primary_mobile",
             "secondary_mobile",
             "digital_photo",
-            "place_of_work",
-            "monthly_salary",
             'mobile_money_account_name',
             'mobile_money_number',
         ]
@@ -40,6 +39,10 @@ class UserEditForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["first_name", "last_name", "email"]
+        # make email readonly
+        widgets = {
+            'email': forms.TextInput(attrs={'readonly': 'readonly'}),
+        }
 
 
 class UserRegistrationForm(forms.ModelForm):
@@ -64,6 +67,7 @@ class BusinesseForm(forms.ModelForm):
         model = Businesse
         fields = [
             "name",
+            'nickname',
             "address",
             "phone",
             "province",
@@ -78,16 +82,16 @@ class BusinesseForm(forms.ModelForm):
             'bank_branch',
             'bank_account_name',
             'bank_account_number',
+            'mobile_money_provider',
             'mobile_money_account_name',
             'mobile_money_number',
-            'nickname',  
         ]
 
         widgets = {
             'address': forms.Textarea(attrs={'rows': 1}),
         }
         labels = {
-            'name': 'Business Name',
+            'name': 'Legal Business Name',
             'address': 'Physical Address',
             'phone': 'Phone Number',
             'category': 'Business Category',
@@ -96,4 +100,26 @@ class BusinesseForm(forms.ModelForm):
             'tax_id_number': 'Tax ID Number',
             'pacra_registration_number': 'PACRA Registration Number',
             'nickname': 'Nickname',
+        }
+
+# create basic Business Form for signup
+class BusinessSignupForm(forms.ModelForm):
+    class Meta:
+        model = Businesse
+        fields = [
+            "name",
+            "address",
+            "province",
+            "district",
+            "category",
+        ]
+
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 1}),
+        }
+        labels = {
+            'name': 'Legal Business Name',
+            'address': 'Physical Address',
+            'phone': 'Phone Number',
+            'category': 'Business Category',
         }

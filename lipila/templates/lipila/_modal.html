@@ -13,15 +13,19 @@
             </div>
             <div class="statement">
                 <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span><br>
-                <span class="costs">Total Platform Costs: K{{ total_costs | comma_format }}</span>
+                <span class="costs">Collection Costs: K{{ costs.0 }}</span><br>
+                <span class="costs">Transfer Costs: K{{ costs.1 }}</span><br>
+                <span class="costs">Platform Costs: K{{ costs.2 }}</span><br>
+                <span class="costs">Withdraw Costs: K{{ costs.3 }}</span><br>
+                <span class="costs">Total Costs: K{{ total_costs | comma_format }}</span><br>
             </div>
             <div class="modal-body">
                 <form method="post" action="{% url 'lipila:withdraw' %}">
                     {% csrf_token %}
                     <div class="form-group">
-                        <label for="withdraw-amount">Amount to Withdraw (K):</label>
-                        <input type="number" class="form-control" name="amount" id="withdraw-amount" min="1000"
-                            max="{{ available_balance }}" value="{{ available_balance }}">
+                        <label for="withdraw-amount">Max Withdraw (K{{withdraw_balance}}):</label>
+                        <input type="number" class="form-control" name="amount" id="withdraw-amount" min="100"
+                            max="{{ withdraw_balance }}" value="{{withdraw_balance}}" step="10" required>
                     </div>
                     <div class="form-group">
                         <label for="account-number">Enter Your Bank or Mobile Account Number:</label>
@@ -41,17 +45,109 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="reportModalLabel">Generate Full PDF Report</h5>
+                <h5 class="modal-title" id="reportModalLabel">Download Report in PDF</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form action="#" method="post">
+                <form id="report" action="{% url 'lipila:download_report' %}" method="post">
                     {% csrf_token %}
-                    <label for="report-date">Select Date Range:</label>
+                    <label for="start_date">Start Date:</label>
                     <input type="date" name="start_date" required>
+                    <label for="end_date">End Date:</label>
                     <input type="date" name="end_date" required>
+                    <button type="submit" class="btn btn-primary">Download
+                        <span class="loader" style="display: none;"></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Airtel Mobile money Payment Modal ussd -->
+<div class="modal fade" id="airtelpaymentModal" tabindex="-1" role="dialog" aria-labelledby="airtelpaymentModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="airtelpaymentModalLabel">Airtel USSD Payment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="ussd-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                    {% csrf_token %}
+                    <!-- Customer Details -->
+                    <div class="form-group">
+                        <label for="ussdmobile_number">Customer Mobile Number:</label>
+                        <input type="text" class="form-control" id="ussdmobile_number" name="mobile_number" maxlength="10" required 
+                               placeholder="0967223344" pattern="^0(9|7)\d{8}$">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Amount (ZMW):</label>
+                        <input type="number" class="form-control" name="amount" value="{{ amount }}" id="ussdbillAmount" required>
+                    </div>
+
+                    <!-- Transaction Details (will be populated after payment initiation) -->
+                    <div id="transaction-details" style="display: none;">
+                        <div class="form-group">
+                            <label>Transaction ID:</label>
+                            <div class="form-control" id="transaction-id-display"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Reference Number:</label>
+                            <div class="form-control" id="reference-number-display"></div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Instructions -->
+                    <div class="ussd-instructions">
+                        <h6>Payment Instructions:</h6>
+                        <ol>
+                            <li>Dial *115#</li>
+                            <li>Select option 4 'Make Payment'</li>
+                            <li>Select option 6 'Goods & Services'</li>
+                            <li>Select Option '1 Enter Merchant Code'</li>
+                            <li>Enter Business Name "LIPILA"</li>
+                            <li>Enter Amount: <span id="ussd-amount"></span></li>
+                            <li>Enter Reference: <span id="ussd-reference"></span></li>
+                            <li>Enter PIN to complete payment</li>
+                        </ol>
+                    </div>
+
+                    <!-- Discount Information -->
+                    <div class="discount-info">
+                        <p>Lipila Discount
+                            {% if discount_type == 'percentage' %}
+                            (%):
+                            {% else %}
+                            (ZMW):
+                            {% endif %}
+                            <span id="ussddiscount-value">{{ customer_discount }}</span>
+                        </p>
+                        <p>Customer will pay: <span id="ussddiscount-amount"></span></p>
+                    </div>
+
+                    <!-- Hidden Fields -->
+                    <input type="hidden" name="min_purchase_amount" id="min_purchase_amount" value="{{ min_purchase_amount }}">
+                    <input type="hidden" name="max_purchase_amount" id="max_purchase_amount" value="{{ max_purchase_amount }}">
+                    <input type="hidden" name="discount_type" id="ussddiscount_type" value="{{ discount_type }}">
+                    <input type="hidden" id="hidden-provider" name="provider" value="airtel_ussd" required>
+                    <input type="hidden" id="transaction_id" name="transaction_id">
+                    <input type="hidden" id="reference_number" name="reference_number">
+                    <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}" readonly>
+                    <input type="hidden" name="items" id="momo-items-json">
+
+                    <!-- Action Buttons -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" id="initiate-payment" class="btn btn-primary" disabled>Initiate Payment</button>
+                        <button type="submit" id="confirm-payment" class="btn btn-success" style="display: none;">Confirm Payment</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -64,13 +160,13 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="paymentModalLabel">Collect Payment(MTN, AIRTEL)</h5>
+                <h5 class="modal-title" id="paymentModalLabel">(MTN, Airtel, Zamtel)</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+                <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
@@ -83,14 +179,22 @@
                     <span id="provider-text" style="display: none;"></span>
                     <label for="amount">Amount(ZMW):</label>
                     <input type="number" name="amount" value="{{ amount }}" id="billAmount" required>
-                    <p>Lipila Discount: K <span  id="discount-value"> {{ customer_discount}}</span></p>
+                    <p>Lipila Discount
+                        {% if discount_type == 'percentage' %}
+                        (%):
+                        {% else %}
+                        (ZMW):
+                        {% endif %}
+                        <span  id="discount-value"> {{ customer_discount}}</span></p>
                     <input type="hidden" name="min_purchase_amount"  id="min_purchase_amount" value="{{ min_purchase_amount }}">
+                    <input type="hidden" name="max_purchase_amount"  id="max_purchase_amount" value="{{ max_purchase_amount }}">
+                    <input type="hidden" name="discount_type"  id="discount_type" value="{{ discount_type }}">
                     <p>Customer will pay: <span id="discount-amount"></span>.</p>
                     <input type="hidden" id="hidden-provider" name="provider" value="none" required>
                     <input id="unique_id" type="hidden" name="unique_id" value="{{ request.session.unique_id }}"
                         readonly>
                     <input type="hidden" name="items" id="momo-items-json">
-                    <button type="submit" value="momo_payment">Send Prompt
+                    <button type="submit" value="momo_payment" disabled>Send Prompt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>
@@ -111,7 +215,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="cash-form" method="post" action="{% url 'lipila:process_cash_transaction' %}">
+                <form id="cash-form" method="post" action="">
                     {% csrf_token %}
                     <input type="hidden" name="items" id="cash-items-json">
                     <label for="cost">Total Cost:</label>
@@ -123,7 +227,7 @@
                     <button type="submit" value="cash_payment">Submit
                         <span class="loader" style="display: none;"></span>
                     </button>
-                    <button type="submit" name="action" value="cash_payment_receipt">Save & Print Receipt
+                    <button type="submit" name="action" value="cash_payment_receipt" disabled>Save & Print Receipt
                         <span class="loader" style="display: none;"></span>
                     </button>
                 </form>

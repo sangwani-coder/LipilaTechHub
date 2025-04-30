@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip Template</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .payslip-header, .payslip-footer {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .details {
+            text-align: left;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+        .summary {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="payslip-header">
+            <h2>Payslip</h2>
+            <p>[Your Company Name]</p>
+            <p>Pay Period: [Start Date] - [End Date]</p>
+        </div>
+        
+        <div class="details">
+            <p><strong>Employee Name:</strong> John Doe</p>
+            <p><strong>Employee ID:</strong> 001</p>
+            <p><strong>Department:</strong> Sales</p>
+            <p><strong>Job Title:</strong> Sales Rep</p>
+        </div>
+
+        <h3>Earnings</h3>
+        <table>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>Regular Pay</td>
+                <td>$800</td>
+            </tr>
+            <tr>
+                <td>Overtime Pay</td>
+                <td>$150</td>
+            </tr>
+            <tr>
+                <td>Bonuses</td>
+                <td>$0</td>
+            </tr>
+            <tr>
+                <td>Commissions</td>
+                <td>$200</td>
+            </tr>
+            <tr class="summary">
+                <td>Total Earnings</td>
+                <td>$1,150</td>
+            </tr>
+        </table>
+
+        <h3>Deductions</h3>
+        <table>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>Taxes</td>
+                <td>$150</td>
+            </tr>
+            <tr>
+                <td>Social Security</td>
+                <td>$71.30</td>
+            </tr>
+            <tr>
+                <td>Medicare</td>
+                <td>$16.68</td>
+            </tr>
+            <tr>
+                <td>Health Insurance</td>
+                <td>$50</td>
+            </tr>
+            <tr>
+                <td>Retirement</td>
+                <td>$100</td>
+            </tr>
+            <tr class="summary">
+                <td>Total Deductions</td>
+                <td>$388</td>
+            </tr>
+        </table>
+
+        <h3>Net Pay</h3>
+        <table>
+            <tr>
+                <th>Total Earnings</th>
+                <th>Total Deductions</th>
+                <th>Net Pay</th>
+            </tr>
+            <tr class="summary">
+                <td>$1,150</td>
+                <td>$388</td>
+                <td>$762</td>
+            </tr>
+        </table>
+        
+        <div class="payslip-footer">
+            <p>Thank you for your hard work!</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+
+{% block title %}School Manager{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <h3 class="db-header">LBS School Manager</h3>
+    <div class="dashboard-actions-btns">
+        <a class="btn btn-primary" href="#">
+        Manage Students
+        </a>
+        <a class="btn btn-primary" href="#">
+        Add Student
+        </a>
+        <a class="btn btn-primary" href="#">
+        Manage Classroom
+        </a>
+        <a class="btn btn-primary" href="#">
+        Create Classroom
+        </a>
+    </div>
+</div>
+{% endblock content %}

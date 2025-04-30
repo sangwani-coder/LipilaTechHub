@@ -1,47 +1,21 @@
-{% extends 'layout_regular.html' %}
+{% extends 'layout.html' %}
 
 {% block title %}Dashboard{% endblock %}
 {% load static %}
 {% load custom_filters %}
 {% block extrastylesheets %}
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
+
 {% endblock extrastylesheets %}
 
 {% block content %}
 <div class="lipila-dashboard container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">
-                {% if message.tags == "success" %}
-                <i class="fa fa-check-circle"></i>
-                {% elif message.tags == "error" %}
-                <i class="fa fa-exclamation-circle"></i>
-                {% elif message.tags == "warning" %}
-                <i class="fa fa-exclamation-triangle"></i>
-                {% elif message.tags == "info" %}
-                <i class="fa fa-info-circle"></i>
-                {% endif %}
-                {{message.tags}}: {{ message }}
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <!--Quick actions -->
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
         <a class="btn btn-primary" href="{% url 'lipila:start_payment' %}">
-            Pay
-        </a>
-        <a class="btn btn-primary" href="{% url 'lipila:invoice_payment' %}">
-            Pay Invoice
-        </a>
-        <a class="btn btn-primary" href="{% url 'lipila:invoice_payment' %}">
-            Repay Loan
+            Make Payment
         </a>
     </div>
 
@@ -80,11 +54,9 @@
 
     <!-- Collection Log -->
     <div class="table-container">
-        <h5>Recent Transactions</h5>
-        <a>
-            <li><a href="">Details</a></li>
-        </a>
-        <table class="transaction-table">
+        <h3>Recent Transactions</h3>
+        <a href="{% url 'lipila:transaction_history' %}">Full History</a>
+        <table class="items">
             <thead>
                 <tr>
                     <th>Date</th>

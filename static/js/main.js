@@ -1,13 +1,114 @@
+/**
+ * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
+ */
+$(document).ready(function() {
+    // Calculate discounted amount
+    function calculateDiscount() {
+        const amount = parseFloat($('#ussdbillAmount').val());
+        const discountType = $('#ussddiscount_type').val();
+        const discountValue = parseFloat($('#discount-value').text());
+        
+        let discountedAmount = amount;
+        if (discountType === 'percentage') {
+            discountedAmount = amount - (amount * (discountValue / 100));
+        } else {
+            discountedAmount = amount - discountValue;
+        }
+        
+        $('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
+        $('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
+    }
+
+    // Generate a random reference number
+    function generateReference() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let result = 'LIP';
+        for (let i = 0; i < 5; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    // Initialize payment
+    $('#initiate-payment').click(function() {
+        // Validate inputs
+        const mobileNumber = $('#ussdmobile_number').val();
+        const amount = $('#ussdbillAmount').val();
+        
+        if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
+            alert('Please enter a valid mobile number starting with 09 or 07');
+            return;
+        }
+        
+        if (!amount || parseFloat(amount) <= 0) {
+            alert('Please enter a valid amount');
+            return;
+        }
+        
+        // Generate transaction details
+        const transactionId = 'TXN' + Date.now();
+        const referenceNumber = generateReference();
+        
+        // Display transaction details
+        $('#transaction-id-display').text(transactionId);
+        $('#reference-number-display').text(referenceNumber);
+        $('#ussd-reference').text(referenceNumber);
+        
+        // Set hidden fields
+        $('#transaction_id').val(transactionId);
+        $('#reference_number').val(referenceNumber);
+        
+        // Show transaction details and confirm button
+        $('#transaction-details').show();
+        $('#initiate-payment').hide();
+        $('#confirm-payment').show();
+        
+        // Calculate and display discounted amount
+        calculateDiscount();
+    });
+
+    // Recalculate when amount changes
+    $('#ussdbillAmount').on('input', calculateDiscount);
+});
+
+function addDiscount() {
+	const BillAmount = document.getElementById("billAmount");
+	const DiscountAmount = document.getElementById("discount-amount");
+	const discountType = document.getElementById("discount-type").innerHTML.trim(); // "percentage" or "fixed"
+
+	const billValue = parseFloat(BillAmount.value) || 0;
+	const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0;
+	const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0;
+	const maxPurchaseAmount = parseFloat(document.getElementById("max_purchase_amount").value) || Infinity; // Default to unlimited
+
+	let calculatedDiscount = 0;
+
+	// Apply discount only if the bill value is within min & max range
+	if (billValue >= minPurchaseAmount && billValue <= maxPurchaseAmount) {
+		if (discountType === "percentage") {
+			calculatedDiscount = `${(billValue * discountValue) / 100} %`;
+		} else if (discountType === "fixed") {
+			calculatedDiscount = `K${discountValue}`;
+		}
+
+		// Ensure the discount does not exceed the bill amount
+		calculatedDiscount = Math.min(calculatedDiscount, billValue);
+	}
+
+	// Update the displayed discount amount
+	DiscountAmount.innerText = 'K ' + (billValue - calculatedDiscount).toFixed(2);
+}
 
 /**
  * Dynamically update the discount amount based on the bill amount and minimum purchase amount
- */ 
+ */
 function addDiscount() {
 	const BillAmount = document.getElementById("billAmount");
 	const DiscountAmount = document.getElementById("discount-amount");
 	const billValue = parseFloat(BillAmount.value) || 0; // Ensure it's a number
 	const discountValue = parseFloat(document.getElementById("discount-value").innerHTML) || 0; // Ensure it's a number
 	const minPurchaseAmount = parseFloat(document.getElementById("min_purchase_amount").value) || 0; // Ensure it's a number
+
 
 	if (billValue >= minPurchaseAmount) {
 		DiscountAmount.innerText = 'K ' + (billValue - discountValue).toFixed(2); // Format to 2 decimal places
@@ -27,7 +128,7 @@ function updateProvider() {
 	const noticeMomoNumber = document.getElementById('notice-m-id');
 
 	if (mobileNumber.startsWith('096') || mobileNumber.startsWith('076')) {
-		providerLogo.src = '/static/lipila/images/logos/mtn.png';
+		providerLogo.src = '/static/images/logos/mtn.png';
 		providerLogo.alt = 'mtn Mobile Money logo';
 		providerLogo.style.display = 'block';
 		hiddenProvider.value = 'mtn';
@@ -38,7 +139,7 @@ function updateProvider() {
 		}
 
 	} else if (mobileNumber.startsWith('097') || mobileNumber.startsWith('077')) {
-		providerLogo.src = '/static/lipila/images/logos/airtel.png';
+		providerLogo.src = '/static/images/logos/airtel.png';
 		providerLogo.alt = 'Airtel Money logo';
 		noticeMomoNumber.innerText = mobileNumber;
 		providerLogo.style.display = 'block';
@@ -58,54 +159,54 @@ function updateProvider() {
  * @param {*} event
  */
 async function handleSubmit(event, checkPayLater = false) {
-    event.preventDefault(); // Prevent default form submission
+	event.preventDefault(); // Prevent default form submission
+	
+	const form = event.target;
+	const formData = new FormData(form);
 
-    const form = event.target;
-    const formData = new FormData(form);
+	// Get the clicked button
+	const submitButton = event.submitter;
+	const loader = submitButton.querySelector('.loader');
 
-    // Get the clicked button
-    const submitButton = event.submitter;
-    const loader = submitButton.querySelector('.loader');
+	// Check the pay later checkbox if required
+	if (checkPayLater) {
+		const payLaterCheckbox = form.querySelector('#pay_later');
+		if (!payLaterCheckbox || !payLaterCheckbox.checked) {
+			alert('Please agree to the terms by checking the Pay Later Agreement box.');
+			return; // Prevent submission
+		}
+	}
 
-    // Check the pay later checkbox if required
-    if (checkPayLater) {
-        const payLaterCheckbox = form.querySelector('#pay_later');
-        if (!payLaterCheckbox || !payLaterCheckbox.checked) {
-            alert('Please agree to the terms by checking the Pay Later Agreement box.');
-            return; // Prevent submission
-        }
-    }
+	loader.style.display = 'inline-block';
+	submitButton.disabled = true;
 
-    loader.style.display = 'inline-block';
-    submitButton.disabled = true;
+	try {
+		const response = await fetch(form.action, {
+			method: 'POST',
+			body: formData,
+			headers: {
+				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+			},
+		});
 
-    try {
-        const response = await fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-            },
-        });
+		loader.style.display = 'none';
+		submitButton.disabled = false;
 
-        loader.style.display = 'none';
-        submitButton.disabled = false;
-
-        if (response.ok) {
-            const data = await response.json();
-            if (data.success) {
-                window.location.href = data.success_url; // Redirect to success URL
-            } else {
-                window.location.href = data.fail_url; // Redirect to failure URL
-            }
-        } else {
-            alert('An error occurred while processing your request.');
-        }
-    } catch (error) {
-        loader.style.display = 'none';
-        submitButton.disabled = false;
-        alert('An error occurred. Please try again later.');
-    }
+		if (response.ok) {
+			const data = await response.json();
+			if (data.success) {
+				window.location.href = data.success_url; // Redirect to success URL
+			} else {
+				window.location.href = data.fail_url; // Redirect to failure URL
+			}
+		} else {
+			alert('An error occurred while processing your request.');
+		}
+	} catch (error) {
+		loader.style.display = 'none';
+		submitButton.disabled = false;
+		alert('An error occurred. Please try again later.');
+	}
 }
 
 /**
@@ -115,6 +216,13 @@ function goBack() {
 	window.history.back();
 }
 
+
+/**
+ * go to home page
+ */
+function goToHome() {
+	window.location.href = "/";
+}
 // copy link to clipboard
 function copyToClipboard(link) {
 	navigator.clipboard.writeText(link).then(() => {
@@ -157,11 +265,11 @@ function verifyWithdrawal() {
 }
 
 // export functions for testing
-module.exports = {
-	addDiscount,
-	updateProvider,
-	handleSubmit,
-	goBack,
-	copyToClipboard,
-	verifyWithdrawal
-};
+//module.exports = {
+//	addDiscount,
+//	updateProvider,
+//	handleSubmit,
+//	goBack,
+//	copyToClipboard,
+//	verifyWithdrawal
+//};

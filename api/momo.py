@@ -1,16 +1,16 @@
-"""Defines classes and methods that interact witht he airtel momo api"""
-from api.utils import make_request
+"""Defines classes and methods that interact with the airtel momo api"""
 import json
 from django.conf import settings
 from rest_framework.response import Response
+from api.utils import make_request
 from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
 from api.utils import generate_transaction_id
 
-redis_client = settings.REDIS_CACHE
+redis_client = settings.REDIS_CLIENT
 
-class AirtelMomo():
+class AirtelMomo:
     """
-    Handles Airtel Money Collections and Disbursemennt API interactions.
+    Handles Airtel Money Collections and Disbursement API interactions.
     """
 
     BASE_URL = 'https://openapiuat.airtel.africa'
@@ -22,7 +22,7 @@ class AirtelMomo():
 
         Args:
             client_id(str): string formated uuid4 number unique for all clients.
-            client_secret(str): str formatted uuid4 found in airtels dashboard.
+            client_secret(str): str formatted uuid4 found in airtel dashboard.
 
         Returns: Json object with  {access_token: "", expires_in:"", "token_type":"bearer"}
         """
@@ -46,10 +46,10 @@ class AirtelMomo():
 
     def disburse(self, pin: str, reference: str, payee={}, transaction={}) -> json:
         """
-        This function is ude to send money to a user.
+        This function is used to send money to a user.
 
         Args:
-            pin(str): Encrypted four digit numeric pin to be send in 
+            pin(str): Encrypted four digit numeric pin to be sent in
                     a transaction request to complete the payment
             reference(str): Reference for service / goods purchased.
             payee['wallet'](str): Type of wallet where the payee wants the money to be credited.
@@ -111,11 +111,11 @@ class AirtelMomo():
         headers = {
             'Accept': '*/* ',
             'Content-Type': 'application/json',
-            'X-Country': 'UG',
-            'X-Currency': 'UGX',
+            'X-Country': '',
+            'X-Currency': '',
             'Authorization': f'Bearer {access_token}',
-            ' x-signature': 'MGsp*****************Ag==',
-            ' x-key': 'DVZC*******************NM='
+            ' x-signature': '',
+            ' x-key': ''
         }
 
         data = {
@@ -139,7 +139,7 @@ class AirtelMomo():
 
     def get_transaction_status(self, id: str, transType:str, version:int) -> json:
         """
-        This function is used to enqire for the transaction status
+        This function is used to enquire for the transaction status
         matching id.
 
         Args:
@@ -149,8 +149,6 @@ class AirtelMomo():
 
         Returns: str
         """
-        import requests
-
         headers = {
             'Accept': '*/* ',
             'X-Country': 'UG',
@@ -196,20 +194,21 @@ class AirtelMomo():
 class MTNBase:
     """Base class for interacting with the MTN MoMo API."""
 
-    BASE_URL = "https://sandbox.momodeveloper.mtn.com"
+    BASE_URL = settings.MTN_BASE_URL
 
     def __init__(self):
         self.x_target_environment = settings.MTN_TARGET_ENV
         self.content_type = 'application/json'
         self.subscription_key = ''
-        redis_client.set('x_reference_id', generate_transaction_id(), ex=3600)
+        redis_client.set('x_reference_id', generate_transaction_id())
         
     def create_api_user(self) -> Response:
-        """Creates an API user in the MTN sandbox.
+        """
+        Creates an API user in the sandbox environment.
         """
         url = f"{self.BASE_URL}/v1_0/apiuser"
         headers = {
-            'X-Reference-Id': redis_client.get('x_reference_id'),
+            'X-Reference-Id': settings.MTN_API_USER,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'Content-Type': self.content_type
         }
@@ -220,13 +219,12 @@ class MTNBase:
         """Creates an API key for an API user in the sandbox environment.
         And sets the value for the api_key variable.
         """
-        url = f"{self.BASE_URL}/v1_0/apiuser/{redis_client.get('x_reference_id')}/apikey"
+        url = f"{self.BASE_URL}/v1_0/apiuser/{settings.MTN_API_USER}/apikey"
         headers = {'Ocp-Apim-Subscription-Key': self.subscription_key}
         response = make_request('POST', url, headers)
         if response.status_code == 201:
             api_key = response.json().get('apiKey', '')
-            expires_in = 3600
-            redis_client.set(f'api_key_{endpoint}', api_key, ex=expires_in)
+            redis_client.set(f'api_key_{endpoint}', api_key)
         return response
 
     def provision_sandbox(self, endpoint) -> Response:
@@ -239,9 +237,18 @@ class MTNBase:
         return api_user_response
 
     
-    def get_api_token(self, endpoint: str) -> str:
-        """Retrieve a valid API token from redis_client or generate a new one."""
-        cache_key = f"mtn_api_token_{endpoint}" 
+    def get_access_token(self, endpoint: str) -> str:
+        """
+        Retrieve a valid API token from redis_client or generate a new one.
+        live and sandbox environments.
+
+        Args:
+            endpoint(str): options[collection, disbursement]
+
+        Returns:
+            api_token
+        """
+        cache_key = f"mtn_access_token_{endpoint}" 
         api_token = redis_client.get(cache_key)
 
         if not api_token:
@@ -249,7 +256,7 @@ class MTNBase:
             response = self.create_api_token(endpoint)
             if response.status_code == 200:
                 api_token = 'Bearer ' + response.json().get('access_token', '')
-                expires_in = response.json().get('expires_in', 3600)  # Default to 1 hour
+                expires_in = response.json().get('expires_in', 3600)
                 redis_client.set(cache_key, api_token, ex=expires_in)
             else:
                 raise Exception(f"Failed to generate API token: {response.json()}")
@@ -257,11 +264,19 @@ class MTNBase:
         return api_token
 
     def create_api_token(self, endpoint: str) -> Response:
-        """Generate a new access token for the MTN API."""
+        """
+        Generate a new access token for the MTN API in both sandbox and live environments.
+        """
         url = f"{self.BASE_URL}/{endpoint}/token/"
+        # Get api_key based on Debug mode
+        if settings.DEBUG == True:
+            api_key = redis_client.get(f'api_key_{endpoint}')
+        else:
+            api_key = settings.MTN_API_KEY
+        
         headers = {
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': basic_auth(redis_client.get('x_reference_id'), redis_client.get(f'api_key_{endpoint}')),
+            'Authorization': basic_auth(settings.MTN_API_USER, api_key),
         }
         return make_request('POST', url, headers)
 
@@ -271,19 +286,16 @@ class MTNBase:
         url = f"{self.BASE_URL}/{endpoint}/v1_0/accountholder/{account_holder_id_type}/{account_holder_id}/active"
         headers = {
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': redis_client.get(f'mtn_api_token_{endpoint}'),
+            'Authorization': self.get_access_token(endpoint),
             'Ocp-Apim-Subscription-Key': subscription_key,
         }
         return make_request('GET', url, headers)
 
 
 class MtnMomo(MTNBase):
-    """Handles Mtn Momo Collections and Disbursemennt API interactions.
-
-    Args:
-        x_reference_id(str): unique uuid version4.
+    """Handles Mtn Momo Collections and Disbursement API interactions.
     """
-
+    # COllections
     def request_to_pay(self, transaction_id:str, amount: str, payer: str) -> Response:
         """Requests payment from a MoMo user.
 
@@ -302,27 +314,60 @@ class MtnMomo(MTNBase):
         payload = {
             "amount": amount,
             "currency": 'EUR',
-            "externalId": 'lipilaPatron',
+            "externalId": 'LBS',
             "payer": {"partyIdType": "MSISDN", "partyId": payer},
-            "payerMessage": f"Send money to {payer}",
-            "payeeNote": "Lipila gateway"
+            "payerMessage": "Pay for services",
+            "payeeNote": f"Collect Payment from {payer}"
         }
         headers = {
             'X-Reference-Id': transaction_id,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': redis_client.get('mtn_api_token_collection'),
+            'Authorization': self.get_access_token('collection'),
             'Content-Type': self.content_type
         }
         return make_request('POST', url, headers, payload)
 
-    # Disursement methods
+
+    def get_payment_status(self, transaction_id: str) -> Response:
+        """Checks the status of a payment transaction.
+
+        Args:
+            transaction_id (str): The id used to request payment
+
+        Returns:
+            HTTP Response
+        """
+        url = f"{self.BASE_URL}/collection/v1_0/requesttopay/{transaction_id}"
+        headers = {
+            'X-Target-Environment': self.x_target_environment,
+            'Ocp-Apim-Subscription-Key': self.subscription_key,
+            'Authorization': self.get_access_token('collection')
+        }
+        return make_request('GET', url, headers)
+
+
+    def get_transaction_status(self, transaction_id:str, transaction: str) -> Response:
+        """Gets the status of a disbursement transaction.
+            Args:
+                transaction_id(str): unique uuid4 str
+                transaction(str): transfer or deposit
+        """
+        url = f"{self.BASE_URL}/disbursement/v1_0/{transaction}/{transaction_id}"
+        headers = {
+            'X-Target-Environment': self.x_target_environment,
+            'Ocp-Apim-Subscription-Key': self.subscription_key,
+            'Authorization': self.get_access_token('disbursement'),
+        }
+        return make_request('GET', url, headers)
+
+    # Disbursement methods
     def transfer(self, transaction_id:str, amount: str, payee: str) -> Response:
         """Sends money to a MoMo user.
         Args:
             transaction_id(str): unique uuid4 str
-            amount(str): the amount to transfer to payee
-            payer(str): MSISDN payee mtn momo enabled number
+            amount(str): the amount to transfer to a payee
+            payee(str): MSISDN payee mtn momo enabled number
 
         Returns:
             HTTP Response
@@ -334,16 +379,16 @@ class MtnMomo(MTNBase):
         payload = {
             "amount": amount,
             "currency": 'EUR',
-            "externalId": '',
+            "externalId": 'LBS',
             "payee": {"partyIdType": "MSISDN", "partyId": payee},
             "payerMessage": f"Send money to {payee}",
-            "payeeNote": "Lipila gateway"
+            "payeeNote": "Lipila PayOut"
         }
         headers = {
             'X-Reference-Id': transaction_id,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
             'X-Target-Environment': self.x_target_environment,
-            'Authorization': redis_client.get('mtn_api_token_disbursement'),
+            'Authorization': self.get_access_token('disbursement'),
             'Content-Type': self.content_type
         }
         return make_request('POST', url, headers, payload)
@@ -354,6 +399,6 @@ class MtnMomo(MTNBase):
         headers = {
             'X-Target-Environment': self.x_target_environment,
             'Ocp-Apim-Subscription-Key': self.subscription_key,
-            'Authorization': redis_client.get('mtn_api_token_disbursement'),
+            'Authorization': self.get_access_token('disbursement'),
         }
         return make_request('GET', url, headers)

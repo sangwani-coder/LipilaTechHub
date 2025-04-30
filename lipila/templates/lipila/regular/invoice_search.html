@@ -1,22 +1,12 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout.html' %}
 
 {% block title %} Bill Payment | Lipila {% endblock %}
 {% load static %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
-
     <div id="branding">
         <h3>Lipila Cloud Bill Collection </h3>
     </div>

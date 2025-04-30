@@ -10,7 +10,6 @@ import json
 import random
 import string
 
-
 from .models import PaymentRequest, DisbursementRequest
 
 def update_transaction_status(transaction_id, status_update):
@@ -21,7 +20,7 @@ def update_transaction_status(transaction_id, status_update):
     )
 
     if transaction:
-        transaction.status = "successful" if status_update == "SUCCESSFUL" else "failed"
+        transaction.status = "successful" if status_update == "successful" else "failed"
         transaction.save()
         return {"message": status_update}, 200
     else:

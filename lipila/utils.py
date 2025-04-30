@@ -1,15 +1,39 @@
-from .models import Businesse, PosTransaction, PayLaterTransaction, Customer
-from smartskool.models import School, LoanVendor
-from weasyprint import HTML
-from django.template.loader import render_to_string
-import json
-from decimal import Decimal
 from django.utils.timezone import now
-from django.db.models import Sum
+from django.db.models import Sum, F
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.contrib.contenttypes.models import ContentType
-from CommandDesk.models import Invoice
+from django.template.loader import render_to_string
+from django.conf import settings
+from django.contrib.auth.models import User
+import json
+from weasyprint import HTML, CSS
+from decimal import Decimal
+
+from commanddesk.utils import calculate_vat
+from commanddesk.models import Document, Transaction, Businesse, Customer
+from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
+
+
+def get_total_costs(business):
+    """
+    Retrieves the total costs of all transactions dynamically.
+    """
+    transactions = Transaction.objects.filter(business=business)
+    
+    total_collection_fees = sum(tx.calculate_collection_fee() for tx in transactions)
+    total_disbursement_fees = sum(tx.calculate_disbursement_fee() for tx in transactions)
+    total_platform_fees = sum(tx.calculate_platform_fee() for tx in transactions)
+    total_transfer_fees = sum(tx.calculate_transfer_fee() for tx in transactions)
+
+    return {
+        "total_collection_fees": total_collection_fees,
+        "total_disbursement_fees": total_disbursement_fees,
+        "total_platform_fees": total_platform_fees,
+        "total_transfer_fees": total_transfer_fees,
+        "total_cost": total_collection_fees + total_disbursement_fees + total_platform_fees + total_transfer_fees
+    }
+
 
 def get_bill_to_object(bill_to_id):
     """
@@ -31,7 +55,7 @@ def get_invoices_for_bill_to(bill_to_object):
     Retrieve invoices billed to user
     """
     content_type = ContentType.objects.get_for_model(bill_to_object.__class__)
-    return Invoice.objects.filter(
+    return Document.objects.filter(
         bill_to_content_type=content_type,
         bill_to_object_id=bill_to_object.id
     )
@@ -45,7 +69,11 @@ def total_payments(user):
     Returns:
         Decimal.
     """
-    return user.pay_outs.aggregate(total=Sum('amount'))['total'] or 0
+    try:
+        return user.payouts.aggregate(total=Sum('amount'))['total'] or 0
+    except User.payouts.RelatedObjectDoesNotExist:
+        return  0 
+
 
 def can_business_offer_credit(business, amount):
     settings = business.pay_later_settings
@@ -87,59 +115,62 @@ def repay_credit(user, amount):
 
 def apply_discount(customer, total_payment):
     """
-    Calculates the discount for a customer during checkout.
+    Applies a discount to a customer's total payment if eligible.
     
     Parameters:
-        customer (Businesse): The customer for whom the discount is being applied.
+        customer (Business): The business for which the discount is being applied.
         total_payment (Decimal): The original total payment amount.
     
     Returns:
-        tuple: A tuple containing the updated total payment (after applying the discount),
-               the discount value, and a flag indicating whether the discount was applied.
+        tuple: (updated_total_payment, discount_value, discount_applied_flag)
     """
-    # Get active discounts for the customer
-    active_discounts = customer.discounts.filter(
-        start_time__lte=now(),
-        end_time__gte=now() if now() else None,
-    )
+    try:
+        discount = LipilaPromotionDiscount.objects.get(
+            business=customer
+        )
 
-    for discount in active_discounts:
-        # Check if the discount is valid
         if discount.is_active():
-            discount_value = Decimal(0)
+            # Check if the total payment meets the minimum purchase requirement
+            if total_payment >= discount.min_purchase_amount and discount.usage_count < discount.max_purchases:
+                discount_value = Decimal(0)
 
-            if discount.discount_type == 'PERCENTAGE':
-                # Calculate percentage discount
-                discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
-            elif discount.discount_type == 'FIXED':
-                # Fixed amount discount
-                discount_value = discount.value / discount.max_purchases
+                if discount.discount_type == 'percentage':
+                    discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
+                elif discount.discount_type == 'fixed':
+                    discount_value = discount.value
 
-            # Ensure the discount doesn't exceed the total payment
-            if discount_value > total_payment:
-                discount_value = total_payment
+                # Ensure the discount does not exceed the total payment
+                discount_value = min(discount_value, total_payment)
 
-            # Update the discount usage count
-            discount.usage_count += 1
-            discount.save()
+                # Calculate the new total payment after applying the discount
+                updated_total = total_payment - discount_value
 
-            # Calculate the customer's updated total payment
-            updated_total = total_payment - discount_value
+                return updated_total, discount, True
+        return total_payment, Decimal(0), False
+    except LipilaPromotionDiscount.DoesNotExist:
+        return total_payment, Decimal(0), False
 
-            # Return updated total payment, discount value, and flag
-            return updated_total, discount_value, True
 
-    # Return the original total payment if no discount is applied
-    return total_payment, Decimal(0), False
+def update_discount_usage_count(discount):
+    """
+    Update the discount usage count atomically
+
+    Args:
+        discount: LipilaPromotioanDiscount object.
+    """
+    discount = LipilaPromotionDiscount.objects.get(id=discount.id)
+    discount.usage_count += 1
+    discount.save()
+    discount.refresh_from_db()
 
 
 def get_user_business(user):
     """
     Fetch the business associated with a user.
     Returns:
-        BusinessEntity instance if it exists, None otherwise.
+        BusinessEntity instance if it exists, None otherwise options[Business, School, LoanVendor.
     """
-    business_models = [School, LoanVendor, Businesse]
+    business_models = [Businesse]
     for model in business_models:
         try:
             return model.objects.get(owner=user)
@@ -148,47 +179,126 @@ def get_user_business(user):
     return None
 
 
-def save_pos_transaction(business, items, cost, cash, change):
+def generate_pdf_receipt(business, transaction, receipt_type='Original'):
     """
-    Save a POS transaction.
+    Generate a PDF receipt for a transaction.
     Args:
-        business: BusinessEntity instance.
-        items: JSON object containing the items in the transaction.
-        cost: Decimal.
-        cash: Decimal.
-        change: Decimal.
-    Returns:
-        PosTransaction instance.
-    """
-    transaction = PosTransaction.objects.create(
-        business=business,
-        item=items,
-        cost=cost,
-        cash=cash,
-        change=change
-    )
-    return transaction
+    business (Businesse): The business entity for which the receipt is generated.
+    transaction (Transaction): The transaction details to be included in the receipt.
+    receipt_type (str, optional): The type of receipt to generate (e.g., 'Original', 'Copy'). Defaults to 'Original'.
 
-
-def generate_pdf_receipt(transaction):
-    """
-    Generate a PDF receipt for a POS transaction.
-    Args:
-        transaction: PosTransaction instance.
     Returns:
         PDF file.
     """
+    
+    report_generated_time = now
     context = {
-        "receipt_number": transaction.receipt_number,
-        "tpin": transaction.business.tax_id_number,
-        "business": transaction.business.name,
-        "cash": transaction.cash,
-        "change": transaction.change,
-        "cost": transaction.cost,
-        "items": json.loads(transaction.item),
-        "payment_method": "Cash",
-        "created_at": transaction.created_at,
+        "receipt_type": receipt_type,
+        "receipt_number": transaction.reference,
+        "business": business,
+        "transaction": transaction,
+        "report_generated_time": report_generated_time,
     }
-    html = render_to_string("receipt_template.html", context)
+    html = render_to_string("receipt.html", context)
     pdf = HTML(string=html).write_pdf()
+    return pdf
+
+
+import os
+from django.conf import settings
+
+def generate_pdf_document(business, invoice):
+    """
+    Generate invoice
+    Args:
+        business (Businesse): The business entity for which the receipt is generated.
+        invoice (Document): The invoice details to be included in the receipt.
+
+    Returns:
+        PDF file.
+    """
+    # calculate VAT
+    if invoice.tax_calc_type == 'forward':
+        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
+    if invoice.tax_calc_type == 'reverse':
+        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
+    discount = 0
+    
+    # Convert media URLs to absolute filesystem paths
+    if business.logo:
+        logo_path = os.path.join(settings.MEDIA_ROOT, business.logo.name)
+        business.logo_pdf_path = f"file://{logo_path}"
+    else:
+        business.logo_pdf_path = os.path.join(settings.STATIC_ROOT, 'images/default.jpg')
+
+    context = {
+        "business": business,
+        "invoice": invoice,
+        "items": invoice.items.all(),
+        "discount": discount,
+        'tax_amount': response['vat_amount'],
+        'net_amount': response['net_amount'],
+        'total_price': response['total_price'],
+        
+    }
+    
+    html = render_to_string("doc_download.html", context)
+    
+    # generate a pdf document that fits A4 page
+    pdf = HTML(
+        string=html,
+        base_url=settings.MEDIA_ROOT,  # Important for relative paths
+    ).write_pdf(
+        stylesheets=[CSS(string='''
+            @page {
+                size: A4;
+                margin: 0.5in;
+            }
+        ''')],
+        presentational_hints=True,
+        optimize_size=('fonts', 'images', 'content'),
+        size=('A4', 'portrait'),
+        margins={
+            'top': '0.5in',
+            'right': '0.5in',
+            'bottom': '0.5in',
+            'left': '0.5in',
+        },
+        dpi=96,
+    )
+    return pdf
+
+
+def generate_transactions_statement_pdf(business, transactions, period=[]):
+    """
+    Generate a PDF statement for a business's transactions.
+    Args:
+        business: BusinessEntity instance.
+        transactions: QuerySet of Transaction instances.
+        period: List containing the start and end dates of the period.
+    Returns:
+        PDF file.
+    """
+    report_generated_time = now()
+    context = {
+        "period": period,
+        "report_generated_time": report_generated_time, 
+        "business": business,
+        "transactions": transactions,
+    }
+    html = render_to_string("transactions_statement_template.html", context)
+    
+    # Configure PDF options
+    pdf = HTML(string=html).write_pdf(
+        stylesheets=[],  # Add custom CSS files if needed
+        presentational_hints=True,  # Improve rendering
+        optimize_size=('fonts', 'images', 'content'),  # Optimize PDF size
+        size=('A4', 'portrait'),  # Set page size
+        margins={
+            'top': '0.5in',
+            'right': '0.5in',
+            'bottom': '0.5in',
+            'left': '0.5in',
+        },
+    )
     return pdf

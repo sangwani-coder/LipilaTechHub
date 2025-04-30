@@ -1,0 +1,129 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Billing Details {% endblock %}
+{% block extrastylesheets %}
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="invoice-payment">
+    {% if invoice_type == 'invoice' %}
+        {% if invoice.status == "PAID" %}
+            <p>PAID: {{ invoice.paid_at }}</p>
+        {% else %}
+            <p>NOT PAID</p>
+        {% endif %}
+    {% endif %}
+    <div class="invoice">
+        <!-- Header Section -->
+        <div class="header">
+            {% if business.logo %}
+            <div class="logo-container">
+                <img src="{{ business.logo.url }}" alt="{{ business.name }} Logo" class="business-logo">
+            </div>
+            {% endif %}
+            <h2 class="company">{{ business.name }}</h2>
+            <h3 class="tag-line">{{business.tag_line}}</h3>
+            <p>{{ business.address }}</p>
+            <p>Tax ID: {{business.tax_id_number}}</p>
+            <p></p>
+            <p>{{ business.phone }} | {{ business.email }}</p>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="details">
+            <div class="invoice-heading header">
+            {% if document_type == 'INVOICE' %}
+                <h2>Invoice <strong>#</strong> {{ invoice.document_number }}</h2>
+                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% else %}      
+                <h2>Quotation <strong>#</strong> {{ invoice.document_number }}</h2>
+                <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+            {% endif %}
+            </div>
+            <p><strong>BILL TO:</strong></p>
+            <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
+            <!-- Use if statement if adress email and phone -->
+            {% if invoice.customer.address %}
+            <p>{{ invoice.customer.address }}</p>
+            {% endif %}
+            {% if invoice.customer.email %}
+            <p>{{ invoice.customer.email }}</p>
+            {% endif %}
+            {% if invoice.customer.phone %}
+            <p>{{ invoice.customer.phone }}</p>
+            {% endif %}
+            <p><strong>Status:</strong> {{ invoice.status }}</p>
+        </div>
+
+        <!-- Items Table -->
+        {% if invoice.items %}
+        <h4>Items</h4>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price | comma_format}}</td>
+                    <td id="subTotal">{{ item.total_amount | comma_format}}</td
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% endif %}
+
+        <!-- Total Amount -->
+        <div class="total">
+            <p><strong>Net Amount:</strong> {{ net_amount | comma_format }}</p>
+            <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax_amount |comma_format }}</p>
+            <p><strong>Sub Total:</strong> K{{ total_price | comma_format }}</p>
+        </div>
+        <!-- Footer Section -->
+        <div class="footer-1">
+            <h1 class="brand">LBS Invoicing</h1>
+        </div>
+        
+   
+    <!-- include modal -->
+    {% include 'lipila/_modal_invoice.html' %}
+
+    {% if invoice.status == "PENDING" %}
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
+        Now</button>
+    {% endif %}
+    <a class="download" href="{% url 'lipila:generate_document' invoice.id %}" target="_blank">Download</a>
+</div>
+{% endblock %}
+{% block extrascripts %}
+<script type="text/javascript">
+    $(document).ready(function () {
+        // calculate total amount
+        var total = 0;
+        $('#subTotal').each(function () {
+            total += parseFloat($(this).text().replace(/,/g, ''));
+        });
+        $('#total').text(total);
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
+
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}

@@ -1,0 +1,264 @@
+from django.contrib import admin
+from django.contrib.contenttypes.admin import GenericTabularInline
+
+from api.models import PaymentRequest, DisbursementRequest
+from lipila.models import (
+    BusinessPayLaterSetting,
+    UserPayLaterAccount,
+    LipilaPromotionDiscount,
+    PayLaterTransaction,
+    PayLaterFee,
+)
+from .models import (
+    Transaction, Document, DocumentItem, Businesse, Bill,
+    Testimonial, Promotion
+    )
+from lipila.models import KYCData, Expense, Budget
+
+
+
+@admin.register(Promotion)
+class PromotionAdmin(admin.ModelAdmin):
+    list_display = ('name', 'promo_type', 'start_date', 'end_date', 'is_active')
+    list_filter = ('promo_type', 'all_businesses', 'valid_days')
+    filter_horizontal = ('eligible_businesses',)
+    search_fields = ('name', 'description')
+
+
+@admin.register(Testimonial)
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ["name", "email", "rating", "created_at", "rating", "is_approved"]
+    search_fields = ["name", "email"]
+    list_filter = ["rating"]
+
+    def approve(self, request, queryset):
+        """
+        Mark selected testimonials as approved.
+        """
+        queryset.update(is_approved=True)
+    actions = [approve]
+
+
+class DocumentItemInline(GenericTabularInline):
+    model = DocumentItem
+    extra = 1
+    can_delete = True
+
+@admin.register(Bill)
+class BillAdmin(admin.ModelAdmin):
+    inlines = [DocumentItemInline]
+    list_display = ('bill_to', 'bill_number', 'from_date', 'to_date', 'reference', 'status')
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    inlines = [DocumentItemInline]
+    list_display = ("document_number", "customer", "tax", "discount", "total_amount", "status", "created_at", "updated_at")
+    readonly_fields = ("total_amount",)
+    list_filter = ("document_number",)
+    search_fields = ("document_number", "name")
+
+
+@admin.register(Budget)
+class BudgetAdmin(admin.ModelAdmin):
+    list_display = ('user', 'total_budget', 'month')
+
+@admin.register(Expense)
+class ExpenseAdmin(admin.ModelAdmin):
+    list_display = ('user', 'category', 'amount', 'date')
+    list_filter = ('category', 'date')
+    search_fields = ('user__username', 'description')
+
+
+@admin.register(KYCData)
+class KYCDataAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "id_type",
+        "id_number",
+        "primary_mobile",
+        "district",
+        "province",
+        'is_verified',
+        'mobile_money_account_name',
+        'mobile_money_number',
+    ]
+    search_fields = ("user__username", "primary_mobile", "district", "province")
+    list_filter = ("id_type", "province")
+
+
+@admin.register(PayLaterFee)
+class PayLaterFeeAdmin(admin.ModelAdmin):
+    list_display = [
+        "fixed_amount",
+        "percentage_amount",
+        "created_at",
+    ]
+
+
+@admin.register(LipilaPromotionDiscount)
+class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
+    list_display = [
+        "business",
+        "discount_type",
+        "value",
+        "start_time",
+        "end_time",
+        "max_purchases",
+        "active_days",
+        "usage_count",
+    ]
+    search_fields = ("business__name",)
+
+
+@admin.register(BusinessPayLaterSetting)
+class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
+    list_display = [
+        "business",
+        "max_credit_limit",
+        "used_credit",
+        "max_purchases",
+        "created_at",
+        "updated_at",
+    ]
+    search_fields = ("business__name",)
+
+
+@admin.register(UserPayLaterAccount)
+class UserPayLaterAccountAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "credit_limit",
+        "used_credit",
+        "outstanding_balance",
+        "created_at",
+        "updated_at",
+    ]
+    search_fields = ("user__username",)
+
+
+@admin.register(PayLaterTransaction)
+class PayLaterTransactionAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "business",
+        "amount",
+        "processing_fee",
+        "created_at",
+        "status",
+    ]
+    search_fields = ("user__username", "business__name")
+
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display = [
+        "owner",
+        "amount",
+        "status",
+        "created_at",
+        "related_entity",
+        "reference",
+        "payer_msisdn",
+        "payee_msisdn",
+        "description",
+        "transaction_type",
+    ]
+    search_fields = ("owner", "status", "transaction_type", "reference")
+    list_filter = ("status", "transaction_type")
+    def make_successful(self, request, queryset):
+        """
+        Mark selected transactions as successful.
+        """
+        queryset.update(status="successful")
+
+    def make_failed(self, request, queryset):
+        """
+        Mark selected transactions as failed.
+        """
+        queryset.update(status="failed")
+    actions = [make_successful, make_failed]
+
+                                          
+@admin.register(Businesse)
+class BusinessAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "unique_id",
+        "address",
+        "phone",
+        "province",
+        "district",
+        "email",
+        "category",
+        "owner",
+        "is_verified",
+        "is_active",
+        "is_premium",
+        "mobile_money_provider",
+        'mobile_money_account_name',
+        'mobile_money_number',
+    )
+    search_fields = ("name", "owner__username")
+
+    def make_verified(self, request, queryset):
+        """
+        Mark selected businesses as verified.
+        """
+        queryset.update(is_verified=True)
+
+    def make_premium(self, request, queryset):
+        """
+        Mark selected businesses as premium.
+        """
+        queryset.update(is_premium=True)
+
+    def make_active(self, request, queryset):
+        """
+        Mark selected businesses as active.
+        """
+        queryset.update(is_active=True)
+
+    def deactivate_account(self, request, queryset):
+        """
+        Deactivate selected accounts.
+        """
+        queryset.update(is_active=False)
+
+    actions = [make_verified, make_premium, make_active, deactivate_account]
+
+@admin.register(PaymentRequest)
+class PaymentRequestAdmin(admin.ModelAdmin):
+    """
+    Admin class for PaymentRequest model.
+    """
+    list_display = (
+        "api_user",
+        "payer",
+        "created_at",
+        "updated_at",
+        "amount",
+        "status",
+        "transaction_id",
+        "user_reference_id",
+    )
+    list_filter = ("status",)
+
+@admin.register(DisbursementRequest)
+class DisbursementRequestAdmin(admin.ModelAdmin):
+    """
+    Admin class for DisbursementRequest model.
+    """
+    list_display = (
+        "api_user",
+        "payee",
+        "created_at",
+        "updated_at",
+        "amount",
+        "status",
+        "transaction_id",
+        "user_reference_id",
+    )
+
+
+admin.site.site_header = "Lipila Hub"
+admin.site.site_title = "Lipila Hub"

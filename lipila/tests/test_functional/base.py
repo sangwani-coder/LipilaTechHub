@@ -42,7 +42,7 @@ class FunctionalTest(StaticLiveServerTestCase):
     # Change this, to your driver file of your chosen browser
     # BROWSER_DRIVER_PATH: Path = Path(settings.BASE_DIR, 
     # '/usr/lib/chromium-browser/chromedriver')
-    BROWSER_DRIVER_PATH: Path = Path(settings.BASE_DIR, "/usr/local/bin/geckodriver")
+    BROWSER_DRIVER_PATH: Path = Path("/opt/geckodriver/geckodriver")
     # If you're using Firefox, and you have installed firefox in a none-standard directory, 
     # change this to the executable wherever
     # you have installed Firefox. E.g.: Path('C:/My/None/Standard/directory/firefox.exe')

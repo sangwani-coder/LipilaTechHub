@@ -1,7 +1,5 @@
 from pathlib import Path
 import redis
-from celery.schedules import crontab
-from celery import Celery
 import os
 import environ
 env = environ.Env()
@@ -16,12 +14,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
-
-ALLOWED_HOSTS = ["localhost", "lipila.tech", "192.168.8.100", "e8cb-102-212-183-11.ngrok-free.app"]
+BASE_URL = env('BASE_URL')
+ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65"]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://lipila.tech', "http://192.168.8.100", "http://localhost", "https://e8cb-102-212-183-11.ngrok-free.app"
-]
+    'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
 # Airtel and MTN API Config
 
@@ -34,7 +31,9 @@ CALLBACK_URL_AIRTEL = env("CALLBACK_URL_AIRTEL")
 MTN_TARGET_ENV = env("MTN_TARGET_ENV")
 MTN_COLLECTIONS_KEY = env("MTN_COLLECTIONS_KEY")
 MTN_DISBURSEMENT_KEY = env("MTN_DISBURSEMENT_KEY")
-
+MTN_BASE_URL = env("MTN_BASE_URL")
+MTN_API_USER = env("MTN_API_USER_DEV")
+MTN_API_KEY = env("MTN_API_KEY_DEV")
 LIPILA_STATUS_CALLBACK = env("LIPILA_STATUS_CALLBACK")
 
 CALLBACK_HOST = env("CALLBACK_HOST")
@@ -43,16 +42,16 @@ MTN_API_URL = env('MTN_API_URL')
 AIRTEL_API_URL = env('AIRTEL_API_URL')
 
 INSTALLED_APPS = [
-    'ussd',
-    'lipila_sdk',
-    'smartskool',
-    'CommandDesk',
+    'commanddesk',
     'api',
     'lipila',
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
-
+    
+    'django.contrib.sites',
+    'django.contrib.flatpages',
+    'django.contrib.admindocs',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -62,6 +61,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'django.contrib.flatpages.middleware.FlatpageFallbackMiddleware',
+    'django.contrib.admindocs.middleware.XViewMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -82,28 +83,36 @@ REST_FRAMEWORK = {
     # ),
 }
 
+SITE_ID = 1
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = env('EMAIL_HOST')
+EMAIL_PORT = env('EMAIL_PORT')
+EMAIL_USE_TLS = env('EMAIL_USE_TLS')
+EMAIL_HOST_USER = env('EMAIL_ID')
+EMAIL_HOST_PASSWORD = env('EMAIL_PW')
 
-if env('EMAIL_ENV') == 'console':
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    EMAIL_BACKEND = env('EMAIL_BACKEND')
-    EMAIL_HOST = env('EMAIL_HOST')
-    EMAIL_PORT = env('EMAIL_PORT')
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = env('EMAIL_ID')
-    EMAIL_HOST_PASSWORD = env('EMAIL_PW')
+DEFAULT_FROM_EMAIL = 'lipila.info@gmail.com'
 
-    DEFAULT_FROM_EMAIL = 'noreply<no_reply@domain.com>'
-    RECIPIENT_LIST = ['info@lipila.tech', EMAIL_HOST_USER]
+ADMIN_USER_NAME=env("ADMIN_USER_NAME", default="Admin user")
+ADMIN_USER_EMAIL=env("ADMIN_USER_EMAIL", default=None)
 
+MANAGERS=[]
+ADMINS=[]
+
+if all([ADMIN_USER_NAME, ADMIN_USER_EMAIL]):
+    ADMINS +=[
+
+        (f'{ADMIN_USER_NAME}', f'{ADMIN_USER_EMAIL}')
+
+    ]
+    MANAGERS=ADMINS
 
 REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 REDIS_PORT = os.getenv('REDIS_PORT', 6379)
 REDIS_DB = os.getenv('REDIS_DB', 0)
 REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', 'dev1992Luso')
 
-
-REDIS_CACHE = redis.Redis(
+REDIS_CLIENT = redis.Redis(
     host=REDIS_HOST,
     port=REDIS_PORT,
     db=REDIS_DB,
@@ -152,15 +161,16 @@ if env('DB') == "sqlite3":
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-else:
+elif env('DB') == 'postgres':
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': env("PSQL_NAME"),
-            'USER': env("PSQL_USER"),
-            'PASSWORD': env("PSQL_PASSWORD"),
-            'HOST': env("PSQL_HOST"),
-            'PORT': 5432,
+            'ENGINE': 'django.db.backends.postgresql_psycopg2',
+            'NAME': env("DB_NAME"),
+            'USER': env("DB_USER"),
+            'PASSWORD': env("DB_PASSWORD"),
+            'HOST': env("DB_HOST"),
+            'PORT': env("DB_PORT"),
+            'DISABLE_SERVER_SIDE_CURSORS': True,
         }
     }
 
@@ -200,7 +210,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
@@ -212,38 +221,15 @@ MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Content Security Policy
-# CSP_IMG_SRC = ("'self'")
-# CSP_STYLE_SRC = ("'self'")
-# CSP_SCRIPT_SRC = ("'self'", "localhost:3000")
-# CSP_INCLUDE_NONCE_IN = ['script-src']
-# CSP_FRAME_ANCESTORS = ['localhost:3000']
-
 SECURE_CONTENT_TYPE_NOSNIFF = True
 CORS_ORIGIN_ALLOW_ALL = True
-
-# CORS_ORIGIN_WHITELIST = [
-#     "http://127.0.0.1:3000",
-# ]
-# CORS_ALLOW_CREDENTIALS = True
-# CORS_ALLOW_ALL_ORIGINS = True
-# CORS_ALLOW_METHODS = [
-#     'GET',
-#     'POST',
-#     'PUT',
-#     'DELETE',
-#     'OPTIONS',
-# ]
-
-# CORS_ALLOW_HEADERS = [
-#     'content-type',
-#     'authorization',
-#     'x-requested-with',
-#     'x-csrftoken',
-# ]
-
-USE_TZ = True  # Enables timezone support
 
 LOGIN_URL = 'lipila:login'  # Adjust this to your actual login URL
 
 LOGOUT_URL="login"
+
+SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
+TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
+
+SITE_NAME = "Lipila Business Suite"

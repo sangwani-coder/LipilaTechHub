@@ -1,26 +1,17 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout.html' %}
 
 {% block title %}Make Payment | Lipila {% endblock %}
 {% load static %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="form-container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
     <div id="branding">
-        <h1>{{ request.session.business_name }}</h1>
-        <p>Payment Code: {{ request.session.unique_id }}</p>
+        <h1>{{ business_name }}</h1>
+        <p>Payment Code: {{ unique_id }}</p>
     </div>
-    <form id="momo-checkout" method="post" action="{% url 'lipila:submit_bill_collection' %}">
+    <form id="checkout" method="post" action="{% url 'lipila:complete_payment' %}">
         {% csrf_token %}
         <label id="mobile_number_lbl" for="mobile_number">Mobile Money Payment:</label>
         <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="Enter Your Mobile Number"
@@ -34,8 +25,17 @@
         <input type="number" name="amount" value="{{ amount }}" id="billAmount" required>
         {% if customer_discount %}
         <div class="discount-notice">
-            <p><strong>Lipila Discount</strong>: K <span id="discount-value"> {{ customer_discount}}</span></p>
+            <p><strong>Lipila Discount</strong>
+                {% if discount_type == 'percentage' %}
+                (%):
+                {% else %}
+                (ZMW):
+                {% endif %}
+                 <span id="discount-value"> {{ customer_discount}}</span></p>
+            <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}"readonly>
             <input type="hidden" name="min_purchase_amount" id="min_purchase_amount" value="{{ min_purchase_amount }}">
+            <input type="hidden" name="max_purchase_amount"  id="max_purchase_amount" value="{{ max_purchase_amount }}">
+            <input type="hidden" name="discount_type"  id="discount_type" value="{{ discount_type }}">
             <p><strong>Sub Total</strong>: <span id="discount-amount"></span>.</p>
         </div>
         {% endif %}
@@ -52,7 +52,7 @@
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('momo-checkout');
+        const form = document.getElementById('checkout');
         const mobileNumber = document.getElementById('mobile_number');
         const billAmount = document.getElementById('billAmount');
 

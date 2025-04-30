@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+
+{% block title %}HR Manager{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <h3 class="db-header">LBS HR</h3>
+    <div class="dashboard-actions-btns">
+        <a class="btn btn-primary" href="{% url 'lipila:hr_employees' %}">
+        Manage Employees
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:hr_employee_add' %}">
+        Add Employee
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll' %}">
+        Manage Payroll
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll_create' %}">
+        Create Payroll
+        </a>
+    </div>
+</div>
+{% endblock content %}

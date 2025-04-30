@@ -1,12 +1,13 @@
+from django.contrib.auth.models import User
 from django.db import models
-from CommandDesk.models import BusinessEntity
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
 from decimal import Decimal
-from django.contrib.auth.models import User
-from CommandDesk.globals import PROVINCES
-from django.contrib.auth.models import User
+from commanddesk.globals import PROVINCES
+from commanddesk.models import BusinessEntity, Businesse
+
+
 
 class Expense(models.Model):
     CATEGORY_CHOICES = [
@@ -46,40 +47,6 @@ class PayLaterFee(models.Model):
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     created_at =  models.DateTimeField(auto_now=True)
 
-class Businesse(BusinessEntity):
-    BUSINESS_CATEGORY = (
-        ("school", "School"),
-        ("restaurant", "Restaurant"),
-        ("retail", "Retail"),
-        ("service", "Service"),
-        ("grocery", "Grocery"),
-        ("finance", "Finance"),
-        ("other", "Other"),
-    )
-    nickname = models.CharField(max_length=100, blank=True, null=True)
-    category = models.CharField(max_length=20, choices=BUSINESS_CATEGORY)
-    tax_id_number = models.CharField(max_length=100, blank=True, null=True)
-    pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
-    bank_name = models.CharField(max_length=100, blank=True, null=True)
-    bank_account_number = models.CharField(max_length=100, blank=True, null=True)
-    bank_branch = models.CharField(max_length=100, blank=True, null=True)
-    bank_account_name = models.CharField(max_length=100, blank=True, null=True)
-    pay_later_enabled = models.BooleanField(default=False)
-    discount_enabled = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
-    is_premium = models.BooleanField(default=False)
-    is_verified = models.BooleanField(default=False)
-    mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
-    mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
-    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
-    nickname = models.CharField(max_length=100, blank=True, null=True)
-        
-    
-    def save(self, *args, **kwargs):
-        if not self.unique_id:
-            self.unique_id = Businesse.objects.generate_unique_id()
-        super().save(*args, **kwargs)
-
 
 class Product(models.Model):
     CURRENCY = (
@@ -102,11 +69,11 @@ class Product(models.Model):
 
 class Discount(models.Model):
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
@@ -185,19 +152,20 @@ class PosTransaction(models.Model):
 
 class LipilaPromotionDiscount(models.Model):
     """
-    Stores discount information for customers. Provied by lipila
+    Stores discount information for customers. Provided by lipila
     """
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
-    start_time = models.DateTimeField()
+    start_time = models.DateTimeField(null=True, blank=True)
     end_time = models.DateTimeField(null=True, blank=True)
     max_purchases = models.PositiveIntegerField(default=10)  # e.g., 10 purchases
     min_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    max_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     active_days = models.CharField(
         max_length=100, 
         null=True, 
@@ -211,15 +179,26 @@ class LipilaPromotionDiscount(models.Model):
         Check if the discount is currently valid.
         """
         now = timezone.now()
-        if self.start_time <= now and (not self.end_time or now <= self.end_time):
-            if self.active_days:
-                days = [day.strip().lower() for day in self.active_days.split(',')]
-                if now.strftime("%A").lower() not in days:
+        try:
+            if self.start_time <= now and (not self.end_time or now <= self.end_time):
+                if self.active_days:
+                    days = [day.strip("()' ").lower() for day in self.active_days.split(',')]
+                    if now.strftime("%A").lower() not in days:
+                        return False
+                if self.max_purchases and self.usage_count >= self.max_purchases:
                     return False
-            if self.max_purchases and self.usage_count >= self.max_purchases:
-                return False
-            return True
-        return False
+                return True
+            return False
+        except TypeError:
+            return False
+        
+    def update_usage_count(self):
+        """
+        Update the usage count of the discount.
+        """
+        self.usage_count += 1
+        self.save()
+
 
     def __str__(self):
         return f"{self.business.name} - {self.discount_type} ({self.value})"
@@ -278,11 +257,11 @@ class UserPayLaterAccount(models.Model):
     
 class UserDiscount(models.Model):
     DISCOUNT_TYPES = [
-        ('PERCENTAGE', 'Percentage'),
-        ('FIXED', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
@@ -313,6 +292,7 @@ class UserDiscount(models.Model):
     def __str__(self):
         return f"{self.product.name} - {self.discount_type} ({self.value})"
 
+
 class PayLaterTransaction(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_transactions")
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name="pay_later_transactions")
@@ -336,20 +316,20 @@ class KYCData(models.Model):
        
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='kyc_data')
     id_document = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
-    id_type = models.CharField(max_length=20, choices=ID_TYPES)
-    id_number = models.CharField(max_length=20)
-    address = models.TextField()
-    district = models.CharField(max_length=100)
+    id_type = models.CharField(max_length=20, choices=ID_TYPES, null=True, blank=True)
+    id_number = models.CharField(max_length=20, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    district = models.CharField(max_length=100, null=True, blank=True)
     province = models.CharField(max_length=100, choices=PROVINCES, blank=True, null=True)
-    primary_mobile = models.CharField(max_length=15)
+    primary_mobile = models.CharField(max_length=15, null=True, blank=True)
     secondary_mobile = models.CharField(max_length=15, blank=True, null=True)
     digital_photo = models.ImageField(upload_to='kyc_photos/', blank=True, null=True)
-    place_of_work = models.CharField(max_length=255)
+    place_of_work = models.CharField(max_length=255, null=True, blank=True)
     monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     is_verified = models.BooleanField(default=False)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
-    Pay_later_enabled = models.BooleanField(default=False)
+    pay_later_enabled = models.BooleanField(default=False)
     discount_enabled = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
@@ -375,15 +355,3 @@ class KYCData(models.Model):
     def __str__(self):
         return f"KYC Data for {self.user.username}"
 
-
-class Customer(models.Model):
-    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='customers')
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
-    phone = models.CharField(max_length=10)
-    address = models.TextField()
-    email = models.EmailField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.first_name} {self.last_name}"  

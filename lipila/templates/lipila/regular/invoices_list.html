@@ -1,38 +1,58 @@
-{% extends 'layout_regular.html' %}
+{% extends 'layout.html' %}
 {% load static %}
-{% block title %}Invoices - Lipila{% endblock %}
+{% block title %}Quotes - Lipila{% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
+<div class="container">
     <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message.tags }}">
-                    {% if message.tags == "success" %}
-                    <i class="fa fa-check-circle"></i>
-                    {% elif message.tags == "error" %}
-                    <i class="fa fa-exclamation-circle"></i>
-                    {% elif message.tags == "warning" %}
-                    <i class="fa fa-exclamation-triangle"></i>
-                    {% elif message.tags == "info" %}
-                    <i class="fa fa-info-circle"></i>
-                    {% endif %}
-                    {{message.tags}}: {{ message }}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-       
-        <h3>Invoices</h3>
+       {% if invoice_type == 'quotation' %}
+        <h3>Quotes</h3>
         
-        <table class="transaction-table">
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Quote Number</th>
+                    <th>Issued By</th>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quote in quotes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{% url 'quote_payment' quote.quote_number %}">{{ quote.quote_number }}</a></td>
+                    <td>{{ quote.created_by }}</td>
+                    <td>{{ quote.bill_to }}</td>
+                    <td>{{quote.currency}} {{ quote.amount}}</td>
+                    <td>{{ quote.due_date }}</td>
+                    <td>{{ quote.status }}</td>
+                    {% if quote.status == 'PAID' %}
+                    <td>Already Paid</td>
+                    {% else %}
+                    <td><a href="{% url 'quote_detail' quote.quote_number %}">Pay</td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No quotes to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+         <h3>Invoices</h3>
+        }
+        
+        <table class="items">
             <thead>
                 <tr>
                     <th>#</th>
@@ -49,7 +69,7 @@
                 {% for invoice in invoices %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'invoice_payment' invoice.invoice_number %}">{{ invoice.invoice_number }}</a></td>
+                    <td><a href="{% url 'invoice_payment' invoice.document_number %}">{{ invoice.document_number }}</a></td>
                     <td>{{ invoice.created_by }}</td>
                     <td>{{ invoice.bill_to }}</td>
                     <td>{{invoice.currency}} {{ invoice.amount}}</td>
@@ -58,7 +78,7 @@
                     {% if invoice.status == 'PAID' %}
                     <td>Already Paid</td>
                     {% else %}
-                    <td><a href="{% url 'invoice_detail' invoice.invoice_number %}">Pay</td>
+                    <td><a href="{% url 'document_detail' invoice.document_number %}">Pay</td>
                     {% endif %}
                 </tr>
                 {% empty %}
@@ -68,6 +88,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        {% endif %}
     </div>
 
 </div>

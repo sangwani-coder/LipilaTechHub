@@ -1,37 +1,16 @@
-{% extends "layout_lipila.html" %}
+{% extends 'layout.html' %}
 {% load static %}
 {% block title %}Add Product{% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">
-                {% if message.tags == "success" %}
-                <i class="fa fa-check-circle"></i>
-                {% elif message.tags == "error" %}
-                <i class="fa fa-exclamation-circle"></i>
-                {% elif message.tags == "warning" %}
-                <i class="fa fa-exclamation-triangle"></i>
-                {% elif message.tags == "info" %}
-                <i class="fa fa-info-circle"></i>
-                {% endif %}
-                {{message.tags}}: {{ message }}
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
+<div class="container">
     <!--Quick actions -->
-    {% include 'lipila/_pos_menu.html' %}
     <form action="{% url 'lipila:add_product' %}" method="post">
 
-        <h3>Add Product</h3>
+        <h3>Add A Product</h3>
         {% csrf_token %}
         <div>
             <label for="product_name">Product Name:</label>
@@ -46,7 +25,7 @@
             </select>
         </div>
         <div>
-            <label for="price">Price:</label>
+            <label for="price">Unit Price:</label>
             <input type="number" id="price" name="price" step="0.01" required>
         </div>
         <div>

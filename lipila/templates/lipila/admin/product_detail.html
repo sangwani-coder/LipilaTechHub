@@ -1,29 +1,20 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout.html' %}
 {% load static %}
 {% block title %}
 Product Detail
 {% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+
 {% endblock extrastylesheets %}
 {% block content %}
-<div class="pos-container">
+<div class="container">
      <!--Quick actions -->
     <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message}}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
         <h3>Product Details</h3>
         <!-- Product detail -->
-        <table class="transaction-table">
+        <table class="items">
             <thead>
                 <tr>
                     <th>Name</th>
@@ -41,7 +32,7 @@ Product Detail
                     <td>{{ product.stock }}</td>
                     <td>
                         {% if discount %}
-                                {% if discount.discount_type == 'PERCENTAGE' %}
+                                {% if discount.discount_type == 'percentage' %}
                                     {{ discount.start_date }}
                                      {{ discount.value }}%
                                 {% else %}

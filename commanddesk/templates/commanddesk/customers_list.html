@@ -1,0 +1,54 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Manage Customers{% endblock %}
+{% block extrastylesheets %}
+
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="container">
+    <div class="table-container">
+        <h3>Customers</h3>
+        <ul>
+            <li>
+                <a href="{% url 'customer_create' %}">Add New Customer</a>
+            </li>
+        </ul>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td> {{ customer.first_name }} {{ customer.last_name }}</td>
+                    <td>{% if customer.email %} {{ customer.email }} {% else %} N/A {% endif %}</td>
+                    <td>{% if customer.address %} {{ customer.address }} {% else %} N/A {% endif %}</td>
+                    <td>{{ customer.phone }}</td>
+                    <td>
+                        <a href="{% url 'document_create' customer.id %}?type=quote">Quote</a> |
+                        <a href="{% url 'document_create' customer.id %}?type=invoice">Invoice</a> |
+                        <a href="{% url 'customer_edit' customer.id %}">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No customers to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

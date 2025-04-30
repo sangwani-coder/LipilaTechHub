@@ -1,56 +1,35 @@
-{% extends 'layout_lipila.html' %}
+{% extends 'layout.html' %}
 {% load custom_filters %}
 {% block title %}Collection History | Lipila{% endblock %}
 {% load static %}
 
 {% block extrastylesheets %}
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
-{% endblock extrastylesheets %}
 
+
+{% endblock extrastylesheets %}
 {% block content %}
 <div class="lipila-dashboard container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">
-                {% if message.tags == "success" %}
-                <i class="fa fa-check-circle"></i>
-                {% elif message.tags == "error" %}
-                <i class="fa fa-exclamation-circle"></i>
-                {% elif message.tags == "warning" %}
-                <i class="fa fa-exclamation-triangle"></i>
-                {% elif message.tags == "info" %}
-                <i class="fa fa-info-circle"></i>
-                {% endif %}
-                {{message.tags}}: {{ message }}
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
     <div class="dashboard-header">
-        <h1>Collection History</h1>
-        <p>View and manage all your transactions in one place.</p>
+        <h1>Transaction History</h1>
     </div>
+    {% if transactions %}
     <div class="dashboard-header">
         <div class="dashboard-actions-btns">
             <button class="btn-withdraw" type="button" data-toggle="modal"
                 data-target="#reportModal">
-                Generate Full Report
+                Download Statement
             </button>
         </div>
     </div>
+    {% endif %}
+    {% include 'lipila/_modal.html' %}
 
-    
     <!-- Collection Table -->
     <div class="table-container">
-        <table class="transaction-table">
+        <table class="items">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>App</th>
                     <th>Date</th>
                     <th>Time</th>
                     <th>Amount</th>
@@ -58,6 +37,7 @@
                     <th>Description</th>
                     <th>Reference</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,15 +45,17 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td>{{ transaction.related_entity }}</td>
                     <td>{{ transaction.created_at.date | date:"d-m-Y" }}</td>
                     <td>{{ transaction.created_at.time | time:"H:i:s" }}</td>
                     <td>K{{ transaction.amount | comma_format }}</td>
                     <td>{{ transaction.payer_msisdn }}</td>                    
-                    <td>{{ transaction.description }}</td>
+                    <td>{{ transaction.transaction_type }}</td>
                     <td>{{ transaction.reference }}</td>
                     <td>
                         <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'lipila:transaction_detail' transaction.id %}">View</a>
                     </td>
                 </tr>
 
@@ -103,3 +85,11 @@
     </div>
 </div>
 {% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('report');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}

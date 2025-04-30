@@ -1,0 +1,90 @@
+<!-- Footer Wrapper -->
+<div id="footer-wrapper">
+    <footer id="footer" class="container">
+        <div class="row">
+            <div class="col-3 col-6-medium col-12-small">
+
+                <!-- Links -->
+                <section>
+                    <h2>Services</h2>
+                    <ul class="divided">
+                        <li><a href="{% url 'lipila:index' %}">Pay Now</a></li>
+                        <!-- <li><a href="{% url 'luso' %}">Luso</a></li> -->
+                        <!-- <li><a href="{% url 'smartskool' %}">Smart Skool</a></li> -->
+                        <!-- <li><a href="{% url 'business' %}">Custom Solutions</a></li> -->
+                    </ul>
+                </section>
+
+            </div>
+            <div class="col-3 col-6-medium col-12-small">
+
+                <!-- Links -->
+                <section>
+                    <h2>Quick Links</h2>
+                    <ul class="divided">
+                        <li class="current_page_item"><a href="{% url 'index' %}">Home</a></li>
+                        <li><a href="{% url 'contact_us' %}">Contact us</a></li>
+                        <li><a href="{% url 'about' %}">About</a></li>
+                    </ul>
+                </section>
+            </div>
+            <div class="col-6 col-12-medium imp-medium">
+
+                <!-- About -->
+                <section>
+                    <h2><strong>LBS</strong> </h2>
+                    <p> <strong>Lipila Web Services</strong> is a platform with a variety of cloud based business solutions, integrating mobile money and business management. These include:
+                    <ul>
+                        <li><a href="{% url 'index' %}">LBS Pay Now</a>: Simplifies mobile money bill payments.</li>
+                    </ul>
+                    </p>
+                    <a href="{% url 'contact_us' %}" class="button alt icon solid fa-arrow-circle-right">Learn More</a>
+                </section>
+
+                <!-- Contact -->
+                <section>
+                    <h2>Get in touch</h2>
+                    <div>
+                        <div class="row">
+                            <div class="col-6 col-12-small">
+                                <dl class="contact">
+                                    <dt>Facebook</dt>
+                                    <dd><a href="https://web.facebook.com/pesatechnology/about/">Facebook</a></dd>
+                                    <dt>WWW</dt>
+                                    <dd><a href="https://lipila.tech">lipila.tech</a></dd>
+                                    <dt>Email</dt>
+                                    <dd><a href="mailto:info@lipila.tech">info@lipila.tech</a></dd>
+                                </dl>
+                            </div>
+                            <div class="col-6 col-12-small">
+                                <dl class="contact">
+                                    <dt>Address</dt>
+                                    <dd>
+                                        3808 Jacaranda Drive<br />
+                                        Buyantanshi Township, Kitwe<br />
+                                        Zambia
+                                    </dd>
+                                    <dt>Phone</dt>
+                                    <dd>(+260) 969620939</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+            <div class="col-12">
+                <div id="copyright">
+                    <ul class="menu">
+                        <li>&copy; 2024 Lipila Technologies Limited. All rights reserved</li>
+                        <li>Design: <a href="https://lipila.tech">Lipila Technologies Limited</a></li>
+                    </ul>
+                   
+                    <p><a href="{% url 'lipila:privacy_policy' %}">Privacy Policy</a> | <a
+                            href="{% url 'lipila:terms' %}">Terms of
+                            Service</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>

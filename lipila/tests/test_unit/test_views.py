@@ -1,15 +1,14 @@
-from django.test import TestCase
-
-# Create your tests here.
+from datetime import timedelta
+from django.utils.timezone import now
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
-from unittest.mock import patch
 from django.conf import settings
-from lipila.models import Businesse, LipilaPromotionDiscount as Discount
-from CommandDesk.models import Collection
-from datetime import timedelta
-from django.utils.timezone import now
+from unittest.mock import patch
+import json
+from lipila.models import LipilaPromotionDiscount as Discount
+from commanddesk.models import Businesse, Transaction
+
 
 class BillCollectionViewGetTests(TestCase):
     def setUp(self):
@@ -20,13 +19,12 @@ class BillCollectionViewGetTests(TestCase):
             unique_id='123456',
             owner=self.user,
             category='retail'
-        )
-        
+        )        
 
-    def test_mobile_money_payment_view(self):
-        response = self.client.get(reverse('lipila:mobile_money_payment', args=['123456']))
+    def test_process_payment_view(self):
+        response = self.client.get(reverse('lipila:process_payment', args=['123456']))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'lipila/payment_complete.html')
+        self.assertTemplateUsed(response, 'lipila/regular/payment_complete.html')
         self.assertContains(response, 'Test Business')
         self.assertContains(response, '123456')
 
@@ -43,10 +41,10 @@ class BillCollectionViewPostTests(TestCase):
         )
         self.mtn_api_url = settings.MTN_API_URL
         self.airtel_api_url = settings.AIRTEL_API_URL
-        self.payment_url = reverse('lipila:submit_bill_collection')
+        self.payment_url = reverse('lipila:complete_payment')
         self.client.force_login(self.user)
         
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_mtn(self, mock_post, mock_get, mock_ref):
@@ -59,14 +57,14 @@ class BillCollectionViewPostTests(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "0961234567",
             "provider": "mtn",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "amount": "250",
             "description": "Test Payment",
         })
-        transaction = Collection.objects.all()
-        self.assertEqual(len(transaction), 1)
-        self.assertEqual(transaction[0].status, 'successful')
         self.assertEqual(response.status_code, 200)
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
             "amount": "250",
@@ -75,9 +73,12 @@ class BillCollectionViewPostTests(TestCase):
             "user_reference_id": "mock_ref_123",
             "api_user": self.user.pk,
         })
-        self.assertTemplateUsed(response, 'success.html')
+        
+        transaction = Transaction.objects.all()
+        self.assertEqual(len(transaction), 1)
+        self.assertEqual(transaction[0].status, 'successful')
 
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
     def test_submit_payment_view_success_airtel(self, mock_post, mock_get, mock_ref):
@@ -91,11 +92,13 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "airtel",
             "amount": "250",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'success.html')
         mock_post.assert_called_with(self.airtel_api_url + '?transaction=payment', json={
             "payer": "260971234567",
             "amount": "250",
@@ -106,18 +109,21 @@ class BillCollectionViewPostTests(TestCase):
         })       
 
     @patch('requests.post')
-    def test_submit_payment_view_failure(self, mock_post):
+    def test_submit_payment_view_failure_mtn(self, mock_post):
         # Simulate a failed API request
         mock_post.return_value.status_code = 400
         response = self.client.post(self.payment_url, {
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'failed.html')
+        parsed_response = response.json()
+        self.assertIn('fail_url', parsed_response)
+        self.assertFalse(parsed_response['success'])
+        
 
     def test_submit_payment_view_invalid_client(self):
         self.client.logout()
@@ -126,11 +132,13 @@ class BillCollectionViewPostTests(TestCase):
             "mobile_number": "260971234567",
             "provider": "mtn",
             "amount": "250",
-            "store": "unknownstore",
+            "unique_id": "unknownunique_id",
             "description": "Test Payment",
         })
         self.assertEqual(response.status_code, 404)
-        self.assertTemplateUsed(response, 'failed.html')
+        parsed_response = response.json()
+        self.assertIn('fail_url', parsed_response)
+        self.assertFalse(parsed_response['success'])
     
 
 class DiscountPaymentTest(TestCase):
@@ -145,22 +153,13 @@ class DiscountPaymentTest(TestCase):
         )
         self.mtn_api_url = settings.MTN_API_URL
         self.airtel_api_url = settings.AIRTEL_API_URL
-        self.payment_url = reverse('lipila:submit_bill_collection')
-        self.client.force_login(self.user)
+        self.payment_url = reverse('lipila:complete_payment')
 
-    @patch('lipila.views.generate_reference', return_value="mock_ref_123")
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
     @patch('requests.post')
-    def test_discounted_payment_view_success(self, mock_post, mock_get, mock_ref):
-        discount = Discount.objects.create(
-            customer=self.business,
-            discount_type="PERCENTAGE",
-            value=10,
-            start_time=now() - timedelta(hours=1),
-            end_time=now() + timedelta(hours=1),
-            max_purchases=10,
-        )
-        # Simulate a successful API request
+    def test_discount_payment_zero_success(self, mock_post, mock_get, mock_ref):
+
         mock_post.return_value.status_code = 201
         mock_get.return_value.status_code = 200
         mock_get.return_value.json.return_value = {
@@ -169,14 +168,61 @@ class DiscountPaymentTest(TestCase):
         response = self.client.post(self.payment_url, {
             "mobile_number": "0961234567",
             "provider": "mtn",
-            "store": self.business.unique_id,
+            "unique_id": self.business.unique_id,
             "amount": "100",
             "description": "Test Payment",
         })
-        transaction = Collection.objects.get(reference="mock_ref_123")
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
+        self.assertEqual(response.status_code, 200)
+        transaction = Transaction.objects.get(reference="mock_ref_123")
         self.assertEqual(transaction.amount, 100)
         self.assertEqual(transaction.status, 'successful')
+        parsed_response = response.json()
+        
+        mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
+            "payer": "0961234567",
+            "amount": "100",
+            "reference": "Test Payment",
+            "wallet_type": "mtn",
+            "user_reference_id": "mock_ref_123",
+            "api_user": self.user.pk,
+        })
+        
+
+
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
+    @patch('requests.get')
+    @patch('requests.post')
+    def test_discount_payment_percentage_success(self, mock_post, mock_get, mock_ref):
+        discount = Discount.objects.get(business=self.business)
+        discount.discount_type="percentage"
+        discount.value=10
+        discount.start_time=now() - timedelta(hours=1)
+        discount.end_time=now() + timedelta(hours=1)
+        discount.max_purchases=10
+        discount.save()
+        mock_post.return_value.status_code = 201
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {
+            "message": "SUCCESSFUL"
+        }
+        response = self.client.post(self.payment_url, {
+            "mobile_number": "0961234567",
+            "provider": "mtn",
+            "unique_id": self.business.unique_id,
+            "amount": "100",
+            "description": "Test Payment",
+        })
         self.assertEqual(response.status_code, 200)
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
+        self.assertEqual(response.status_code, 200)
+        transaction = Transaction.objects.get(reference="mock_ref_123")
+        self.assertEqual(transaction.amount, 100)
+        self.assertEqual(transaction.status, 'successful')
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
             "amount": "90",
@@ -185,4 +231,43 @@ class DiscountPaymentTest(TestCase):
             "user_reference_id": "mock_ref_123",
             "api_user": self.user.pk,
         })
-        self.assertTemplateUsed(response, 'success.html')
+
+
+    @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
+    @patch('requests.get')
+    @patch('requests.post')
+    def test_discount_payment_fixed_success(self, mock_post, mock_get, mock_ref):
+        discount = Discount.objects.get(business=self.business)
+        discount.value=20
+        discount.start_time=now() - timedelta(hours=1)
+        discount.end_time=now() + timedelta(hours=1)
+        discount.max_purchases=10
+        discount.save()
+        mock_post.return_value.status_code = 201
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {
+            "message": "SUCCESSFUL"
+        }
+        response = self.client.post(self.payment_url, {
+            "mobile_number": "0961234567",
+            "provider": "mtn",
+            "unique_id": self.business.unique_id,
+            "amount": "100",
+            "description": "Test Payment",
+        })
+        self.assertEqual(response.status_code, 200)
+        parsed_response = response.json()
+        self.assertTrue(parsed_response['success'])
+        self.assertIn('success_url', parsed_response)
+        self.assertEqual(response.status_code, 200)
+        transaction = Transaction.objects.get(reference="mock_ref_123")
+        self.assertEqual(transaction.amount, 100)
+        self.assertEqual(transaction.status, 'successful')
+        mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
+            "payer": "0961234567",
+            "amount": "80",
+            "reference": "Test Payment",
+            "wallet_type": "mtn",
+            "user_reference_id": "mock_ref_123",
+            "api_user": self.user.pk,
+        })

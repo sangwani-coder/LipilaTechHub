@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Business Detail{% endblock %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="container">
+    <h2>Business Details</h2>
+    <a  class="btn btn-primary" href="{% url 'lipila:business_profile_edit' %}" class="">Update</a>
+    <a class="btn btn-secondary" href="{% url 'lipila:profile' %}" >Admin Profile</a>
+
+    <div class="row">
+        <div class="col-md-4">
+            {% if business_profile.logo %}
+            <img src="{{ business_profile.logo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% else %}
+            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Logo">
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <h4>Business Information</h4>
+            <p><strong>Business Legal Name:</strong> {{ business_profile.name }}</p>
+            <p><strong>Business NickName:</strong> {{ business_profile.nickname }}</p>
+            <p><strong>Tagline/Motto:</strong> {{ business_profile.tag_line }}</p>
+            <p><strong>Business Email:</strong> {{ business_profile.email }}</p>
+            <p><strong>Business Website:</strong> {{ business_profile.website }}</p>
+            <p><strong>Business Phone Number 1:</strong> {{ business_profile.phone}}</p>
+            <p><strong>Business Location:</strong> {{ business_profile.province }}-{{business_profile.district }}</p>
+            <p><strong>Business Address:</strong> {{ business_profile.address }}</p>
+            <p><strong>Business Identification Tax ID:</strong> {{ business_profile.tax_id_number}}</p>
+            <p><strong>Business Registration Number:</strong> {{ business_profile.pacra_registration_number }}</p>
+            <p><strong>Business Category:</strong> {{ business_profile.category }}</p>
+            <p><strong>Bank Name:</strong> {{ business_profile.bank_name }}</p>
+            <p><strong>Bank Account Number:</strong> {{ business_profile.bank_account_number }}</p>
+            <p><strong>Bank Branch:</strong> {{ business_profile.bank_branch }}</p>
+            <p><strong>Bank Account Name:</strong> {{ business_profile.bank_account_name }}</p>
+            <p><strong>Mobile Money Number:</strong> {{ business_profile.mobile_money_number }}</p>
+            <p><strong>Mobile Money Name:</strong> {{ business_profile.mobile_money_account_name }}</p>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

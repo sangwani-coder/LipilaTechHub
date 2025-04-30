@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Create Invoice | Quote {% endblock %}
+{% block extrastylesheets %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Create Sales Document </h1>
+        <form method="post" action="{% url 'create_invoice_quote' %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="document_type">Select Document Type:</label>
+                    <select id="document_type" name="document_type">
+                        <option value="quote">QUOTE</option>
+                        <option value="invoice">INVOICE</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="customer_id">Bill To:</label>
+                    <select id="customer_id" name="customer_id">
+                        {% for customer in customers %}
+                            <option value="{{customer.id}}">{{customer.first_name }} {{customer.last_name}}</option>
+                        {% endfor %}
+                    </select>
+                <a class="btn" href="{% url 'customer_create' %}"> + New Customer</a>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save and Edit</button>
+        </form>
+</div>
+{% endblock %}

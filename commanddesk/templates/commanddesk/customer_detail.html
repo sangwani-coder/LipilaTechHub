@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Customer Detail - Lipila{% endblock %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="customer-payment">
+    <h2>Customer Detail</h2>
+    <ul>
+        <li>
+            <a class="btn btn-primary" href="{% url 'customer_edit' customer.id %}">Edit</a>
+        </li>
+    </ul>
+    <p><strong>Lastname:</strong> {{ customer.last_name }}</p>
+    <p><strong>Firstname:</strong> {{ customer.first_name }}</p>
+    <p><strong>Email:</strong> {{ customer.email }}</p>
+    <p><strong>Phone:</strong> {{ customer.phone }}</p>
+    <p><strong>Address:</strong> {{ customer.address }}</p>
+    <p><strong>Creaded At:</strong> {{ customer.created_at }}</p>
+</div>
+{% endblock %}
+</script>
+{% block extrascripts %}
+{% endblock extrascripts %}

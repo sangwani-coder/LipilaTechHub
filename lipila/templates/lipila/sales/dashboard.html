@@ -1,0 +1,123 @@
+{% extends 'layout.html' %}
+
+{% block title %}Sales Manager{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    {% if request.session.is_verified %}
+    <h3 class="db-header">Quick Actions</h3>
+    <!--Quick actions -->
+    <div class="dashboar-quick-actions">       
+         <a class="" href="{% url 'create_invoice_quote'%}">
+            <i class="fas fa-file-invoice"></i> Create Document
+        </a>
+        <a class="" href="{% url 'document_list' 'all' %}">
+            <i class="fas fa-file-invoice"></i> Manage Documents
+        </a>
+    </div>
+    {% endif %}
+
+    <h1 class="summary-header">Summary</h1>
+    {% if tpin %} <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+    <!-- Summary Section -->
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon balance-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3 class="collections">K{{ total_collected | comma_format }}</h3>
+                <p>LBS Collections</p>
+            </a>
+        </div>
+         <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon daily-icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3 class="balance">K{{ total_collected_today | comma_format }}</h3>
+                <p>Cash Collections</p>
+            </a>
+        </div>
+        <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h3 class="balance">K{{ available_balance | comma_format }}</h3>
+                <p>Balance</p>
+            </a>
+        </div>
+        <div class="summary-card">
+            <a href="{% url 'document_list' 'invoice' %}" class="card-link">
+                <div class="card-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                    <h3 class="credit">K{{ pending_collections | comma_format }}</h3>
+                <p>Unpaid Invoices</p>  
+            </a>
+        </div>
+    </div>
+
+    <!-- Collection Log -->
+    <div class="table-container">
+        {% if transactions %}
+        <h5>Recent Transactions</h5>
+        <a href="{% url 'lipila:transaction_history' %}">Full History</a>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Amount (K)</th>
+                    <th>Status</th>
+                    <th>Transaction Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>
+                        {{ transaction.status }}
+                    </td>
+                    <td>
+                        {{ transaction.transaction_type }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif%}
+    <!-- Import modal templates -->
+    {% include 'lipila/_modal.html' %}
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last updated: <strong>{{ request.session.last_login }}</strong></p>
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<!-- JavaScript for USSD Payment Logic -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('momo-checkout');
+        const mobileNumber = document.getElementById('mobile_number');
+        const billAmount = document.getElementById('billAmount');
+
+        billAmount.addEventListener('input', addDiscount);
+        mobileNumber.addEventListener('input', updateProvider);
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}

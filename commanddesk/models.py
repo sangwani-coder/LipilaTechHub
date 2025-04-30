@@ -1,0 +1,671 @@
+
+import random
+import uuid
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+from django.utils.timezone import now
+from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
+from django.contrib.contenttypes.models import ContentType
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.contrib.auth import get_user_model
+
+from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
+
+User = get_user_model()
+
+
+class BaseEntityManager(models.Manager):
+    def generate_unique_id(self):
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not self.model.objects.filter(unique_id=unique_id).exists():
+                return unique_id
+
+
+class BusinessEntity(models.Model):
+    """
+    Abstract base model for entities like School, Business, and AppRegistration.
+    """
+
+    objects = BaseEntityManager()
+    unique_id = models.CharField(
+        max_length=6, unique=True, editable=False, blank=True
+    )  # 6-digit unique ID
+    name = models.CharField(max_length=255)
+    district = models.CharField(
+        max_length=100, choices=DISTRICTS, blank=True, null=True
+    )
+    province = models.CharField(
+        max_length=100, choices=PROVINCES, blank=True, null=True
+    )
+    address = models.TextField()
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    website = models.URLField(blank=True, null=True)
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="%(class)s_entities",
+        verbose_name="Administrator",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return f"{self.name} - {self.unique_id}"
+
+
+class Transaction(models.Model):
+    TRANSACTION_TYPE_CHOICES = [
+        ("collection", "Collection"),
+        ("withdrawal", "Withdrawal"),
+        ("disbursement", "Disbursement"),
+    ]
+    TRANSACTION_STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("successful", "Successful"),
+        ("failed", "Failed"),
+        ("rejected", "Rejected"),
+    ]
+
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="transactions"
+    )
+    payer = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="payouts"
+    )
+    content_type = models.ForeignKey(
+        ContentType, on_delete=models.CASCADE, null=True, blank=True
+    )
+    object_id = models.PositiveIntegerField(null=True, blank=True)
+    related_entity = GenericForeignKey("content_type", "object_id")
+
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reference = models.CharField(max_length=100, unique=True)
+    payer_msisdn = models.CharField(max_length=10, null=True, blank=True)
+    payee_msisdn = models.CharField(max_length=10, null=True, blank=True)
+    description = models.CharField(max_length=250, null=True, blank=True)
+
+    transaction_type = models.CharField(max_length=15, choices=TRANSACTION_TYPE_CHOICES)
+    status = models.CharField(
+        max_length=10, choices=TRANSACTION_STATUS_CHOICES, default="pending"
+    )
+    wallet_type = models.CharField(
+        max_length=20,
+        choices=[("airtel", "Airtel"),('ussd', 'USSD'), ("mtn", "MTN")],
+        null=True,
+        blank=True,
+    )
+
+    def __str__(self):
+        return f"{self.transaction_type.capitalize()} - {self.owner} - {self.amount}"
+
+    def save(self, *args, **kwargs):
+        """
+        Automatically handle business logic when a transaction is successful.
+        """
+        if self.status == "successful" and self.transaction_type == "withdrawal":
+            if self.get_available_balance(self.owner) < self.amount:
+                raise ValueError("Insufficient balance for withdrawal.")
+
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def get_total_collections(user):
+        """
+        Returns the total amount of successful collections for a user.
+        """
+        return (
+            Transaction.objects.filter(
+                owner=user, transaction_type="collection", status="successful"
+            ).aggregate(models.Sum("amount"))["amount__sum"]
+            or 0
+        )
+
+    @staticmethod
+    def get_total_collections_for_period(user, start_date, end_date):
+        """
+        Returns the total amount of successful collections for a user within a specified period.
+        """
+        return (
+            Transaction.objects.filter(
+                owner=user,
+                transaction_type="collection",
+                status="successful",
+                created_at__range=[start_date, end_date],
+            ).aggregate(models.Sum("amount"))["amount__sum"]
+            or 0
+        )
+
+    @staticmethod
+    def get_total_payments(user):
+        """
+        Returns the total amount of successful payments for a user.
+        """
+        return (
+            Transaction.objects.filter(
+                payer=user, transaction_type="payment", status="successful"
+            ).aggregate(models.Sum("amount"))["amount__sum"]
+            or 0
+        )
+
+    @staticmethod
+    def get_total_disbursements(user):
+        """
+        Returns the total amount of successful disbursements for a user.
+        """
+        return (
+            Transaction.objects.filter(
+                owner=user, transaction_type="disbursement", status="successful"
+            ).aggregate(models.Sum("amount"))["amount__sum"]
+            or 0
+        )
+
+    @staticmethod
+    def get_available_balance(user):
+        """
+        Calculates the dynamically available balance: Total Collections - Total Disbursements.
+        """
+        return Transaction.get_total_collections(
+            user
+        ) - Transaction.get_total_disbursements(user)
+
+    @staticmethod
+    def get_total_withdrawals(user):
+        """
+        Returns the total amount of successful withdrawals for a user.
+        """
+        return (
+            Transaction.objects.filter(
+                owner=user, transaction_type="withdrawal", status="successful"
+            ).aggregate(models.Sum("amount"))["amount__sum"]
+            or 0
+        )
+
+
+class Businesse(BusinessEntity):
+    
+    BUSINESS_CATEGORY = (
+    ("retail", "Retail"),
+    ("food_beverage", "Food & Beverage"),
+    ("professional_services", "Professional Services"),
+    ("health_wellness", "Health & Wellness"),
+    ("education", "Education"),
+    ("technology", "Technology"),
+    ("finance_insurance", "Finance & Insurance"),
+    ("manufacturing", "Manufacturing"),
+    ("construction", "Construction"),
+    ("real_estate", "Real Estate"),
+    ("hospitality", "Hospitality"),
+    ("entertainment", "Entertainment"),
+    ("arts_culture", "Arts & Culture"),
+    ("nonprofit", "Non-Profit"),
+    ("transportation", "Transportation"),
+    ("agriculture", "Agriculture"),
+    ("energy_utilities", "Energy & Utilities"),
+    ("telecommunications", "Telecommunications"),
+    ("ecommerce", "E-Commerce"),
+    ("consulting", "Consulting"),
+    ("marketing_advertising", "Marketing & Advertising"),
+    ("legal", "Legal Services"),
+    ("automotive", "Automotive"),
+    ("beauty_personal_care", "Beauty & Personal Care"),
+    ("home_improvement", "Home Improvement"),
+    ("sports_recreation", "Sports & Recreation"),
+    ("publishing_media", "Publishing & Media"),
+    ("logistics", "Logistics & Supply Chain"),
+    ("environmental", "Environmental Services"),
+    ("government", "Government"),
+    ("other", "Other"),
+    )
+    nickname = models.CharField(max_length=100, blank=True, null=True)
+    tag_line = models.CharField(max_length=100, blank=True, null=True)
+    category = models.CharField(max_length=55, choices=BUSINESS_CATEGORY)
+    tax_id_number = models.CharField(max_length=100, blank=True, null=True)
+    pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
+    bank_name = models.CharField(max_length=100, blank=True, null=True)
+    bank_account_number = models.CharField(max_length=100, blank=True, null=True)
+    bank_branch = models.CharField(max_length=100, blank=True, null=True)
+    bank_account_name = models.CharField(max_length=100, blank=True, null=True)
+    pay_later_enabled = models.BooleanField(default=False)
+    discount_enabled = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=False)
+    is_premium = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False)
+    mobile_money_provider = models.CharField(max_length=15, choices=MOBILE_MONEY_PROVIDERS, blank=True, null=True)
+    mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
+    mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
+    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        if not self.unique_id:
+            self.unique_id = Businesse.objects.generate_unique_id()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+
+class Promotion(models.Model):
+    PROMO_TYPES = (
+        ('fixed', 'Fixed Amount'),
+        ('percentage', 'Percentage'),
+    )
+    
+    DAY_CHOICES = (
+        ('mon', 'Monday'),
+        ('tue', 'Tuesday'),
+        ('wed', 'Wednesday'),
+        ('thu', 'Thursday'),
+        ('fri', 'Friday'),
+        ('sat', 'Saturday'),
+        ('sun', 'Sunday'),
+        ('all', 'All Days'),
+    )
+    
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    promo_type = models.CharField(max_length=10, choices=PROMO_TYPES)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    percentage = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        null=True, blank=True
+    )
+    
+    # Eligibility criteria
+    all_businesses = models.BooleanField(default=False)
+    eligible_businesses = models.ManyToManyField('Businesse', blank=True)
+    min_transaction_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Minimum transaction amount to qualify"
+    )
+    
+    # Timing
+    start_date = models.DateField()
+    end_date = models.DateField()
+    valid_days = models.CharField(
+        max_length=3, choices=DAY_CHOICES, default='all',
+        help_text="Specific day(s) the promotion is valid"
+    )
+    
+    # Usage limits
+    max_uses = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Maximum number of times this promo can be used (leave blank for unlimited)"
+    )
+    current_uses = models.PositiveIntegerField(default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.get_promo_type_display()})"
+
+    def is_active(self):
+        from django.utils import timezone
+        today = timezone.now().date()
+        return self.start_date <= today <= self.end_date
+
+    def check_day_eligibility(self, date=None):
+        if self.valid_days == 'all':
+            return True
+        
+        from datetime import datetime
+        date_obj = datetime.strptime(date, '%Y-%m-%d') if date else datetime.now()
+        return date_obj.strftime('%a').lower() == self.valid_days
+
+    def apply_discount(self, amount):
+        if self.promo_type == 'fixed':
+            return amount - self.amount
+        elif self.promo_type == 'percentage':
+            return amount * (1 - (self.percentage / 100))
+        return amount
+
+    class Meta:
+        ordering = ['-start_date']
+
+
+class Bill(models.Model):
+    CURRENCY = (
+        ("USD", "USD"),
+        ("ZMW", "ZMW"),
+        ("ZAR", "ZAR"),
+    )
+
+    TAX_CALCULATION_CHOICES = (
+        ('reverse', 'reverse'),
+        ('forward', 'forward'),
+    )
+
+    bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
+    bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
+    reference = models.CharField(max_length=50, null=True, blank= True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    from_date = models.DateTimeField()
+    to_date = models.DateTimeField()
+    status = models.CharField(
+        max_length=10,
+        choices=[("pending", "Pending"), ("paid", "Paid")],
+        default="pending",
+    )
+    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
+    items = GenericRelation("DocumentItem", related_query_name="invoice")
+    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
+    tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+
+
+    @property
+    def total_amount(self):
+        # Calculate the total amount by summing up all items
+        return sum(item.total_amount for item in self.items.all())
+
+    def __str__(self):
+        return f"{self.bill_number} - {self.total_amount}"
+
+    def generate_unique_id(self):
+        """generates a unique id for the bill"""
+        while True:
+            unique_id = f"{random.randint(100000, 999999)}"
+            if not Bill.objects.filter(bill_number=unique_id).exists():
+                return unique_id
+    def is_overdue(self):
+        return self.status == "pending" and now() > self.to_date
+    
+    def is_paid(self):
+        return self.status == "paid"
+    
+    def is_pending(self):
+        return self.status == "pending"
+
+    def is_cancelled(self):
+        return self.status == "cancelled"
+            
+    def save(self, *args, **kwargs):
+        if not self.bill_number:
+            self.bill_number = self.generate_unique_id()
+        super().save(*args, **kwargs)
+
+
+class Customer(models.Model):
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone = models.CharField(max_length=10, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+    def __str__(self):
+        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
+        return f"{created_at}: Customer-{self.first_name} {self.last_name}"
+
+
+class Testimonial(models.Model):
+    # Fields for the testimonial
+    name = models.CharField(max_length=100, verbose_name="Your Name")
+    email = models.EmailField(verbose_name="Your Email")
+    message = models.TextField(verbose_name="Your Testimonial")
+    rating = models.PositiveIntegerField(
+        choices=[(1, '1 Star'), (2, '2 Stars'), (3, '3 Stars'), (4, '4 Stars'), (5, '5 Stars')],
+        verbose_name="Rating"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_approved = models.BooleanField(default=False, verbose_name="Approved")
+
+
+    # Optional: Link to an authenticated user (if available)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="testimonials")
+
+    def __str__(self):
+        return f"Testimonial by {self.name} ({self.rating} stars)"
+
+    class Meta:
+        verbose_name = "Testimonial"
+        verbose_name_plural = "Testimonials"
+
+
+class Department(models.Model):
+    name = models.CharField(max_length=100)
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='departments')
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+class Employee(models.Model):
+    EMPLOYMENT_TYPE_CHOICES = [
+        ('FULL_TIME', 'Full-Time'),
+        ('PART_TIME', 'Part-Time'),
+            ('CONTRACT', 'Contract'),
+    ]
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
+    job_title = models.CharField(max_length=100)
+    phone = models.CharField(max_length=10, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    hire_date = models.DateField()
+    employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_TYPE_CHOICES)
+    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)  # For salaried employees
+    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)  # For hourly employees
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.job_title})"
+
+
+class PayrollPeriod(models.Model):
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='payroll_periods')
+    start_date = models.DateField()
+    end_date = models.DateField()
+    pay_date = models.DateField()
+
+    def __str__(self):
+        return f"Payroll Period: {self.start_date} to {self.end_date}"
+
+
+class PayrollRecord(models.Model):
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='payroll_records')
+    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payroll_records')
+    hours_worked = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    overtime_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    bonus = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    commission = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    other_earnings = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    # Deductions
+    federal_tax = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    state_tax = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    social_security = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    medicare = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    health_insurance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    
+   
+    def total_earnings(self):
+        if self.employee.salary:
+            regular_pay = self.employee.salary / 26  # Bi-weekly pay for salaried employees
+        else:
+            regular_pay = self.employee.hourly_rate * self.hours_worked
+        overtime_pay = self.employee.hourly_rate * 1.5 * self.overtime_hours if self.employee.hourly_rate else 0
+        return regular_pay + overtime_pay + self.bonus + self.commission + self.other_earnings
+
+    def total_deductions(self):
+        return (
+            self.federal_tax + self.state_tax + self.social_security + self.medicare +
+            self.health_insurance + self.retirement_contributions + self.other_deductions
+        )
+
+    def net_pay(self):
+        return self.total_earnings() - self.total_deductions()
+
+    def __str__(self):
+        return f"Payroll Record for {self.employee} ({self.payroll_period})"
+
+
+class Document(models.Model):
+    """
+    Stores data for Invoice, Quote or Receipt documents.
+    """
+    class DocumentType(models.TextChoices):
+        INVOICE = "INVOICE", _("Invoice")
+        QUOTE = "QUOTE", _("Quote")
+        RECEIPT = "RECEIPT", _("Receipt")
+
+    class InvoiceStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        READY = "READY", _("Ready")
+        PENDING = "PENDING", _("Pending")
+        PAID = "PAID", _("Paid")
+        OVERDUE = "OVERDUE", _("Overdue")
+
+    class QuoteStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SENT = "SENT", _("Sent")
+        ACCEPTED = "ACCEPTED", _("Accepted")
+        READY = "READY", _("Ready")
+        EXPIRED = "EXPIRED", _("Expired")
+        CANCELLED = "CANCELLED", _("Cancelled")
+
+    class ReceiptStatus(models.TextChoices):
+        PENDING = "PENDING", _("Pending")
+        PAID = "PAID", _("Paid")
+        CANCELLED = "CANCELLED", _("Cancelled")
+
+    class Discount(models.Model):
+        DISCOUNT_TYPES = [
+            ('percentage', 'Percentage'),
+            ('fixed', 'Fixed Amount'),
+        ]
+        discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
+        value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
+        
+    
+    CURRENCY = (
+        ("USD", "USD"),
+        ("ZMW", "ZMW"),
+        ("ZAR", "ZAR"),
+    )
+
+    TAX_CALCULATION_CHOICES = (
+        ('reverse', 'reverse'),
+        ('forward', 'forward'),
+    )
+
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    document_number = models.CharField(max_length=12, unique=True, editable=False)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="documents"
+    )
+    customer = models.ForeignKey(
+        "Customer", on_delete=models.SET_NULL, null=True, related_name="documents"
+    )
+    document_type = models.CharField(
+        max_length=10, choices=DocumentType.choices, default=DocumentType.INVOICE
+    )
+    description = models.TextField(blank=True, null=True)
+    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
+    due_date = models.DateTimeField(blank=True, null=True)
+    status = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    items = GenericRelation("DocumentItem", related_query_name="document", blank=True, null=True)
+    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
+    tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')
+
+    def __str__(self):
+        # return date and time from created at
+        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
+        return f"{created_at}: {self.get_document_type_display()}-{self.document_number} - K{self.total_amount}"
+
+    @property
+    def total_amount(self):
+        """
+        Sums up all invoices created by user matching given status
+        returns:
+        total_amount: Total amount of invoices
+        """
+        return sum(item.total_amount for item in self.items.all())
+
+
+    @property
+    def is_overdue(self):
+        if self.document_type == self.DocumentType.INVOICE:
+            return self.due_date and now() > self.due_date and self.status == self.InvoiceStatus.PENDING
+        elif self.document_type == self.DocumentType.QUOTE:
+            return self.due_date and now() > self.due_date and self.status == self.QuoteStatus.SENT
+        return False
+
+    def save(self, *args, **kwargs):
+        if not self.document_number:
+            last_document = Document.objects.filter(document_type=self.document_type).order_by("id").last()
+            new_number = 1 if not last_document else last_document.id + 1
+            # prefix the doc number with Q if Quote, I if Invoice, R if Receipt
+            if self.document_type == self.DocumentType.INVOICE:
+                self.document_number = f"INV-{new_number:06d}"
+            elif self.document_type == self.DocumentType.QUOTE:
+                self.document_number = f"QUO-{new_number:06d}"
+            elif self.document_type == self.DocumentType.RECEIPT:
+                self.document_number = f"REC-{new_number:06d}"
+            else:
+                raise ValueError('Invalid Document type specified')
+        
+        if self.document_type == self.DocumentType.INVOICE:
+            if self.status not in dict(self.InvoiceStatus.choices):
+                self.status = self.InvoiceStatus.DRAFT
+        elif self.document_type == self.DocumentType.QUOTE:
+            if self.status not in dict(self.QuoteStatus.choices):
+                self.status = self.QuoteStatus.DRAFT
+        elif self.document_type == self.DocumentType.RECEIPT:
+            if self.status not in dict(self.ReceiptStatus.choices):
+                self.status = self.ReceiptStatus.PENDING
+
+        super().save(*args, **kwargs)
+
+
+class DocumentItem(models.Model):
+    # Generic Foreign Key fields
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    # Item fields
+    name = models.CharField(max_length=255, verbose_name="Item Name")
+    description = models.CharField(max_length=255, blank=True, null=True)
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+
+   
+    def __str__(self):
+        return f"{self.description} - {self.quantity} x {self.unit_price}"
+
+    def save(self, *args, **kwargs):
+        # Calculate the total amount for the item
+        self.total_amount = self.quantity * self.unit_price
+        super().save(*args, **kwargs)
+
+
+class Fundraiser(models.Model):
+    """
+    Model for a fundraiser campaign.
+    """
+    title = models.CharField(max_length=100)
+    description = models.TextField()
+    goal = models.DecimalField(max_digits=12, decimal_places=2)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.title} - K{self.goal}"

@@ -1,0 +1,54 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Discounts{% endblock %}
+{% block extrastylesheets %}
+
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="pos-container">
+    <div class="table-container">
+        <h2>Discounts</h2>
+            {% if discounts %}
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th>Value</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Max Purchases</th>
+                        <th>Min Purchase Amount</th>
+                        <th>Active Days</th>
+                        <th>Usage Count</th>
+                        <th>Is Active</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for discount in discounts %}
+                    <tr>
+                        <td>
+                            {% if discount.discount_type == 'percentage' %}
+                                {{ discount.value }}%
+                            {% elif discount.discount_type == 'fixed' %}
+                                K{{ discount.value }}
+                            {% else %}
+                                {{ discount.value }}
+                            {% endif %}
+                        </td>
+                        <td>{{ discount.start_time }}</td>
+                        <td>{{ discount.end_time }}</td>
+                        <td>{{ discount.max_purchases }}</td>
+                        <td>{{ discount.min_purchase_amount }}</td>
+                        <td>{{ discount.active_days }}</td>
+                        <td>{{ discount.usage_count }}</td>
+                        <td>{{ discount.is_active }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No discounts to display</p>
+            {% endif %}
+    </div>
+</div>
+{% endblock %}

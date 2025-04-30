@@ -1,38 +1,17 @@
-{% extends "layout_lipila.html" %}
+{% extends 'layout.html' %}
 {% load static %}
 {% block title %}Products{% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
+
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'lipila/css/main.css' %}" />
+
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="pos-container">
     <!--Quick actions -->
     <div class="table-container">
-        <div class="message-container">
-            {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="{{ message.tags }}">
-                    {% if message.tags == "success" %}
-                    <i class="fa fa-check-circle"></i>
-                    {% elif message.tags == "error" %}
-                    <i class="fa fa-exclamation-circle"></i>
-                    {% elif message.tags == "warning" %}
-                    <i class="fa fa-exclamation-triangle"></i>
-                    {% elif message.tags == "info" %}
-                    <i class="fa fa-info-circle"></i>
-                    {% endif %}
-                    {{message.tags}}: {{ message }}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </div>
-       
         <h3>Products</h3>
-        <table class="transaction-table">
+        <table class="items">
             <thead>
                 <tr>
                     <th>#</th>
@@ -54,7 +33,7 @@
                         {% with product.discounts.all as discounts %}
                         {% if discounts %}
                         {% for discount in discounts %}
-                        {% if discount.discount_type == 'PERCENTAGE' %}
+                        {% if discount.discount_type == 'percentage' %}
                         {{ discount.value }}%
                         {% else %}
                         {{ product.currency }} {{ discount.value }}

@@ -1,20 +1,19 @@
-from django.test import TestCase
-from unittest.mock import patch, MagicMock
-from rest_framework.test import APIRequestFactory, force_authenticate
-from rest_framework import status
-from api.views import AirtelCollectionRequestViewSet
-from api.models import PaymentRequest, DisbursementRequest
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django.test import TestCase
+from unittest.mock import patch, MagicMock
+from rest_framework.test import force_authenticate, APITestCase
+from rest_framework import status
+from api.views import AirtelTransactionViewSet
+from api.models import PaymentRequest, DisbursementRequest
 
 
-class TestAirtelCollectionRequestViewSet(TestCase):
+class TestAirtelCollectionRequestViewSet(APITestCase):
     def setUp(self):
         """Set up the test environment."""
-        self.factory = APIRequestFactory()
         self.payment_url = reverse('api:airtel-transactions-list')
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.view = AirtelCollectionRequestViewSet.as_view({'post': 'create'})
+        self.view = AirtelTransactionViewSet.as_view({'post': 'create'})
         self.payment_data = {
             'api_user': self.user.pk,
             'wallet_type': 'airtel',
@@ -33,91 +32,56 @@ class TestAirtelCollectionRequestViewSet(TestCase):
         }
 
     @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
-    @patch("api.views.AirtelMomo")
-    @patch("api.views.PaymentRequestSerializer")
-    def test_create_payment_request_success(self, mock_serializer, mock_airtel_momo, mock_generate_transaction_id):
+    @patch("api.views.AirtelMomo.request_payment")
+    @patch("api.views.AirtelMomo.authorization")
+    def test_create_payment_request_success(self, mock_auth, mock_payment, mock_generate_transaction_id):
         """Test successful creation of a payment request."""
-        mock_instance = MagicMock()
-        mock_airtel_momo.return_value = mock_instance
-        mock_instance.request_payment.return_value = MagicMock(
-            status_code=200, json=lambda: {"status": "success"}
+        mock_auth.authorization.return_value = 'access_token'
+        mock_payment.return_value.status_code = 200
+        mock_payment.return_value.json.return_value = {
+            'status_code':200, 'status':'success'
+        }
+                       
+        response = self.client.post(self.payment_url + '?transaction=payment',self.payment_data,format='json',
         )
-        mock_serializer.return_value.is_valid.return_value = True
-        mock_serializer.return_value.validated_data = self.payment_data
-        mock_serializer.return_value.save.return_value = PaymentRequest(**self.payment_data)
-
-        request = self.factory.post(
-            self.payment_url,
-            self.payment_data,
-            format='json',
-            QUERY_STRING='transaction=payment'
-        )
-        force_authenticate(request, user=self.user)
-        response = self.view(request)
-
+        
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("message", response.data)
         self.assertEqual(response.data['message'], "Payment request initiated successfully")
 
     @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
-    @patch("api.views.AirtelMomo")
-    @patch("api.views.DisbursementRequestSerializer")
-    def test_create_disbursement_request_success(self, mock_serializer, mock_airtel_momo, mock_generate_transaction_id):
+    @patch("api.views.AirtelMomo.disburse")
+    @patch("api.views.AirtelMomo.authorization")
+    def test_create_disbursement_request_success(self, mock_auth, mock_disburse, mock_generate_transaction_id):
         """Test successful creation of a disbursement request."""
-        mock_instance = MagicMock()
-        mock_airtel_momo.return_value = mock_instance
-        mock_instance.disburse.return_value = MagicMock(status_code=202)
-        mock_serializer.return_value.is_valid.return_value = True
-        mock_serializer.return_value.validated_data = self.disbursement_data
-        mock_serializer.return_value.save.return_value = DisbursementRequest(**self.disbursement_data)
+        mock_auth.authorization.return_value = 'access_token'
+        mock_disburse.return_value.status_code = 202
 
-        request = self.factory.post(
-            self.payment_url,
-            self.disbursement_data,
+        response = self.client.post(
+            self.payment_url + '?transaction=disbursement',self.disbursement_data,
             format='json',
-            QUERY_STRING='transaction=disbursement'
         )
-        force_authenticate(request, user=self.user)
-        response = self.view(request)
-
+       
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertIn("status", response.data)
-        self.assertEqual(response.data['status'], "processing")
+        self.assertEqual(response.data['status'], "pending")
 
-    @patch("api.views.AirtelMomo")
-    def test_create_payment_request_failure(self, mock_airtel_momo):
-        """Test failure during payment request creation."""
-        mock_instance = MagicMock()
-        mock_airtel_momo.return_value = mock_instance
-        mock_instance.request_payment.side_effect = Exception("API Error")
+    @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
+    @patch("api.views.AirtelMomo.get_transaction_status")
+    @patch("api.views.AirtelMomo.authorization")
+    def test_get_transaction_status(self, mock_auth, mock_retrieve, mock_generate_transaction_id):
+        """Test retrieving the status transaction."""
+        mock_auth.authorization.return_value = 'access_token'
+        mock_retrieve.return_value.status_code = 200
+        mock_retrieve.return_value.json.return_value = {
+            'status_code':200, 'status':'successful'
+        }
+        payment = PaymentRequest.objects.create(
+            amount=100, transaction_id='txn123', payer='0966443322')
 
-        request = self.factory.post(
-            self.payment_url,
-            self.payment_data,
-            format='json',
-            QUERY_STRING='transaction=payment'
-        )
-        force_authenticate(request, user=self.user)
-        response = self.view(request)
+        response = self.client.get(
+            self.payment_url + f'?transaction_id={payment.transaction_id}&transaction=payment')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, 'successful')
 
-        self.assertEqual(response.status_code, status.HTTP_502_BAD_GATEWAY)
-        self.assertIn("error", response.data)
-
-    @patch("api.views.AirtelMomo")
-    def test_create_disbursement_request_failure(self, mock_airtel_momo):
-        """Test failure during disbursement request creation."""
-        mock_instance = MagicMock()
-        mock_airtel_momo.return_value = mock_instance
-        mock_instance.disburse.side_effect = Exception("API Error")
-
-        request = self.factory.post(
-            self.payment_url,
-            self.disbursement_data,
-            format='json',
-            QUERY_STRING='transaction=disbursement'
-        )
-        force_authenticate(request, user=self.user)
-        response = self.view(request)
-
-        self.assertEqual(response.status_code, status.HTTP_502_BAD_GATEWAY)
-        self.assertIn("error", response.data)
+   

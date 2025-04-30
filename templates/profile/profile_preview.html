@@ -1,49 +1,50 @@
-{% extends "layout_lipila.html" %}
+{% extends 'layout.html' %}
 {% load static %}
 {% block title %}Profile Preview{% endblock %}
 {% block extrastylesheets %}
-<link href="{% static 'lipila/css/style.css' %}" rel="stylesheet">
 <style>
-    .verified-text {
-        color: green;
-        font-weight: bold;
+    .profile-img {
+        max-width: 100%;
+        height: 100px;
+        border-radius: 50%;
+    }
+    .profile-id-img {
+        height: 120px;
+        width: 200px;
+        border-radius: 5px;
     }
 
-    .not-verified-text {
-        color: red;
-        font-weight: bold;
+    {% comment %} smaller screens {% endcomment %}
+    @media (max-width: 768px) {
+        .profile-img {
+            height: 80px;
+            width: 80px;
+        }
+        .profile-id-img {
+            height: 100px;
+            width: 150px;
+        }
     }
 </style>
+
 {% endblock extrastylesheets %}
 
 {% block content %}
 <div class="container">
-    <div class="message-container">
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{message.tags}}: {{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-    </div>
-    <h2>Profile Preview</h2>
+    <h2>Profile Summary</h2>
+    <a class="btn btn-primary" href="{% url 'lipila:profile_edit' %}">Edit</a>         
+    <a class="btn btn-secondary" href="{% url 'lipila:business_profile_preview' unique_id %}" >Business Profile</a>
     <div class="row">
-
         <div class="col-md-4">
-            {% if profile.digita_photo %}
-             <img src="{{ profile.digita_photo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% if kyc_data.digital_photo %}
+             <img src="{{ kyc_data.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
-            <img src="{% static 'lipila/images/default.jpg' %}" class="img-thumbnail" alt="Profile Picture">
+            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="No Profile Picture">
             {% endif %}
-           
         </div>
-         <!-- edit link if viwer is owner of profile -->
-         
-         <a href="{% url 'lipila:profile_edit' %}" class="">Edit Profile</a>
+        <!-- edit link if viwer is owner of profile -->
          
         <div class="col-md-8">
-            
             <h4>Personal Information</h4>
             <p>
                 <strong>Profile Status:</strong>
@@ -60,19 +61,25 @@
             <p><strong>Phone Number 2:</strong> {{ kyc_data.secondary_mobile }}</p>
             <p><strong>Location:</strong> {{ kyc_data.province }}-{{kyc_data.district }}</p>
             <p><strong>Address:</strong> {{ kyc_data.address }}</p>
-            <p><strong>Identification :</strong>  {{ kyc_data.id_type }}({{ kyc_data.id_number }})</p>
+            <p><strong>Identification type :</strong>  {{ kyc_data.id_type }}({{ kyc_data.id_number }})</p>
             <p><strong>Identification Image:</strong>
             {% if kyc_data.id_document %}
-             <img src="{{ kyc_data.id_document.url }}" class="img-thumbnail" alt="Identification Image">
+             <img src="{{ kyc_data.id_document.url }}" class="profile-id-img" alt="Identification Image">
             {% else %}
             Not Provided(Required)
             {% endif %}
-         </p>
-            <p><strong>Place of Work:</strong> {{ kyc_data.place_of_work }}</p>
+            </p>
             <p><strong>Mobile Money Number:</strong> {{ kyc_data.mobile_money_number }}</p>
             <p><strong>Mobile Money Name:</strong> {{ kyc_data.mobile_money_account_name }}</p>
-            </div>
-           
+        </div>
+        {% if request.session.business_name %}
+        <div class="col-md-12">
+            <h4>Business Information</h4>
+            <p><strong>Business Name:</strong> {{ request.session.business_name }}</p>
+            <p><strong>Business Email:</strong> {{ request.business_email }}</p>
+            <p><strong>Business Phone:</strong> {{ request.business_phone }}</p>
+            <p><strong>Business Address:</strong> {{ request.business_address }}</p>
+        {% endif %} 
     </div>
 </div>
 {% endblock %}
