@@ -1,19 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.utils.timezone import now
-from django.urls import reverse
 from django.contrib import messages
 
 # Custom modules
 from commanddesk.decorators import custom_login_required
-from api.utils import generate_reference
+from commanddesk.models import Businesse
 from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business
-from commanddesk.models import Businesse
-
+from lipila.forms import EmployeeCreateForm, DepartmentCreateForm
 
 @custom_login_required
 def add_product(request):
+    """
+    Adds a product to the database.
+    """
     if request.method == "POST":
         business = Businesse.objects.get(owner=request.user)
         name = request.POST.get("product_name")
@@ -42,6 +43,9 @@ def add_product(request):
 
 @custom_login_required
 def list_products(request):
+    """
+    Displays all products in the database.
+    """
     business = Businesse.objects.get(owner=request.user)
     products = Product.objects.filter(business=business).prefetch_related("discounts")
     context = {
@@ -52,6 +56,9 @@ def list_products(request):
 
 @custom_login_required
 def edit_product(request, pk):
+    """
+    Edit the details of a product.
+    """
     product = get_object_or_404(Product, pk=pk)
     start_time = now()
     discount, created = Discount.objects.get_or_create(
@@ -81,6 +88,7 @@ def edit_product(request, pk):
 
 @custom_login_required
 def delete_product(request, pk):
+    """Removes a product from database"""
     product = get_object_or_404(Product, pk=pk)
     product.delete()
     messages.success(request, "Product deleted successfully")
@@ -89,6 +97,9 @@ def delete_product(request, pk):
 
 @custom_login_required
 def pos_view(request):
+    """
+    Renders the POS page.
+    """
     business = Businesse.objects.get(owner=request.user)
     try:
         products = Product.objects.filter(business=business)
@@ -100,10 +111,14 @@ def pos_view(request):
     return render(request, "lipila/admin/pos.html", context)
 
 
-# @custom_login_required
+@custom_login_required
 def generate_receipt(request, pk):
+    """
+    Generates a request
+    """
+    business = get_user_business(request.user)
     transaction = get_object_or_404(PosTransaction, id=pk)
-    pdf = generate_pdf_receipt(transaction)
+    pdf = generate_pdf_receipt(business, transaction)
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
 
@@ -111,6 +126,9 @@ def generate_receipt(request, pk):
 
 
 def add_discount(request, pk):
+    """
+    Adds discount to product.
+    """
     product = get_object_or_404(Product, id=pk)
     discounts = product.discounts.filter(start_time__lte=now())
     applicable_discounts = [d for d in discounts if d.is_active()]
@@ -137,45 +155,95 @@ def add_discount(request, pk):
 
 
 def invoice(request):
+    """
+    Renders the invoice page.
+    """
     return render(request, "lipila/invoice.html")
 
 
 # HR Manager Views
 @custom_login_required
 def hr_dashboard_view(request):
+    """
+    Renders the HR dashboard.
+    """
     return render(request, 'lipila/hr/dashboard.html')
 
 @custom_login_required
 def hr_employees_view(request):
+    """
+    Renders a page listing all employees.
+    """
     employees = get_user_business(request.user).employees.all()
     context = {
         "employees": employees,
     }
-    return render(request, 'lipila/hr/employees.html', context)
+    return render(request, 'lipila/hr/employees_list.html', context)
 
 @custom_login_required
 def hr_employee_add_view(request):
-    return render(request, 'lipila/hr/employee_add.html')
+    """
+    Add and employee
+    """
+    company = get_user_business(request.user)
+    if request.method == 'POST':
+        form =  EmployeeCreateForm(request.POST)
+
+        if form.is_valid():
+            employee = form.save(commit=False)
+            employee.company = company
+            employee.save()
+            messages.success(request, 'Success: Employee added.')
+            return redirect('lipila:hr_employees')
+
+    form = EmployeeCreateForm()
+    return render(request, 'lipila/hr/employee_add.html', {'form': form})
 
 def hr_payslip_view(request):
+    """
+    Render the payslip page.
+    """
     return render(request, 'lipila/hr/payslip.html')
 
 @custom_login_required
 def hr_payroll_view(request):
+    """
+    render the payrol page.
+    """
     return render(request, 'lipila/hr/payroll.html')
 
 @custom_login_required
 def hr_payroll_create_view(request):
+    """
+    Handles payroll creation.
+    """
     return render(request, 'lipila/hr/payroll_create.html')
 
 def hr_recruitment_view(request):
+    """
+    Handle recruitment functionality.
+    """
     return render(request, 'lipila/hr/recruitment.html')
 
 def hr_performance_view(request):
+    """Handle performance review functionality."""
     return render(request, 'lipila/hr/performance.html')
+
+def hr_create_department(request):
+    """
+    Create a company department
+    """
+    if request.method == 'POST':
+        form = DepartmentCreateForm(request.POST)
+        if form.is_valid():
+            department = form.save(commit=False)
+            department.business = get_user_business(request.user)
+            department.save()
+            return render(request, 'lipila/hr/departments.html')
+    form = DepartmentCreateForm()
+    return render(request, 'lipila/hr/department_add.html', {'form': form})
 
 # School Manager Views
 def sm_dashboard_view(request):
+    """Render the school dashboard."""
     return render(request, 'lipila/sm/dashboard.html')
-
-

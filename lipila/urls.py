@@ -6,21 +6,17 @@ from django.conf.urls.static import static
 # Custom modules
 from .views import budget, generic
 from .views.payment import (
-    initiate_payment_view, 
-    process_payment_view, 
-    complete_payment_view,
-    confirm_ussd_payment, 
-    pay_later_view,
-    start_invoice_payment,
-    request_withdraw_view,
-    disbursement_transactions,
+    initiate_payment_view, process_payment_view,
+    complete_payment_view, confirm_ussd_payment,
+    pay_later_view, start_invoice_payment,
+    request_withdraw_view, disbursement_transactions,
     approve_withdrawal, reject_withdrawal,
     mtn_disbursement_view, AirtelDisbursementView,
     list_pending_withdrawals,
     )
 from .views.auth import(
-    login_view, logout_view, 
-    register_account_admin, register_consumer, register_business,
+    login_view, logout_view, register_account_admin,
+    register_consumer, register_business,
     activate_business,
 )
 
@@ -32,7 +28,7 @@ from .views.profile import (
 from .views.erp import (
     hr_employees_view, hr_payroll_view, hr_payroll_create_view, hr_employee_add_view,
     hr_recruitment_view, hr_performance_view, hr_payslip_view, hr_dashboard_view,
-    sm_dashboard_view,
+    sm_dashboard_view, hr_create_department
     )
 
 urlpatterns = [
@@ -47,12 +43,14 @@ urlpatterns = [
     path('withdraw/', request_withdraw_view, name='withdraw'),
     path('confirm/ussd/payment/', confirm_ussd_payment, name='confirm_ussd_payment'),
     # user expense tracker
-    path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),  #
-    path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(), name='expense_tracker'),
+    path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
+    path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
+         name='expense_tracker'),
     path('tools/budget-maker/<str:user>/', budget.budget_maker, name='budget_maker'),
     # profile management url
     path('profile/preview/', profile_preview, name='profile'),
-    path('profile/business/preview/<str:unique_id>/', business_profile_preview, name='business_profile_preview'),
+    path('profile/business/preview/<str:unique_id>/', business_profile_preview,
+         name='business_profile_preview'),
     path('profile/edit/', profile_edit, name='profile_edit'),
     path('profile/business/edit/', business_profile_edit, name='business_profile_edit'),
     path('', generic.index, name='index'),
@@ -70,12 +68,18 @@ urlpatterns = [
     path('disbursements/airtel', AirtelDisbursementView.as_view(), name='airtel_disbursement_form'),
     path('disbursements/transaction/history/', disbursement_transactions, name='transactions'),
     # Transaction history URLS
-    path('transactions/generate/invoice/<int:pk>/', generic.generate_document, name='generate_document'),
-    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/', generic.generate_receipt, name='generate_receipt'),
-    path('transactions/receipt/<int:pk>/', generic.download_receipt, name='download_receipt'),
-    path('transactions/report/<int:reference>/', generic.transaction_details_view, name='transaction_detail'),
-    path('transactions/report/download/', generic.transaction_report_view, name='download_report'),
-    path('transaction/history/', generic.transaction_history_view, name='transaction_history'),    
+    path('transactions/generate/invoice/<int:pk>/', generic.generate_document,
+         name='generate_document'),
+    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/',
+         generic.generate_receipt, name='generate_receipt'),
+    path('transactions/receipt/<int:pk>/', generic.download_receipt,
+         name='download_receipt'),
+    path('transactions/report/<int:reference>/', generic.transaction_details_view,
+         name='transaction_detail'),
+    path('transactions/report/download/', generic.transaction_report_view,
+         name='download_report'),
+    path('transaction/history/', generic.transaction_history_view,
+         name='transaction_history'),
     # Customer bill management URLS
     path('billing/my-bills/', generic.billing_view, name='billing'),
     path('billing/my-bills/', generic.billing_view, name='billing'),
@@ -93,7 +97,7 @@ urlpatterns = [
     path('register/business/', register_business, name='register_business'),
     path('activate/<uidb64>/<token>/', activate_business, name='activate_business'),
     # Template Views urls
-    path('success/', TemplateView.as_view(template_name='success.html'), name='success'), 
+    path('success/', TemplateView.as_view(template_name='success.html'), name='success'),
     path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
 
     # HR URLs
@@ -105,6 +109,7 @@ urlpatterns = [
     path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
     path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
     path('hr/performance/', hr_performance_view, name='hr_performance'),
+    path('hr/departments/add/', hr_create_department, name='hr_department_add'),
 
     # SM
     path('sm/dashboard/', sm_dashboard_view, name='sm_dashboard'),

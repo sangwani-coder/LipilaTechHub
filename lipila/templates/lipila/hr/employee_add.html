@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %}Create Customer{% endblock %}
+{% block title %}Create Employee{% endblock %}
 {% block extrastylesheets %}
 
 {% endblock %}
@@ -12,13 +12,54 @@
             {% if form %}
             <form method="post">
                 {% csrf_token %}
-                {{ form }}
+                <div class="form-row">
+                    <div class="form-field">
+                        {{form.first_name.label_tag}}
+                        {{form.first_name}}
+                    </div>
+                    <div class="form-field">
+                        {{form.last_name.label_tag}}
+                        {{form.last_name}}
+                    </div>
+                    <div>
+                        {{form.phone.label_tag}}
+                        {{form.phone}}
+                    </div>
+                    <div>
+                        {{form.email.label_tag}}
+                        {{form.email}}
+                    </div>
+                    <div>
+                        {{form.employment_type.label_tag}}
+                        {{form.employment_type}}
+                    </div>
+                    <div>
+                        {{form.job_title.label_tag}}
+                        {{form.job_title}}
+                    </div>
+                    <div>
+                        {{form.salary.label_tag}}
+                        {{form.salary}}
+                    </div>
+                    <div>
+                        {{form.hourly_rate.label_tag}}
+                        {{form.hourly_rate}}
+                    </div>
+                    <div>
+                        {{form.hire_date.label_tag}}
+                        {{form.hire_date}}
+                    </div>
+                    <div>
+                        {{form.department.label_tag}}
+                        {{form.department}}
+                    </div>
+                </div>
                 <button type="submit" class="btn btn-primary">Add</button>
             </form>
             {%else %}
             <h6>Coming Soon</h6>
             
-            <p> back to <a href="{% url 'lipila:dashboard' %}"> Dashboard</a></p>
+            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
             {% endif %}
         </div>
     </div>

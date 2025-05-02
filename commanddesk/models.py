@@ -441,7 +441,7 @@ class Employee(models.Model):
     EMPLOYMENT_TYPE_CHOICES = [
         ('FULL_TIME', 'Full-Time'),
         ('PART_TIME', 'Part-Time'),
-            ('CONTRACT', 'Contract'),
+        ('CONTRACT', 'Contract'),
     ]
     company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
     first_name = models.CharField(max_length=50)

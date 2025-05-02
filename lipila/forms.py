@@ -1,8 +1,22 @@
 from django import forms
 from django.contrib.auth.models import User
+from commanddesk.models import (
+    Businesse, Employee, Department)
 from .models import KYCData, Expense
-from commanddesk.models import Businesse
 
+
+class EmployeeCreateForm(forms.ModelForm):
+    class Meta:
+        model = Employee
+        fields = [
+            'first_name', 'last_name', 'department',
+            'job_title', 'salary', 'hourly_rate',
+            'employment_type', 'hire_date', 'phone', 'email']
+
+class DepartmentCreateForm(forms.ModelForm):
+    class Meta:
+        model = Department
+        fields = ['name']
 
 class ExpenseForm(forms.ModelForm):
     class Meta:
