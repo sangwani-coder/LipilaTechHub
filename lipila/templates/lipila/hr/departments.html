@@ -1,0 +1,83 @@
+{% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}Departments{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <h1>Departments</h1>
+        <p>View and manage all your departments in one place.</p>
+    </div>
+    <ul>
+        <li>
+            <a href="{% url 'lipila:hr_department_add' %}">ADD New Department</a>
+        </li>
+    </ul>
+    {% include 'lipila/_modal.html' %}
+
+    <!-- Collection Table -->
+    {% if departments %}
+    <div class="table-container">
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Department Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if departments %}
+                {% for department in departments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ department.name }}</td>
+                    <td>
+                        <a href="#">Edit</a>
+                        <a href="#">Remove</a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5">No departments found for the selected filters.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+     <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
+    {% endif %}
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if departments.has_previous %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ departments.previous_page_number }}">&laquo;
+            Previous</a>
+        {% endif %}
+        <span>Page {{ departments.number }} of {{ departments.paginator.num_pages }}</span>
+        {% if departments.has_next %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ departments.next_page_number }}">Next
+            &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('report');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}
