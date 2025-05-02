@@ -1,5 +1,5 @@
+# Standard library imports
 from decimal import Decimal
-import requests
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.conf import settings
@@ -8,15 +8,15 @@ from django.contrib import messages
 from django.utils import timezone
 from django.core.paginator import Paginator
 from django.db.models import Q
+import requests
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-now = timezone.localtime(timezone.now())
-
 # Custom models
 from api.utils import generate_reference
-from api.models import DisbursementRequest
-from lipila.utils import apply_discount, get_user_business, update_discount_usage_count, generate_pdf_receipt
+from lipila.utils import apply_discount, update_discount_usage_count
+from lipila.models import PayLaterFee, PayLaterTransaction
+from commanddesk.models import Document, Businesse, Transaction
 from commanddesk.decorators import custom_login_required
 from commanddesk.utils import (
     create_transaction,
@@ -24,12 +24,12 @@ from commanddesk.utils import (
     request_withdrawal,
     process_withdrawal,
 )
-from lipila.models import PayLaterFee, PayLaterTransaction
-from commanddesk.models import Document, Businesse, Transaction
+
+now = timezone.localtime(timezone.now())
 
 # Define api urls
-MTN_API_URL = settings.MTN_API_URL
-AIRTEL_API_URL = settings.AIRTEL_API_URL
+LIPILA_MTN_ENDPOINT = settings.LIPILA_MTN_ENDPOINT
+LIPILA_AIRTEL_ENDPOINT = settings.LIPILA_AIRTEL_ENDPOINT
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
@@ -131,7 +131,7 @@ def complete_payment_view(request):
             )
             return render(request, "lipila/regular/airtel_ussd.html", {"transaction": transaction})
 
-        api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
+        api_url = LIPILA_MTN_ENDPOINT if provider == "mtn" else LIPILA_AIRTEL_ENDPOINT
 
         # Save the transaction in the business' Collections before applying lipila promo discount
         transaction = create_transaction(
@@ -152,6 +152,7 @@ def complete_payment_view(request):
                 "user_reference_id": user_reference_id,
                 "api_user": owner.pk,
             },
+            timeout=10,
         )
         # Check if the API response was successful
         if response.status_code == 201:
@@ -161,7 +162,8 @@ def complete_payment_view(request):
             # Check the payment status
 
             payment_status_response = requests.get(
-                f"{STATUS_URL}/{transaction.reference}/payment/"
+                f"{STATUS_URL}/{transaction.reference}/payment/",
+                timeout=10
             )
             if payment_status_response.status_code == 200:
                 status_update = payment_status_response.json().get("message")
@@ -174,26 +176,26 @@ def complete_payment_view(request):
                     "success_url": success_url,
                 }
             return JsonResponse(data, status=200)
-        else:
-            transaction.status = "failed"
-            transaction.save()
-            messages.error(request, "Payment failed! Try again later.")
-            data = {
-                "message": "Payment failed! Try again later.",
-                "success": False,
-                "fail_url": failure_url,
-            }
-            return JsonResponse(data, status=200)
+        transaction.status = "failed"
+        transaction.save()
+        messages.error(request, "Payment failed! Try again later.")
+        data = {
+            "message": "Payment failed! Try again later.",
+            "success": False,
+            "fail_url": failure_url,
+        }
+        return JsonResponse(data, status=200)
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
 
 @custom_login_required
 def confirm_ussd_payment(request, pk):
+    """
+    Confirms USSD code payment
+    """
     if request.method == "POST":
-        # reference = request.POST.GET('reference')
         transaction = Transaction.objects.get(pk=pk)
-        # if reference == transaction.reference:
         transaction.status = "success"
         transaction.save()
         messages.success(request, "Payment Received Successfully.")
@@ -283,6 +285,7 @@ def pay_later_view(request, unique_id):
             business.owner,
             business,
             amount,
+            'mtn',
             request.user.kyc_data.mobile_money_number,
             transaction_id,
             description="Pay Later",
@@ -313,6 +316,9 @@ def pay_later_view(request, unique_id):
 
 
 def start_invoice_payment(request):
+    """
+    Inititates the payment of an invoice
+    """
     success_url = request.build_absolute_uri(reverse("lipila:success"))
     fail_url = request.build_absolute_uri(reverse("lipila:fail"))
 
@@ -338,6 +344,9 @@ def start_invoice_payment(request):
 
 
 def request_withdraw_view(request):
+    """
+    Handles a users request to withdraw funds.
+    """
     if request.method == "POST":
         user = request.user
         amount = request.POST.get("amount")
@@ -354,6 +363,9 @@ def request_withdraw_view(request):
 
 @custom_login_required
 def disbursement_transactions(request):
+    """
+    Handles fund transfer functionality.
+    """
     pending_transactions_list = Transaction.objects.filter(
         Q(transaction_type="disbursement", status="pending") | 
         Q(transaction_type="disbursement", status="failed")
@@ -391,6 +403,9 @@ def list_pending_withdrawals(request):
 
 @custom_login_required
 def approve_withdrawal(request, pk):
+    """
+    Handles the logic to withdraw and send funds to users.
+    """
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
         amount = withdraw.amount
@@ -418,7 +433,8 @@ def approve_withdrawal(request, pk):
             transaction_type="disbursement",
         )
 
-        api_url = MTN_API_URL if wallet_type == "mtn" else AIRTEL_API_URL
+        api_url = LIPILA_MTN_ENDPOINT if wallet_type == "mtn" \
+            else LIPILA_AIRTEL_ENDPOINT
 
         # Make the POST request to the API endpoint
         response = requests.post(
@@ -430,7 +446,7 @@ def approve_withdrawal(request, pk):
                 "wallet_type": wallet_type,
                 "user_reference_id": reference,
                 "api_user": request.user.id,
-            },
+            }, timeout=30
         )
 
         # Check if the API response was successful
@@ -443,7 +459,7 @@ def approve_withdrawal(request, pk):
             # Check the payment status
 
             payment_status_response = requests.get(
-                f"{STATUS_URL}/{transaction.reference}/"
+                f"{STATUS_URL}/{transaction.reference}/", timeout=10
             )
 
             status_update = payment_status_response.json().get("message")
@@ -463,11 +479,16 @@ def approve_withdrawal(request, pk):
 
 @custom_login_required
 def reject_withdrawal(request, pk):
+    """
+    Handles rejection of a withdraw request.
+    Args:
+        pk(int): The id of the transaction.
+    """
     if request.method == "POST":
         withdraw = Transaction.objects.get(pk=pk)
         withdraw.status = "failed"
         reason = request.POST.get("reason")
-        messages.success(request, f"Success")
+        messages.success(request, f"Success: {reason}")
         return render(request, "success.html")
 
 
@@ -481,7 +502,6 @@ def mtn_disbursement_view(request):
         mobile_number = request.POST.get("payee")
         provider = "mtn"
         amount = request.POST.get("amount")
-        unique_id = request.POST.get("unique_id")
         description = request.POST.get("description")
         user_reference_id = generate_reference()
 
@@ -494,7 +514,8 @@ def mtn_disbursement_view(request):
             return render(request, "failed.html")
 
         # Determine the endpoint to call
-        api_url = MTN_API_URL if provider == "mtn" else AIRTEL_API_URL
+        api_url = LIPILA_MTN_ENDPOINT if provider == "mtn" \
+            else LIPILA_AIRTEL_ENDPOINT
 
         transaction_id = generate_reference()
         transaction = create_transaction(
@@ -502,6 +523,7 @@ def mtn_disbursement_view(request):
             business,
             amount,
             mobile_number,
+            provider,
             transaction_id,
             payer=request.user,
             description="Pay out",
@@ -518,7 +540,7 @@ def mtn_disbursement_view(request):
                 "wallet_type": provider,
                 "user_reference_id": user_reference_id,
                 "api_user": request.user.id,
-            },
+            }, timeout=20
         )
 
         success_url = reverse("lipila:success")
@@ -528,11 +550,12 @@ def mtn_disbursement_view(request):
         if response.status_code == 201:
             transaction.status = "pending"
             transaction.save()
-            messages.success(request, f"Payment to  {business} Sent Successfully.")
+            messages.success(request,
+                             f"Payment to  {business} Sent Successfully.")
             # Check the payment status
 
             payment_status_response = requests.get(
-                f"{STATUS_URL}/{transaction.reference}/"
+                f"{STATUS_URL}/{transaction.reference}/", timeout=10
             )
 
             status_update = payment_status_response.json().get("message")
@@ -548,14 +571,23 @@ def mtn_disbursement_view(request):
 
 
 class AirtelDisbursementView(APIView):
-    def get(self, request):
+    """
+    Handles Airtel money payments.
+    """
+    def get(self, _request):
+        """
+        Handle get reqeust to the view.
+        """
         return Response(
             {"message": "Airtel disbursement view Coming Soon"},
             status=status.HTTP_200_OK,
         )
 
     # not implemented yet
-    def post(self, request):
+    def post(self, _request):
+        """
+        Hnadle the post request to the view.
+        """
         return Response(
             {"message": "Airtel disbursement view Post- Coming Soon"},
             status=status.HTTP_200_OK,

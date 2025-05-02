@@ -1,16 +1,12 @@
+import os
 from pathlib import Path
 import redis
-import os
 import environ
+
 env = environ.Env()
 environ.Env.read_env()
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
@@ -20,9 +16,10 @@ ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65"]
 CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
-# Airtel and MTN API Config
 
-# AIRTEL
+# 3rd party API Configurations
+
+# Airtel API
 AIRTEL_CLIENT_ID = env("AIRTEL_CLIENT_ID")
 AIRTEL_CLIENT_SECRET_KEY = env("AIRTEL_CLIENT_SECRET_KEY")
 CALLBACK_URL_AIRTEL = env("CALLBACK_URL_AIRTEL")
@@ -34,12 +31,18 @@ MTN_DISBURSEMENT_KEY = env("MTN_DISBURSEMENT_KEY")
 MTN_BASE_URL = env("MTN_BASE_URL")
 MTN_API_USER = env("MTN_API_USER_DEV")
 MTN_API_KEY = env("MTN_API_KEY_DEV")
-LIPILA_STATUS_CALLBACK = env("LIPILA_STATUS_CALLBACK")
+
+# Lipila API
+LIPILA_MTN_ENDPOINT = env('LIPILA_MTN_ENDPOINT')
+LIPILA_AIRTEL_ENDPOINT = env('LIPILA_AIRTEL_ENDPOINT')
 
 CALLBACK_HOST = env("CALLBACK_HOST")
+LIPILA_STATUS_CALLBACK = env("LIPILA_STATUS_CALLBACK")
 
-MTN_API_URL = env('MTN_API_URL')
-AIRTEL_API_URL = env('AIRTEL_API_URL')
+
+SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
+TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
 
 INSTALLED_APPS = [
     'commanddesk',
@@ -84,21 +87,22 @@ REST_FRAMEWORK = {
 }
 
 SITE_ID = 1
-if DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
+# Email Configuration
+EMAIL_BACKEND = env('EMAIL_BACKEND')
 EMAIL_HOST = env('EMAIL_HOST')
 EMAIL_PORT = env('EMAIL_PORT')
 EMAIL_USE_TLS = env('EMAIL_USE_TLS')
 EMAIL_HOST_USER = env('EMAIL_ID')
 EMAIL_HOST_PASSWORD = env('EMAIL_PW')
 
-DEFAULT_FROM_EMAIL = 'lipila.info@gmail.com'
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 
-ADMIN_USER_NAME=env("ADMIN_USER_NAME", default="Admin user")
+ADMIN_USER_NAME=env("ADMIN_USER_NAME", default="Adminuser")
 ADMIN_USER_EMAIL=env("ADMIN_USER_EMAIL", default=None)
 
+# Admins and Managers
+# https://docs.djangoproject.com/en/5.1/ref/settings/#admins
 MANAGERS=[]
 ADMINS=[]
 
@@ -109,29 +113,6 @@ if all([ADMIN_USER_NAME, ADMIN_USER_EMAIL]):
 
     ]
     MANAGERS=ADMINS
-
-REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
-REDIS_PORT = os.getenv('REDIS_PORT', 6379)
-REDIS_DB = os.getenv('REDIS_DB', 0)
-REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
-
-REDIS_CLIENT = redis.Redis(
-    host=REDIS_HOST,
-    port=REDIS_PORT,
-    db=REDIS_DB,
-    password=REDIS_PASSWORD,
-    decode_responses=True
-)
-
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        }
-    }
-}
 
 ROOT_URLCONF = 'LipilaHub.urls'
 
@@ -154,7 +135,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 
 
-# Database
+# Database configuration
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 if env('DB') == "sqlite3":
@@ -177,6 +158,33 @@ elif env('DB') == 'postgres':
         }
     }
 
+
+# Redis Configuration
+# https://docs.djangoproject.com/en/5.1/topics/cache/#redis
+REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+REDIS_PORT = os.getenv('REDIS_PORT', '6379')
+REDIS_DB = os.getenv('REDIS_DB', '0')
+REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
+
+REDIS_CLIENT = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    db=REDIS_DB,
+    password=REDIS_PASSWORD,
+    decode_responses=True
+)
+
+# Cache configuration
+# https://docs.djangoproject.com/en/5.1/topics/cache/
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -227,12 +235,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 CORS_ORIGIN_ALLOW_ALL = True
 
-LOGIN_URL = 'lipila:login'  # Adjust this to your actual login URL
+LOGIN_URL = 'lipila:login'
 
 LOGOUT_URL="login"
-
-SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
-TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
-TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
 
 SITE_NAME = "Lipila Business Suite"

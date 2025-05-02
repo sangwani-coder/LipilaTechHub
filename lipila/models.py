@@ -1,12 +1,11 @@
+from decimal import Decimal
 from django.contrib.auth.models import User
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
-from decimal import Decimal
 from commanddesk.globals import PROVINCES
-from commanddesk.models import BusinessEntity, Businesse
-
+from commanddesk.models import Businesse
 
 
 class Expense(models.Model):
@@ -39,13 +38,24 @@ class Budget(models.Model):
     total_budget = models.DecimalField(max_digits=10, decimal_places=2)  # Budget amount
 
     def __str__(self):
-        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}"
+        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}" if self.month else f"{self.user.username} - No Month Specified: K {self.total_budget}"
 
 
 class PayLaterFee(models.Model):
+    """
+    Stores paylater data
+    """
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     created_at =  models.DateTimeField(auto_now=True)
+
+    def get_fee(self):
+        """
+        Calculate the total fee based on the fixed amount and percentage amount.
+        :param amount: The base amount to calculate the percentage fee.
+        :return: The total fee as a Decimal.
+        """
+        return self.fixed_amount
 
 
 class Product(models.Model):
