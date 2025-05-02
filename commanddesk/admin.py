@@ -260,5 +260,5 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
     )
 
 
-admin.site.site_header = "Lipila Hub"
-admin.site.site_title = "Lipila Hub"
+admin.site.site_header = "LBS"
+admin.site.site_title = "LBS"
