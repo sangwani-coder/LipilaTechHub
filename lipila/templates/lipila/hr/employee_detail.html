@@ -1,0 +1,77 @@
+{% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}Manage Employee{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <h1>Manage {{employee.first_name }} {{employee.last_name }}</h1>
+        <p>Add to payroll and Edit details</p>
+    </div>
+    <ul>
+        <li>
+            <a href="{% url 'lipila:hr_employees' %}">Employees</a>
+        </li>
+    </ul>
+    {% include 'lipila/_modal.html' %}
+
+    <!-- Collection Table -->
+    {% if employee %}
+    <div class="table-container">
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Employee ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Dapartment</th>
+                    <th>Job Title</th>
+                    <th>Hire Date</th>
+                    <th>Employment Type</th>
+                    <th>Salary</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ employee.id }}</td>
+                    <td>{{ employee.first_name }}</td>
+                    <td>{{ employee.last_name }}</td>
+                    <td>{{ employee.department }}</td>
+                    <td>{{ employee.job_title }}</td>
+                    <td>{{ employee.hire_date | date:"d-m-Y" }}</td>
+                    <td>{{ employee.employment_type }}</td>
+                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}/Month{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
+                    <td>
+                        <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
+                    </td>
+                    <td>
+                        <a href="#">Add to Payroll</a>
+                        <a href="#">Remove</a>
+                        <a href="#">Give Advance</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+     <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
+    {% endif %}
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('report');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}
