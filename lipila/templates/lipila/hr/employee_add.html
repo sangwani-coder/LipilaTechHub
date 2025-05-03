@@ -52,9 +52,13 @@
                     <div>
                         {{form.department.label_tag}}
                         {{form.department}}
+                        <!--button to open modal to create new department -->
+                        <button class="btn btn-secondary" type="button" data-toggle="modal" data-target="#departmentModal">
+                            New
+                        </button>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary">Add</button>
+                <button type="submit" class="btn btn-primary">Add Employee</button>
             </form>
             {%else %}
             <h6>Coming Soon</h6>
@@ -63,5 +67,6 @@
             {% endif %}
         </div>
     </div>
+    {% include 'lipila/_modal.html' %}
 </div>
 {% endblock %}

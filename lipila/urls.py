@@ -28,7 +28,8 @@ from .views.profile import (
 from .views.erp import (
     hr_employees_view, hr_payroll_view, hr_payroll_create_view, hr_employee_add_view,
     hr_recruitment_view, hr_performance_view, hr_payslip_view, hr_dashboard_view,
-    sm_dashboard_view, hr_create_department
+    sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
+    hr_edit_department,hr_create_department_from_modal, hr_employee_detail,
     )
 
 urlpatterns = [
@@ -103,6 +104,7 @@ urlpatterns = [
     # HR URLs
     path('hr/dashboard/', hr_dashboard_view, name='hr_dashboard'),
     path('hr/employees/', hr_employees_view, name='hr_employees'),
+    path('hr/employee/<int:pk>/manage/', hr_employee_detail, name='hr_employee_detail'),
     path('hr/payroll/', hr_payroll_view, name='hr_payroll'),
     path('hr/payroll/create', hr_payroll_create_view, name='hr_payroll_create'),
     path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
@@ -110,6 +112,13 @@ urlpatterns = [
     path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
     path('hr/performance/', hr_performance_view, name='hr_performance'),
     path('hr/departments/add/', hr_create_department, name='hr_department_add'),
+    path('hr/departments/add/modal/', hr_create_department_from_modal,
+         name='hr_department_add_modal'),
+    path('hr/departments/<int:pk>/delete/', hr_delete_department,
+          name='hr_department_delete'),
+     path('hr/departments/', hr_departments_view, name='hr_departments'),
+     path('hr/departments/<int:pk>/edit/', hr_edit_department,
+         name='hr_department_edit'),
 
     # SM
     path('sm/dashboard/', sm_dashboard_view, name='sm_dashboard'),

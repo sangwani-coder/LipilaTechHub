@@ -51,14 +51,12 @@
                     <td>{{ employee.job_title }}</td>
                     <td>{{ employee.hire_date | date:"d-m-Y" }}</td>
                     <td>{{ employee.employment_type }}</td>
-                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
+                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}/Month{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
                     <td>
                         <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
                     </td>
                     <td>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Add to Payroll</a>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Remove</a>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Advance</a>
+                        <a href="{% url 'lipila:hr_employee_detail' employee.id %}">Manage</a>
                     </td>
                 </tr>
 

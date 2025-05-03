@@ -1,11 +1,14 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import (
+    render, redirect, get_object_or_404,
+    get_list_or_404
+)
 from django.http import HttpResponse
 from django.utils.timezone import now
 from django.contrib import messages
 
 # Custom modules
 from commanddesk.decorators import custom_login_required
-from commanddesk.models import Businesse
+from commanddesk.models import Businesse, Department, Employee
 from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business
 from lipila.forms import EmployeeCreateForm, DepartmentCreateForm
@@ -199,6 +202,17 @@ def hr_employee_add_view(request):
     form = EmployeeCreateForm()
     return render(request, 'lipila/hr/employee_add.html', {'form': form})
 
+
+@custom_login_required
+def hr_employee_detail(request, pk):
+    """
+    Manage an employee
+    """
+    employee = get_object_or_404(Employee, pk=pk)
+    return render(request, 'lipila/hr/employee_detail.html',
+                  {'employee':employee})
+
+
 def hr_payslip_view(request):
     """
     Render the payslip page.
@@ -239,10 +253,58 @@ def hr_create_department(request):
             department = form.save(commit=False)
             department.business = get_user_business(request.user)
             department.save()
-            return render(request, 'lipila/hr/departments.html')
+            messages.success(request, 'Success: Department added.')
+            return redirect('lipila:hr_departments')
     form = DepartmentCreateForm()
     return render(request, 'lipila/hr/department_add.html', {'form': form})
 
+def hr_create_department_from_modal(request):
+    """
+    Create a company department from a modal form
+    """
+    if request.method == 'POST':
+        name = request.POST.get('department_name')
+        department = Department.objects.create(
+            name=name,
+            business=get_user_business(request.user)
+        )
+        department.save()
+        form = EmployeeCreateForm()
+        return render(request, 'lipila/hr/employee_add.html', {'form': form})
+        
+
+def hr_delete_department(request, pk):
+    """
+    Delete a department
+    """
+    department = get_object_or_404(Department, id=pk)
+    department.delete()
+    messages.success(request, 'Success: Department deleted.')
+    return redirect('lipila:hr_departments')
+
+def hr_departments_view(request):
+    """
+    Render the departments page.
+    """
+    departments = get_list_or_404(Department, business=get_user_business(request.user))
+    return render(request, 'lipila/hr/departments.html', {'departments': departments})
+
+def hr_edit_department(request, pk):
+    """
+    Edit a department update data from form data sent on modal form
+    """
+    department = get_object_or_404(Department, id=pk)
+    if request.method == 'POST':
+        form = DepartmentCreateForm(request.POST, instance=department)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Success: Department updated.')
+            return redirect('lipila:hr_departments')
+    else:
+        form = DepartmentCreateForm(instance=department)
+    return render(request, 'lipila/hr/department_edit.html',
+                  {'form': form, 'department': department})
+    
 # School Manager Views
 def sm_dashboard_view(request):
     """Render the school dashboard."""

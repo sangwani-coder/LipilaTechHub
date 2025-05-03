@@ -38,8 +38,21 @@
                     <td>{{ forloop.counter }}</td>
                     <td>{{ department.name }}</td>
                     <td>
-                        <a href="#">Edit</a>
-                        <a href="#">Remove</a>
+                        <!-- Modal form to edit department -->
+                            <div id="edit-department-modal" class="modal">
+                                <div class="modal-content">
+                                    <span class="close">&times;</span>
+                                    <h2>Edit Department</h2>
+                                    <form method="POST" action="{% url 'lipila:hr_department_edit' department.id %}">
+                                        {% csrf_token %}
+                                        <label for="department-name">Department Name:</label>
+                                        <input type="text" id="department-name" name="department_name" value="{{ department.name }}" required>
+                                        <button type="submit">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+                        <!-- link to edit page -->
+                        <a href="{% url 'lipila:hr_department_edit' department.id %}" class="btn-primary">Edit</a>
                     </td>
                 </tr>
 
@@ -72,12 +85,8 @@
         {% endif %}
     </div>
 </div>
+
 {% endblock content %}
 {% block extrascripts %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('report');
-        form.addEventListener('submit', handleSubmit);
-    });
-</script>
+
 {% endblock extrascripts %}

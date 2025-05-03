@@ -12,6 +12,12 @@ class EmployeeCreateForm(forms.ModelForm):
             'first_name', 'last_name', 'department',
             'job_title', 'salary', 'hourly_rate',
             'employment_type', 'hire_date', 'phone', 'email']
+        # display the hire_date as date filed in template
+        widgets = {
+            'hire_date': forms.DateInput(attrs={'type': 'date'}),
+            'phone': forms.TextInput(attrs={'placeholder': 'e.g. +260 123 456 789'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'e.g. name@example.com'}),
+        }
 
 class DepartmentCreateForm(forms.ModelForm):
     class Meta:
