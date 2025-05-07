@@ -7,6 +7,9 @@
 {% block content %}
     <div class="container">
         <h2>Payroll</h2>
+        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll_create' %}">
+            Create Payroll
+            </a>
         <p><strong>Company Name:</strong> {{request.session.business_name}}</p>
         <p><strong>Payroll Period:</strong> {{payroll.period }}</p>
         <p><strong>Pay Date:</strong> {{payroll.created_at}}</p>

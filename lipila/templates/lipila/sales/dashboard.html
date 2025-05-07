@@ -11,11 +11,8 @@
     <h3 class="db-header">Quick Actions</h3>
     <!--Quick actions -->
     <div class="dashboar-quick-actions">       
-         <a class="" href="{% url 'create_invoice_quote'%}">
-            <i class="fas fa-file-invoice"></i> Create Document
-        </a>
-        <a class="" href="{% url 'document_list' 'all' %}">
-            <i class="fas fa-file-invoice"></i> Manage Documents
+        <a class="btn btn-primary" href="{% url 'document_list' 'all' %}">
+            <i class="fas fa-file-invoice"></i> Documents
         </a>
     </div>
     {% endif %}
