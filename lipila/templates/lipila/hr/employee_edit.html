@@ -155,34 +155,11 @@
         <!-- Danger Zone Section -->
         <div class="danger-zone">
             <div class="danger-zone-header">Employee Status</div>
-            <p>Change the employment status of this employee. This action may restrict access to systems.</p>
-            
+            <p>Change the employment status of this employee. This action may restrict access to systems.</p>            
             <div class="form-group">
-                <label>Current Status:</label>
-                <div class="status-display">
-                    {% if employee.is_active %}
-                        <span class="active">Active</span>
-                    {% else %}
-                        <span class="inactive">Inactive</span>
-                    {% endif %}
-                </div>
+                <label for="id_employment_status">Employment Status</label>
+                {{ form.employment_status }}
             </div>
-            
-            <div class="form-group">
-                <label>Change Status:</label>
-                <div class="status-option">
-                    <input type="radio" id="status_active" name="is_active" value="True" 
-                           {% if form.is_active.value %}checked{% endif %}>
-                    <label for="status_active">Active (Employee is currently working)</label>
-                </div>
-                
-                <div class="status-option">
-                    <input type="radio" id="status_inactive" name="is_active" value="False" 
-                           {% if not form.is_active.value %}checked{% endif %}>
-                    <label for="status_inactive">Inactive (Employee has left)</label>
-                </div>
-            </div>
-            
             <div class="form-group">
                 <label for="id_termination_reason">Termination Reason (if applicable)</label>
                 <select id="id_termination_reason" name="termination_reason" class="form-control">
@@ -218,26 +195,22 @@
 {% block extrascripts %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Disable termination fields when employee is active
-        const statusRadios = document.querySelectorAll('input[name="is_active"]');
-        const terminationFields = document.querySelectorAll('#id_termination_reason, #id_termination_date');
+    const statusSelect = document.getElementById('id_employment_status');
+    const terminationFields = document.getElementById('termination-fields');
+    
+    function toggleTerminationFields() {
+        const status = statusSelect.value;
+        const showFields = [
+            'TERMINATED', 
+            'RESIGNED', 
+            'RETIRED'
+        ].includes(status);
         
-        function updateTerminationFields() {
-            const isActive = document.querySelector('input[name="is_active"]:checked').value === 'True';
-            terminationFields.forEach(field => {
-                field.disabled = isActive;
-                if (isActive) {
-                    field.value = '';
-                }
-            });
-        }
-        
-        statusRadios.forEach(radio => {
-            radio.addEventListener('change', updateTerminationFields);
-        });
-        
-        // Initialize on page load
-        updateTerminationFields();
-    });
+        terminationFields.style.display = showFields ? 'block' : 'none';
+    }
+    
+    statusSelect.addEventListener('change', toggleTerminationFields);
+    toggleTerminationFields(); // Initialize on load
+});
 </script>
 {% endblock extrascripts %}

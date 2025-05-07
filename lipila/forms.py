@@ -5,12 +5,9 @@ from commanddesk.models import (
 from .models import KYCData, Expense
 
 
-class EmployeeCreateForm(forms.ModelForm):
+class EmployeeForm(forms.ModelForm):
     """
-    Form for creating and editing Employee instances.
-    This form includes fields for first name, last name, department,
-    job title, salary, hourly rate, employment type, hire date,
-    phone, email, and employment status.
+    Form for creating and updating Employee instances.
     """
     class Meta:
         model = Employee
@@ -18,76 +15,77 @@ class EmployeeCreateForm(forms.ModelForm):
             'first_name', 'last_name', 'department',
             'job_title', 'salary', 'hourly_rate',
             'employment_type', 'hire_date', 'phone', 'email',
-            'employment_status'  # Added new field
+            'employment_status', 'termination_date', 'termination_reason', 'termination_notes'
         ]
         widgets = {
             'hire_date': forms.DateInput(attrs={'type': 'date'}),
-            'phone': forms.TextInput(attrs={
-                'placeholder': 'e.g. +260 123 456 789',
-                'class': 'form-control'
-            }),
-            'email': forms.EmailInput(attrs={
-                'placeholder': 'e.g. name@example.com',
-                'class': 'form-control'
-            }),
-            'salary': forms.NumberInput(attrs={
-                'placeholder': 'Monthly salary',
-                'class': 'form-control'
-            }),
-            'hourly_rate': forms.NumberInput(attrs={
-                'placeholder': 'Hourly rate (if applicable)',
-                'class': 'form-control'
-            }),
-            'employment_type': forms.Select(attrs={'class': 'form-select'}),
-            'employment_status': forms.Select(attrs={'class': 'form-select'}),
-        }
-        help_texts = {
-            'hourly_rate': 'Required only for contract/part-time employees',
-            'salary': 'Leave blank for hourly employees',
+            'termination_date': forms.DateInput(attrs={'type': 'date'}),
+            'phone': forms.TextInput(attrs={'placeholder': 'e.g. +260 123 456 789'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'e.g. name@example.com'}),
+            'termination_notes': forms.Textarea(attrs={'rows': 3}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
         # Make most fields optional
         self.fields['department'].required = False
         self.fields['phone'].required = False
         self.fields['email'].required = False
         self.fields['salary'].required = False
         self.fields['hourly_rate'].required = False
+        self.fields['termination_date'].required = False
+        self.fields['termination_reason'].required = False
+        self.fields['termination_notes'].required = False
         
-        # Set default employment status to ACTIVE
-        self.fields['employment_status'].initial = Employee.EmploymentStatus.ACTIVE
-        
-        # Add Bootstrap classes to all fields
-        for field_name, field in self.fields.items():
-            if 'class' not in field.widget.attrs:
-                field.widget.attrs['class'] = 'form-control'
+        # Set initial employment status to ACTIVE if creating new employee
+        if not self.instance.pk:
+            self.fields['employment_status'].initial = Employee.EmploymentStatus.ACTIVE
 
     def clean(self):
         cleaned_data = super().clean()
-        employment_type = cleaned_data.get('employment_type')
-        salary = cleaned_data.get('salary')
-        hourly_rate = cleaned_data.get('hourly_rate')
+        employment_status = cleaned_data.get('employment_status')
+        termination_date = cleaned_data.get('termination_date')
+        termination_reason = cleaned_data.get('termination_reason')
 
-        # Validate that either salary or hourly rate is provided
-        if not salary and not hourly_rate:
-            raise forms.ValidationError(
-                "You must provide either a salary or hourly rate."
-            )
-
-        # Validate appropriate compensation based on employment type
-        if employment_type == Employee.EmploymentType.FULL_TIME and not salary:
-            raise forms.ValidationError(
-                "Full-time employees typically should have a salary."
-            )
-
-        if employment_type in [Employee.EmploymentType.PART_TIME, Employee.EmploymentType.CONTRACT] and not hourly_rate:
-            raise forms.ValidationError(
-                "Part-time/contract employees typically should have an hourly rate."
-            )
+        # If employee is being terminated, require termination details
+        if employment_status in [
+            Employee.EmploymentStatus.TERMINATED,
+            Employee.EmploymentStatus.RESIGNED,
+            Employee.EmploymentStatus.RETIRED
+        ]:
+            if not termination_date:
+                self.add_error('termination_date', 'Termination date is required for this status')
+            if not termination_reason:
+                self.add_error('termination_reason',
+                               'Termination reason is required for this status')
 
         return cleaned_data
+
+class EmployeeQuickCreateForm(forms.ModelForm):
+    """
+    Form for quickly creating an Employee instance.
+    """
+    class Meta():
+        """Exclude some fields for quick creation"""
+        model = Employee
+        fields = [
+            'first_name', 'last_name', 'department',
+            'job_title', 'employment_type', 'hire_date'
+        ]
+
+        widgets = {
+            'hire_date': forms.DateInput(attrs={'type': 'date'}),
+            'department': forms.Select(attrs={'class': 'form-control'}),
+            'employment_type': forms.Select(attrs={'class': 'form-control'}),
+        }
     
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['department'].required = False
+        self.fields['hire_date'].required = False
+
+
 class DepartmentCreateForm(forms.ModelForm):
     class Meta:
         model = Department

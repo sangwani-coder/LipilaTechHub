@@ -12,9 +12,31 @@ from lipila.models import (
 from lipila.models import KYCData, Expense, Budget
 from .models import (
     Transaction, Document, DocumentItem, Businesse, Bill,
-    Testimonial, Promotion
+    Testimonial, Promotion, Employee, Department,
     )
 
+@admin.register(Employee)
+class EmployeeAdmin(admin.ModelAdmin):
+    """
+    Admin class for Employee model.
+    """
+    list_display = (
+        'first_name', 'last_name', 'department',
+        'job_title', 'salary', 'hourly_rate',
+        'employment_type', 'hire_date', 'phone',
+        'email', 'employment_status'
+    )
+    list_filter = ('department', 'employment_type')
+    search_fields = ('first_name', 'last_name', 'email')
+
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    """
+    Admin class for Department model.
+    """
+    list_display = ('name', 'business')
+    list_filter = ('business',)
+    search_fields = ('name',)
 
 @admin.register(Promotion)
 class PromotionAdmin(admin.ModelAdmin):

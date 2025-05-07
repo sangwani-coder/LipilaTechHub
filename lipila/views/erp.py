@@ -11,7 +11,7 @@ from commanddesk.decorators import custom_login_required
 from commanddesk.models import Businesse, Department, Employee
 from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business
-from lipila.forms import EmployeeCreateForm, DepartmentCreateForm
+from lipila.forms import EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm
 
 @custom_login_required
 def add_product(request):
@@ -190,8 +190,7 @@ def hr_employee_add_view(request):
     """
     company = get_user_business(request.user)
     if request.method == 'POST':
-        form =  EmployeeCreateForm(request.POST)
-
+        form = EmployeeQuickCreateForm(request.POST)
         if form.is_valid():
             employee = form.save(commit=False)
             employee.company = company
@@ -199,7 +198,7 @@ def hr_employee_add_view(request):
             messages.success(request, 'Success: Employee added.')
             return redirect('lipila:hr_employees')
 
-    form = EmployeeCreateForm()
+    form = EmployeeQuickCreateForm()
     return render(request, 'lipila/hr/employee_add.html', {'form': form})
 
 
@@ -219,13 +218,13 @@ def hr_employee_edit_view(request, pk):
     """
     employee = get_object_or_404(Employee, pk=pk)
     if request.method == 'POST':
-        form = EmployeeCreateForm(request.POST, instance=employee)
+        form = EmployeeForm(request.POST, instance=employee)
         if form.is_valid():
             form.save()
             messages.success(request, 'Success: Employee updated.')
             return redirect('lipila:hr_employees')
     else:
-        form = EmployeeCreateForm(instance=employee)
+        form = EmployeeForm(instance=employee)
     return render(request, 'lipila/hr/employee_edit.html',
                   {'form': form, 'employee': employee})
 
@@ -285,7 +284,7 @@ def hr_create_department_from_modal(request):
             business=get_user_business(request.user)
         )
         department.save()
-        form = EmployeeCreateForm()
+        form = EmployeeForm()
         return render(request, 'lipila/hr/employee_add.html', {'form': form})
         
 

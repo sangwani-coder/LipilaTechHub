@@ -9,14 +9,20 @@ from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelatio
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
-
+from datetime import datetime
 from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
 
 User = get_user_model()
 
 
 class BaseEntityManager(models.Manager):
+    """Custom manager for generating unique IDs for entities.
+    """
     def generate_unique_id(self):
+        """
+        Generates a unique ID for the entity.
+        This method ensures that the generated ID is unique across all instances of the model.
+        """
         while True:
             unique_id = f"{random.randint(100000, 999999)}"
             if not self.model.objects.filter(unique_id=unique_id).exists():
@@ -52,6 +58,13 @@ class BusinessEntity(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """
+        Meta class for defining model-level options.
+        Attributes:
+            abstract (bool): Indicates whether the model is abstract. If set to True, 
+                             this model will not be used to create any database table. 
+                             Instead, it is meant to be used as a base class for other models.
+        """
         abstract = True
 
     def __str__(self):
@@ -59,6 +72,9 @@ class BusinessEntity(models.Model):
 
 
 class Transaction(models.Model):
+    """
+    Model for handling transactions.
+    """
     TRANSACTION_TYPE_CHOICES = [
         ("collection", "Collection"),
         ("withdrawal", "Withdrawal"),
@@ -188,7 +204,9 @@ class Transaction(models.Model):
 
 
 class Businesse(BusinessEntity):
-    
+    """
+    Model to staore business information
+    """
     BUSINESS_CATEGORY = (
     ("retail", "Retail"),
     ("food_beverage", "Food & Beverage"),
@@ -250,8 +268,10 @@ class Businesse(BusinessEntity):
         return f"{self.name}"
 
 
-
 class Promotion(models.Model):
+    """
+    Model for managing promotions and discounts.
+    """
     PROMO_TYPES = (
         ('fixed', 'Fixed Amount'),
         ('percentage', 'Percentage'),
@@ -304,22 +324,35 @@ class Promotion(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.name} ({self.get_promo_type_display()})"
+        return f"{self.name} ({self.promo_type})"
 
     def is_active(self):
-        from django.utils import timezone
+        """Check if the promotion is currently active.
+        """
         today = timezone.now().date()
         return self.start_date <= today <= self.end_date
 
     def check_day_eligibility(self, date=None):
+        """Check if the promotion is valid for a specific day.
+        Args:
+            date (str): The date to check in 'YYYY-MM-DD' format. If None, uses the current date.
+        Returns:
+            bool: True if the promotion is valid for the given date, False otherwise.
+        """
         if self.valid_days == 'all':
             return True
         
-        from datetime import datetime
         date_obj = datetime.strptime(date, '%Y-%m-%d') if date else datetime.now()
         return date_obj.strftime('%a').lower() == self.valid_days
 
     def apply_discount(self, amount):
+        """
+        Apply the discount to a given amount based on the promotion type.
+        Args:
+            amount (Decimal): The original amount to apply the discount to.
+        Returns:
+            Decimal: The amount after applying the discount.
+        """
         if self.promo_type == 'fixed':
             return amount - self.amount
         elif self.promo_type == 'percentage':
@@ -327,10 +360,16 @@ class Promotion(models.Model):
         return amount
 
     class Meta:
+        """
+        Meta class for defining model-level options.
+        """
         ordering = ['-start_date']
 
 
 class Bill(models.Model):
+    """
+    Model for managing bills.
+    """
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
@@ -361,7 +400,7 @@ class Bill(models.Model):
 
     @property
     def total_amount(self):
-        # Calculate the total amount by summing up all items
+        """Calculate the total amount by summing up all items"""
         return sum(item.total_amount for item in self.items.all())
 
     def __str__(self):
@@ -392,6 +431,9 @@ class Bill(models.Model):
 
 
 class Customer(models.Model):
+    """
+    Model for Customer with basic information.
+    """
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
@@ -407,7 +449,9 @@ class Customer(models.Model):
 
 
 class Testimonial(models.Model):
-    # Fields for the testimonial
+    """
+    Model managing customer testimonial
+    """
     name = models.CharField(max_length=100, verbose_name="Your Name")
     email = models.EmailField(verbose_name="Your Email")
     message = models.TextField(verbose_name="Your Testimonial")
@@ -431,6 +475,8 @@ class Testimonial(models.Model):
 
 
 class Department(models.Model):
+    """Model for Department within a business.
+    """
     name = models.CharField(max_length=100)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='departments')
 
@@ -453,6 +499,9 @@ class Employee(models.Model):
         INTERN = 'INTERN', 'Intern'
 
     class EmploymentStatus(models.TextChoices):
+        """
+        Employment status for the employee.
+        """
         ACTIVE = 'ACTIVE', 'Active'
         ON_LEAVE = 'ON_LEAVE', 'On Leave'
         RESIGNED = 'RESIGNED', 'Resigned'
@@ -461,6 +510,9 @@ class Employee(models.Model):
         SUSPENDED = 'SUSPENDED', 'Suspended'
 
     class TerminationReason(models.TextChoices):
+        """
+        Termination reasons for the employee.
+        """
         RESIGNATION = 'RESIGNATION', 'Resignation'
         TERMINATION = 'TERMINATION', 'Termination'
         RETIREMENT = 'RETIREMENT', 'Retirement'
@@ -587,6 +639,8 @@ class Employee(models.Model):
 
 
 class PayrollPeriod(models.Model):
+    """Model for managing payroll periods.
+    """
     company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='payroll_periods')
     start_date = models.DateField()
     end_date = models.DateField()
@@ -597,8 +651,12 @@ class PayrollPeriod(models.Model):
 
 
 class PayrollRecord(models.Model):
-    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='payroll_records')
-    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payroll_records')
+    """Model for managing payroll records.
+    """
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE,
+                                 related_name='payroll_records')
+    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE,
+                                       related_name='payroll_records')
     hours_worked = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     overtime_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     bonus = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -614,8 +672,8 @@ class PayrollRecord(models.Model):
     retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     
-   
     def total_earnings(self):
+        """Calculates an employees total earnings"""
         if self.employee.salary:
             regular_pay = self.employee.salary / 26  # Bi-weekly pay for salaried employees
         else:
@@ -758,7 +816,8 @@ class Document(models.Model):
 
 
 class DocumentItem(models.Model):
-    # Generic Foreign Key fields
+    """Model for items in documents (Invoice, Quote, Receipt).
+    """
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     content_object = GenericForeignKey("content_type", "object_id")
