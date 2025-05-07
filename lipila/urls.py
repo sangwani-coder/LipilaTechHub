@@ -30,6 +30,7 @@ from .views.erp import (
     hr_recruitment_view, hr_performance_view, hr_payslip_view, hr_dashboard_view,
     sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
     hr_edit_department,hr_create_department_from_modal, hr_employee_detail,
+    hr_employee_edit_view,
     )
 
 urlpatterns = [
@@ -109,6 +110,7 @@ urlpatterns = [
     path('hr/payroll/create', hr_payroll_create_view, name='hr_payroll_create'),
     path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
     path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
+     path('hr/employee/<int:pk>/edit/', hr_employee_edit_view, name='hr_employee_edit'),
     path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
     path('hr/performance/', hr_performance_view, name='hr_performance'),
     path('hr/departments/add/', hr_create_department, name='hr_department_add'),

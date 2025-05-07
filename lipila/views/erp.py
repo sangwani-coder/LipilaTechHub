@@ -212,6 +212,22 @@ def hr_employee_detail(request, pk):
     return render(request, 'lipila/hr/employee_detail.html',
                   {'employee':employee})
 
+@custom_login_required
+def hr_employee_edit_view(request, pk):
+    """
+    Edit an employee
+    """
+    employee = get_object_or_404(Employee, pk=pk)
+    if request.method == 'POST':
+        form = EmployeeCreateForm(request.POST, instance=employee)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Success: Employee updated.')
+            return redirect('lipila:hr_employees')
+    else:
+        form = EmployeeCreateForm(instance=employee)
+    return render(request, 'lipila/hr/employee_edit.html',
+                  {'form': form, 'employee': employee})
 
 def hr_payslip_view(request):
     """

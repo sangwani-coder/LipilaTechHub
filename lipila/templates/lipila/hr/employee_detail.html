@@ -4,75 +4,6 @@
 {% load static %}
 
 {% block extrastylesheets %}
-<style>
-    .employee-card {
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        padding: 20px;
-        margin-bottom: 20px;
-    }
-    .employee-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 15px;
-    }
-    .employee-name {
-        font-size: 24px;
-        font-weight: bold;
-    }
-    .employee-status {
-        padding: 5px 10px;
-        border-radius: 4px;
-        font-size: 14px;
-    }
-    .employee-details {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 15px;
-    }
-    .detail-group {
-        margin-bottom: 10px;
-    }
-    .detail-label {
-        font-size: 12px;
-        color: #666;
-        text-transform: uppercase;
-        margin-bottom: 5px;
-    }
-    .detail-value {
-        font-size: 16px;
-    }
-    .employee-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 20px;
-        padding-top: 15px;
-        border-top: 1px solid #eee;
-    }
-    .employee-actions a {
-        padding: 8px 12px;
-        background: #f0f0f0;
-        border-radius: 4px;
-        text-decoration: none;
-        color: #333;
-        font-size: 14px;
-    }
-    .employee-actions a:hover {
-        background: #e0e0e0;
-    }
-    .active {
-        background-color: #d4edda;
-        color: #155724;
-    }
-    .inactive {
-        background-color: #f8d7da;
-        color: #721c24;
-    }
-</style>
 {% endblock extrastylesheets %}
 
 {% block content %}
@@ -135,7 +66,7 @@
         
         <div class="employee-actions">
             <a href="#">Add to Payroll</a>
-            <a href="#">Edit</a>
+            <a href="{% url 'lipila:hr_employee_edit' employee.id%}">Edit</a>
         </div>
     </div>
     {% else %}
@@ -146,10 +77,4 @@
 {% endblock content %}
 
 {% block extrascripts %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('report');
-        form.addEventListener('submit', handleSubmit);
-    });
-</script>
 {% endblock extrascripts %}

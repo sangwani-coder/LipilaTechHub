@@ -3,6 +3,7 @@ import random
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 from django.utils.timezone import now
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
@@ -438,27 +439,151 @@ class Department(models.Model):
 
 
 class Employee(models.Model):
-    EMPLOYMENT_TYPE_CHOICES = [
-        ('FULL_TIME', 'Full-Time'),
-        ('PART_TIME', 'Part-Time'),
-        ('CONTRACT', 'Contract'),
-    ]
-    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
+    """
+    Model for Employee with enhanced termination/status management.
+    """
+
+    class EmploymentType(models.TextChoices):
+        """
+        Employment types for the employee.
+        """
+        FULL_TIME = 'FULL_TIME', 'Full-Time'
+        PART_TIME = 'PART_TIME', 'Part-Time'
+        CONTRACT = 'CONTRACT', 'Contract'
+        INTERN = 'INTERN', 'Intern'
+
+    class EmploymentStatus(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        ON_LEAVE = 'ON_LEAVE', 'On Leave'
+        RESIGNED = 'RESIGNED', 'Resigned'
+        TERMINATED = 'TERMINATED', 'Terminated'
+        RETIRED = 'RETIRED', 'Retired'
+        SUSPENDED = 'SUSPENDED', 'Suspended'
+
+    class TerminationReason(models.TextChoices):
+        RESIGNATION = 'RESIGNATION', 'Resignation'
+        TERMINATION = 'TERMINATION', 'Termination'
+        RETIREMENT = 'RETIREMENT', 'Retirement'
+        DEATH = 'DEATH', 'Death'
+        END_OF_CONTRACT = 'END_OF_CONTRACT', 'End of Contract'
+        OTHER = 'OTHER', 'Other'
+
+    # Basic Information
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE,
+                                related_name='employees')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL,
+                                   null=True, blank=True)
     job_title = models.CharField(max_length=100)
     phone = models.CharField(max_length=10, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    # Employment Details
     hire_date = models.DateField()
-    employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_TYPE_CHOICES)
-    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)  # For salaried employees
-    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)  # For hourly employees
-    is_active = models.BooleanField(default=True)
+    employment_type = models.CharField(
+        max_length=20,
+        choices=EmploymentType.choices,
+        default=EmploymentType.FULL_TIME
+    )
+    employment_status = models.CharField(
+        max_length=20,
+        choices=EmploymentStatus.choices,
+        default=EmploymentStatus.ACTIVE
+    )
+    
+    # Compensation
+    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)
+    bank_name = models.CharField(max_length=100, blank=True, null=True)
+    account_number = models.CharField(max_length=100, blank=True, null=True)
+    
+    # Termination Information (null if employee is active)
+    termination_date = models.DateField(blank=True, null=True)
+    termination_reason = models.CharField(
+        max_length=20,
+        choices=TerminationReason.choices,
+        blank=True,
+        null=True
+    )
+    termination_notes = models.TextField(blank=True, null=True)
+    
+    # Manager for status transitions
+    last_status_change = models.DateTimeField(auto_now_add=True)
+    reinstated_date = models.DateField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['last_name', 'first_name']
+        verbose_name = 'Employee'
+        verbose_name_plural = 'Employees'
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name} ({self.job_title})"
+        return f"{self.first_name} {self.last_name} ({self.employee_id})"
+
+    @property
+    def employee_id(self):
+        """Generate employee ID based on hire date and primary key"""
+        return f"EMP-{self.hire_date.strftime('%Y%m')}-{self.pk:04d}"
+
+    @property
+    def is_active(self):
+        """Backward-compatible property for is_active"""
+        return self.employment_status == self.EmploymentStatus.ACTIVE
+
+    def terminate(self, reason, date=None, notes=None):
+        """Terminate the employee with the given reason"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.TERMINATED
+        self.termination_reason = reason
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def resign(self, date=None, notes=None):
+        """Mark the employee as resigned"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.RESIGNED
+        self.termination_reason = self.TerminationReason.RESIGNATION
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def retire(self, date=None, notes=None):
+        """Mark the employee as retired"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.RETIRED
+        self.termination_reason = self.TerminationReason.RETIREMENT
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def reinstate(self, new_hire_date=None, notes=None):
+        """Reinstate a previously terminated employee"""
+        self.employment_status = self.EmploymentStatus.ACTIVE
+        self.termination_reason = None
+        self.reinstated_date = timezone.now().date()
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        
+        if new_hire_date:
+            self.hire_date = new_hire_date
+            
+        self.save()
+
+    def get_employment_duration(self):
+        """Calculate the duration of employment"""
+        end_date = self.termination_date if self.termination_date else timezone.now().date()
+        return (end_date - self.hire_date).days // 365  # Returns years
 
 
 class PayrollPeriod(models.Model):
