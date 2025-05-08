@@ -15,20 +15,21 @@ from commanddesk.decorators import custom_login_required, premium_account_requir
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
 from .models import (
-    Bill, Document, DocumentItem, Transaction, Businesse, Customer,
+    Document, DocumentItem, Transaction, Businesse, Customer,
     Testimonial)
 from .forms import (
-    BillForm, DocumentForm, CustomerForm, DocumentItemForm,
+    CustomerForm, DocumentItemForm,
     TestimonialForm)
-from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
+from .utils import create_transaction, calculate_vat
 
-now = timezone.localtime(timezone.now())
 DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
 @custom_login_required
 def admin_dashboard_view(request):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-
+    """
+    Renders the admin dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     # Get transactions (Collections, Withdrawals)
     transactions_list = Transaction.objects.filter(owner=request.user).order_by("-created_at")
     paginator = Paginator(transactions_list, 10)
@@ -41,6 +42,8 @@ def admin_dashboard_view(request):
 
 
 def contact_us_view(request):
+    """Manages the customer conatc form.
+    """
     if request.method == "POST":
         email = request.POST.get("email")
         subject = request.POST.get("subject")
@@ -68,6 +71,8 @@ def contact_us_view(request):
     return render(request, "commanddesk/contact_us.html")
 
 def index(request):
+    """Renders the index page
+    """
     testimonials = Testimonial.objects.filter(is_approved=True)
     context = {
         "testimonials": testimonials,
@@ -75,6 +80,8 @@ def index(request):
     return render(request, "index.html", context)
 
 def about(request):
+    """Renders the adbout page
+    """
     return render(request, "commanddesk/about.html")
 
 
@@ -115,7 +122,7 @@ def customer_edit(request, pk):
         if form.is_valid():
             customer = form.save(commit=False)
             customer.updated_by = request.user
-            customer.updated_on = now()
+            customer.updated_on = timezone.now()
             customer.save()
             messages.success(request,
                              f"Success: {customer.first_name} {customer.last_name} Updated.")
@@ -136,7 +143,7 @@ def customer_list(request):
         customers = Businesse.objects.filter().order_by('-created_at')
     else:
         business = get_object_or_404(Businesse, owner=request.user)
-        customers = Customer.objects.filter(business=business).order_by('-created_at')
+        customers = Customer.objects.filter(business=business).order_by('-created_on')
     context = {
         "customers": customers,
     }
