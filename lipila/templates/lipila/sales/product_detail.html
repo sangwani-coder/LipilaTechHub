@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}{{product.name}}{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <a href="{% url 'lipila:products_list' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Products
+        </a>
+    </div>
+
+    <!-- Employee Card -->
+    {% if product %}
+    <div class="employee-card">
+        <div class="employee-details">
+            <div class="detail-group">
+                <div class="detail-label">Product ID</div>
+                <div class="detail-value">{{ product.id }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Product Name</div>
+                <div class="detail-value">{{ product.name}}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Unit Price</div>
+                <div class="detail-value">{{product.currency}}{{ product.price }} </div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Description</div>
+                <div class="detail-value">
+                    {{product.description|default:"No Description"}}
+                </div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Discounts</div>
+                <div class="detail-value">
+                    {% with product.discounts.all as discounts %}
+                    {% if discounts %}
+                    {% for discount in discounts %}
+                    {% if discount.discount_type == 'percentage' %}
+                    {{ discount.value }}%
+                    {% else %}
+                    {{ product.currency }} {{ discount.value }}
+                    {% endif %}
+                    {% endfor %}
+                    {% else %}
+                    No Discounts
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Created On</div>
+                <div class="detail-value">{{ product.created_on|date:"d-m-Y" }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Last Updated</div>
+                <div class="detail-value">{{ product.updated_on|date:"d-m-Y" }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Created By</div>
+                <div class="detail-value">{{ product.created_by }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Last Updated By</div>
+                <div class="detail-value">{{ product.updated_by }}</div>
+            </div>
+        </div>
+
+        <div class="employee-actions">
+            <a href="{% url 'lipila:product_edit' product.id%}">
+                <i class="fas fa-edit"></i> Edit
+        </div>
+    </div>
+    {% else %}
+    <h6>Coming Soon</h6>
+    <p> back to <a href="{% url 'lipila:sales_dashboard' %}"> Dashboard</a></p>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block extrascripts %}
+{% endblock extrascripts %}

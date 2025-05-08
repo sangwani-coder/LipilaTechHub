@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block title %}Products{% endblock %}
+{% block extrastylesheets %}
+
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <a href="{% url 'lipila:product_add' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Product
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-import"></i> Import Products
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-export"></i> Export Products
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-alt"></i> Product Report
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-tags"></i> Product Categories
+        </a>
+        <h3>Products</h3>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Discount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{product.currency}} {{ product.price }}</td>
+                    <td>
+                        {% with product.discounts.all as discounts %}
+                        {% if discounts %}
+                        {% for discount in discounts %}
+                        {% if discount.discount_type == 'percentage' %}
+                        {{ discount.value }}%
+                        {% else %}
+                        {{ product.currency }} {{ discount.value }}
+                        {% endif %}
+                        {% endfor %}
+                        {% else %}
+                        -
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    
+                    <td>
+                        <a href="{% url 'lipila:product_edit' product.id %}" class="btn btn-secondary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'lipila:product_detail' product.id %}" class="btn btn-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No products to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
