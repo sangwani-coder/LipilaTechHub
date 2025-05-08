@@ -26,12 +26,12 @@ from .views.profile import (
 
 
 from .views.erp import (
-    hr_employees_view, hr_payroll_view, hr_payroll_create_view, hr_employee_add_view,
+    hr_employees_view, hr_payroll_view,payroll_detail, create_payroll_record, hr_employee_add_view,
     hr_recruitment_view, hr_performance_view, hr_payslip_view, hr_dashboard_view,
     sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
     hr_edit_department,hr_create_department_from_modal, hr_employee_detail,
     hr_employee_edit_view, product_add, product_edit, products_list, product_delete,
-    product_detail,
+    product_detail, payroll_edit, create_payroll_period
     )
 
 urlpatterns = [
@@ -107,8 +107,11 @@ urlpatterns = [
     path('hr/dashboard/', hr_dashboard_view, name='hr_dashboard'),
     path('hr/employees/', hr_employees_view, name='hr_employees'),
     path('hr/employee/<int:pk>/manage/', hr_employee_detail, name='hr_employee_detail'),
-    path('hr/payroll/', hr_payroll_view, name='hr_payroll'),
-    path('hr/payroll/create', hr_payroll_create_view, name='hr_payroll_create'),
+    path('hr/payrolls/', hr_payroll_view, name='hr_payroll'),
+    path('hr/payroll/<int:pk>/detail/', payroll_detail, name='payroll_detail'),
+    path('hr/payroll/<int:pk>/edit/', payroll_edit, name='payroll_edit'),
+    path('hr/payroll/create', create_payroll_period, name='hr_payroll_create'),
+    path('hr/payroll/add/record/', create_payroll_record, name='hr_payroll_add'),
     path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
     path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
      path('hr/employee/<int:pk>/edit/', hr_employee_edit_view, name='hr_employee_edit'),

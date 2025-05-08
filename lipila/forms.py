@@ -1,10 +1,67 @@
 from django import forms
 from django.contrib.auth.models import User
 from commanddesk.models import (
-    Businesse, Employee, Department)
+    Businesse, Employee, Department, PayrollRecord, PayrollPeriod
+    )
 from .models import KYCData, Expense
 
 
+class PayrollRecordForm(forms.ModelForm):
+    """Form to manage payroll record creation and updating
+    """
+    class Meta:
+        model = PayrollRecord
+        fields = [
+            'employee', 'payroll_period', 'hours_worked', 'overtime_hours',
+            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax',
+            'social_security', 'medicare', 'health_insurance',
+            'retirement_contributions', 'other_deductions'
+        ]
+        widgets = {
+            'hours_worked': forms.NumberInput(attrs={'step': '0.01'}),
+            'overtime_hours': forms.NumberInput(attrs={'step': '0.01'}),
+            'bonus': forms.NumberInput(attrs={'step': '0.01'}),
+            'commission': forms.NumberInput(attrs={'step': '0.01'}),
+            'other_earnings': forms.NumberInput(attrs={'step': '0.01'}),
+            'federal_tax': forms.NumberInput(attrs={'step': '0.01'}),
+            'state_tax': forms.NumberInput(attrs={'step': '0.01'}),
+            'social_security': forms.NumberInput(attrs={'step': '0.01'}),
+            'medicare': forms.NumberInput(attrs={'step': '0.01'}),
+            'health_insurance': forms.NumberInput(attrs={'step': '0.01'}),
+            'retirement_contributions': forms.NumberInput(attrs={'step': '0.01'}),
+            'other_deductions': forms.NumberInput(attrs={'step': '0.01'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        super().__init__(*args, **kwargs)
+        
+        if self.request and hasattr(self.request.user, 'business'):
+            # Filter employees to only those belonging to the user's business
+            self.fields['employee'].queryset = Employee.objects.filter(
+                company=self.request.user.business
+            )
+            
+            # Filter payroll periods to only those belonging to the user's business
+            self.fields['payroll_period'].queryset = PayrollPeriod.objects.filter(
+                business=self.request.user.business
+            )
+
+
+class PayrollPeriodForm(forms.ModelForm):
+    """
+    Form for creating and updating Payrollperiod instances.
+    """
+    class Meta:
+        model = PayrollPeriod
+        fields = ['start_date', 'end_date', 'payroll_type', 'pay_date']
+        widgets = {
+            'start_date': forms.DateInput(attrs={'type': 'date'}),
+            'end_date': forms.DateInput(attrs={'type': 'date'}),
+            'pay_date': forms.DateInput(attrs={'type': 'date'}),
+            'payroll_type': forms.Select(attrs={'class': 'form-control'}),
+        }
+        
 class EmployeeForm(forms.ModelForm):
     """
     Form for creating and updating Employee instances.
@@ -92,6 +149,8 @@ class EmployeeQuickCreateForm(forms.ModelForm):
 
 
 class DepartmentCreateForm(forms.ModelForm):
+    """Handles creation of a department.
+    """
     class Meta:
         model = Department
         fields = ['name']

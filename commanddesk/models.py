@@ -441,7 +441,7 @@ class Customer(models.Model):
     address = models.TextField(blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
     created_on = models.DateTimeField(auto_now_add=True)
-    updated_on = models.DateTimeField()
+    updated_on = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
                                    null=True, related_name='customers_added')
     updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
@@ -649,13 +649,38 @@ class Employee(models.Model):
 class PayrollPeriod(models.Model):
     """Model for managing payroll periods.
     """
+    PAYROLL_TYPES = (
+        ('weekly', 'Weekly'),
+        ('biweekly', 'Biweekly'),
+        ('monthly', 'Monthly'),
+        ('semimonthly', 'Semimonthly'),
+        ('quarterly', 'Quarterly'),
+        ('annually', 'Annually'),
+    )
     company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='payroll_periods')
     start_date = models.DateField()
     end_date = models.DateField()
     pay_date = models.DateField()
+    payroll_type = models.CharField(max_length=20, choices=PAYROLL_TYPES, default='monthly')
+    is_closed = models.BooleanField(default=False)
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='payroll_created')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='payroll_updated')
 
     def __str__(self):
-        return f"Payroll Period: {self.start_date} to {self.end_date}"
+        return f"{self.start_date} to {self.end_date}"
+
+    def calculate_gross_pay(self):
+        """
+        Calculates the total gross pay of the Payrollrecord
+        """
+        total_gross_pay = 0
+        for record in self.payroll_records.all():
+            total_gross_pay += record.total_earnings()
+        return total_gross_pay
 
 
 class PayrollRecord(models.Model):
@@ -690,12 +715,14 @@ class PayrollRecord(models.Model):
         return regular_pay + overtime_pay + self.bonus + self.commission + self.other_earnings
 
     def total_deductions(self):
+        """Calculates total deductions for the employee"""
         return (
             self.federal_tax + self.state_tax + self.social_security + self.medicare +
             self.health_insurance + self.retirement_contributions + self.other_deductions
         )
 
     def net_pay(self):
+        """Calculates the net pay for the employee"""
         return self.total_earnings() - self.total_deductions()
 
     def __str__(self):

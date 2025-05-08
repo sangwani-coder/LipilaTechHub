@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %} Edit Payroll {% endblock %}
+{% block extrastylesheets %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+	<div class="row">
+        <div class="col-md-12">
+            <h1>Payroll Period: {{payroll.start_date}} to {{payroll.end_date}}</h1>
+            <p>Payroll Type: {{payroll.payroll_type}}</p>
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Add Record</h4>
+                        <div class="mb-3">
+                            {{ form.employee.label_tag }}
+                            {{ form.employee }}
+                            {% if form.employee.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.employee.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.payroll_period.label_tag }}
+                            {{ form.payroll_period }}
+                            {% if form.payroll_period.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.payroll_period.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h4>Earnings</h4>
+                        <div class="mb-3">
+                            {{ form.hours_worked.label_tag }}
+                            {{ form.hours_worked }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.overtime_hours.label_tag }}
+                            {{ form.overtime_hours }}
+                        </div>
+                        <!-- Add other earnings fields similarly -->
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h4>Deductions</h4>
+                        <div class="mb-3">
+                            {{ form.federal_tax.label_tag }}
+                            {{ form.federal_tax }}
+                        </div>
+                        <!-- Add other deduction fields similarly -->
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary mt-3">Save Payroll Record</button>
+                <a href="{% url 'lipila:hr_payroll' %}" class="btn btn-secondary mt-3">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

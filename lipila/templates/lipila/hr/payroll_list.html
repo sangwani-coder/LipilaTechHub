@@ -1,0 +1,97 @@
+{% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}Payrolls{% endblock %}
+{% load static %}
+
+{% block extrastylesheets %}
+
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll_create' %}">
+            <i class="fas fa-plus"></i>
+            Create Payroll
+        </a>
+        <a class="btn btn-secondary" href="#">
+            <i class="fas fa-file-alt"></i>
+            Payroll Report
+        </a>
+        <a class="btn btn-secondary" href="#">
+            <i class="fas fa-file-alt"></i>
+            Payroll Summary
+        </a>
+        
+    {% include 'lipila/_modal.html' %}
+
+    <!-- Collection Table -->
+    <h1>Payrolls</h1>
+    <div class="table-container">
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Payroll ID</th>
+                    <th>Created on</th>
+                    <th>Created by</th>
+                    <th>Period</th>
+                    <th>Payroll Type</th>
+                    <th>Closed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if payrolls %}
+                {% for payroll in payrolls %}
+                <tr>
+                    <td>{{forloop.counter}}</td>
+                    <td>{{payroll.id}}</td>
+                    <td>{{ payroll.updated_on }}</td>
+                    <td>{{ payroll.created_by }}</td>
+                    <td>{{ payroll.start_date }} to {{ payroll.end_date }}</td>
+                    <td>{{ payroll.payroll_type }}</td>
+                    <td>{{ payroll.is_closed }}</td>
+                    <td>
+                        <a href="{% url 'lipila:payroll_detail' payroll.id %}" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'lipila:payroll_edit' payroll.id %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5">No payrolls found for the selected filters.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if payrolls.has_previous %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payrolls.previous_page_number }}">&laquo;
+            Previous</a>
+        {% endif %}
+        <span>Page {{ payrolls.number }} of {{ payrolls.paginator.num_pages }}</span>
+        {% if payrolls.has_next %}
+        <a
+            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payrolls.next_page_number }}">Next
+            &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('report');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock extrascripts %}
