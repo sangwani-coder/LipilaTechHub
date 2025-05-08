@@ -39,13 +39,13 @@ def recent_activities(user, limit=5):
         A list of the most recent activities for the user.
     """
     # get documents created today
-    documents = user.documents.filter(created_at__date=today).order_by("-created_at")[:limit]
-    transactions = Transaction.objects.filter(owner=user).order_by("-created_at")[:limit]
+    documents = user.documents.filter(created_on__date=today).order_by("-created_on")[:limit]
+    transactions = Transaction.objects.filter(owner=user).order_by("-created_on")[:limit]
     business = Businesse.objects.get(owner=user)
-    customers = Customer.objects.filter(business=business).order_by("-created_at")[:limit]
+    customers = Customer.objects.filter(business=business).order_by("-created_on")[:limit]
 
     activities = list(documents) + list(transactions) + list(customers)
-    activities.sort(key=lambda x: x.created_at, reverse=True)
+    activities.sort(key=lambda x: x.created_on, reverse=True)
     return activities[:limit]
 
 def calculate_vat(net_amount=None, total_price=None, vat_rate=0.16, mode="forward"):
@@ -240,7 +240,7 @@ def total_amount_collected_for_user(user: User, period: str) -> int:
     elif period == "today":
         # Filter transactions for today
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful", created_at__date=today, transaction_type="collection"
+            owner=user, status="successful", created_on__date=today, transaction_type="collection"
         ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0
@@ -265,7 +265,7 @@ def total_withdrawn_for_user(user: User, period: str) -> int:
     elif period == "today":
         # Filter transactions for today
         total_amount = Transaction.objects.filter(
-            owner=user, status="successful", created_at__date=today, transaction_type="withdrawal"
+            owner=user, status="successful", created_on__date=today, transaction_type="withdrawal"
         ).aggregate(total=Sum("amount"))["total"]
 
     return total_amount or 0

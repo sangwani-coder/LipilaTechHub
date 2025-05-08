@@ -179,7 +179,7 @@
             <!-- Header Section -->
             <div class="header">
                 <p>Customer Copy: {{ receipt_type }}</p>
-                <p> {{ transaction.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p> {{ transaction.created_on|date:"d-m-Y H:i:s" }}</p>
                 <h2>{{ business.name }} {{ business.address }}</h2>
                 <p>Tax ID: {{business.tax_id_number}}</p>
                 <p></p>

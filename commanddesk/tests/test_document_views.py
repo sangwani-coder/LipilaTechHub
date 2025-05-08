@@ -27,12 +27,12 @@ class DocumentViewsTest(TestCase):
             unit_price=100.00,
         )
 
-    def test_create_invoice_quote_get(self):
+    def test_create_sales_doc_get(self):
         """Test the Invoice or quote creation form is displayed correctly."""
         self.client.login(username="testuser", password="testpass")
-        response = self.client.get(reverse("create_invoice_quote"))
+        response = self.client.get(reverse("create_sales_doc"))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "commanddesk/create_invoice_quote.html")
+        self.assertTemplateUsed(response, "commanddesk/create_sales_doc.html")
         self.assertIn("customers", response.context)
 
 

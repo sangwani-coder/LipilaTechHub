@@ -40,7 +40,7 @@
                 <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
             {% endif %}
             </div>
-            <p><strong>BILL TO:</strong></p>
+            <p><strong>Send To:</strong></p>
             <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
             <!-- Use if statement if adress email and phone -->
             {% if invoice.customer.address %}

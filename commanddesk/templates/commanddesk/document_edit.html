@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %}Document Edit{% endblock %}
+{% block title %}Edit {{document_type}}{% endblock %}
 {% block extrastylesheets %}
 <style>
     input[name$="-DELETE"] {
@@ -9,15 +9,21 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="container">
-    <div class="row">
-        <h1>Edit {{document_type}}</h1>
+<div class="lipila-dashboard container">
+    <div class="">
+        <div class="dashboard-header">
+            <a href="{% url 'document_list' 'all' %}" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Documents
+            </a>
+        </div>
+        <h1>Edit {{document_type}} #{{ document.document_number }}</h1>
+
         <form method="post">
             {% csrf_token %}
             <div class="form-row">
                     <!-- Main Invoice Fields -->
                 <div class="form-field">
-                    <label for="bill_to">Bill To:</label>
+                    <label for="bill_to">Send To:</label>
                     <input type="text" id="bill_to" name="bill_to" value="{{ document.customer }}" readonly>
                 </div>
                 <div class="form-field">

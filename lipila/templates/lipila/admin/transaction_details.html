@@ -9,7 +9,7 @@
 <div class="transaction-receipt">
     <h2>Transaction Detail</h2>
     <p><strong>Transaction Number:</strong> {{ transaction.id }}</p>
-    <p><strong>Date:</strong> {{ transaction.created_at }}</p>
+    <p><strong>Date:</strong> {{ transaction.created_on }}</p>
     <p><strong>Amount:</strong> K {{ transaction.amount | comma_format }}</p>
     <p><strong>Payer:</strong> {{ transaction.payer_msisdn }}</p>
     <p><strong>Description:</strong> {{ transaction.transaction_type }}</p>

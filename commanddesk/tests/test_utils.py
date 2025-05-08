@@ -27,7 +27,7 @@ class UtilityFunctionsTest(TestCase):
             amount=Decimal("100.00"),
             transaction_type="collection",
             status="successful",
-            created_at=now(),
+            created_on=now(),
             reference='123'
         )
         self.transaction2 = Transaction.objects.create(
@@ -35,7 +35,7 @@ class UtilityFunctionsTest(TestCase):
             amount=Decimal("200.00"),
             transaction_type="collection",
             status="successful",
-            created_at=now(),
+            created_on=now(),
             reference='124' 
         )
         self.transaction3 = Transaction.objects.create(
@@ -43,7 +43,7 @@ class UtilityFunctionsTest(TestCase):
             amount=Decimal("50.00"),
             transaction_type="withdrawal",
             status="successful",
-            created_at=now(),
+            created_on=now(),
             reference='125'
         )
 

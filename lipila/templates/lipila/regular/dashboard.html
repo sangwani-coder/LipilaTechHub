@@ -69,7 +69,7 @@
             <tbody>
                 {% for transaction in payments %}
                 <tr>
-                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
                     <td>{{ transaction.amount | comma_format }}</td>
                     <td>
                         {{ transaction.status }}

@@ -35,8 +35,8 @@
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td>{{ transaction.payer }}</td>
-                    <td>{{ transaction.created_at.date | date:"d-m-Y" }}</td>
-                    <td>{{ transaction.created_at.time | time:"H:i:s" }}</td>
+                    <td>{{ transaction.created_on.date | date:"d-m-Y" }}</td>
+                    <td>{{ transaction.created_on.time | time:"H:i:s" }}</td>
                     <td>K{{ transaction.amount | comma_format }}</td>
                     <td>{{ transaction.payee_msisdn }}</td>                    
                     <td>{{ transaction.description }}</td>

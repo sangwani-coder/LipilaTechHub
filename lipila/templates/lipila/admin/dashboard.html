@@ -152,7 +152,7 @@
                         <tbody>
                             {% for transaction in transactions %}
                             <tr>
-                                <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
+                                <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
                                 <td>K{{ transaction.amount | comma_format }}</td>
                                 <td>
                                     {{ transaction.transaction_type }}
@@ -185,7 +185,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Sales</h5>
-                        <p> Create Quotations and Invoices</p>
+                        <p> Create Procurement and sales documents</p>
                     </div>
                 </div>
             </a>

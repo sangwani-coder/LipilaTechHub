@@ -1,7 +1,7 @@
-{% extends 'layout.html' %}
+-+{% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}Documents{% endblock %}
+{% block title %}Sales Documents{% endblock %}
 {% block extrastylesheets %}
 
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
@@ -14,8 +14,10 @@
         <label for="document_type">Document Type:</label>
         <select name="document_type" id="document_type">
             <option value="all" {% if request.GET.document_type == "all" or not request.GET.document_type %}selected{% endif %}>All</option>
+            <option value="quote" {% if request.GET.document_type == "quote" %}selected{% endif %}>Quotation</option>
+            <option value="purchase_order" {% if request.GET.document_type == "purchase_order" %}selected{% endif %}>Purchase Order</option>
+            <option value="sales_order" {% if request.GET.document_type == "sales_order" %}selected{% endif %}>Sales Order</option>
             <option value="invoice" {% if request.GET.document_type == "invoice" %}selected{% endif %}>Invoice</option>
-            <option value="quote" {% if request.GET.document_type == "quote" %}selected{% endif %}>Quote</option>
         </select>
 
         <label for="status">Filter by Status:</label>
@@ -40,7 +42,7 @@
                 <tr>
                     <th>#</th>
                     <th>Document Number</th>
-                    <th>Bill To</th>
+                    <th>Send To</th>
                     <th>Amount (ZWM)</th>
                     <th>Due Date</th>
                     <th>Status</th>
@@ -81,9 +83,9 @@
     <ul>
         <li>
             {% if document_type == 'all' %}
-            <a class="btn btn-secondary" href="{% url 'create_invoice_quote' %}">Create New Document</a>
+            <a class="btn btn-secondary" href="{% url 'create_sales_doc' %}">Create New Document</a>
             {% else %}
-            <a class="btn btn-secondary" href="{% url 'create_invoice_quote' %}">Create New {{ document_type }}</a>
+            <a class="btn btn-secondary" href="{% url 'create_sales_doc' %}">Create New {{ document_type }}</a>
             {% endif %}
         </li>
     </ul>

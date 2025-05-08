@@ -47,7 +47,7 @@ class PayLaterFee(models.Model):
     """
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    created_at =  models.DateTimeField(auto_now=True)
+    created_on =  models.DateTimeField(auto_now=True)
 
     def get_fee(self):
         """
@@ -130,7 +130,7 @@ class Discount(models.Model):
 class PosTransaction(models.Model):
     receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     item = models.JSONField()
     cost = models.DecimalField(max_digits=10, decimal_places=2)
     cash = models.DecimalField(max_digits=10, decimal_places=2)
@@ -151,10 +151,10 @@ class PosTransaction(models.Model):
         super().save(*args, **kwargs)
     
     def __str__(self):
-        return f"{self.business.name} - {self.cost} {self.created_at}"
+        return f"{self.business.name} - {self.cost} {self.created_on}"
     
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_on"]
 
     # Generate sequential receipt number
     @staticmethod
@@ -230,7 +230,7 @@ class BusinessPayLaterSetting(models.Model):
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name="pay_later_settings")
     max_credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Total credit available for the business
     max_purchases = models.PositiveIntegerField(null=True, blank=True)  # Optional limit on total pay later purchases
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     used_credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # Total credit used by the business
     
@@ -256,7 +256,7 @@ class UserPayLaterAccount(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_account")
     credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Maximum amount the user can borrow
     outstanding_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)  # Current unpaid amount
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     used_credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # Total credit used by the user
     
@@ -320,7 +320,7 @@ class PayLaterTransaction(models.Model):
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name="pay_later_transactions")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     processing_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, editable=False)
     status = models.CharField(
         max_length=20,

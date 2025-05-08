@@ -369,14 +369,14 @@ def disbursement_transactions(request):
     pending_transactions_list = Transaction.objects.filter(
         Q(transaction_type="disbursement", status="pending") | 
         Q(transaction_type="disbursement", status="failed")
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     # Check and update the status of each transaction
     for transaction in pending_transactions_list:
         update_transaction_status(transaction.reference, "disbursement")
 
     transactions = Transaction.objects.filter(
         transaction_type="disbursement"
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     paginator = Paginator(transactions, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)

@@ -56,7 +56,7 @@ class TestimonialAdmin(admin.ModelAdmin):
     Admin class for Testimonial model.
     """
     list_display = ["name", "email", "rating",
-                    "created_at", "rating", "is_approved"]
+                    "created_on", "rating", "is_approved"]
     search_fields = ["name", "email"]
     list_filter = ["rating"]
 
@@ -97,7 +97,7 @@ class DocumentAdmin(admin.ModelAdmin):
     inlines = [DocumentItemInline]
     list_display = ("document_number", "customer", "tax",
                     "discount", "total_amount", "status",
-                    "created_at", "updated_at")
+                    "created_on", "updated_at")
     readonly_fields = ("total_amount",)
     list_filter = ("document_number",)
     search_fields = ("document_number", "name")
@@ -149,7 +149,7 @@ class PayLaterFeeAdmin(admin.ModelAdmin):
     list_display = [
         "fixed_amount",
         "percentage_amount",
-        "created_at",
+        "created_on",
     ]
 
 
@@ -181,7 +181,7 @@ class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
         "max_credit_limit",
         "used_credit",
         "max_purchases",
-        "created_at",
+        "created_on",
         "updated_at",
     ]
     search_fields = ("business__name",)
@@ -197,7 +197,7 @@ class UserPayLaterAccountAdmin(admin.ModelAdmin):
         "credit_limit",
         "used_credit",
         "outstanding_balance",
-        "created_at",
+        "created_on",
         "updated_at",
     ]
     search_fields = ("user__username",)
@@ -213,7 +213,7 @@ class PayLaterTransactionAdmin(admin.ModelAdmin):
         "business",
         "amount",
         "processing_fee",
-        "created_at",
+        "created_on",
         "status",
     ]
     search_fields = ("user__username", "business__name")
@@ -227,7 +227,7 @@ class TransactionAdmin(admin.ModelAdmin):
         "owner",
         "amount",
         "status",
-        "created_at",
+        "created_on",
         "related_entity",
         "reference",
         "payer_msisdn",
@@ -312,7 +312,7 @@ class PaymentRequestAdmin(admin.ModelAdmin):
     list_display = (
         "api_user",
         "payer",
-        "created_at",
+        "created_on",
         "updated_at",
         "amount",
         "status",
@@ -329,7 +329,7 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
     list_display = (
         "api_user",
         "payee",
-        "created_at",
+        "created_on",
         "updated_at",
         "amount",
         "status",

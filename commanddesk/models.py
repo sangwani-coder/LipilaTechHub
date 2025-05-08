@@ -55,7 +55,7 @@ class BusinessEntity(models.Model):
         related_name="%(class)s_entities",
         verbose_name="Administrator",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         """
@@ -100,7 +100,7 @@ class Transaction(models.Model):
     related_entity = GenericForeignKey("content_type", "object_id")
 
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, unique=True)
     payer_msisdn = models.CharField(max_length=10, null=True, blank=True)
     payee_msisdn = models.CharField(max_length=10, null=True, blank=True)
@@ -152,7 +152,7 @@ class Transaction(models.Model):
                 owner=user,
                 transaction_type="collection",
                 status="successful",
-                created_at__range=[start_date, end_date],
+                created_on__range=[start_date, end_date],
             ).aggregate(models.Sum("amount"))["amount__sum"]
             or 0
         )
@@ -320,7 +320,7 @@ class Promotion(models.Model):
     )
     current_uses = models.PositiveIntegerField(default=0)
     
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -384,7 +384,7 @@ class Bill(models.Model):
     bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
     bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
     reference = models.CharField(max_length=50, null=True, blank= True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     from_date = models.DateTimeField()
     to_date = models.DateTimeField()
     status = models.CharField(
@@ -449,8 +449,7 @@ class Customer(models.Model):
 
 
     def __str__(self):
-        created_at = self.created_on.strftime("%Y-%m-%d %H:%M:%S")
-        return f"{created_at}: Customer-{self.first_name} {self.last_name}"
+        return f"{self.first_name} {self.last_name}"
 
 
 class Testimonial(models.Model):
@@ -464,7 +463,7 @@ class Testimonial(models.Model):
         choices=[(1, '1 Star'), (2, '2 Stars'), (3, '3 Stars'), (4, '4 Stars'), (5, '5 Stars')],
         verbose_name="Rating"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     is_approved = models.BooleanField(default=False, verbose_name="Approved")
 
 
@@ -539,7 +538,7 @@ class Employee(models.Model):
     job_title = models.CharField(max_length=100)
     phone = models.CharField(max_length=10, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     
     # Employment Details
     hire_date = models.DateField()
@@ -711,6 +710,8 @@ class Document(models.Model):
         INVOICE = "INVOICE", _("Invoice")
         QUOTE = "QUOTE", _("Quote")
         RECEIPT = "RECEIPT", _("Receipt")
+        PURCHASE_ORDER = "PURCHASE_ORDER", _("Purchase Order")
+        SALES_ORDER = "SALES_ORDER", _("Sales Order")
 
     class InvoiceStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
@@ -726,6 +727,19 @@ class Document(models.Model):
         READY = "READY", _("Ready")
         EXPIRED = "EXPIRED", _("Expired")
         CANCELLED = "CANCELLED", _("Cancelled")
+
+    class PurchaseOrderStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SENT = "SENT", _("Sent")
+        ACCEPTED = "ACCEPTED", _("Accepted")
+
+    class SalesOrderStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SENT = "SENT", _("Sent")
+        ACCEPTED = "ACCEPTED", _("Accepted")
+        READY = "READY", _("Ready")
+        CANCELLED = "CANCELLED", _("Cancelled")
+
 
     class ReceiptStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
@@ -761,13 +775,13 @@ class Document(models.Model):
         "Customer", on_delete=models.SET_NULL, null=True, related_name="documents"
     )
     document_type = models.CharField(
-        max_length=10, choices=DocumentType.choices, default=DocumentType.INVOICE
+        max_length=20, choices=DocumentType.choices, default=DocumentType.INVOICE
     )
     description = models.TextField(blank=True, null=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     due_date = models.DateTimeField(blank=True, null=True)
     status = models.CharField(max_length=10)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     items = GenericRelation("DocumentItem", related_query_name="document", blank=True, null=True)
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
@@ -776,8 +790,7 @@ class Document(models.Model):
 
     def __str__(self):
         # return date and time from created at
-        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
-        return f"{created_at}: {self.get_document_type_display()}-{self.document_number} - K{self.total_amount}"
+        return f"{self.document_type}-{self.document_number} - K{self.total_amount}"
 
     @property
     def total_amount(self):
@@ -808,8 +821,12 @@ class Document(models.Model):
                 self.document_number = f"QUO-{new_number:06d}"
             elif self.document_type == self.DocumentType.RECEIPT:
                 self.document_number = f"REC-{new_number:06d}"
+            elif self.document_type == self.DocumentType.PURCHASE_ORDER:
+                self.document_number = f"PO-{new_number:06d}"
+            elif self.document_type == self.DocumentType.SALES_ORDER:
+                self.document_number = f"SO-{new_number:06d}"
             else:
-                raise ValueError('Invalid Document type specified')
+                raise ValueError('Unsupported Document type specified')
         
         if self.document_type == self.DocumentType.INVOICE:
             if self.status not in dict(self.InvoiceStatus.choices):
@@ -817,6 +834,12 @@ class Document(models.Model):
         elif self.document_type == self.DocumentType.QUOTE:
             if self.status not in dict(self.QuoteStatus.choices):
                 self.status = self.QuoteStatus.DRAFT
+        elif self.document_type == self.DocumentType.PURCHASE_ORDER:
+            if self.status not in dict(self.PurchaseOrderStatus.choices):
+                self.status = self.PurchaseOrderStatus.DRAFT
+        elif self.document_type == self.DocumentType.SALES_ORDER:
+            if self.status not in dict(self.SalesOrderStatus.choices):
+                self.status = self.SalesOrderStatus.DRAFT
         elif self.document_type == self.DocumentType.RECEIPT:
             if self.status not in dict(self.ReceiptStatus.choices):
                 self.status = self.ReceiptStatus.PENDING
@@ -857,7 +880,7 @@ class Fundraiser(models.Model):
     goal = models.DecimalField(max_digits=12, decimal_places=2)
     start_date = models.DateField()
     end_date = models.DateField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
