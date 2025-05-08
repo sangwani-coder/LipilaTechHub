@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% load custom_filters %}
-{% block title %}Manage Employee{% endblock %}
+{% block title %} {{employee.first_name}} {{employee.last_name}}{% endblock %}
 {% load static %}
 
 {% block extrastylesheets %}
@@ -9,13 +9,10 @@
 {% block content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
-        <h1>Manage {{employee.first_name }} {{employee.middle_name | none_to_empty }} {{employee.last_name }}</h1>
+        <a href="{% url 'lipila:hr_employees' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Employees
+        </a>
     </div>
-    <ul>
-        <li>
-            <a href="{% url 'lipila:hr_employees' %}">Employees</a>
-        </li>
-    </ul>
     {% include 'lipila/_modal.html' %}
 
     <!-- Employee Card -->
@@ -25,9 +22,8 @@
             <div class="employee-name">{{ employee.first_name }} {{ employee.last_name }}</div>
             <div class="employee-status {{ employee.is_active|lower }}">Active: {{ employee.is_active }}</div>
         </div>
-        
+
         <div class="employee-details">
-            <div class="section-header">Basic Information</div>
             <div class="detail-group">
                 <div class="detail-label">Employee ID</div>
                 <div class="detail-value">{{ employee.id }}</div>
@@ -44,33 +40,32 @@
                 <div class="detail-label">Id Document</div>
                 <div class="detail-value">
                     {% if employee.id_document %}
-                        <a href="{{ employee.id_document.url }}" target="_blank">View Document</a>
+                    <a href="{{ employee.id_document.url }}" target="_blank">View Document</a>
                     {% else %}
-                        No Document
+                    No Document
                     {% endif %}
                 </div>
             </div>
-            
+
             <div class="detail-group">
                 <div class="detail-label">Department</div>
                 <div class="detail-value">{{ employee.department }}</div>
             </div>
-            
+
             <div class="detail-group">
                 <div class="detail-label">Job Title</div>
                 <div class="detail-value">{{ employee.job_title }}</div>
             </div>
-            
+
             <div class="detail-group">
                 <div class="detail-label">Hire Date</div>
                 <div class="detail-value">{{ employee.hire_date | date:"d-m-Y" }}</div>
             </div>
-            
+
             <div class="detail-group">
                 <div class="detail-label">Employment Type</div>
                 <div class="detail-value">{{ employee.employment_type }}</div>
             </div>
-            <div class="section-header">Contact Information</div>
             <div class="detail-group">
                 <div class="detail-label">Phone</div>
                 <div class="detail-value">{{ employee.phone }}</div>
@@ -79,21 +74,21 @@
                 <div class="detail-label">Email</div>
                 <div class="detail-value">{{ employee.email }}</div>
             </div>
-            <div class="section-header">Compensation</div>
             <div class="detail-group">
                 <div class="detail-label">Salary</div>
                 <div class="detail-value">
                     {% if employee.salary %}
-                        K{{ employee.salary | comma_format }}/Month
+                    K{{ employee.salary | comma_format }}/Month
                     {% else %}
-                        K{{ employee.hourly_rate | comma_format }}/hour
+                    K{{ employee.hourly_rate | comma_format }}/hour
                     {% endif %}
                 </div>
             </div>
         </div>
-        
+
         <div class="employee-actions">
-            <a href="{% url 'lipila:hr_employee_edit' employee.id%}">Edit</a>
+            <a href="{% url 'lipila:hr_employee_edit' employee.id%}">
+                <i class="fas fa-edit"></i> Edit
         </div>
     </div>
     {% else %}

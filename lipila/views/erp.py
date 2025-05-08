@@ -14,7 +14,7 @@ from lipila.utils import generate_pdf_receipt, get_user_business
 from lipila.forms import EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm
 
 @custom_login_required
-def add_product(request):
+def product_add(request):
     """
     Adds a product to the database.
     """
@@ -22,7 +22,6 @@ def add_product(request):
         business = Businesse.objects.get(owner=request.user)
         name = request.POST.get("product_name")
         price = request.POST.get("price")
-        stock = request.POST.get("quantity")
         description = request.POST.get("description")
         currency = request.POST.get("currency")
 
@@ -31,21 +30,28 @@ def add_product(request):
             name=name,
             price=price,
             currency=currency,
-            stock=stock,
             description=description,
         )
         product.save()
         messages.success(request, f"Product {name} added successfully")
-        # rerender the add_product view is save_and_another is clicked
+        # rerender the product_add view is save_and_another is clicked
         if request.POST.get("save_and_another"):
-            return render(request, "lipila/add_product")
+            return render(request, "lipila/product_add")
         # redirect to products_list view if save is clicked
-        return redirect("lipila:list_products")
-    return render(request, "lipila/admin/product_add.html")
-
+        return redirect("lipila:products_list")
+    return render(request, "lipila/sales/product_add.html")
 
 @custom_login_required
-def list_products(request):
+def product_detail(request, pk):
+    """
+    Displays the details of a product.
+    """
+    product = get_object_or_404(Product, pk=pk)
+
+    return render(request, "lipila/sales/product_detail.html", {'product': product})
+
+@custom_login_required
+def products_list(request):
     """
     Displays all products in the database.
     """
@@ -54,11 +60,11 @@ def list_products(request):
     context = {
         "products": products,
     }
-    return render(request, "lipila/admin/products_list.html", context)
+    return render(request, "lipila/sales/products_list.html", context)
 
 
 @custom_login_required
-def edit_product(request, pk):
+def product_edit(request, pk):
     """
     Edit the details of a product.
     """
@@ -72,7 +78,6 @@ def edit_product(request, pk):
     if request.method == "POST":
         product.name = request.POST.get("product_name")
         product.price = request.POST.get("price")
-        product.stock = request.POST.get("quantity")
         product.description = request.POST.get("description")
         product.currency = request.POST.get("currency")
         discount.value = request.POST.get("discount")
@@ -81,21 +86,21 @@ def edit_product(request, pk):
         product.save()
         discount.save()
         messages.success(request, f"Product {product.name} updated successfully")
-        return redirect("lipila:list_products")
+        return redirect("lipila:products_list")
     context = {
         "product": product,
         "discount": discount if discount else created,
     }
-    return render(request, "lipila/admin/product_edit.html", context)
+    return render(request, "lipila/sales/product_edit.html", context)
 
 
 @custom_login_required
-def delete_product(request, pk):
+def product_delete(request, pk):
     """Removes a product from database"""
     product = get_object_or_404(Product, pk=pk)
     product.delete()
     messages.success(request, "Product deleted successfully")
-    return redirect("lipila:list_products")
+    return redirect("lipila:products_list")
 
 
 @custom_login_required
@@ -148,7 +153,7 @@ def add_discount(request, pk):
 
     return render(
         request,
-        "lipila/admin/product_detail.html",
+        "lipila/sales/product_detail.html",
         {
             "product": product,
             "discounted_price": discounted_price,

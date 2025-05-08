@@ -1,25 +1,70 @@
 {% extends 'layout.html' %}
+{% load custom_filters %}
+{% block title %}{{customer.name}}{% endblock %}
 {% load static %}
-{% block title %}Customer Detail - Lipila{% endblock %}
-{% block extrastylesheets %}
 
+{% block extrastylesheets %}
 {% endblock extrastylesheets %}
+
 {% block content %}
-<div class="customer-payment">
-    <h2>Customer Detail</h2>
-    <ul>
-        <li>
-            <a class="btn btn-primary" href="{% url 'customer_edit' customer.id %}">Edit</a>
-        </li>
-    </ul>
-    <p><strong>Lastname:</strong> {{ customer.last_name }}</p>
-    <p><strong>Firstname:</strong> {{ customer.first_name }}</p>
-    <p><strong>Email:</strong> {{ customer.email }}</p>
-    <p><strong>Phone:</strong> {{ customer.phone }}</p>
-    <p><strong>Address:</strong> {{ customer.address }}</p>
-    <p><strong>Creaded At:</strong> {{ customer.created_at }}</p>
+<div class="lipila-dashboard container">
+    <div class="dashboard-header">
+        <a href="{% url 'customer_list' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Customers
+        </a>
+    </div>
+
+    <!-- Employee Card -->
+    {% if customer %}
+    <div class="employee-card">
+        <div class="employee-details">
+            <div class="detail-group">
+                <div class="detail-label">Customer ID</div>
+                <div class="detail-value">{{ customer.id }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Customer Name</div>
+                <div class="detail-value">{{ customer.first_name }} {{ customer.last_name }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Contact</div>
+                <div class="detail-value">Email: {{customer.email}} Phone: {{ customer.phone }} </div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Address</div>
+                <div class="detail-value">
+                    {{customer.address|default:""}}
+                </div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Created On</div>
+                <div class="detail-value">{{ customer.created_on|date:"d-m-Y" }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Last Updated</div>
+                <div class="detail-value">{{ customer.updated_on|date:"d-m-Y" }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Created By</div>
+                <div class="detail-value">{{ customer.created_by }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Last Updated By</div>
+                <div class="detail-value">{{ customer.updated_by }}</div>
+            </div>
+        </div>
+
+        <div class="employee-actions">
+            <a href="{% url 'customer_edit' customer.id%}">
+                <i class="fas fa-edit"></i> Edit
+        </div>
+    </div>
+    {% else %}
+    <h6>Coming Soon</h6>
+    <p> back to <a href="{% url 'lipila:sales_dashboard' %}"> Dashboard</a></p>
+    {% endif %}
 </div>
-{% endblock %}
-</script>
+{% endblock content %}
+
 {% block extrascripts %}
 {% endblock extrascripts %}

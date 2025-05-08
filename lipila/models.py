@@ -59,18 +59,22 @@ class PayLaterFee(models.Model):
 
 
 class Product(models.Model):
+    """
+    Represents a product that can be sold by a business.
+    """
+    # Define the currency choices
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
         ("ZAR", "ZAR"),
     )
+    # Define the fields for the Product model
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    stock = models.PositiveIntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
-    
+        
     def save(self, *args, **kwargs):
         if not self.business:
             raise ValueError("Product must belong to a business")
@@ -78,6 +82,7 @@ class Product(models.Model):
 
 
 class Discount(models.Model):
+
     DISCOUNT_TYPES = [
         ('percentage', 'Percentage'),
         ('fixed', 'Fixed Amount'),
