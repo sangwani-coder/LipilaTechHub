@@ -20,7 +20,7 @@ urlpatterns = [
     path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
     # Customer Management URLS
     path('lbs/customer/detail/<str:id>/', views.customer_detail, name='customer_detail'),
-    path('lbs/customer/edit/<int:id>/', views.customer_edit, name='customer_edit'),
+    path('lbs/customer/edit/<int:pk>/', views.customer_edit, name='customer_edit'),
     path('lbs/customers/create/', views.customer_create, name='customer_create'),
     path('lbs/customers/list/', views.customer_list, name='customer_list'),
     # Invoice Management URLS

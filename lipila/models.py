@@ -74,6 +74,13 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     description = models.TextField(blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='products_added')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='product_updates')
+
         
     def save(self, *args, **kwargs):
         if not self.business:

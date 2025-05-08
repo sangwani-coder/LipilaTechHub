@@ -5,7 +5,6 @@ from django.shortcuts import (
 from django.http import HttpResponse
 from django.utils.timezone import now
 from django.contrib import messages
-
 # Custom modules
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Businesse, Department, Employee
@@ -31,6 +30,7 @@ def product_add(request):
             price=price,
             currency=currency,
             description=description,
+            created_by=request.user,
         )
         product.save()
         messages.success(request, f"Product {name} added successfully")
@@ -83,6 +83,8 @@ def product_edit(request, pk):
         discount.value = request.POST.get("discount")
         discount.discount_type = request.POST.get("discount-type")
         discount.start_date = request.POST.get("start_date")
+        product.updated_by = request.user
+        product.updated_on = now()
         product.save()
         discount.save()
         messages.success(request, f"Product {product.name} updated successfully")

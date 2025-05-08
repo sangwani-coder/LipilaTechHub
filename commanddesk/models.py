@@ -440,11 +440,16 @@ class Customer(models.Model):
     phone = models.CharField(max_length=10, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField()
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='customers_added')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='customers_updates')
 
 
     def __str__(self):
-        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
+        created_at = self.created_on.strftime("%Y-%m-%d %H:%M:%S")
         return f"{created_at}: Customer-{self.first_name} {self.last_name}"
 
 

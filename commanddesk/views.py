@@ -82,11 +82,14 @@ def about(request):
 @premium_account_required
 @custom_login_required
 def customer_create(request):
+    """Creates a new customer
+    """
     if request.method == "POST":
         form = CustomerForm(request.POST)
         if form.is_valid():
             customer = form.save(commit=False)
             customer.business = Businesse.objects.get(owner=request.user)
+            customer.created_by = request.user
             customer.save()
             messages.success(request, "Customer created successfully.")
             return redirect("customer_list")
@@ -96,17 +99,26 @@ def customer_create(request):
 
 @custom_login_required
 def customer_detail(request, id):
+    """
+    Renders the detailed customer info
+    """
     customer = get_object_or_404(Customer, id=id)
     return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
 
 @custom_login_required
-def customer_edit(request, id):
-    customer = get_object_or_404(Customer, id=id)
+def customer_edit(request, pk):
+    """ Updates a customer information.
+    """
+    customer = get_object_or_404(Customer, id=pk)
     if request.method == "POST":
         form = CustomerForm(request.POST, instance=customer)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Customer updated successfully.")
+            customer = form.save(commit=False)
+            customer.updated_by = request.user
+            customer.updated_on = now()
+            customer.save()
+            messages.success(request,
+                             f"Success: {customer.first_name} {customer.last_name} Updated.")
             return redirect("customer_list")
         else:
             messages.error(request, 'Plese correct the errors below!')
@@ -118,6 +130,8 @@ def customer_edit(request, id):
 
 @custom_login_required
 def customer_list(request):
+    """Handles listing all customers of a business.
+    """
     if request.user.is_staff:
         customers = Businesse.objects.filter().order_by('-created_at')
     else:
