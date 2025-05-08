@@ -14,4 +14,14 @@ def comma_format(value):
     try:
         return f"{float(value):,.2f}" 
     except (TypeError, ValueError):
-        return value 
+        return value
+
+@register.filter
+def none_to_empty(value):
+    """
+    Converts None to an empty string.
+    
+    Example: None -> ''
+    
+    """
+    return '' if value is None else value

@@ -525,6 +525,10 @@ class Employee(models.Model):
                                 related_name='employees')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
+    middle_name = models.CharField(max_length=50, blank=True, null=True)
+    national_id_number = models.CharField(max_length=20, blank=True, null=True)
+    id_document = models.FileField(upload_to='documents/', blank=True, null=True)
+    date_of_birth = models.DateField()
     department = models.ForeignKey(Department, on_delete=models.SET_NULL,
                                    null=True, blank=True)
     job_title = models.CharField(max_length=100)

@@ -12,7 +12,8 @@ class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
         fields = [
-            'first_name', 'last_name', 'department',
+            'first_name', 'middle_name', 'last_name', 'date_of_birth', 'national_id_number', 'id_document',
+            'department',
             'job_title', 'salary', 'hourly_rate',
             'employment_type', 'hire_date', 'phone', 'email',
             'employment_status', 'termination_date', 'termination_reason', 'termination_notes'
@@ -23,6 +24,10 @@ class EmployeeForm(forms.ModelForm):
             'phone': forms.TextInput(attrs={'placeholder': 'e.g. +260 123 456 789'}),
             'email': forms.EmailInput(attrs={'placeholder': 'e.g. name@example.com'}),
             'termination_notes': forms.Textarea(attrs={'rows': 3}),
+            'department': forms.Select(attrs={'class': 'form-control'}),
+            'employment_type': forms.Select(attrs={'class': 'form-control'}),
+            'termination_reason': forms.Select(attrs={'class': 'form-control'}),
+            'national_id_number': forms.TextInput(attrs={'placeholder': 'e.g. 123456/78/1'}),
         }
 
     def __init__(self, *args, **kwargs):

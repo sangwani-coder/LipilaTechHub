@@ -28,6 +28,14 @@
                         <div class="error">{{ form.first_name.errors }}</div>
                     {% endif %}
                 </div>
+                <div class="form-group">
+                    <label for="id_middle_name">Middle Name</label>
+                    <input type="text" id="id_middle_name" name="middle_name" class="form-control" 
+                           value="{{ form.middle_name.value|default_if_none:'' }}">
+                    {% if form.middle_name.errors %}
+                        <div class="error">{{ form.middle_name.errors }}</div>
+                    {% endif %}
+                </div>
                 
                 <div class="form-group">
                     <label for="id_last_name" class="required-field">Last Name</label>
@@ -35,6 +43,29 @@
                            value="{{ form.last_name.value|default_if_none:'' }}" required>
                     {% if form.last_name.errors %}
                         <div class="error">{{ form.last_name.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_date_of_birth" class="required-field">Date of Birth</label>
+                    <input type="date" id="id_date_of_birth" name="date_of_birth" class="form-control" 
+                           value="{{ form.date_of_birth.value|date:'Y-m-d' }}" required>
+                    {% if form.date_of_birth.errors %}
+                        <div class="error">{{ form.date_of_birth.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_national_id_number"></label>
+                    <input type="text" id="id_national_id_number" name="national_id_number" class="form-control" 
+                           value="{{ form.national_id_number.value|default_if_none:'' }}">
+                    {% if form.national_id_number.errors %}
+                        <div class="error">{{ form.national_id_number.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_id_document"></label>
+                    <input type="file" id="id_id_document" name="id_document" class="form-control">
+                    {% if form.id_document.errors %}
+                        <div class="error">{{ form.id_document.errors }}</div>
                     {% endif %}
                 </div>
                 

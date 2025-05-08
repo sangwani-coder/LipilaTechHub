@@ -8,11 +8,17 @@
 {% block content %}
 <div class="lipila-dashboard container">
     {% if request.session.is_verified %}
-    <h3 class="db-header">Quick Actions</h3>
+    <h3 class="db-header">Sales Quick Actions</h3>
     <!--Quick actions -->
     <div class="dashboar-quick-actions">       
         <a class="btn btn-primary" href="{% url 'document_list' 'all' %}">
             <i class="fas fa-file-invoice"></i> Documents
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:transaction_history' %}">
+            <i class="fas fa-history"></i> Transaction History
+        </a>
+        <a class="btn btn-primary" href="{% url 'customer_list' %}">
+            <i class="fas fa-users"></i> Customers
         </a>
     </div>
     {% endif %}
