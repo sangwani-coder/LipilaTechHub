@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from commanddesk.models import (
     Businesse, Employee, Department, PayrollRecord, PayrollPeriod
     )
+from lipila.utils import get_user_business
 from .models import KYCData, Expense
 
 
@@ -35,16 +36,17 @@ class PayrollRecordForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
+        company = get_user_business(self.request.user)
         
-        if self.request and hasattr(self.request.user, 'business'):
+        if self.request and hasattr(self.request.user, 'businesse_entities'):
             # Filter employees to only those belonging to the user's business
             self.fields['employee'].queryset = Employee.objects.filter(
-                company=self.request.user.business
+                company=company
             )
             
             # Filter payroll periods to only those belonging to the user's business
             self.fields['payroll_period'].queryset = PayrollPeriod.objects.filter(
-                business=self.request.user.business
+                company=company
             )
 
 

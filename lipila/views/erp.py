@@ -282,7 +282,8 @@ def hr_payroll_view(request):
     render the payrol page.
     """
     company = get_user_business(request.user)
-    payrolls = PayrollPeriod.objects.filter(company=company)
+    payroll = PayrollPeriod.objects.filter(company=company)
+    payrolls = payroll.get_payroll_records(company)
     return render(request, 'lipila/hr/payroll_list.html', {'payrolls':payrolls})
 
 

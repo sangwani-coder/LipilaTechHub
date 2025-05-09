@@ -673,15 +673,6 @@ class PayrollPeriod(models.Model):
     def __str__(self):
         return f"{self.start_date} to {self.end_date}"
 
-    def calculate_gross_pay(self):
-        """
-        Calculates the total gross pay of the Payrollrecord
-        """
-        total_gross_pay = 0
-        for record in self.payroll_records.all():
-            total_gross_pay += record.total_earnings()
-        return total_gross_pay
-
 
 class PayrollRecord(models.Model):
     """Model for managing payroll records.
