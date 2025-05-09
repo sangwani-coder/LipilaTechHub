@@ -5,16 +5,13 @@ from django.shortcuts import (
 from django.http import HttpResponse
 from django.utils.timezone import now
 from django.contrib import messages
-from django.shortcuts import render, redirect
 
-# Custom modules
 from commanddesk.decorators import custom_login_required
-from commanddesk.models import Businesse, Department, Employee, PayrollPeriod, PayrollRecord
+from commanddesk.models import Businesse, Department, Employee
 from lipila.models import Product, PosTransaction, Discount
 from lipila.utils import generate_pdf_receipt, get_user_business
 from lipila.forms import (
-    EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm,
-    PayrollRecordForm, PayrollPeriodForm)
+    EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm)
 
 @custom_login_required
 def product_add(request):
@@ -183,6 +180,7 @@ def hr_dashboard_view(request):
     """
     return render(request, 'lipila/hr/dashboard.html')
 
+# Employee Management Views
 @custom_login_required
 def hr_employees_view(request):
     """
@@ -238,69 +236,6 @@ def hr_employee_edit_view(request, pk):
         form = EmployeeForm(instance=employee)
     return render(request, 'lipila/hr/employee_edit.html',
                   {'form': form, 'employee': employee})
-
-def hr_payslip_view(request):
-    """
-    Render the payslip page.
-    """
-    return render(request, 'lipila/hr/payslip.html')
-
-@custom_login_required
-def create_payroll_record(request):
-    """Manages payroll record creation"""    
-    if request.method == 'POST':
-        form = PayrollRecordForm(request.POST, request=request)
-        if form.is_valid():
-            payroll_record = form.save()
-            messages.success(request, "Record added to payroll")
-            return redirect('lipila:hr_payroll_detail', pk=payroll_record.pk)
-    else:
-        form = PayrollRecordForm(request=request)
-    
-    return render(request, 'lipila/hr//payroll_edit.html', {'form': form})
-
-@custom_login_required
-def create_payroll_period(request):
-    """Manages payroll period creation"""    
-    if request.method == 'POST':
-        form = PayrollPeriodForm(request.POST)
-        if form.is_valid():
-            payroll_record = form.save(commit=False)
-            payroll_record.company = get_user_business(request.user)
-            payroll_record.created_by = request.user
-            payroll_record.save()
-            messages.success(request, f"Payroll # {payroll_record.id} Created")
-            return redirect('lipila:hr_payroll')
-    else:
-        form = PayrollPeriodForm()
-    
-    return render(request, 'lipila/hr/payroll_create.html', {'form': form})
-
-@custom_login_required
-def hr_payroll_view(request):
-    """
-    render the payrol page.
-    """
-    company = get_user_business(request.user)
-    payroll = PayrollPeriod.objects.filter(company=company)
-    payrolls = payroll.get_payroll_records(company)
-    return render(request, 'lipila/hr/payroll_list.html', {'payrolls':payrolls})
-
-
-@custom_login_required
-def payroll_detail(request, pk):
-    """
-    render details of a payroll.
-    """
-    payroll = get_object_or_404(PayrollPeriod, pk=pk)
-    return render(request, 'lipila/hr/payroll_detail.html', {'payroll':payroll})
-
-@custom_login_required
-def payroll_edit(request, pk):
-    """Handles payroll edit"""
-    payroll = get_object_or_404(PayrollPeriod, pk=pk)
-    form = PayrollRecordForm(request=request)
-    return render(request, 'lipila/hr/payroll_edit.html', {'payroll':payroll, 'form':form})
 
 def hr_recruitment_view(request):
     """

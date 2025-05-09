@@ -55,7 +55,7 @@
                     <td>{{ forloop.counter }}</td>
                     <td><a href="{% url 'document_detail' document.id %}">{{ document.document_number }}</a></td>
                     <td>{{ document.customer }}</td>
-                    <td>{{ document.total_amount | comma_format }}</td>
+                    <td>{{ document.total_amount | currency }}</td>
                     <td>{{ document.due_date }}</td>
                     <td>{{ document.status }}</td>
                     <td>

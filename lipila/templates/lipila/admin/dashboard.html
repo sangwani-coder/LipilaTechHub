@@ -153,7 +153,7 @@
                             {% for transaction in transactions %}
                             <tr>
                                 <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
-                                <td>K{{ transaction.amount | comma_format }}</td>
+                                <td>K{{ transaction.amount | currency }}</td>
                                 <td>
                                     {{ transaction.transaction_type }}
                                 </td>

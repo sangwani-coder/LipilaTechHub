@@ -175,7 +175,7 @@
                     <td>{{ transaction.created_on.time|time:"H:i:s" }}</td>
                     <td>{{ transaction.payer_msisdn }}</td>
                     <td>{{ transaction.transaction_type }}</td>
-                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>{{ transaction.amount | currency }}</td>
                     <td>{{ transaction.reference }}</td>
                     <td>{{ transaction.status }}</td>
                 </tr>

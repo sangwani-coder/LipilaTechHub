@@ -32,7 +32,7 @@
                 {% for withdraw in withdrawals %}
                 <tr>
                     <td>{{forloop.counter}}</td>
-                    <td>{{ withdraw.amount | comma_format }}</td>
+                    <td>{{ withdraw.amount | currency }}</td>
                     <td>{{ withdraw.owner }}</td>
                     <td>{{ withdraw.payee_msisdn }}</td>
                     <td>{{ withdraw.wallet_type }}</td>
@@ -60,7 +60,7 @@
                                             <strong>Warning!</strong> This action is irreversible.
                                             <p><strong>Withdraw Details</strong></p>
                                             <p>Owner: {{ withdraw.owner }}</p>
-                                            <p>Amount: K{{ withdraw.amount | comma_format }}</p>
+                                            <p>Amount: K{{ withdraw.amount | currency }}</p>
                                             <p>Account: {{ withdraw.payee_msisdn }}</p>
                                             <p>Wallet Type: {{ withdraw.wallet_type }}</p>
                                         </div>
@@ -105,7 +105,7 @@
                                                 <strong>Warning!</strong> This action is irreversible.
                                                 <p><strong>Withdraw Details</strong></p>
                                                 <p>Owner: {{withdraw.owner}}</p>
-                                                <p>Amount: K{{withdraw.amount | comma_format }}</p>
+                                                <p>Amount: K{{withdraw.amount | currency }}</p>
                                                 <p>Account: {{withdraw.payee_msisdn}}</p>
                                                 <p>Wallet Type: {{withdraw.wallet_type}}</p>
                                             </div>

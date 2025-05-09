@@ -647,8 +647,7 @@ class Employee(models.Model):
 
 
 class PayrollPeriod(models.Model):
-    """Model for managing payroll periods.
-    """
+    """Model for managing payroll periods."""
     PAYROLL_TYPES = (
         ('weekly', 'Weekly'),
         ('biweekly', 'Biweekly'),
@@ -666,12 +665,88 @@ class PayrollPeriod(models.Model):
     created_on = models.DateTimeField(auto_now_add=True)
     updated_on = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
-                                   null=True, related_name='payroll_created')
+                                 null=True, related_name='payroll_created')
     updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
-                                   null=True, related_name='payroll_updated')
+                                 null=True, related_name='payroll_updated')
+
+    class Meta:
+        ordering = ['-start_date']
+        unique_together = ['company', 'start_date', 'end_date']
+        verbose_name = 'Payroll Period'
+        verbose_name_plural = 'Payroll Periods'
 
     def __str__(self):
-        return f"{self.start_date} to {self.end_date}"
+        return f"{self.start_date} to {self.end_date} ({self.company})"
+    
+    def get_payroll_records(self):
+        """Retrieve all payroll records for this period belonging to the company"""
+        return self.payroll_records.select_related('employee').all()
+
+    def get_employee_records(self, employee):
+        """Get payroll record for a specific employee in this period"""
+        return self.payroll_records.filter(employee=employee).first()
+
+    def total_company_payroll(self):
+        """Calculate total gross payroll for all employees in this period"""
+        return sum(record.total_earnings() for record in self.get_payroll_records())
+
+    def total_company_deductions(self):
+        """Calculate total deductions for all employees in this period"""
+        return sum(record.total_deductions() for record in self.get_payroll_records())
+
+    def total_company_net_pay(self):
+        """Calculate total net pay for all employees in this period"""
+        return self.total_company_payroll() - self.total_company_deductions()
+
+    def close_period(self, user):
+        """Mark payroll period as closed"""
+        if not self.is_closed:
+            self.is_closed = True
+            self.updated_by = user
+            self.save()
+            return True
+        return False
+
+    def reopen_period(self, user):
+        """Reopen a closed payroll period"""
+        if self.is_closed:
+            self.is_closed = False
+            self.updated_by = user
+            self.save()
+            return True
+        return False
+
+    def is_current_period(self):
+        """Check if this is the current payroll period based on today's date"""
+        today = timezone.now().date()
+        return self.start_date <= today <= self.end_date
+
+    def get_period_display_name(self):
+        """Get formatted display name with type and date range"""
+        return f"{self.get_payroll_type_display()}: {self.start_date.strftime('%b %d, %Y')} - {self.end_date.strftime('%b %d, %Y')}"
+
+    @classmethod
+    def get_current_period(cls, company):
+        """Get the current payroll period for a company"""
+        today = timezone.now().date()
+        return cls.objects.filter(
+            company=company,
+            start_date__lte=today,
+            end_date__gte=today
+        ).first()
+
+    @classmethod
+    def get_periods_for_company(cls, company, is_closed=None):
+        """Get all periods for a company with optional closed status filter"""
+        queryset = cls.objects.filter(company=company)
+        if is_closed is not None:
+            queryset = queryset.filter(is_closed=is_closed)
+        return queryset
+
+    @property
+    def employee_count(self):
+        """Count of employees with records in this period"""
+        return self.payroll_records.count()
 
 
 class PayrollRecord(models.Model):
@@ -681,6 +756,15 @@ class PayrollRecord(models.Model):
                                  related_name='payroll_records')
     payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE,
                                        related_name='payroll_records')
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                 null=True, related_name='payroll_records_added')
+
+    # Allowances
+    transport_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    housing_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    meal_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     hours_worked = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     overtime_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     bonus = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -696,25 +780,82 @@ class PayrollRecord(models.Model):
     retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     
-    def total_earnings(self):
-        """Calculates an employees total earnings"""
+    def save(self, *args, **kwargs):
+        """Override save to ensure proper calculations"""
+        self.full_clean()  # Validate model before saving
+        super().save(*args, **kwargs)
+
+    def get_pay_frequency_multiplier(self):
+        """Get multiplier based on payroll type for salaried employees"""
+        payroll_type = self.payroll_period.payroll_type
+        multipliers = {
+            'weekly': 52,
+            'biweekly': 26,
+            'semimonthly': 24,
+            'monthly': 12,
+            'quarterly': 4,
+            'annually': 1
+        }
+        return multipliers.get(payroll_type, 26)  # Default to biweekly
+
+    def regular_pay(self):
+        """Calculate regular pay based on salary or hourly rate"""
         if self.employee.salary:
-            regular_pay = self.employee.salary / 26  # Bi-weekly pay for salaried employees
+            # For salaried employees, divide annual salary by pay frequency
+            return self.employee.salary / self.get_pay_frequency_multiplier()
         else:
-            regular_pay = self.employee.hourly_rate * self.hours_worked
-        overtime_pay = self.employee.hourly_rate * 1.5 * self.overtime_hours if self.employee.hourly_rate else 0
-        return regular_pay + overtime_pay + self.bonus + self.commission + self.other_earnings
+            # For hourly employees
+            return self.employee.hourly_rate * self.hours_worked
+
+    def overtime_pay(self):
+        """Calculate overtime pay"""
+        if self.employee.hourly_rate:
+            return self.employee.hourly_rate * 1.5 * self.overtime_hours
+        return Decimal('0.00')
+
+    def total_earnings(self):
+        """Calculates an employee's total earnings"""
+        return (
+            self.regular_pay() + 
+            self.overtime_pay() + 
+            self.bonus + 
+            self.commission + 
+            self.other_earnings
+        )
+
+    def total_taxes(self):
+        """Calculate total tax deductions"""
+        return self.federal_tax + self.state_tax + self.social_security + self.medicare
+
+    def total_benefit_deductions(self):
+        """Calculate total benefit deductions"""
+        return self.health_insurance + self.retirement_contributions
 
     def total_deductions(self):
         """Calculates total deductions for the employee"""
-        return (
-            self.federal_tax + self.state_tax + self.social_security + self.medicare +
-            self.health_insurance + self.retirement_contributions + self.other_deductions
-        )
+        return self.total_taxes() + self.total_benefit_deductions() + self.other_deductions
 
     def net_pay(self):
         """Calculates the net pay for the employee"""
         return self.total_earnings() - self.total_deductions()
+
+    def get_earnings_breakdown(self):
+        """Return a dictionary of earnings breakdown"""
+        return {
+            'regular_pay': self.regular_pay(),
+            'overtime_pay': self.overtime_pay(),
+            'bonus': self.bonus,
+            'commission': self.commission,
+            'other_earnings': self.other_earnings
+        }
+
+    def get_deductions_breakdown(self):
+        """Return a dictionary of deductions breakdown"""
+        return {
+            'taxes': self.total_taxes(),
+            'benefits': self.total_benefit_deductions(),
+            'other_deductions': self.other_deductions
+        }
 
     def __str__(self):
         return f"Payroll Record for {self.employee} ({self.payroll_period})"

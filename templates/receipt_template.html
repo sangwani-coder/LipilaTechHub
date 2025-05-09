@@ -40,7 +40,7 @@
         <tbody>
             <tr>
                 <td>{{ transaction.description }}</td>
-                <td>K{{ transaction.amount | comma_format }}</td>
+                <td>K{{ transaction.amount | currency }}</td>
             </tr>
         </tbody>
     </table>
@@ -49,7 +49,7 @@
 
     <!-- Total Amount -->
     <div class="total">
-        <p>Total: K{{ transaction.amount | comma_format }}</p>
+        <p>Total: K{{ transaction.amount | currency }}</p>
     </div>
 
     <!-- Footer Section -->

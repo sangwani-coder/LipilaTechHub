@@ -12,12 +12,12 @@
                 </button>
             </div>
             <div class="statement">
-                <span class="balance">Available Balance: K{{ available_balance | comma_format }}</span><br>
+                <span class="balance">Available Balance: K{{ available_balance | currency }}</span><br>
                 <span class="costs">Collection Costs: K{{ costs.0 }}</span><br>
                 <span class="costs">Transfer Costs: K{{ costs.1 }}</span><br>
                 <span class="costs">Platform Costs: K{{ costs.2 }}</span><br>
                 <span class="costs">Withdraw Costs: K{{ costs.3 }}</span><br>
-                <span class="costs">Total Costs: K{{ total_costs | comma_format }}</span><br>
+                <span class="costs">Total Costs: K{{ total_costs | currency }}</span><br>
             </div>
             <div class="modal-body">
                 <form method="post" action="{% url 'lipila:withdraw' %}">

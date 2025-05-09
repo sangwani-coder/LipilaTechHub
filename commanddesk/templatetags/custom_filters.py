@@ -3,7 +3,7 @@ from django import template
 register = template.Library()
 
 @register.filter
-def comma_format(value):
+def currency(value):
     """
     Formats a number with commas as thousand separators 
     and rounds to two decimal places.

@@ -78,9 +78,9 @@
                 <div class="detail-label">Salary</div>
                 <div class="detail-value">
                     {% if employee.salary %}
-                    K{{ employee.salary | comma_format }}/Month
+                    K{{ employee.salary | currency }}/Month
                     {% else %}
-                    K{{ employee.hourly_rate | comma_format }}/hour
+                    K{{ employee.hourly_rate | currency }}/hour
                     {% endif %}
                 </div>
             </div>

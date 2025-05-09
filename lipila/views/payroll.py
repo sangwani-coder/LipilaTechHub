@@ -1,0 +1,126 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import DetailView, ListView
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from commanddesk.models import PayrollPeriod
+from commanddesk.decorators import custom_login_required
+from lipila.utils import get_user_business
+from lipila.forms import PayrollRecordForm, PayrollPeriodForm
+
+
+# Payroll Management Views
+@custom_login_required
+def hr_payslip_view(request):
+    """
+    Render the payslip page.
+    """
+    return render(request, 'lipila/payroll/payslip.html')
+
+@custom_login_required
+def close_payroll_period(request, pk):
+    """Closes the payroll period"""
+    payroll_period = get_object_or_404(PayrollPeriod, pk=pk)
+    payroll_period.close_period(request.user)
+    payroll_period.save()
+    messages.success(request, f"Payroll {payroll_period.get_period_display_name()} Closed.")
+    return redirect('lipila:payroll_period_detail', pk=pk)
+
+
+@custom_login_required
+def create_payroll_period(request):
+    """
+    Handles the creation of a new payroll period.
+    """
+    if request.method == 'POST':
+        form = PayrollPeriodForm(request.POST)
+        if form.is_valid():
+            payroll_record = form.save(commit=False)
+            payroll_record.company = get_user_business(request.user)
+            payroll_record.created_by = request.user
+            payroll_record.save()
+            messages.success(request, f"Payroll # {payroll_record.id} Created")
+            return redirect('lipila:payroll_period_summary')
+    else:
+        form = PayrollPeriodForm()
+    
+    return render(request, 'lipila/payroll/payroll_create.html', {'form': form})
+
+@custom_login_required
+def payroll_edit(request, pk):
+    """
+    Handles the editing of a payroll record.
+    """
+    payroll_period = get_object_or_404(PayrollPeriod, pk=pk)
+    if request.method == 'POST':
+        form = PayrollRecordForm(request.POST, request=request)
+        if form.is_valid():
+            payroll_record = form.save(commit=False)
+            payroll_record.payroll_period = payroll_period
+            payroll_record.created_by = request.user
+            payroll_record.save()
+            messages.success(request, f"Payroll # {payroll_record.id} Added")
+            return redirect('lipila:payroll_period_detail', pk=payroll_record.pk)
+    form = PayrollRecordForm(request=request)
+    messages.info(request, "Please fill in the form to add a payroll record.")
+    return render(request, 'lipila/payroll/payroll_edit.html', {'payroll_period':payroll_period, 'form':form})
+
+
+class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
+    """Manages the display of all Payrolls for a business as a table."""
+    model = PayrollPeriod
+    template_name = 'lipila/payroll/payroll_period_summary.html'
+    context_object_name = 'payroll_periods'
+
+    def get_queryset(self):
+        """Only show payroll periods belonging to the user's company."""
+        return (
+            super()
+            .get_queryset()
+            .filter(company=get_user_business(self.request.user))
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        payroll_periods = self.object_list
+        # Calculate summary statistics
+        context.update({
+            'total_payrolls': payroll_periods.count(),
+        })        
+        return context
+
+class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
+    """
+    Manages the display of a payrolls Details
+    """
+    model = PayrollPeriod
+    template_name = 'lipila/payroll/payroll_period_detail.html'
+    context_object_name = 'payroll_period'
+
+    def get_queryset(self):
+        """Only show payroll periods belonging to the user's company"""
+        return super().get_queryset().filter(company=get_user_business(self.request.user))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        payroll_period = self.object
+        # Get all payroll records for this period
+        payroll_records = payroll_period.get_payroll_records()
+        # Calculate summary statistics
+        context.update({
+            'total_employees': payroll_period.employee_count,
+            'total_gross_pay': payroll_period.total_company_payroll(),
+            'total_deductions': payroll_period.total_company_deductions(),
+            'total_net_pay': payroll_period.total_company_net_pay(),
+            'payroll_records': payroll_records,
+            'earnings_columns': [
+                'Regular Pay', 'Overtime', 'Bonus', 
+                'Commission', 'Other Earnings', 'Total Earnings'
+            ],
+            'deductions_columns': [
+                'Federal Tax', 'State Tax', 'Social Security',
+                'Medicare', 'Health Insurance', 
+                'Retirement', 'Other Deductions', 'Total Deductions'
+            ],
+            'is_current_period': payroll_period.is_current_period(),
+        })
+        return context

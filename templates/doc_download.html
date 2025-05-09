@@ -280,8 +280,8 @@
               <tr>
                 <td>{{ item.name }}</td>
                 <td>{{ item.quantity }}</td>
-                <td>{{ item.unit_price|comma_format }}</td>
-                <td id="subTotal">{{ item.total_amount|comma_format }}</td>
+                <td>{{ item.unit_price|currency }}</td>
+                <td id="subTotal">{{ item.total_amount|currency }}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -290,13 +290,13 @@
       <!-- Total Amount -->
       <div class="total">
         <p>
-          <strong>Net Amount:</strong> {{ net_amount|comma_format }}
+          <strong>Net Amount:</strong> {{ net_amount|currency }}
         </p>
         <p>
-          <strong>VAT({{ invoice.tax }}%):</strong> K{{ tax_amount|comma_format }}
+          <strong>VAT({{ invoice.tax }}%):</strong> K{{ tax_amount|currency }}
         </p>
         <p>
-          <strong>Sub Total:</strong> K{{ total_price|comma_format }}
+          <strong>Sub Total:</strong> K{{ total_price|currency }}
         </p>
       </div>
       <div class="Terms">

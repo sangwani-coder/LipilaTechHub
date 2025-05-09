@@ -57,7 +57,7 @@
                     <td>{{ employee.job_title }}</td>
                     <td>{{ employee.hire_date | date:"d-m-Y" }}</td>
                     <td>{{ employee.employment_type }}</td>
-                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}/Month{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
+                    <td>{% if employee.salary %}K{{ employee.salary | currency }}/Month{% else %}K{{ employee.hourly_rate | currency }}/hour{% endif %}</td>
                     <td>
                         <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
                     </td>

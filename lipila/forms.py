@@ -13,8 +13,8 @@ class PayrollRecordForm(forms.ModelForm):
     class Meta:
         model = PayrollRecord
         fields = [
-            'employee', 'payroll_period', 'hours_worked', 'overtime_hours',
-            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax',
+            'employee', 'hours_worked', 'overtime_hours', 'transport_allowance', 'housing_allowance',
+            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax','meal_allowance',
             'social_security', 'medicare', 'health_insurance',
             'retirement_contributions', 'other_deductions'
         ]
@@ -41,12 +41,7 @@ class PayrollRecordForm(forms.ModelForm):
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             # Filter employees to only those belonging to the user's business
             self.fields['employee'].queryset = Employee.objects.filter(
-                company=company
-            )
-            
-            # Filter payroll periods to only those belonging to the user's business
-            self.fields['payroll_period'].queryset = PayrollPeriod.objects.filter(
-                company=company
+                company=company, employment_status='ACTIVE'
             )
 
 
