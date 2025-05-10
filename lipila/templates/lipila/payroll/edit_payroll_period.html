@@ -1,0 +1,57 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %} Edit Payroll {% endblock %}
+{% block extrastylesheets %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+	<div class="row">
+        <div class="col-md-12">
+            <h1>Create Payroll</h1>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Payroll Details</h4>
+                        <div class="mb-3">
+                            {{ form.start_date.label_tag }}
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.start_date.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.end_date.label_tag }}
+                            {{ form.end_date }}
+                            {% if form.end_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.end_date.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            {{ form.payroll_type.label_tag }}
+                            {{ form.payroll_type }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.pay_date.label_tag }}
+                            {{ form.pay_date }}
+                        </div>
+                    </div>
+                </div>
+                                
+                <button type="submit" class="btn btn-primary mt-3">Save</button>
+                <a href="{% url 'lipila:payroll_period_summary' %}" class="btn btn-secondary mt-3">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

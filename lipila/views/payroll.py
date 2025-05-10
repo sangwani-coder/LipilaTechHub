@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import DetailView, ListView
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.utils.timezone import now
 from commanddesk.models import PayrollPeriod
 from commanddesk.decorators import custom_login_required
 from lipila.utils import get_user_business
@@ -16,13 +17,15 @@ def hr_payslip_view(request):
     """
     return render(request, 'lipila/payroll/payslip.html')
 
+
 @custom_login_required
 def close_payroll_period(request, pk):
     """Closes the payroll period"""
     payroll_period = get_object_or_404(PayrollPeriod, pk=pk)
     payroll_period.close_period(request.user)
     payroll_period.save()
-    messages.success(request, f"Payroll {payroll_period.get_period_display_name()} Closed.")
+    messages.success(
+        request, f"Payroll {payroll_period.get_period_display_name()} Closed.")
     return redirect('lipila:payroll_period_detail', pk=pk)
 
 
@@ -42,11 +45,30 @@ def create_payroll_period(request):
             return redirect('lipila:payroll_period_summary')
     else:
         form = PayrollPeriodForm()
-    
+
     return render(request, 'lipila/payroll/payroll_create.html', {'form': form})
 
+
 @custom_login_required
-def payroll_edit(request, pk):
+def edit_payroll_period(request, pk):
+    """Handles the editing of a payroll period.
+    """
+    payroll = get_object_or_404(PayrollPeriod, pk=pk)
+    if request.method == 'POST':
+        form = PayrollPeriodForm(request.POST, instance=payroll)
+        if form.is_valid():
+            payroll = form.save(commit=False)
+            payroll.updated_by = request.user
+            payroll.updated_on = now()
+            payroll.save()
+            messages.success(request, f"Payroll #{payroll.pk} Updated")
+            return redirect('lipila:payroll_period_detail', pk=payroll.pk)
+    form = PayrollPeriodForm(instance=payroll)
+    return render(request, "lipila/payroll/edit_payroll_period.html", {"form": form})
+
+
+@custom_login_required
+def add_payroll_record(request, pk):
     """
     Handles the editing of a payroll record.
     """
@@ -60,9 +82,13 @@ def payroll_edit(request, pk):
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Added")
             return redirect('lipila:payroll_period_detail', pk=payroll_record.pk)
+        else:
+            messages.error(request, "Please correct errors below.")
+            form = PayrollRecordForm(request=request)
+            return render(request, 'lipila/payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
     form = PayrollRecordForm(request=request)
     messages.info(request, "Please fill in the form to add a payroll record.")
-    return render(request, 'lipila/payroll/payroll_edit.html', {'payroll_period':payroll_period, 'form':form})
+    return render(request, 'lipila/payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
 
 
 class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
@@ -85,8 +111,9 @@ class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
         # Calculate summary statistics
         context.update({
             'total_payrolls': payroll_periods.count(),
-        })        
+        })
         return context
+
 
 class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
     """
@@ -113,13 +140,11 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
             'total_net_pay': payroll_period.total_company_net_pay(),
             'payroll_records': payroll_records,
             'earnings_columns': [
-                'Regular Pay', 'Overtime', 'Bonus', 
-                'Commission', 'Other Earnings', 'Total Earnings'
+                'Regular Pay', 'Overtime', 'Bonus', 'Hours Worked',
+                'Total Earnings'
             ],
             'deductions_columns': [
-                'Federal Tax', 'State Tax', 'Social Security',
-                'Medicare', 'Health Insurance', 
-                'Retirement', 'Other Deductions', 'Total Deductions'
+                'Total Deductions'
             ],
             'is_current_period': payroll_period.is_current_period(),
         })

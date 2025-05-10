@@ -1,6 +1,8 @@
 
 import random
 import uuid
+from decimal import Decimal
+from datetime import datetime
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
@@ -9,7 +11,6 @@ from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelatio
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
-from datetime import datetime
 from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
 
 User = get_user_model()
@@ -579,7 +580,8 @@ class Employee(models.Model):
         verbose_name_plural = 'Employees'
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name} ({self.employee_id})"
+        basic_pay = f"K{self.salary}/month" if self.salary else f"{self.hourly_rate}/hr"
+        return f"{self.first_name} {self.last_name}- Basic Pay: {basic_pay})- Hired: {self.hire_date}"
 
     @property
     def employee_id(self):
@@ -643,7 +645,11 @@ class Employee(models.Model):
     def get_employment_duration(self):
         """Calculate the duration of employment"""
         end_date = self.termination_date if self.termination_date else timezone.now().date()
-        return (end_date - self.hire_date).days // 365  # Returns years
+        return (end_date - self.hire_date).days // 365
+    
+    def get_full_name(self):
+        """Returns employee fullname"""
+        return f"{self.first_name} {self.last_name}"
 
 
 class PayrollPeriod(models.Model):
@@ -810,7 +816,7 @@ class PayrollRecord(models.Model):
     def overtime_pay(self):
         """Calculate overtime pay"""
         if self.employee.hourly_rate:
-            return self.employee.hourly_rate * 1.5 * self.overtime_hours
+            return self.employee.hourly_rate * Decimal(1.5) * self.overtime_hours
         return Decimal('0.00')
 
     def total_earnings(self):

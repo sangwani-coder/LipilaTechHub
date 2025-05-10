@@ -40,10 +40,20 @@ class PayrollRecordForm(forms.ModelForm):
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             # Filter employees to only those belonging to the user's business
+            # and those not already on the payroll.
             self.fields['employee'].queryset = Employee.objects.filter(
                 company=company, employment_status='ACTIVE'
             )
-
+        # Set allowances and deduction fields as not required
+        optional_fields = [
+            'hours_worked', 'overtime_hours', 'transport_allowance', 'housing_allowance',
+            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax', 'meal_allowance',
+            'social_security', 'medicare', 'health_insurance',
+            'retirement_contributions', 'other_deductions'
+        ]
+        for field in optional_fields:
+            self.fields[field].required = False
+        
 
 class PayrollPeriodForm(forms.ModelForm):
     """
@@ -88,14 +98,13 @@ class EmployeeForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         
         # Make most fields optional
-        self.fields['department'].required = False
-        self.fields['phone'].required = False
-        self.fields['email'].required = False
-        self.fields['salary'].required = False
-        self.fields['hourly_rate'].required = False
-        self.fields['termination_date'].required = False
-        self.fields['termination_reason'].required = False
-        self.fields['termination_notes'].required = False
+        optional_fields = [
+            'department', 'phone', 'email', 'salary',
+            'hourly_rate', 'termination_date', 'termination_reason',
+            'termination_notes'
+        ]
+        for field in optional_fields:
+            self.fields[field].required = False
         
         # Set initial employment status to ACTIVE if creating new employee
         if not self.instance.pk:

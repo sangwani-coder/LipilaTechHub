@@ -36,7 +36,8 @@ from .views.erp import (
 
 from .views.payroll import (
     PayrollPeriodDetailView, PayrollPeriodSummaryView,
-    payroll_edit, create_payroll_period, hr_payslip_view,close_payroll_period)
+    add_payroll_record, create_payroll_period, hr_payslip_view,close_payroll_period,
+    edit_payroll_period,)
 
 urlpatterns = [
     # Discounts urls
@@ -135,7 +136,8 @@ urlpatterns = [
          name='payroll_period_detail'),
     path('hr/payroll/periods/summary/', PayrollPeriodSummaryView.as_view(),
          name='payroll_period_summary'),
-    path('hr/payroll/<int:pk>/edit/', payroll_edit, name='payroll_edit'),
+    path('hr/payroll/<int:pk>/edit/', add_payroll_record, name='add_payroll_record'),
+    path('hr/payroll-period/<int:pk>/edit/', edit_payroll_period, name='edit_payroll_period'),
     path('hr/payroll/<int:pk>/close/', close_payroll_period, name='close_payroll_period'),
     path('hr/payroll/create', create_payroll_period,
          name='hr_payroll_create'),
