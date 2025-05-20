@@ -7,11 +7,14 @@ urlpatterns = [
     # Investor URLs
     path('investor/register/', views.register_investor, name='register_investor'),
     path('investor/dashboard/', views.InvestorDashboardView.as_view(), name='investor_dashboard'),
+    path('investors/', views.InvestorListView.as_view(), name='investors_list'),
+    path('investors/<int:pk>/', views.InvestorDetailView.as_view(), name='investor_detail'),
+    path('investors/<int:pk>/edit/', views.InvestorUpdateView.as_view(), name='investor_edit'),
     
-    # Beer Crate URLs
-    path('inventory/crates/', views.StockItemListView.as_view(), name='crate_list'),
-    path('inventory/crates/add/', views.StockItemCreateView.as_view(), name='crate_add'),
-    path('inventory/crates/<int:pk>/edit/', views.StockItemUpdateView.as_view(), name='crate_edit'),
+    # Beer Stock URLs
+    path('inventory/stocks/', views.StockItemListView.as_view(), name='stock_list'),
+    path('inventory/stocks/add/', views.StockItemCreateView.as_view(), name='stock_add'),
+    path('inventory/stocks/<int:pk>/edit/', views.StockItemUpdateView.as_view(), name='stock_edit'),
     
     # Investment URLs
     path('investments/', views.InvestmentListView.as_view(), name='investment_list'),

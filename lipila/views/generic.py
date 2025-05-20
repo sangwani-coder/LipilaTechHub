@@ -318,6 +318,8 @@ def sales_dashboard_view(request):
 def consumer_dashboard_view(request, user):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     user = User.objects.get(username=user)
+    if user.investor_profile:
+        return redirect(reverse("investment:investor_dashboard"))
     business = get_user_business(request.user)
 
     if business:

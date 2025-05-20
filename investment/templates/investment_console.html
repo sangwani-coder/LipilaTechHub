@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 
-{% block title %}Investment Manager{% endblock %}
+{% block title %}{{request.session.business_name}} | Investment Manager{% endblock %}
 {% load static %}
 {% load custom_filters %}
 {% block extrastylesheets %}
@@ -10,13 +10,13 @@
     {% if request.session.is_verified %}
     <!--Quick actions -->
     <div class="dashboar-quick-actions">       
-        <a class="btn btn-primary" href="{% url 'document_list' 'all' %}">
+        <a class="btn btn-primary" href="{% url 'investment:investors_list' %}">
             <i class="fas fa-users"></i> Investors
         </a>
         <a class="btn btn-primary" href="{% url 'lipila:transaction_history' %}">
             <i class="fas fa-history"></i> Investments
         </a>
-        <a class="btn btn-primary" href="{% url 'customer_list' %}">
+        <a class="btn btn-primary" href="{% url 'investment:stock_list' %}">
             <i class="fas fa-file-invoice"></i> Stock
         </a>
     </div>

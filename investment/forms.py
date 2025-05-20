@@ -12,6 +12,24 @@ class InvestorRegistrationForm(forms.ModelForm):
             'preferred_payment_method': forms.Select(attrs={'class': 'form-control'}),
         }
 
+
+class InvestorUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Investor
+        fields = ['phone', 'preferred_payment_method', 'balance']
+        widgets = {
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'preferred_payment_method': forms.Select(attrs={'class': 'form-control'}),
+            'balance': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        if not user.is_superuser:
+            self.fields['balance'].disabled = True
+
+            
 class StockItemForm(forms.ModelForm):
     class Meta:
         model = StockItem
@@ -25,14 +43,14 @@ class StockItemForm(forms.ModelForm):
         }
 
 class InvestmentForm(forms.ModelForm):
-    crate = forms.ModelChoiceField(
+    stock = forms.ModelChoiceField(
         queryset=StockItem.objects.filter(is_active=True),
         widget=forms.Select(attrs={'class': 'form-control'})
     )
     
     class Meta:
         model = Investment
-        fields = ['crate', 'quantity']
+        fields = ['stock', 'quantity']
         widgets = {
             'quantity': forms.NumberInput(attrs={
                 'class': 'form-control',
@@ -57,9 +75,9 @@ class PayoutForm(forms.ModelForm):
 class StockMovementForm(forms.ModelForm):
     class Meta:
         model = StockMovement
-        fields = ['crate', 'quantity', 'movement_type', 'reference']
+        fields = ['stock', 'quantity', 'movement_type', 'reference']
         widgets = {
-            'crate': forms.Select(attrs={'class': 'form-control'}),
+            'stock': forms.Select(attrs={'class': 'form-control'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control'}),
             'movement_type': forms.Select(attrs={'class': 'form-control'}),
             'reference': forms.TextInput(attrs={'class': 'form-control'}),

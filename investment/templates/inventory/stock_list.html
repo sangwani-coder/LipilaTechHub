@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>My Investment Dashboard</h2>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                Investment Summary
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h5>Total Invested</h5>
+                        <p class="h3">K{{ investor.total_invested|default:"0" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Total Earned</h5>
+                        <p class="h3">K{{ investor.total_earned|default:"0" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Active Investments</h5>
+                        <p class="h3">{{ investor.investments.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                Recent Payouts
+            </div>
+            <div class="card-body">
+                {% if payouts %}
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Investment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payout in payouts %}
+                            <tr>
+                                <td>{{ payout.period_end|date:"M d, Y" }}</td>
+                                <td>K{{ payout.amount }}</td>
+                                <td>{{ payout.investment.stock.name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No payouts yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                Quick Actions
+            </div>
+            <div class="card-body">
+                <a href="{% url 'investment:investment_add' %}" class="btn btn-primary w-100 mb-2">
+                    Add New Investment
+                </a>
+                <a href="{% url 'investment:stock_list' %}" class="btn btn-secondary w-100 mb-2">
+                    View Available Stocks
+                </a>
+                <a href="{% url 'investment:payout_list' %}" class="btn btn-success w-100">
+                    View All Payouts
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,34 +1,105 @@
-from django.shortcuts import render
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from commanddesk.decorators import custom_login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from .models import (Investor, Investment, StockItem, Payout,
                      StockMovement)
 from .forms import (
     InvestorRegistrationForm, StockItemForm, InvestmentForm,
-    PayoutForm, StockMovementForm, ProfitCalculationForm
+    StockMovementForm, ProfitCalculationForm, InvestorUpdateForm
 )
+from lipila.forms import UserRegistrationForm
+from lipila.utils import get_user_business
 
+
+@custom_login_required
 def investment_console(request):
     """renders investments management console"""
-    return render(request, 'investment/dashboard.html')
+    return render(request, 'investment_console.html')
 
 # Investor Views
-@login_required
+@custom_login_required
 def register_investor(request):
-    if request.method == 'POST':
-        form = InvestorRegistrationForm(request.POST)
-        if form.is_valid():
-            investor = form.save(commit=False)
-            investor.user = request.user
-            investor.save()
-            return redirect('investor_dashboard')
-    else:
-        form = InvestorRegistrationForm()
+    user_form = UserRegistrationForm(request.POST or None)
+    investor_form = InvestorRegistrationForm(request.POST or None)
     
-    return render(request, 'investors/register.html', {'form': form})
+    if request.method == 'POST':
+        if user_form.is_valid() and investor_form.is_valid():
+            try:
+                # Save user first
+                user = user_form.save(commit=False)
+                user.set_password(user_form.cleaned_data['password'])
+                user.save()
+                
+                # Then save investor with user reference
+                investor = investor_form.save(commit=False)
+                investor.user = user
+                investor.business = get_user_business(request.user)
+                investor.save()
+                
+                messages.success(request, 'Investor account created successfully.')
+                return redirect('investment:investors_list')
+            
+            except Exception as e:
+                messages.error(request, f'Error creating investor: {str(e)}')
+    
+    context = {
+        'user_form': user_form,
+        'investor_form': investor_form,
+    }
+    return render(request, 'investors/register.html', context)
+
+class InvestorListView(LoginRequiredMixin, ListView):
+    model = Investor
+    template_name = 'investors/investors_list.html'
+    context_object_name = 'investors'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        """
+        Restrict to investors in the same business
+        """
+        return Investor.objects.filter(business=get_user_business(self.request.user))
+
+
+class InvestorDetailView(LoginRequiredMixin, DetailView):
+    model = Investor
+    template_name = 'investors/investor_detail.html'
+    context_object_name = 'investor'
+
+    def get_queryset(self):
+        # Restrict to investors in the same business
+        return Investor.objects.filter(business=get_user_business(self.request.user))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        investor = self.get_object()
+        context['investments'] = investor.investments.select_related('stock')
+        context['payouts'] = Payout.objects.filter(
+            investment__investor=investor
+        ).order_by('-period_end')[:10]
+        return context
+
+
+class InvestorUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Investor
+    form_class = InvestorUpdateForm
+    template_name = 'investors/investor_edit.html'
+    success_url = reverse_lazy('investment_investors_list')
+    success_message = "Investor updated successfully"
+
+    def get_queryset(self):
+        # Restrict to investors in the same business
+        return Investor.objects.filter(business=get_user_business(self.request.user))
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+    
 
 class InvestorDashboardView(LoginRequiredMixin, DetailView):
     model = Investor
@@ -37,23 +108,23 @@ class InvestorDashboardView(LoginRequiredMixin, DetailView):
     def get_object(self):
         return get_object_or_404(Investor, user=self.request.user)
 
-# Beer Crate Views
+# Beer Stock Views
 class StockItemListView(LoginRequiredMixin, ListView):
     model = StockItem
-    template_name = 'inventory/crate_list.html'
-    context_object_name = 'crates'
+    template_name = 'inventory/stock_list.html'
+    context_object_name = 'stock'
 
 class StockItemCreateView(LoginRequiredMixin, CreateView):
     model = StockItem
     form_class = StockItemForm
-    template_name = 'inventory/crate_form.html'
-    success_url = reverse_lazy('crate_list')
+    template_name = 'inventory/stock_form.html'
+    success_url = reverse_lazy('investment:stock_list')
 
 class StockItemUpdateView(LoginRequiredMixin, UpdateView):
     model = StockItem
     form_class = StockItemForm
-    template_name = 'inventory/crate_form.html'
-    success_url = reverse_lazy('crate_list')
+    template_name = 'inventory/stock_form.html'
+    success_url = reverse_lazy('investment:stock_list')
 
 # Investment Views
 class InvestmentListView(LoginRequiredMixin, ListView):
@@ -72,7 +143,7 @@ class InvestmentCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         investor = get_object_or_404(Investor, user=self.request.user)
         form.instance.investor = investor
-        form.instance.purchase_price = form.instance.crate.cost_price
+        form.instance.purchase_price = form.instance.stock.cost_price
         return super().form_valid(form)
     
     def get_success_url(self):
@@ -95,7 +166,7 @@ class PayoutListView(LoginRequiredMixin, ListView):
         investor = get_object_or_404(Investor, user=self.request.user)
         return Payout.objects.filter(investment__investor=investor).order_by('-period_end')
 
-@login_required
+@custom_login_required
 def calculate_payouts(request):
     if request.method == 'POST':
         form = ProfitCalculationForm(request.POST)
@@ -126,19 +197,16 @@ class StockMovementCreateView(LoginRequiredMixin, CreateView):
     model = StockMovement
     form_class = StockMovementForm
     template_name = 'inventory/stock_movement_form.html'
-    success_url = reverse_lazy('stock_movement_list')
+    success_url = reverse_lazy('investment:stock_movement_list')
     
     def form_valid(self, form):
         form.instance.user = self.request.user
         return super().form_valid(form)
 
 # Admin Reports
-@login_required
+@custom_login_required
 def investment_report(request):
-    if not request.user.is_staff:
-        return redirect('home')
-    
-    investments = Investment.objects.filter(is_active=True).select_related('investor', 'crate')
+    investments = Investment.objects.filter(is_active=True).select_related('investor', 'stock')
     total_invested = sum(inv.total_investment for inv in investments)
     total_payouts = sum(p.amount for p in Payout.objects.all())
     

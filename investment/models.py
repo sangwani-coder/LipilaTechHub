@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from decimal import Decimal
+from commanddesk.models import Businesse
+
 
 class StockItem(models.Model):
     """Represents a type of beer stock that can be invested in"""
@@ -21,18 +23,19 @@ class StockItem(models.Model):
         return f"{self.name} (${self.cost_price})"
     
     # Add to StockItem model
-    def calculate_profit_per_crate(self):
+    def calculate_profit_per_stock(self):
         """Calculate profit per single stock"""
         return self.selling_price - self.cost_price
 
     def calculate_investor_share(self):
         """Calculate how much investor gets per stock"""
-        return (self.calculate_profit_per_crate() * self.profit_percentage) / 100
+        return (self.calculate_profit_per_stock() * self.profit_percentage) / 100
 
 
 class Investor(models.Model):
     """Represents someone who invests in beer stocks"""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='investor_profile')
+    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='investors')
     phone = models.CharField(max_length=20)
     preferred_payment_method = models.CharField(
         max_length=20,
