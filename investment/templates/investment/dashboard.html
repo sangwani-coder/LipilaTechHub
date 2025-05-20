@@ -1,0 +1,111 @@
+{% extends 'layout.html' %}
+
+{% block title %}Investment Manager{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extrastylesheets %}
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="lipila-dashboard container">
+    {% if request.session.is_verified %}
+    <!--Quick actions -->
+    <div class="dashboar-quick-actions">       
+        <a class="btn btn-primary" href="{% url 'document_list' 'all' %}">
+            <i class="fas fa-users"></i> Investors
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:transaction_history' %}">
+            <i class="fas fa-history"></i> Investments
+        </a>
+        <a class="btn btn-primary" href="{% url 'customer_list' %}">
+            <i class="fas fa-file-invoice"></i> Stock
+        </a>
+    </div>
+    {% endif %}
+
+    <h1 class="summary-header">Summary</h1>
+    {% if tpin %} <p><strong>TPIN:</strong> {{ tpin }}</p> {% endif %}
+    <!-- Summary Section -->
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon balance-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3 class="collections">K{{ total_collected | currency }}</h3>
+                <p>Investors</p>
+            </a>
+        </div>
+         <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon daily-icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3 class="balance">K{{ total_collected_today | currency }}</h3>
+                <p>Investments</p>
+            </a>
+        </div>
+        <div class="summary-card">
+            <a href="#" class="card-link">
+                <div class="card-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h3 class="balance">K{{ available_balance | currency }}</h3>
+                <p>Payouts</p>
+            </a>
+        </div>
+        <div class="summary-card">
+            <a href="{% url 'document_list' 'invoice' %}" class="card-link">
+                <div class="card-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                    <h3 class="credit">K{{ pending_collections | currency }}</h3>
+                <p>Unpaid Dividents</p>  
+            </a>
+        </div>
+    </div>
+
+    <!-- Collection Log -->
+    <div class="table-container">
+        {% if transactions %}
+        <h5>Recent Transactions</h5>
+        <a href="{% url 'lipila:transaction_history' %}">Full History</a>
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Amount (K)</th>
+                    <th>Status</th>
+                    <th>Transaction Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | currency }}</td>
+                    <td>
+                        {{ transaction.status }}
+                    </td>
+                    <td>
+                        {{ transaction.transaction_type }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No transactions to display</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif%}
+    <!-- Import modal templates -->
+    {% include 'lipila/_modal.html' %}
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last updated: <strong>{{ request.session.last_login }}</strong></p>
+    </div>
+</div>
+{% endblock content %}

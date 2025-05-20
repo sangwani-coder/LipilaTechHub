@@ -190,7 +190,7 @@
                 </div>
             </a>
           </div>
-          {% comment %} <div class="col-sm-6">
+          <div class="col-sm-6">
             <a class="db-link" href="{% url 'lipila:sm_dashboard' %}">
                 <div class="card">
                     <div class="card-body">
@@ -199,7 +199,17 @@
                     </div>
                 </div>
             </a>
-          </div> {% endcomment %}
+          </div>
+          <div class="col-sm-6">
+            <a class="db-link" href="{% url 'investment:investment_dashboard' %}">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Investment</h5>
+                        <p> Sell Stock to Investros</p>
+                    </div>
+                </div>
+            </a>
+          </div>
     </div>
     
 {% endblock content %}
