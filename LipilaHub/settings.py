@@ -241,3 +241,11 @@ LOGIN_URL = 'lipila:login'
 LOGOUT_URL="login"
 
 SITE_NAME = "Lipila Business Suite"
+
+# Celery Configuration
+CELERY_BROKER_URL = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
+CELERY_RESULT_BACKEND = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Africa/Lusaka'

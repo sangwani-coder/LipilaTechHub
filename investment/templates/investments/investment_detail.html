@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-
+{% load custom_filters %}
+{% block title %}{{investment.stock.name}} {% endblock %}
 {% block content %}
 <div class="row">
     <div class="col-md-8">
@@ -10,7 +11,7 @@
             <div class="card-body">
                 <table class="table">
                     <tr>
-                        <th>Beer Stock</th>
+                        <th>Stock</th>
                         <td>{{ investment.stock.name }}</td>
                     </tr>
                     <tr>
@@ -23,7 +24,7 @@
                     </tr>
                     <tr>
                         <th>Total Investment</th>
-                        <td>K{{ investment.total_investment }}</td>
+                        <td>K{{ investment.total_investment | currency}}</td>
                     </tr>
                     <tr>
                         <th>Status</th>
@@ -37,7 +38,7 @@
                     </tr>
                     <tr>
                         <th>Current Value</th>
-                        <td>K{{ investment.calculate_current_value }}</td>
+                        <td>K{{ investment.calculate_current_value | currency}}</td>
                     </tr>
                 </table>
             </div>
@@ -55,7 +56,7 @@
                 {% else %}
                     <a href="#" class="btn btn-success w-100 mb-2">Reactivate Investment</a>
                 {% endif %}
-                <a href="{% url 'investment_list' %}" class="btn btn-secondary w-100">
+                <a href="{% url 'investment:investment_list' %}" class="btn btn-secondary w-100">
                     Back to My Investments
                 </a>
             </div>

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}{{request.user.investor_profile.business }}| My Investments{% endblock %}
+{% load custom_filters %}
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            {% if investor %}
+                {{ investor.user.get_full_name }}'s Investments
+            {% else %}
+                All Investments
+            {% endif %}
+        </h2>
+        <div>
+            <a href="{% url 'investment:investment_add' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> New Investment
+            </a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4 class="mb-0">Investment Portfolio</h4>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="badge bg-info fs-6">
+                        Total Active: {{ active_investments.count }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Stock</th>
+                            <th class="text-end">Quantity</th>
+                            <th class="text-end">Invested</th>
+                            <th class="text-end">Current Value</th>
+                            <th class="text-center">ROI</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for investment in investments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'investment:investment_detail' investment.id %}">
+                                    <strong>{{ investment.stock.name }}</strong>
+                                </a>
+                                <div class="text-muted small">
+                                    {{ investment.purchase_date|date:"M d, Y" }}
+                                </div>
+                            </td>
+                            <td class="text-end">{{ investment.quantity }}</td>
+                            <td class="text-end">K{{ investment.total_investment | currency}}</td>
+                            <td class="text-end">K{{ investment.calculate_current_value | currency }}</td>
+                            <td class="text-center">
+                                {% with roi=investment.calculate_roi %}
+                                    <span class="badge {% if roi >= 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ roi }}%
+                                    </span>
+                                {% endwith %}
+                            </td>
+                            <td class="text-center">
+                                {% if investment.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'investment:investment_detail' investment.id %}" 
+                                       class="btn btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if investment.is_active %}
+                                    <a href="#" 
+                                       class="btn btn-outline-danger close-investment" 
+                                       title="Close"
+                                       data-investment-id="{{ investment.id }}">
+                                        <i class="bi bi-x-circle"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <div class="alert alert-info mb-0">
+                                    No investments found. 
+                                    <a href="{% url 'investment:investment_add' %}">Make your first investment</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Summary Cards -->
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Invested</h5>
+                    <p class="display-5 text-primary">K{{ total_invested | currency}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Value</h5>
+                    <p class="display-5 text-success">K{{ total_value | currency}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Profit</h5>
+                    <p class="display-5 text-info">K{{ total_profit | currency }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Close Investment Modal -->
+<div class="modal fade" id="closeInvestmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Close Investment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to close this investment? This action cannot be undone.</p>
+                <p>Any remaining value will be paid out according to the investor's preferred payment method.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="closeInvestmentForm" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Confirm Close</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extrascripts %}
+<script>
+$(document).ready(function() {
+    // Handle close investment modal
+    $('.close-investment').click(function(e) {
+        e.preventDefault();
+        var investmentId = $(this).data('investment-id');
+        var formAction = "{% url 'investment:investment_close' 0 %}".replace('0', investmentId);
+        $('#closeInvestmentForm').attr('action', formAction);
+        $('#closeInvestmentModal').modal('show');
+    });
+});
+</script>
+{% endblock %}

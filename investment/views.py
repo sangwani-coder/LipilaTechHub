@@ -1,8 +1,11 @@
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from commanddesk.decorators import custom_login_required
+from django.db.models import Q, Sum
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.utils import timezone
+from django.http import HttpResponseForbidden
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from .models import (Investor, Investment, StockItem, Payout,
@@ -62,6 +65,8 @@ class InvestorListView(LoginRequiredMixin, ListView):
         """
         Restrict to investors in the same business
         """
+        if self.request.user.investor_profile:
+            return Investor.objects.filter(business=self.request.user.investor_profile.business)
         return Investor.objects.filter(business=get_user_business(self.request.user))
 
 
@@ -108,17 +113,53 @@ class InvestorDashboardView(LoginRequiredMixin, DetailView):
     def get_object(self):
         return get_object_or_404(Investor, user=self.request.user)
 
-# Beer Stock Views
+# Stock Views
 class StockItemListView(LoginRequiredMixin, ListView):
     model = StockItem
     template_name = 'inventory/stock_list.html'
-    context_object_name = 'stock'
+    paginate_by = 20
+    context_object_name = 'stocks'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search_query = self.request.GET.get('q')
+        if search_query:
+            queryset = queryset.filter(
+                Q(name__icontains=search_query) |
+                Q(supplier__icontains=search_query)
+            )
+        return queryset.order_by('name')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        queryset = self.get_queryset()
+        
+        context['total_stocks'] = queryset.count()
+        context['total_quantity'] = queryset.aggregate(
+            total=Sum('quantity_in_stock')
+        )['total'] or 0
+        context['active_investments'] = Investment.objects.filter(
+            stock__in=queryset, is_active=True
+        ).count()
+        
+        return context
 
 class StockItemCreateView(LoginRequiredMixin, CreateView):
     model = StockItem
     form_class = StockItemForm
     template_name = 'inventory/stock_form.html'
     success_url = reverse_lazy('investment:stock_list')
+    # add success message
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+    def get_success_url(self):
+        messages.success(self.request, 'Stock item created successfully.')
+        return super().get_success_url()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_title'] = 'Add New Stock Item'
+        return context
 
 class StockItemUpdateView(LoginRequiredMixin, UpdateView):
     model = StockItem
@@ -126,28 +167,71 @@ class StockItemUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'inventory/stock_form.html'
     success_url = reverse_lazy('investment:stock_list')
 
+    # add message
+    def form_valid(self, form):
+        messages.success(self.request, 'Stock item updated successfully.')
+        return super().form_valid(form)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_title'] = 'Update Stock Item'
+        return context
+
+
 # Investment Views
 class InvestmentListView(LoginRequiredMixin, ListView):
     model = Investment
-    template_name = 'investments/investment_list.html'
+    template_name = 'investments/investments_list.html'
+    paginate_by = 10
+    context_object_name = 'investments'
     
     def get_queryset(self):
-        investor = get_object_or_404(Investor, user=self.request.user)
-        return investor.investments.all()
+        queryset = super().get_queryset()
+        if hasattr(self.request.user, 'investor_profile'):
+            # Apply all filtering at the queryset level before pagination
+            return queryset.filter(investor=self.request.user.investor_profile).select_related('stock')
+        return queryset.none()
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Get the base queryset before pagination occurs
+        base_queryset = self.get_queryset()
+        
+        # Calculate summary values using the full queryset
+        context['active_investments'] = base_queryset.filter(is_active=True)
+        context['total_invested'] = sum(
+            inv.total_investment for inv in base_queryset
+        )
+        context['total_value'] = sum(
+            inv.calculate_current_value() for inv in base_queryset
+        )
+        context['total_profit'] = context['total_value'] - context['total_invested']
+        
+        return context
 
 class InvestmentCreateView(LoginRequiredMixin, CreateView):
     model = Investment
     form_class = InvestmentForm
     template_name = 'investments/investment_form.html'
+    success_url = reverse_lazy('investment:investment_list')
     
     def form_valid(self, form):
         investor = get_object_or_404(Investor, user=self.request.user)
         form.instance.investor = investor
         form.instance.purchase_price = form.instance.stock.cost_price
-        return super().form_valid(form)
-    
-    def get_success_url(self):
-        return reverse_lazy('investment_detail', kwargs={'pk': self.object.pk})
+        
+        response = super().form_valid(form)
+        
+        # Send success message with payout info
+        first_payout = self.object.payouts.first()
+        messages.success(
+            self.request,
+            f"Investment created! First payout of K{first_payout.amount} "
+            f"scheduled for {first_payout.period_end.strftime('%b %d, %Y')}"
+        )
+        
+        return response
 
 class InvestmentDetailView(LoginRequiredMixin, DetailView):
     model = Investment
@@ -157,6 +241,44 @@ class InvestmentDetailView(LoginRequiredMixin, DetailView):
         investor = get_object_or_404(Investor, user=self.request.user)
         return investor.investments.all()
 
+
+class InvestmentCloseView(LoginRequiredMixin, DeleteView):
+    model = Investment
+    template_name = 'investments/investment_confirm_close.html'
+    success_url = reverse_lazy('investment:investment_list')
+    
+    def get_object(self, queryset=None):
+        investment = get_object_or_404(Investment, pk=self.kwargs['pk'])
+        # Verify the investment belongs to the current user
+        if not hasattr(self.request.user, 'investor') or investment.investor != self.request.user.investor:
+            raise HttpResponseForbidden("You don't have permission to close this investment")
+        return investment
+    
+    def form_valid(self, request, *args, **kwargs):
+        investment = self.get_object()
+        
+        # Calculate final payout if needed
+        final_payout = investment.calculate_remaining_value()
+        
+        # Create final payout record if there's remaining value
+        if final_payout > 0:
+            Payout.objects.create(
+                investment=investment,
+                amount=final_payout,
+                period_start=investment.last_payout_date or investment.purchase_date,
+                period_end=timezone.now().date(),
+                payment_method=investment.investor.preferred_payment_method,
+                notes=f"Final payout for closed investment #{investment.id}"
+            )
+        
+        # Mark investment as inactive
+        investment.is_active = False
+        investment.closed_date = timezone.now()
+        investment.save()
+        
+        messages.success(self.request, f"Investment in {investment.stock.name} has been closed successfully")
+        return super().form_valid(request, *args, **kwargs)
+    
 # Payout Views
 class PayoutListView(LoginRequiredMixin, ListView):
     model = Payout

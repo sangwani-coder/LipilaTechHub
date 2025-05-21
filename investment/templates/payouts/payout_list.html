@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% block title %}{{request.user.investor_profile.business}} | My Payouts {% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>My Payouts</h2>

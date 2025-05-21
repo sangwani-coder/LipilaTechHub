@@ -20,8 +20,24 @@ class StockItem(models.Model):
     is_active = models.BooleanField(default=True)
     
     def __str__(self):
-        return f"{self.name} (${self.cost_price})"
+        return f"{self.name} (K{self.cost_price})"
     
+    def calculate_profit_margin(self):
+        """Calculate profit margin percentage"""
+        if self.selling_price == 0 or self.cost_price == 0:
+            return 0
+        profit = self.selling_price - self.cost_price
+        return round((profit / self.cost_price) * 100, 2)
+
+    @property
+    def stock_status(self):
+        """Get stock status as text"""
+        if self.quantity_in_stock == 0:
+            return 'out_of_stock'
+        elif self.quantity_in_stock < 5:
+            return 'low_stock'
+        return 'in_stock'
+        
     # Add to StockItem model
     def calculate_profit_per_stock(self):
         """Calculate profit per single stock"""
@@ -70,6 +86,20 @@ class Investment(models.Model):
     purchase_price = models.DecimalField(max_digits=8, decimal_places=2)
     quantity = models.PositiveIntegerField(default=1)
     is_active = models.BooleanField(default=True)
+    closed_date = models.DateTimeField(null=True, blank=True)
+    
+    def calculate_remaining_value(self):
+        """Calculate any remaining value when closing the investment"""
+        if not self.is_active:
+            return Decimal('0.00')
+            
+        # Example calculation - adjust based on your business logic
+        total_invested = self.total_investment
+        total_payouts = self.payouts.aggregate(total=models.Sum('amount'))['total'] or Decimal('0.00')
+        
+        # Simple implementation - return 80% of remaining value
+        remaining_value = (total_invested - total_payouts) * Decimal('0.8')
+        return max(remaining_value, Decimal('0.00'))
     
     def __str__(self):
         return f"{self.investor} - {self.stock} x{self.quantity}"
@@ -78,21 +108,35 @@ class Investment(models.Model):
     def total_investment(self):
         return self.purchase_price * self.quantity
     
-     # Add to Investment model
+    @property
+    def last_payout_date(self):
+        last_payout = self.payouts.order_by('-period_end').first()
+        return last_payout.period_end if last_payout else None
+        
     def calculate_current_value(self):
-        """Calculate current value of this investment"""
-        if not self.is_active:
-            return Decimal('0.00')
-            
-        # Get all payouts for this investment
+        # Sum of all payouts plus any remaining value
         total_payouts = self.payouts.aggregate(total=models.Sum('amount'))['total'] or Decimal('0.00')
         
-        # If investment is still active, calculate potential value
         if self.is_active:
-            # This would need your business logic to estimate future payouts
+            # Add logic to calculate remaining value if needed
             pass
-            
         return total_payouts
+
+    def calculate_roi(self):
+        invested = self.total_investment
+        current = self.calculate_current_value()
+        return round(((current - invested) / invested) * 100, 2)
+    
+    def calculate_initial_payout(self):
+        """Calculate the first payout amount"""
+        # Example: 10% of projected 2-week profit
+        profit_per_stock = self.stock.selling_price - self.stock.cost_price
+        return (profit_per_stock * Decimal('0.10')) * self.quantity
+    
+    def calculate_regular_payout(self):
+        """Calculate regular bi-weekly payout"""
+        base_amount = self.stock.selling_price * Decimal('0.15') * self.quantity
+        return base_amount
 
 class Payout(models.Model):
     """Records each payout to investors"""
@@ -105,7 +149,7 @@ class Payout(models.Model):
     notes = models.TextField(blank=True)
     
     def __str__(self):
-        return f"Payout ${self.amount} to {self.investment.investor}"
+        return f"Payout K{self.amount} to {self.investment.investor}"
 
 class StockMovement(models.Model):
     """Tracks inventory changes"""
@@ -150,4 +194,4 @@ class InvestmentWithdrawal(models.Model):
     processed = models.BooleanField(default=False)
     
     def __str__(self):
-        return f"Withdrawal ${self.amount} by {self.investor}"
+        return f"Withdrawal K{self.amount} by {self.investor}"

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-
+{% block title %}{{request.user.investor_profile.business}} | My Dashboard{% endblock %}
+{% load custom_filters %}
 {% block content %}
 <div class="row">
     <div class="col-md-8">
@@ -12,11 +13,11 @@
                 <div class="row">
                     <div class="col-md-4">
                         <h5>Total Invested</h5>
-                        <p class="h3">K{{ investor.total_invested|default:"0" }}</p>
+                        <p class="h3">K{{ investor.total_invested|default:"0" |currency }}</p>
                     </div>
                     <div class="col-md-4">
                         <h5>Total Earned</h5>
-                        <p class="h3">K{{ investor.total_earned|default:"0" }}</p>
+                        <p class="h3">K{{ investor.total_earned|default:"0" |currency }}</p>
                     </div>
                     <div class="col-md-4">
                         <h5>Active Investments</h5>
