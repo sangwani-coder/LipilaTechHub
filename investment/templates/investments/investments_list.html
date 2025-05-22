@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block title %} My Investments{% endblock %}
+{% block title %} Investments{% endblock %}
 {% load custom_filters %}
 {% block content %}
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>
             {% if investor %}
-                {{ investor.user.get_full_name }}'s Investments
+                {{ investor.user.get_full_name|default:investor.user.username }}'s Investments
             {% else %}
                 All Investments
             {% endif %}
@@ -168,43 +168,5 @@
         </div>
     </div>
 </div>
-
-<!-- Close Investment Modal -->
-<div class="modal fade" id="closeInvestmentModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Close Investment</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to close this investment? This action cannot be undone.</p>
-                <p>Any remaining value will be paid out according to the investor's preferred payment method.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form id="closeInvestmentForm" method="post" action="">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Confirm Close</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% endblock %}
-
-{% block extrascripts %}
-<script>
-$(document).ready(function() {
-    // Handle close investment modal
-    $('.close-investment').click(function(e) {
-        e.preventDefault();
-        var investmentId = $(this).data('investment-id');
-        var formAction = "{% url 'investment:investment_close' 0 %}".replace('0', investmentId);
-        $('#closeInvestmentForm').attr('action', formAction);
-        $('#closeInvestmentModal').modal('show');
-    });
-});
-</script>
+{% include '_modals.html'%}
 {% endblock %}

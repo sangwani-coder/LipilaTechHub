@@ -66,9 +66,8 @@ class Investor(models.Model):
     balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     
     def __str__(self):
-        return f"{self.user.get_full_name()}"
+        return f"{self.user.get_full_name()}" if self.user.last_name else self.user.username
     
-    # Add to Investor model
     def total_invested(self):
         """Calculate total amount currently invested"""
         active_investments = self.investments.filter(is_active=True)

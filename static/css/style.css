@@ -243,20 +243,6 @@
     opacity: 1;
     visibility: visible;
 }
-#lbs-brand {
-    font-family: 'Poppins', sans-serif;
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #FF0000;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-    transition: color 0.3s ease;
-}
-
-#lbs-brand:hover {
-    color: #CC0000;
-}
 .dropdown-item {
     font-weight: 500; /* Medium font weight */
     color: #333; /* Dark text for readability */

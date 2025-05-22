@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from commanddesk.decorators import custom_login_required
 from django.db.models import Q, Sum
@@ -20,11 +21,26 @@ from lipila.forms import UserRegistrationForm
 from lipila.utils import get_user_business
 
 
-@custom_login_required
-def investment_console(request):
-    """renders investments management console"""
-    return render(request, 'investment_console.html')
+class InvestmentConsoleView(LoginRequiredMixin, DetailView):
+    model = Investor
+    template_name = 'investment_console.html'
+    context_object_name = 'investor'
+    
+    def get_object(self):
+        return get_user_business(self.request.user)
+    
+    def get_context_data(self, **kwargs):
+        context =  super().get_context_data(**kwargs)
+        context['payouts'] = Payout.objects.filter(
+            investment__investor__business=self.object
+        ).order_by('-period_end')[:10]
 
+        context['investor'] = Investor.objects.filter(
+            business=self.object
+        ).first()
+        return context
+
+    
 # Investor Views
 @custom_login_required
 def register_investor(request):
@@ -57,6 +73,23 @@ def register_investor(request):
     }
     return render(request, 'investors/register.html', context)
 
+class InvestorDashboardView(LoginRequiredMixin, DetailView):
+    model = Investor
+    template_name = 'investors/dashboard.html'
+    
+    def get_object(self):
+        return get_object_or_404(Investor, user=self.request.user)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        investor = self.get_object()        
+        # Get the last 10 payouts
+        context['payouts'] = Payout.objects.filter(
+            investment__investor=investor
+        ).order_by('-period_end')[:10]
+        
+        return context
+    
 class InvestorListView(LoginRequiredMixin, ListView):
     model = Investor
     template_name = 'investors/investors_list.html'
@@ -65,12 +98,16 @@ class InvestorListView(LoginRequiredMixin, ListView):
     
     def get_queryset(self):
         """
-        Restrict to investors in the same business
+        Restrict to investors in the same business and exclude the current logged-in user.
         """
-        try:
-            return Investor.objects.filter(business=self.request.user.investor_profile.business)
-        except User.investor_profile.RelatedObjectDoesNotExist:
-            return Investor.objects.filter(business=get_user_business(self.request.user))
+        queryset = Investor.objects.none()
+        if hasattr(self.request.user, 'investor_profile'):
+            queryset = Investor.objects.filter(business=self.request.user.investor_profile.business)
+        elif hasattr(self.request.user, 'businesse_entities'):
+            queryset = Investor.objects.filter(business=get_user_business(self.request.user))
+        
+        # Exclude the current logged-in user's investor profile
+        return queryset.exclude(user=self.request.user)
 
 
 class InvestorDetailView(LoginRequiredMixin, DetailView):
@@ -136,13 +173,6 @@ class InvestorUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         else:
             return self.form_invalid(investor_form)
     
-
-class InvestorDashboardView(LoginRequiredMixin, DetailView):
-    model = Investor
-    template_name = 'investors/dashboard.html'
-    
-    def get_object(self):
-        return get_object_or_404(Investor, user=self.request.user)
 
 # Stock Views
 class StockItemListView(LoginRequiredMixin, ListView):
@@ -221,6 +251,8 @@ class InvestmentListView(LoginRequiredMixin, ListView):
         if hasattr(self.request.user, 'investor_profile'):
             # Apply all filtering at the queryset level before pagination
             return queryset.filter(investor=self.request.user.investor_profile).select_related('stock')
+        elif hasattr(self.request.user, 'businesse_entities'):
+            return queryset.filter(investor__business=get_user_business(self.request.user)).select_related('stock')
         return queryset.none()
     
     def get_context_data(self, **kwargs):
@@ -238,6 +270,7 @@ class InvestmentListView(LoginRequiredMixin, ListView):
             inv.calculate_current_value() for inv in base_queryset
         )
         context['total_profit'] = context['total_value'] - context['total_invested']
+        context['investor'] = self.request.user.investor_profile if hasattr(self.request.user, 'investor_profile') else None
         
         return context
 
@@ -269,8 +302,12 @@ class InvestmentDetailView(LoginRequiredMixin, DetailView):
     template_name = 'investments/investment_detail.html'
     
     def get_queryset(self):
-        investor = get_object_or_404(Investor, user=self.request.user)
-        return investor.investments.all()
+        if hasattr(self.request.user, 'investor_profile'):
+            return Investment.objects.filter(investor=self.request.user.investor_profile)
+        elif hasattr(self.request.user, 'businesse_entities'):
+            return Investment.objects.filter(investor__business=get_user_business(self.request.user))
+        return Investment.objects.none()
+        
 
 
 class InvestmentCloseView(LoginRequiredMixin, DeleteView):
@@ -316,8 +353,15 @@ class PayoutListView(LoginRequiredMixin, ListView):
     template_name = 'payouts/payout_list.html'
     
     def get_queryset(self):
-        investor = get_object_or_404(Investor, user=self.request.user)
-        return Payout.objects.filter(investment__investor=investor).order_by('-period_end')
+        if hasattr(self.request.user, 'investor_profile'):
+            return Payout.objects.filter(
+                investment__investor=self.request.user.investor_profile
+            ).select_related('investment__stock')
+        elif hasattr(self.request.user, 'businesse_entities'):
+            return Payout.objects.filter(
+                investment__investor__business=get_user_business(self.request.user)
+            ).select_related('investment__stock')
+        return Payout.objects.none()
 
 @custom_login_required
 def calculate_payouts(request):

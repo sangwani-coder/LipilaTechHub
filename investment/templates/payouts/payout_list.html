@@ -2,9 +2,9 @@
 {% block title %}My Payouts {% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Payouts</h2>
-    {% if user.is_staff %}
-        <a href="{% url 'calculate_payouts' %}" class="btn btn-primary">Calculate Payouts</a>
+    <h2>Payouts</h2>
+    {% if perms.investment %}
+        <a href="{% url 'investment:calculate_payouts' %}" class="btn btn-primary">Calculate Payouts</a>
     {% endif %}
 </div>
 
@@ -19,6 +19,9 @@
                         <th>Amount</th>
                         <th>Payment Method</th>
                         <th>Date Paid</th>
+                        {% if not request.user.investor_profile %}
+                        <th>Investor</th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -32,6 +35,13 @@
                         <td>K{{ payout.amount }}</td>
                         <td>{{ payout.get_payment_method_display }}</td>
                         <td>{{ payout.payment_date|date:"M d, Y" }}</td>
+                        {% if not request.user.investor_profile %}
+                        <td>
+                            <a href="{% url 'investment:investor_detail' payout.investment.investor.id %}">
+                                {{ payout.investment.investor.user.get_full_name|default:payout.investment.investor.user.username }}
+                            </a>
+                        </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>

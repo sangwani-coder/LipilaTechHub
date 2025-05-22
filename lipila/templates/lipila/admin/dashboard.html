@@ -143,32 +143,7 @@
             </a>
         </div>
         <hr>
-        <div class="col-sm-6">
-            <a href="{% url 'lipila:transaction_history' %}">
-                <div class="card">
-                    <div class="card-body">
-                    <h5 class="card-title">Transactions</h5>
-                    <table class="items">
-                        <tbody>
-                            {% for transaction in transactions %}
-                            <tr>
-                                <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
-                                <td>K{{ transaction.amount | currency }}</td>
-                                <td>
-                                    {{ transaction.transaction_type }}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4">No transactions to display</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </a>
-          </div>
-        </div>
+
         <div class="col-sm-6">
             <a href="{% url 'lipila:hr_dashboard' %}">
                 <div class="card">

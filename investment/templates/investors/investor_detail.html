@@ -31,7 +31,7 @@
                     <table class="table table-borderless">
                         <tr>
                             <th>Name</th>
-                            <td>{{ investor.user.get_full_name }}</td>
+                            <td>{{ investor.user.get_full_name|default:investor.user.username }}</td>
                         </tr>
                         <tr>
                             <th>Email</th>

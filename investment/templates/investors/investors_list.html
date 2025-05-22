@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Investors {% endblock %}
+{%load custom_filters%}
 {% block extrastylesheets %}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
@@ -42,7 +43,7 @@
                             <td>{{ investor.user.email }}</td>
                             <td>{{ investor.phone }}</td>
                             <td>{{ investor.investments.count }}</td>
-                            <td>K{{ investor.total_invested|default:"0" }}</td>
+                            <td>K{{ investor.total_invested|default:"0"|currency }}</td>
                             <td>
                                 {% if investor.user.is_active %}
                                 <span class="badge bg-success">Active</span>

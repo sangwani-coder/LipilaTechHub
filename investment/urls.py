@@ -3,7 +3,7 @@ from . import views
 
 urlpatterns = [
     # Console
-    path('console/', views.investment_console, name='investment_dashboard'),
+    path('console/', views.InvestmentConsoleView.as_view(), name='investment_dashboard'),
     # Investor URLs
     path('investor/register/', views.register_investor, name='register_investor'),
     path('investor/dashboard/', views.InvestorDashboardView.as_view(), name='investor_dashboard'),
@@ -15,7 +15,7 @@ urlpatterns = [
     path('inventory/stocks/', views.StockItemListView.as_view(), name='stock_list'),
     path('inventory/stocks/add/', views.StockItemCreateView.as_view(), name='stock_add'),
     path('inventory/stocks/<int:pk>/edit/', views.StockItemUpdateView.as_view(), name='stock_edit'),
-    # path('investments/<int:pk>/close/', views.InvestmentCloseView.as_view(), name='investment_close'),
+    path('investments/<int:pk>/close/', views.InvestmentCloseView.as_view(), name='investment_close'),
     
     # Investment URLs
     path('investments/', views.InvestmentListView.as_view(), name='investment_list'),

@@ -39,6 +39,7 @@
                                 <th>Date</th>
                                 <th>Amount</th>
                                 <th>Investment</th>
+                                <th>Investor</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,6 +48,11 @@
                                 <td>{{ payout.period_end|date:"M d, Y" }}</td>
                                 <td>K{{ payout.amount }}</td>
                                 <td>{{ payout.investment.stock.name }}</td>
+                                <td>
+                                    <a href="{% url 'investment:investor_detail' payout.investment.investor.id %}">
+                                        {{ payout.investment.investor.user.get_full_name|default:payout.investment.investor.user.username }}
+                                    </a>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -68,8 +74,11 @@
                     Investors
                 </a>
                 
-                <a  href="{% url 'investment:stock_list' %}" class="btn btn-success w-100">
+                <a  href="{% url 'investment:stock_list' %}" class="btn btn-secondary w-100 mb-2">
                     Stock
+                </a>
+                <a href="{% url 'investment:payout_list' %}" class="btn btn-success w-100">
+                    View All Payouts
                 </a>
             </div>
             
