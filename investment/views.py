@@ -13,7 +13,8 @@ from .models import (Investor, Investment, StockItem, Payout,
                      StockMovement)
 from .forms import (
     InvestorRegistrationForm, StockItemForm, InvestmentForm,
-    StockMovementForm, ProfitCalculationForm, InvestorUpdateForm
+    StockMovementForm, ProfitCalculationForm, InvestorUpdateForm,
+    ChangeUserForm
 )
 from lipila.forms import UserRegistrationForm
 from lipila.utils import get_user_business
@@ -98,7 +99,7 @@ class InvestorUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Investor
     form_class = InvestorUpdateForm
     template_name = 'investors/investor_edit.html'
-    success_url = reverse_lazy('investment_investors_list')
+    success_url = reverse_lazy('investment:investors_list')
     success_message = "Investor updated successfully"
 
     def get_queryset(self):
@@ -109,6 +110,31 @@ class InvestorUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        investor = self.get_object()
+
+        # Add the ChangeUserForm to the context
+        if self.request.POST:
+            context['user_form'] = ChangeUserForm(self.request.POST, instance=investor.user)
+        else:
+            context['user_form'] = ChangeUserForm(instance=investor.user)
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        investor_form = self.get_form()
+        user_form = ChangeUserForm(self.request.POST, instance=self.object.user)
+
+        if investor_form.is_valid() and user_form.is_valid():
+            # Save both forms
+            investor_form.save()
+            user_form.save()
+            messages.success(self.request, self.success_message)
+            return redirect(self.success_url)
+        else:
+            return self.form_invalid(investor_form)
     
 
 class InvestorDashboardView(LoginRequiredMixin, DetailView):

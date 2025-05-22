@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}{{investor.user.get_full_name}} | Update {% endblock %}
+{% block title %}{{investor.user.username}} | Update {% endblock %}
 {% block content %}
 <div class="container">
     <div class="card">
         <div class="card-header bg-dark text-white">
-            <h3>Edit Investor: {{ investor.user.get_full_name }}</h3>
+            <h3>Edit Investor: {{ investor.user.username }}</h3>
         </div>
         <div class="card-body">
             <form method="post">
@@ -13,9 +13,9 @@
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label">Name</label>
+                            <label class="form-label">Username</label>
                             <input type="text" class="form-control" 
-                                   value="{{ investor.user.get_full_name }}" disabled>
+                                   value="{{ investor.user.username }}" disabled>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -26,9 +26,18 @@
                         </div>
                     </div>
                 </div>
-                
-                {{ form.as_p }}
-                
+                <div class="card mb-4">
+                    <div class="card-header">User Details</div>
+                    <div class="card-body">
+                        {{ user_form.as_p }}
+                    </div>
+                </div>
+                <div class="card mb-4">
+                    <div class="card-header">Investor Details</div>
+                    <div class="card-body">
+                        {{ form.as_p }}
+                    </div>
+                </div>                
                 <div class="mt-4">
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Save Changes

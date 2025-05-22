@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.models import User
 from .models import (
     Investor, Investment, StockItem, Payout, StockMovement,
     ProfitCalculation)
@@ -12,6 +13,15 @@ class InvestorRegistrationForm(forms.ModelForm):
             'preferred_payment_method': forms.Select(attrs={'class': 'form-control'}),
         }
 
+
+class ChangeUserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+        }
 
 class InvestorUpdateForm(forms.ModelForm):
     class Meta:

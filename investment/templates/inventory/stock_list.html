@@ -117,7 +117,7 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    {% if not request.user.investor_profile %}
+                                    {% if perms.investment.change_investor %}
                                     <a href="{% url 'investment:stock_edit' stock.id %}" 
                                        class="btn btn-outline-primary" title="Edit">
                                         <i class="bi bi-pencil"></i>
