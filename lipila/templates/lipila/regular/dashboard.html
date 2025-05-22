@@ -26,28 +26,28 @@
             <div class="card-icon balance-icon">
                 <i class="fas fa-wallet"></i>
             </div>
-            <h3 class="collections">K{{ total_payments | comma_format }}</h3>
+            <h3 class="collections">K{{ total_payments | currency }}</h3>
             <p>Discount Amount</p>
         </div>
         <div class="summary-card">
             <div class="card-icon">
                 <i class="fas fa-hand-holding-usd"></i>
             </div>
-            <h3 class="balance">K{{ pay_later_limit | comma_format }}</h3>
+            <h3 class="balance">K{{ pay_later_limit | currency }}</h3>
             <p>Pay Later Limit</p>
         </div>
         <div class="summary-card">
             <div class="card-icon daily-icon">
                 <i class="fas fa-calendar-day"></i>
             </div>
-            <h3 class="balance">K{{ available_credit | comma_format }}</h3>
+            <h3 class="balance">K{{ available_credit | currency }}</h3>
             <p>Pay Later Balance</p>
         </div>
         <div class="summary-card">
             <div class="card-icon">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <h3 class="credit">K{{ outstanding_balance | comma_format }}</h3>
+            <h3 class="credit">K{{ outstanding_balance | currency }}</h3>
             <p>Outstanding Payments</p>
         </div>
     </div>
@@ -69,8 +69,8 @@
             <tbody>
                 {% for transaction in payments %}
                 <tr>
-                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
-                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | currency }}</td>
                     <td>
                         {{ transaction.status }}
                     </td>

@@ -1,11 +1,6 @@
 from django.conf import settings
-from django.conf.urls.static import static  
-from . import views
 from django.urls import path
-from .views import (
-    cost_estimates_view, platform_costs_view, submit_testimonial, view_testimonials, 
-    lipila_promos,
-)
+from django.conf.urls.static import static  
 from lipila.views.auth import (
     change_password,
     CustomPasswordResetView,
@@ -13,6 +8,13 @@ from lipila.views.auth import (
     CustomPasswordResetConfirmView,
     CustomPasswordResetCompleteView
 )
+from . import views
+from .views import (
+    cost_estimates_view, platform_costs_view, submit_testimonial, view_testimonials, 
+    lipila_promos,
+)
+
+handler400 = 'commanddesk.views.handle_value_error'
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -20,11 +22,11 @@ urlpatterns = [
     path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
     # Customer Management URLS
     path('lbs/customer/detail/<str:id>/', views.customer_detail, name='customer_detail'),
-    path('lbs/customer/edit/<int:id>/', views.customer_edit, name='customer_edit'),
+    path('lbs/customer/edit/<int:pk>/', views.customer_edit, name='customer_edit'),
     path('lbs/customers/create/', views.customer_create, name='customer_create'),
     path('lbs/customers/list/', views.customer_list, name='customer_list'),
     # Invoice Management URLS
-    path('lbs/documents/create/invoice/quote/', views.create_invoice_quote, name='create_invoice_quote'),
+    path('lbs/documents/create/invoice/quote/', views.create_sales_doc, name='create_sales_doc'),
     path('lbs/documents/create/<int:bill_to_id>/', views.document_create, name='document_create'),
     path('lbs/documents/detail/<str:id>/', views.document_detail, name='document_detail'),
     path('lbs/documents/status/update/<str:id>/', views.update_doc_status, name='document_status'),

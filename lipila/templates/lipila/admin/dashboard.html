@@ -143,32 +143,7 @@
             </a>
         </div>
         <hr>
-        <div class="col-sm-6">
-            <a href="{% url 'lipila:transaction_history' %}">
-                <div class="card">
-                    <div class="card-body">
-                    <h5 class="card-title">Transactions</h5>
-                    <table class="items">
-                        <tbody>
-                            {% for transaction in transactions %}
-                            <tr>
-                                <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
-                                <td>K{{ transaction.amount | comma_format }}</td>
-                                <td>
-                                    {{ transaction.transaction_type }}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4">No transactions to display</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </a>
-          </div>
-        </div>
+
         <div class="col-sm-6">
             <a href="{% url 'lipila:hr_dashboard' %}">
                 <div class="card">
@@ -185,12 +160,12 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Sales</h5>
-                        <p> Create Quotations and Invoices</p>
+                        <p> Create Procurement and sales documents</p>
                     </div>
                 </div>
             </a>
           </div>
-          {% comment %} <div class="col-sm-6">
+          <div class="col-sm-6">
             <a class="db-link" href="{% url 'lipila:sm_dashboard' %}">
                 <div class="card">
                     <div class="card-body">
@@ -199,7 +174,17 @@
                     </div>
                 </div>
             </a>
-          </div> {% endcomment %}
+          </div>
+          <div class="col-sm-6">
+            <a class="db-link" href="{% url 'investment:investment_dashboard' %}">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Investment</h5>
+                        <p> Sell Stock to Investros</p>
+                    </div>
+                </div>
+            </a>
+          </div>
     </div>
     
 {% endblock content %}

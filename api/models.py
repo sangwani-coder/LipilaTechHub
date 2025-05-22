@@ -28,7 +28,7 @@ class PaymentRequest(models.Model):
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
         max_length=10, choices=TRANSACTION_STATUS, default='pending')
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     
@@ -47,5 +47,5 @@ class DisbursementRequest(models.Model):
     transaction_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(
         max_length=20, choices=TRANSACTION_STATUS, default='pending')
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

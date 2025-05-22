@@ -10,18 +10,24 @@
 {% block content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
-        <h1>Employees</h1>
-        <p>View and manage all your employees in one place.</p>
-    </div>
-    <ul>
-        <li>
-            <a href="{% url 'lipila:hr_employee_add' %}">ADD New Employee</a>
-        </li>
-    </ul>
+        <a href="{% url 'lipila:hr_employee_add' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Employee
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-import"></i> Import Employees
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-export"></i> Export Employees
+        </a>
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-file-alt"></i> Employee Report
+        </a>
+        
     {% include 'lipila/_modal.html' %}
 
     <!-- Collection Table -->
     {% if employees %}
+    <h1>Employees</h1>
     <div class="table-container">
         <table class="items">
             <thead>
@@ -51,14 +57,12 @@
                     <td>{{ employee.job_title }}</td>
                     <td>{{ employee.hire_date | date:"d-m-Y" }}</td>
                     <td>{{ employee.employment_type }}</td>
-                    <td>{% if employee.salary %}K{{ employee.salary | comma_format }}{% else %}K{{ employee.hourly_rate | comma_format }}/hour{% endif %}</td>
+                    <td>{% if employee.salary %}K{{ employee.salary | currency }}/Month{% else %}K{{ employee.hourly_rate | currency }}/hour{% endif %}</td>
                     <td>
                         <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
                     </td>
                     <td>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Add to Payroll</a>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Remove</a>
-                        <a href="{% url 'lipila:transaction_detail' employee.id %}">Advance</a>
+                        <a href="{% url 'lipila:hr_employee_detail' employee.id %}">Manage</a>
                     </td>
                 </tr>
 
@@ -74,7 +78,7 @@
     {% else %}
      <h6>Coming Soon</h6>
             
-            <p> back to <a href="{% url 'lipila:dashboard' %}"> Dashboard</a></p>
+            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
     {% endif %}
     <!-- Pagination -->
     <div class="pagination">

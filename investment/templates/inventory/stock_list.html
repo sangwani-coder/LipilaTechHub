@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Stock list{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2> Stock Inventory</h2>
+        {% if not request.user.investor_profile %}
+        <div>
+            <a href="{% url 'investment:stock_add' %}" class="btn btn-primary me-2">
+                <i class="bi bi-plus-circle"></i> Add New Stock
+            </a>
+            <a href="{% url 'investment:stock_movement_add' %}" class="btn btn-success">
+                <i class="bi bi-box-arrow-in-down"></i> Record Movement
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Inventory Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Stock Types</h5>
+                    <p class="display-5 text-primary">{{ total_stocks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total in Stock</h5>
+                    <p class="display-5 text-success">{{ total_quantity }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Active Investments</h5>
+                    <p class="display-5 text-info">{{ active_investments }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h4 class="mb-0">Current Stock</h4>
+                </div>
+                <div class="col-md-6">
+                    <form method="get" class="float-end">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" placeholder="Search stocks..." 
+                                   value="{{ request.GET.q }}">
+                            <button class="btn btn-outline-light" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th> Stock</th>
+                            <th class="text-end">Cost Price</th>
+                            <th class="text-end">Selling Price</th>
+                            <th class="text-end">In Stock</th>
+                            <th class="text-center">Profit Margin</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stock in stocks %}
+                        <tr>
+                            <td>
+                                <strong>{{ stock.name }}</strong>
+                                <div class="text-muted small">
+                                    {{ stock.supplier }}
+                                    {% if stock.is_active %}
+                                        <span class="badge bg-success ms-2">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-2">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end">K{{ stock.cost_price }}</td>
+                            <td class="text-end">K{{ stock.selling_price }}</td>
+                            <td class="text-end">
+                                <span class="{% if stock.quantity_in_stock < 10 %}text-danger fw-bold{% endif %}">
+                                    {{ stock.quantity_in_stock }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                {% with margin=stock.calculate_profit_margin %}
+                                    <span class="badge {% if margin > 30 %}bg-success{% elif margin > 15 %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                        {{ margin }}%
+                                    </span>
+                                {% endwith %}
+                            </td>
+                            <td class="text-center">
+                                {% if stock.quantity_in_stock == 0 %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                {% elif stock.quantity_in_stock < 5 %}
+                                    <span class="badge bg-warning text-dark">Low Stock</span>
+                                {% else %}
+                                    <span class="badge bg-success">In Stock</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    {% if perms.investment.change_investor %}
+                                    <a href="{% url 'investment:stock_edit' stock.id %}" 
+                                       class="btn btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'investment:stock_movement_add' %}?stock={{ stock.id }}" 
+                                       class="btn btn-outline-success" title="Add Stock">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </a>
+                                    <a href="{% url 'investment:stock_movement_list' %}?stock={{ stock.id }}" 
+                                       class="btn btn-outline-info" title="View History">
+                                        <i class="bi bi-clock-history"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <div class="alert alert-info mb-0">
+                                    No  stocks found. 
+                                    {% if not request.user.investor_profile %}
+                                    <a href="{% url 'investment:stock_add' %}">Add your first stock</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

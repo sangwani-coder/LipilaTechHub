@@ -8,19 +8,19 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="lipila-dashboard container">
-    <h3 class="db-header">LBS HR</h3>
+    <h3 class="db-header">HR Quick Actions</h3>
     <div class="dashboard-actions-btns">
+        <a class="btn btn-primary" href="{% url 'lipila:hr_departments' %}">
+            <i class="fas fa-building"></i> 
+        Departments
+        </a>
         <a class="btn btn-primary" href="{% url 'lipila:hr_employees' %}">
-        Manage Employees
+            <i class="fas fa-users"></i>
+        Employees
         </a>
-        <a class="btn btn-primary" href="{% url 'lipila:hr_employee_add' %}">
-        Add Employee
-        </a>
-        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll' %}">
-        Manage Payroll
-        </a>
-        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll_create' %}">
-        Create Payroll
+        <a class="btn btn-primary" href="{% url 'lipila:payroll_period_summary' %}">
+            <i class="fas fa-money-bill-wave"></i>
+        Payroll
         </a>
     </div>
 </div>

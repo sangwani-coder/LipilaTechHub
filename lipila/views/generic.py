@@ -117,10 +117,10 @@ def dashboard_view(request):
         Q(owner=request.user)
         & Q(status__in=["successful", "pending"])
         & ~Q(transaction_type="disbursement")
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     pending_withdrawals = Transaction.objects.filter(
         Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -137,7 +137,7 @@ def dashboard_view(request):
     # Sum all invoice pending amounts total
     invoices = Document.objects.filter(
         created_by=request.user, status="PENDING"
-    ).order_by("-created_at")
+    ).order_by("-created_on")
 
     pending_collections = 0
     for invoice in invoices:
@@ -231,10 +231,10 @@ def sales_dashboard_view(request):
         Q(owner=request.user)
         & Q(status__in=["successful", "pending"])
         & ~Q(transaction_type="disbursement")
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     pending_withdrawals = Transaction.objects.filter(
         Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
-    ).order_by("-created_at")
+    ).order_by("-created_on")
     paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -251,7 +251,7 @@ def sales_dashboard_view(request):
     # Sum all invoice pending amounts total
     invoices = Document.objects.filter(
         created_by=request.user, status="PENDING"
-    ).order_by("-created_at")
+    ).order_by("-created_on")
 
     pending_collections = 0
     for invoice in invoices:
@@ -318,11 +318,13 @@ def sales_dashboard_view(request):
 def consumer_dashboard_view(request, user):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     user = User.objects.get(username=user)
+    if user.investor_profile:
+        return redirect(reverse("investment:investor_dashboard"))
     business = get_user_business(request.user)
 
     if business:
         return redirect(reverse("lipila:dashboard"))
-    payments_list = Transaction.objects.filter(payer=user).order_by("-created_at")
+    payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     payments = paginator.get_page(page_number)
@@ -381,7 +383,7 @@ def download_receipt(request, pk):
     transaction = Transaction.objects.get(id=pk)
     business = get_user_business(transaction.owner)
     receipt_type = 'Original'
-    receipt_date = transaction.created_at
+    receipt_date = transaction.created_on
     report_generated_time = now
     if report_generated_time > receipt_date:
         receipt_type = 'Copy'
@@ -413,7 +415,7 @@ def transaction_history_view(request):
     business = get_user_business(request.user)
     
     transactions_list = Transaction.objects.filter(
-        owner=request.user).order_by("-created_at")
+        owner=request.user).order_by("-created_on")
     paginator = Paginator(transactions_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -470,8 +472,8 @@ def transaction_report_view(request):
         # Fetch the business and transactions
         business = get_object_or_404(Businesse, unique_id=report_params["business_id"])
         transactions = Transaction.objects.filter(
-            owner=request.user, created_at__range=[start_datetime, end_datetime]
-        ).order_by("-created_at")
+            owner=request.user, created_on__range=[start_datetime, end_datetime]
+        ).order_by("-created_on")
 
         # Generate the PDF
         period = [start_date, end_date]

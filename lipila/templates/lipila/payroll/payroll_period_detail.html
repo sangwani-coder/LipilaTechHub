@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+{% block title %}Payroll Detail{% endblock %}
+{% load static %}
+{% load custom_filters %}
+
+{% block extrastylesheets %}
+<style>
+    /* Add to your existing CSS or create new file */
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+    }
+
+    .table th.text-end,
+    .table td.text-end {
+        padding-right: 1.5rem;
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .card-text.display-4 {
+        font-size: 2rem;
+        margin-bottom: 0;
+    }
+
+    .badge {
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="mb-0">
+                {{ payroll_period.get_period_display_name }}
+                {% if payroll_period.is_closed %}
+                <span class="badge bg-secondary float-end">Closed</span>
+                {% elif is_current_period %}
+                <span class="badge bg-success float-end">Current Period</span>
+                {% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Employees</h5>
+                            <p class="card-text display-4">{{ total_employees }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Gross Pay</h5>
+                            <p class="card-text display-4">K{{ total_gross_pay|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-info mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Net Pay</h5>
+                            <p class="card-text display-4">K{{ total_net_pay|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>Payroll Breakdown</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="items">
+                    <thead class="">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Basic Pay</th>
+                            {% for col in earnings_columns %}
+                            <th class="text-end">{{ col }}</th>
+                            {% endfor %}
+                            {% for col in deductions_columns %}
+                            <th class="text-end">{{ col }}</th>
+                            {% endfor %}
+                            <th class="text-end">Net Pay</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in payroll_records %}
+                        <tr>
+                            <td>{{ record.employee.get_full_name }}</td>
+                            <td>{{ record.employee.department }}</td>
+                            {% if record.employee.salary %}
+                            <td>{{ record.employee.salary }}/month</td>
+                            {% else %}
+                            <td>{{ record.employee.hourly_rate }}/hr</td>
+                            {% endif %}
+                            <!-- Earnings -->
+                            <td class="text-end">K{{ record.regular_pay|floatformat:2 }}</td>
+                            <td class="text-end">K{{ record.overtime_pay|floatformat:2 }}</td>
+                            <td class="text-end">K{{ record.bonus|floatformat:2 }}</td>
+                            <td class="text-end">{{ record.hours_worked|floatformat:2 }}</td>
+                            <td class="text-end fw-bold">K{{ record.total_earnings|floatformat:2 }}</td>
+
+                            <!-- Deductions -->
+                            <td class="text-end fw-bold">K{{ record.total_deductions|floatformat:2 }}</td>
+
+                            <!-- Net Pay -->
+                            <td class="text-end fw-bold text-success">K{{ record.net_pay|floatformat:2 }}</td>
+                            <td>
+                                <a href="" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{{ earnings_columns|length|add:deductions_columns|add:4 }}"
+                                class="text-center">
+                                No payroll records found for this period
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-dark">
+                        <tr>
+                            <th colspan="3">Totals</th>
+                            <th class="text-end">K{{ payroll_period.total_company_payroll|currency }}</th>
+                            <th colspan="{{ earnings_columns|length|add:deductions_columns|length|add:-5 }}"></th>
+                            <th class="text-end">K{{ payroll_period.total_company_deductions|currency }}</th>
+                            <th class="text-end">K{{ payroll_period.total_company_net_pay|currency }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'lipila:payroll_period_summary' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Payroll Periods
+        </a>
+        {% if not payroll_period.is_closed %}
+        <a href="{% url 'lipila:add_payroll_record' payroll_period.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Add Record
+        </a>
+        <a href="{% url 'lipila:close_payroll_period' payroll_period.pk %}" class="btn btn-danger">
+            <i class="fas fa-lock"> Close Payroll Period</i>
+        </a>
+        {% else %}
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-lock"> Reopen for editing</i>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block extrascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const closePayrollButton = document.querySelector('a[href*="close_payroll_period"]');
+        if (closePayrollButton) {
+            closePayrollButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                const userConfirmed = confirm("Are you sure you want to close this payroll period? This action cannot be undone.");
+                if (userConfirmed) {
+                    window.location.href = this.href;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

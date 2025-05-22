@@ -15,22 +15,23 @@ from commanddesk.decorators import custom_login_required, premium_account_requir
 from api.utils import generate_reference
 from lipila.utils import get_bill_to_object, get_user_business
 from .models import (
-    Bill, Document, DocumentItem, Transaction, Businesse, Customer,
+    Document, DocumentItem, Transaction, Businesse, Customer,
     Testimonial)
 from .forms import (
-    BillForm, DocumentForm, CustomerForm, DocumentItemForm,
+    CustomerForm, DocumentItemForm,
     TestimonialForm)
-from .utils import total_amount_collected_for_user, create_transaction, calculate_vat
+from .utils import create_transaction, calculate_vat
 
-now = timezone.localtime(timezone.now())
 DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
 @custom_login_required
 def admin_dashboard_view(request):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-
+    """
+    Renders the admin dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     # Get transactions (Collections, Withdrawals)
-    transactions_list = Transaction.objects.filter(owner=request.user).order_by("-created_at")
+    transactions_list = Transaction.objects.filter(owner=request.user).order_by("-created_on")
     paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     transactions = paginator.get_page(page_number)
@@ -41,6 +42,8 @@ def admin_dashboard_view(request):
 
 
 def contact_us_view(request):
+    """Manages the customer conatc form.
+    """
     if request.method == "POST":
         email = request.POST.get("email")
         subject = request.POST.get("subject")
@@ -68,6 +71,8 @@ def contact_us_view(request):
     return render(request, "commanddesk/contact_us.html")
 
 def index(request):
+    """Renders the index page
+    """
     testimonials = Testimonial.objects.filter(is_approved=True)
     context = {
         "testimonials": testimonials,
@@ -75,6 +80,8 @@ def index(request):
     return render(request, "index.html", context)
 
 def about(request):
+    """Renders the adbout page
+    """
     return render(request, "commanddesk/about.html")
 
 
@@ -82,11 +89,14 @@ def about(request):
 @premium_account_required
 @custom_login_required
 def customer_create(request):
+    """Creates a new customer
+    """
     if request.method == "POST":
         form = CustomerForm(request.POST)
         if form.is_valid():
             customer = form.save(commit=False)
             customer.business = Businesse.objects.get(owner=request.user)
+            customer.created_by = request.user
             customer.save()
             messages.success(request, "Customer created successfully.")
             return redirect("customer_list")
@@ -96,17 +106,26 @@ def customer_create(request):
 
 @custom_login_required
 def customer_detail(request, id):
+    """
+    Renders the detailed customer info
+    """
     customer = get_object_or_404(Customer, id=id)
     return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
 
 @custom_login_required
-def customer_edit(request, id):
-    customer = get_object_or_404(Customer, id=id)
+def customer_edit(request, pk):
+    """ Updates a customer information.
+    """
+    customer = get_object_or_404(Customer, id=pk)
     if request.method == "POST":
         form = CustomerForm(request.POST, instance=customer)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Customer updated successfully.")
+            customer = form.save(commit=False)
+            customer.updated_by = request.user
+            customer.updated_on = timezone.now()
+            customer.save()
+            messages.success(request,
+                             f"Success: {customer.first_name} {customer.last_name} Updated.")
             return redirect("customer_list")
         else:
             messages.error(request, 'Plese correct the errors below!')
@@ -118,11 +137,13 @@ def customer_edit(request, id):
 
 @custom_login_required
 def customer_list(request):
+    """Handles listing all customers of a business.
+    """
     if request.user.is_staff:
-        customers = Businesse.objects.filter().order_by('-created_at')
+        customers = Businesse.objects.filter().order_by('-created_on')
     else:
         business = get_object_or_404(Businesse, owner=request.user)
-        customers = Customer.objects.filter(business=business).order_by('-created_at')
+        customers = Customer.objects.filter(business=business).order_by('-created_on')
     context = {
         "customers": customers,
     }
@@ -133,10 +154,9 @@ def accounts_reports_view(request):
     return render(request, 'accounts/reports.html')
 
 @custom_login_required
-def create_invoice_quote(request):
+def create_sales_doc(request):
     """
-    Creates an invoice or quote and redirects the user to edit the document.
-    Gives option user to selecte customer to bill and type of document.
+    Creates a sales document to bill to selected customer.
     """
     business = get_user_business(request.user)
     if request.method == "POST":
@@ -144,15 +164,22 @@ def create_invoice_quote(request):
         customer_id = request.POST.get("customer_id")
         customer = get_object_or_404(Customer, id=customer_id)
 
-        document = Document.objects.create(
+        try:
+            document = Document.objects.create(
                 created_by=request.user,
                 customer=customer,
                 document_type=document_type.upper(),
             )
-        return redirect("document_edit", id=document.document_number)
+            return redirect("document_edit", id=document.document_number)
+        except ValueError as e:
+            if 'Unsupported Document type specified' in str(e):
+                return render(request, '400.html', {
+                    'error_message': str(e),
+                    'error_type': 'Document Error'
+                }, status=400)
+        
     customers = Customer.objects.filter(business=business)
-    context = {"customers": customers}
-    return render(request, "commanddesk/create_invoice_quote.html", {"customers": customers})
+    return render(request, "commanddesk/create_sales_doc.html", {"customers": customers})
 
 
 # Invoice Views
@@ -335,23 +362,35 @@ def document_list(request, document_type):
     List all documents/quotations created by the authenticated user.
 
     Args:
-        document_type (str): The type of invoice to list. Options ['INVOICE', 'QUOTE', 'RECEIPT'].
+        document_type (str): The type of invoice to list.
+        Options ['INVOICE', 'QUOTE', 'RECEIPT', 'PURCHASE_ORDER', 'SALES_ORDER'].
     """
     document_type = request.GET.get('document_type', 'all')  # Default to 'invoice'
     status = request.GET.get('status', '')
-  
-    if document_type == 'invoice':
-        documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_at')
-        if status:
-            documents = documents.filter(status=status)
-    elif document_type == 'quote':
-        documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_at')
-        if status:
-            documents = documents.filter(status=status)
-    elif document_type == 'receipt':
-        documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_at')
-    elif document_type == 'all':
-        documents = Document.objects.filter(created_by=request.user).order_by('-created_at')
+
+    try:
+        if document_type == 'invoice':
+            documents = Document.objects.filter(created_by=request.user, document_type='INVOICE').order_by('-created_on')
+            if status:
+                documents = documents.filter(status=status)
+        elif document_type == 'quote':
+            documents = Document.objects.filter(created_by=request.user, document_type='QUOTE').order_by('-created_on')
+            if status:
+                documents = documents.filter(status=status)
+        # elif document_type == 'purchase_order':
+        #     documents = Document.objects.filter(created_by=request.user, document_type='PURCHASE_ORDER').order_by('-created_on')
+        elif document_type == 'sales_order':
+            documents = Document.objects.filter(created_by=request.user, document_type='SALES_ORDER').order_by('-created_on')
+        elif document_type == 'receipt':
+            documents = Document.objects.filter(created_by=request.user, document_type='RECEIPT').order_by('-created_on')
+        elif document_type == 'all':
+            documents = Document.objects.filter(created_by=request.user).order_by('-created_on')
+    except ValueError as e:
+        if 'Invalid Document type' in str(e):
+            return render(request, '400.html', {
+                'error_message': str(e),
+                'error_type': 'Document Error'
+            }, status=400)
 
     document_paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
@@ -378,17 +417,15 @@ def document_detail(request, id):
         return redirect("document_list", 'documents')
 
     business = get_user_business(request.user)
-    BASE_URL = settings.BASE_URL
+    base_url = settings.BASE_URL
     share_link = request.build_absolute_uri(
-        f"{BASE_URL}/lbs/billing/details/{document.document_number}/?type={document.document_type}"
+        f"{base_url}/lbs/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
     if document.tax_calc_type == 'forward':
-        net_amount = document.total_amount
         response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
     if document.tax_calc_type == 'reverse':
-        total_amount = document.total_amount
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     
     
@@ -480,6 +517,7 @@ def pay_invoice(request, identifier):
             payment_amount,
             request.user.kyc_data.mobile_money_number,
             transaction_id,
+            'mtn',
             description="Pay Later",
             transaction_type="payment",
             )
@@ -522,6 +560,7 @@ def platform_costs_view(request):
 
 
 def submit_testimonial(request):
+    """Handles the submission of customer testimonials."""
     if request.method == 'POST':
         form = TestimonialForm(request.POST)
         if form.is_valid():
@@ -541,10 +580,14 @@ def submit_testimonial(request):
     return render(request, 'submit_testimonial.html', {'form': form})
 
 def view_testimonials(request):
+    """Renders customer testimonials page
+    """
     testimonials = Testimonial.objects.filter(is_approved=True)
     return render(request, 'view_testimonials.html', {'testimonials': testimonials})
 
 
 def lipila_promos(request):
+    """Manages promotions run by lbs
+    """
     promos = None
     return render(request, 'promos.html', {'promos': promos})

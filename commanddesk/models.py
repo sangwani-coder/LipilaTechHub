@@ -1,21 +1,29 @@
 
 import random
 import uuid
+from decimal import Decimal
+from datetime import datetime
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 from django.utils.timezone import now
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
-
 from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
 
 User = get_user_model()
 
 
 class BaseEntityManager(models.Manager):
+    """Custom manager for generating unique IDs for entities.
+    """
     def generate_unique_id(self):
+        """
+        Generates a unique ID for the entity.
+        This method ensures that the generated ID is unique across all instances of the model.
+        """
         while True:
             unique_id = f"{random.randint(100000, 999999)}"
             if not self.model.objects.filter(unique_id=unique_id).exists():
@@ -48,9 +56,16 @@ class BusinessEntity(models.Model):
         related_name="%(class)s_entities",
         verbose_name="Administrator",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """
+        Meta class for defining model-level options.
+        Attributes:
+            abstract (bool): Indicates whether the model is abstract. If set to True, 
+                             this model will not be used to create any database table. 
+                             Instead, it is meant to be used as a base class for other models.
+        """
         abstract = True
 
     def __str__(self):
@@ -58,6 +73,9 @@ class BusinessEntity(models.Model):
 
 
 class Transaction(models.Model):
+    """
+    Model for handling transactions.
+    """
     TRANSACTION_TYPE_CHOICES = [
         ("collection", "Collection"),
         ("withdrawal", "Withdrawal"),
@@ -83,7 +101,7 @@ class Transaction(models.Model):
     related_entity = GenericForeignKey("content_type", "object_id")
 
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, unique=True)
     payer_msisdn = models.CharField(max_length=10, null=True, blank=True)
     payee_msisdn = models.CharField(max_length=10, null=True, blank=True)
@@ -135,7 +153,7 @@ class Transaction(models.Model):
                 owner=user,
                 transaction_type="collection",
                 status="successful",
-                created_at__range=[start_date, end_date],
+                created_on__range=[start_date, end_date],
             ).aggregate(models.Sum("amount"))["amount__sum"]
             or 0
         )
@@ -187,7 +205,9 @@ class Transaction(models.Model):
 
 
 class Businesse(BusinessEntity):
-    
+    """
+    Model to staore business information
+    """
     BUSINESS_CATEGORY = (
     ("retail", "Retail"),
     ("food_beverage", "Food & Beverage"),
@@ -249,8 +269,10 @@ class Businesse(BusinessEntity):
         return f"{self.name}"
 
 
-
 class Promotion(models.Model):
+    """
+    Model for managing promotions and discounts.
+    """
     PROMO_TYPES = (
         ('fixed', 'Fixed Amount'),
         ('percentage', 'Percentage'),
@@ -299,26 +321,39 @@ class Promotion(models.Model):
     )
     current_uses = models.PositiveIntegerField(default=0)
     
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.name} ({self.get_promo_type_display()})"
+        return f"{self.name} ({self.promo_type})"
 
     def is_active(self):
-        from django.utils import timezone
+        """Check if the promotion is currently active.
+        """
         today = timezone.now().date()
         return self.start_date <= today <= self.end_date
 
     def check_day_eligibility(self, date=None):
+        """Check if the promotion is valid for a specific day.
+        Args:
+            date (str): The date to check in 'YYYY-MM-DD' format. If None, uses the current date.
+        Returns:
+            bool: True if the promotion is valid for the given date, False otherwise.
+        """
         if self.valid_days == 'all':
             return True
         
-        from datetime import datetime
         date_obj = datetime.strptime(date, '%Y-%m-%d') if date else datetime.now()
         return date_obj.strftime('%a').lower() == self.valid_days
 
     def apply_discount(self, amount):
+        """
+        Apply the discount to a given amount based on the promotion type.
+        Args:
+            amount (Decimal): The original amount to apply the discount to.
+        Returns:
+            Decimal: The amount after applying the discount.
+        """
         if self.promo_type == 'fixed':
             return amount - self.amount
         elif self.promo_type == 'percentage':
@@ -326,10 +361,16 @@ class Promotion(models.Model):
         return amount
 
     class Meta:
+        """
+        Meta class for defining model-level options.
+        """
         ordering = ['-start_date']
 
 
 class Bill(models.Model):
+    """
+    Model for managing bills.
+    """
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
@@ -344,7 +385,7 @@ class Bill(models.Model):
     bill_to = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='bills')
     bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
     reference = models.CharField(max_length=50, null=True, blank= True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     from_date = models.DateTimeField()
     to_date = models.DateTimeField()
     status = models.CharField(
@@ -360,7 +401,7 @@ class Bill(models.Model):
 
     @property
     def total_amount(self):
-        # Calculate the total amount by summing up all items
+        """Calculate the total amount by summing up all items"""
         return sum(item.total_amount for item in self.items.all())
 
     def __str__(self):
@@ -391,22 +432,31 @@ class Bill(models.Model):
 
 
 class Customer(models.Model):
+    """
+    Model for Customer with basic information.
+    """
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='customers')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
     phone = models.CharField(max_length=10, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='customers_added')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='customers_updates')
 
 
     def __str__(self):
-        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
-        return f"{created_at}: Customer-{self.first_name} {self.last_name}"
+        return f"{self.first_name} {self.last_name}"
 
 
 class Testimonial(models.Model):
-    # Fields for the testimonial
+    """
+    Model managing customer testimonial
+    """
     name = models.CharField(max_length=100, verbose_name="Your Name")
     email = models.EmailField(verbose_name="Your Email")
     message = models.TextField(verbose_name="Your Testimonial")
@@ -414,7 +464,7 @@ class Testimonial(models.Model):
         choices=[(1, '1 Star'), (2, '2 Stars'), (3, '3 Stars'), (4, '4 Stars'), (5, '5 Stars')],
         verbose_name="Rating"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     is_approved = models.BooleanField(default=False, verbose_name="Approved")
 
 
@@ -430,6 +480,8 @@ class Testimonial(models.Model):
 
 
 class Department(models.Model):
+    """Model for Department within a business.
+    """
     name = models.CharField(max_length=100)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='departments')
 
@@ -438,42 +490,287 @@ class Department(models.Model):
 
 
 class Employee(models.Model):
-    EMPLOYMENT_TYPE_CHOICES = [
-        ('FULL_TIME', 'Full-Time'),
-        ('PART_TIME', 'Part-Time'),
-            ('CONTRACT', 'Contract'),
-    ]
-    company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='employees')
+    """
+    Model for Employee with enhanced termination/status management.
+    """
+
+    class EmploymentType(models.TextChoices):
+        """
+        Employment types for the employee.
+        """
+        FULL_TIME = 'FULL_TIME', 'Full-Time'
+        PART_TIME = 'PART_TIME', 'Part-Time'
+        CONTRACT = 'CONTRACT', 'Contract'
+        INTERN = 'INTERN', 'Intern'
+
+    class EmploymentStatus(models.TextChoices):
+        """
+        Employment status for the employee.
+        """
+        ACTIVE = 'ACTIVE', 'Active'
+        ON_LEAVE = 'ON_LEAVE', 'On Leave'
+        RESIGNED = 'RESIGNED', 'Resigned'
+        TERMINATED = 'TERMINATED', 'Terminated'
+        RETIRED = 'RETIRED', 'Retired'
+        SUSPENDED = 'SUSPENDED', 'Suspended'
+
+    class TerminationReason(models.TextChoices):
+        """
+        Termination reasons for the employee.
+        """
+        RESIGNATION = 'RESIGNATION', 'Resignation'
+        TERMINATION = 'TERMINATION', 'Termination'
+        RETIREMENT = 'RETIREMENT', 'Retirement'
+        DEATH = 'DEATH', 'Death'
+        END_OF_CONTRACT = 'END_OF_CONTRACT', 'End of Contract'
+        OTHER = 'OTHER', 'Other'
+
+    # Basic Information
+    company = models.ForeignKey(Businesse, on_delete=models.CASCADE,
+                                related_name='employees')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
+    middle_name = models.CharField(max_length=50, blank=True, null=True)
+    national_id_number = models.CharField(max_length=20, blank=True, null=True)
+    id_document = models.FileField(upload_to='documents/', blank=True, null=True)
+    date_of_birth = models.DateField()
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL,
+                                   null=True, blank=True)
     job_title = models.CharField(max_length=100)
     phone = models.CharField(max_length=10, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
+    
+    # Employment Details
     hire_date = models.DateField()
-    employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_TYPE_CHOICES)
-    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)  # For salaried employees
-    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)  # For hourly employees
-    is_active = models.BooleanField(default=True)
+    employment_type = models.CharField(
+        max_length=20,
+        choices=EmploymentType.choices,
+        default=EmploymentType.FULL_TIME
+    )
+    employment_status = models.CharField(
+        max_length=20,
+        choices=EmploymentStatus.choices,
+        default=EmploymentStatus.ACTIVE
+    )
+    
+    # Compensation
+    salary = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    hourly_rate = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True)
+    bank_name = models.CharField(max_length=100, blank=True, null=True)
+    account_number = models.CharField(max_length=100, blank=True, null=True)
+    
+    # Termination Information (null if employee is active)
+    termination_date = models.DateField(blank=True, null=True)
+    termination_reason = models.CharField(
+        max_length=20,
+        choices=TerminationReason.choices,
+        blank=True,
+        null=True
+    )
+    termination_notes = models.TextField(blank=True, null=True)
+    
+    # Manager for status transitions
+    last_status_change = models.DateTimeField(auto_now_add=True)
+    reinstated_date = models.DateField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['last_name', 'first_name']
+        verbose_name = 'Employee'
+        verbose_name_plural = 'Employees'
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name} ({self.job_title})"
+        basic_pay = f"K{self.salary}/month" if self.salary else f"{self.hourly_rate}/hr"
+        return f"{self.first_name} {self.last_name}- Basic Pay: {basic_pay})- Hired: {self.hire_date}"
+
+    @property
+    def employee_id(self):
+        """Generate employee ID based on hire date and primary key"""
+        return f"EMP-{self.hire_date.strftime('%Y%m')}-{self.pk:04d}"
+
+    @property
+    def is_active(self):
+        """Backward-compatible property for is_active"""
+        return self.employment_status == self.EmploymentStatus.ACTIVE
+
+    def terminate(self, reason, date=None, notes=None):
+        """Terminate the employee with the given reason"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.TERMINATED
+        self.termination_reason = reason
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def resign(self, date=None, notes=None):
+        """Mark the employee as resigned"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.RESIGNED
+        self.termination_reason = self.TerminationReason.RESIGNATION
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def retire(self, date=None, notes=None):
+        """Mark the employee as retired"""
+        if not date:
+            date = timezone.now().date()
+            
+        self.employment_status = self.EmploymentStatus.RETIRED
+        self.termination_reason = self.TerminationReason.RETIREMENT
+        self.termination_date = date
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        self.save()
+
+    def reinstate(self, new_hire_date=None, notes=None):
+        """Reinstate a previously terminated employee"""
+        self.employment_status = self.EmploymentStatus.ACTIVE
+        self.termination_reason = None
+        self.reinstated_date = timezone.now().date()
+        self.termination_notes = notes
+        self.last_status_change = timezone.now()
+        
+        if new_hire_date:
+            self.hire_date = new_hire_date
+            
+        self.save()
+
+    def get_employment_duration(self):
+        """Calculate the duration of employment"""
+        end_date = self.termination_date if self.termination_date else timezone.now().date()
+        return (end_date - self.hire_date).days // 365
+    
+    def get_full_name(self):
+        """Returns employee fullname"""
+        return f"{self.first_name} {self.last_name}"
 
 
 class PayrollPeriod(models.Model):
+    """Model for managing payroll periods."""
+    PAYROLL_TYPES = (
+        ('weekly', 'Weekly'),
+        ('biweekly', 'Biweekly'),
+        ('monthly', 'Monthly'),
+        ('semimonthly', 'Semimonthly'),
+        ('quarterly', 'Quarterly'),
+        ('annually', 'Annually'),
+    )
     company = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='payroll_periods')
     start_date = models.DateField()
     end_date = models.DateField()
     pay_date = models.DateField()
+    payroll_type = models.CharField(max_length=20, choices=PAYROLL_TYPES, default='monthly')
+    is_closed = models.BooleanField(default=False)
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                 null=True, related_name='payroll_created')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                 null=True, related_name='payroll_updated')
+
+    class Meta:
+        ordering = ['-start_date']
+        unique_together = ['company', 'start_date', 'end_date']
+        verbose_name = 'Payroll Period'
+        verbose_name_plural = 'Payroll Periods'
 
     def __str__(self):
-        return f"Payroll Period: {self.start_date} to {self.end_date}"
+        return f"{self.start_date} to {self.end_date} ({self.company})"
+    
+    def get_payroll_records(self):
+        """Retrieve all payroll records for this period belonging to the company"""
+        return self.payroll_records.select_related('employee').all()
+
+    def get_employee_records(self, employee):
+        """Get payroll record for a specific employee in this period"""
+        return self.payroll_records.filter(employee=employee).first()
+
+    def total_company_payroll(self):
+        """Calculate total gross payroll for all employees in this period"""
+        return sum(record.total_earnings() for record in self.get_payroll_records())
+
+    def total_company_deductions(self):
+        """Calculate total deductions for all employees in this period"""
+        return sum(record.total_deductions() for record in self.get_payroll_records())
+
+    def total_company_net_pay(self):
+        """Calculate total net pay for all employees in this period"""
+        return self.total_company_payroll() - self.total_company_deductions()
+
+    def close_period(self, user):
+        """Mark payroll period as closed"""
+        if not self.is_closed:
+            self.is_closed = True
+            self.updated_by = user
+            self.save()
+            return True
+        return False
+
+    def reopen_period(self, user):
+        """Reopen a closed payroll period"""
+        if self.is_closed:
+            self.is_closed = False
+            self.updated_by = user
+            self.save()
+            return True
+        return False
+
+    def is_current_period(self):
+        """Check if this is the current payroll period based on today's date"""
+        today = timezone.now().date()
+        return self.start_date <= today <= self.end_date
+
+    def get_period_display_name(self):
+        """Get formatted display name with type and date range"""
+        return f"{self.get_payroll_type_display()}: {self.start_date.strftime('%b %d, %Y')} - {self.end_date.strftime('%b %d, %Y')}"
+
+    @classmethod
+    def get_current_period(cls, company):
+        """Get the current payroll period for a company"""
+        today = timezone.now().date()
+        return cls.objects.filter(
+            company=company,
+            start_date__lte=today,
+            end_date__gte=today
+        ).first()
+
+    @classmethod
+    def get_periods_for_company(cls, company, is_closed=None):
+        """Get all periods for a company with optional closed status filter"""
+        queryset = cls.objects.filter(company=company)
+        if is_closed is not None:
+            queryset = queryset.filter(is_closed=is_closed)
+        return queryset
+
+    @property
+    def employee_count(self):
+        """Count of employees with records in this period"""
+        return self.payroll_records.count()
 
 
 class PayrollRecord(models.Model):
-    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='payroll_records')
-    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payroll_records')
+    """Model for managing payroll records.
+    """
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE,
+                                 related_name='payroll_records')
+    payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE,
+                                       related_name='payroll_records')
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                 null=True, related_name='payroll_records_added')
+
+    # Allowances
+    transport_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    housing_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    meal_allowance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     hours_worked = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     overtime_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     bonus = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -489,23 +786,82 @@ class PayrollRecord(models.Model):
     retirement_contributions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     other_deductions = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     
-   
-    def total_earnings(self):
-        if self.employee.salary:
-            regular_pay = self.employee.salary / 26  # Bi-weekly pay for salaried employees
-        else:
-            regular_pay = self.employee.hourly_rate * self.hours_worked
-        overtime_pay = self.employee.hourly_rate * 1.5 * self.overtime_hours if self.employee.hourly_rate else 0
-        return regular_pay + overtime_pay + self.bonus + self.commission + self.other_earnings
+    def save(self, *args, **kwargs):
+        """Override save to ensure proper calculations"""
+        self.full_clean()  # Validate model before saving
+        super().save(*args, **kwargs)
 
-    def total_deductions(self):
+    def get_pay_frequency_multiplier(self):
+        """Get multiplier based on payroll type for salaried employees"""
+        payroll_type = self.payroll_period.payroll_type
+        multipliers = {
+            'weekly': 52,
+            'biweekly': 26,
+            'semimonthly': 24,
+            'monthly': 12,
+            'quarterly': 4,
+            'annually': 1
+        }
+        return multipliers.get(payroll_type, 26)  # Default to biweekly
+
+    def regular_pay(self):
+        """Calculate regular pay based on salary or hourly rate"""
+        if self.employee.salary:
+            # For salaried employees, divide annual salary by pay frequency
+            return self.employee.salary / self.get_pay_frequency_multiplier()
+        else:
+            # For hourly employees
+            return self.employee.hourly_rate * self.hours_worked
+
+    def overtime_pay(self):
+        """Calculate overtime pay"""
+        if self.employee.hourly_rate:
+            return self.employee.hourly_rate * Decimal(1.5) * self.overtime_hours
+        return Decimal('0.00')
+
+    def total_earnings(self):
+        """Calculates an employee's total earnings"""
         return (
-            self.federal_tax + self.state_tax + self.social_security + self.medicare +
-            self.health_insurance + self.retirement_contributions + self.other_deductions
+            self.regular_pay() + 
+            self.overtime_pay() + 
+            self.bonus + 
+            self.commission + 
+            self.other_earnings
         )
 
+    def total_taxes(self):
+        """Calculate total tax deductions"""
+        return self.federal_tax + self.state_tax + self.social_security + self.medicare
+
+    def total_benefit_deductions(self):
+        """Calculate total benefit deductions"""
+        return self.health_insurance + self.retirement_contributions
+
+    def total_deductions(self):
+        """Calculates total deductions for the employee"""
+        return self.total_taxes() + self.total_benefit_deductions() + self.other_deductions
+
     def net_pay(self):
+        """Calculates the net pay for the employee"""
         return self.total_earnings() - self.total_deductions()
+
+    def get_earnings_breakdown(self):
+        """Return a dictionary of earnings breakdown"""
+        return {
+            'regular_pay': self.regular_pay(),
+            'overtime_pay': self.overtime_pay(),
+            'bonus': self.bonus,
+            'commission': self.commission,
+            'other_earnings': self.other_earnings
+        }
+
+    def get_deductions_breakdown(self):
+        """Return a dictionary of deductions breakdown"""
+        return {
+            'taxes': self.total_taxes(),
+            'benefits': self.total_benefit_deductions(),
+            'other_deductions': self.other_deductions
+        }
 
     def __str__(self):
         return f"Payroll Record for {self.employee} ({self.payroll_period})"
@@ -519,6 +875,8 @@ class Document(models.Model):
         INVOICE = "INVOICE", _("Invoice")
         QUOTE = "QUOTE", _("Quote")
         RECEIPT = "RECEIPT", _("Receipt")
+        PURCHASE_ORDER = "PURCHASE_ORDER", _("Purchase Order")
+        SALES_ORDER = "SALES_ORDER", _("Sales Order")
 
     class InvoiceStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
@@ -534,6 +892,19 @@ class Document(models.Model):
         READY = "READY", _("Ready")
         EXPIRED = "EXPIRED", _("Expired")
         CANCELLED = "CANCELLED", _("Cancelled")
+
+    class PurchaseOrderStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SENT = "SENT", _("Sent")
+        ACCEPTED = "ACCEPTED", _("Accepted")
+
+    class SalesOrderStatus(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SENT = "SENT", _("Sent")
+        ACCEPTED = "ACCEPTED", _("Accepted")
+        READY = "READY", _("Ready")
+        CANCELLED = "CANCELLED", _("Cancelled")
+
 
     class ReceiptStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
@@ -569,13 +940,13 @@ class Document(models.Model):
         "Customer", on_delete=models.SET_NULL, null=True, related_name="documents"
     )
     document_type = models.CharField(
-        max_length=10, choices=DocumentType.choices, default=DocumentType.INVOICE
+        max_length=20, choices=DocumentType.choices, default=DocumentType.INVOICE
     )
     description = models.TextField(blank=True, null=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
     due_date = models.DateTimeField(blank=True, null=True)
     status = models.CharField(max_length=10)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     items = GenericRelation("DocumentItem", related_query_name="document", blank=True, null=True)
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
@@ -584,8 +955,7 @@ class Document(models.Model):
 
     def __str__(self):
         # return date and time from created at
-        created_at = self.created_at.strftime("%Y-%m-%d %H:%M:%S")
-        return f"{created_at}: {self.get_document_type_display()}-{self.document_number} - K{self.total_amount}"
+        return f"{self.document_type}-{self.document_number} - K{self.total_amount}"
 
     @property
     def total_amount(self):
@@ -616,8 +986,12 @@ class Document(models.Model):
                 self.document_number = f"QUO-{new_number:06d}"
             elif self.document_type == self.DocumentType.RECEIPT:
                 self.document_number = f"REC-{new_number:06d}"
+            elif self.document_type == self.DocumentType.PURCHASE_ORDER:
+                self.document_number = f"PO-{new_number:06d}"
+            elif self.document_type == self.DocumentType.SALES_ORDER:
+                self.document_number = f"SO-{new_number:06d}"
             else:
-                raise ValueError('Invalid Document type specified')
+                raise ValueError('Unsupported Document type specified')
         
         if self.document_type == self.DocumentType.INVOICE:
             if self.status not in dict(self.InvoiceStatus.choices):
@@ -625,6 +999,12 @@ class Document(models.Model):
         elif self.document_type == self.DocumentType.QUOTE:
             if self.status not in dict(self.QuoteStatus.choices):
                 self.status = self.QuoteStatus.DRAFT
+        elif self.document_type == self.DocumentType.PURCHASE_ORDER:
+            if self.status not in dict(self.PurchaseOrderStatus.choices):
+                self.status = self.PurchaseOrderStatus.DRAFT
+        elif self.document_type == self.DocumentType.SALES_ORDER:
+            if self.status not in dict(self.SalesOrderStatus.choices):
+                self.status = self.SalesOrderStatus.DRAFT
         elif self.document_type == self.DocumentType.RECEIPT:
             if self.status not in dict(self.ReceiptStatus.choices):
                 self.status = self.ReceiptStatus.PENDING
@@ -633,7 +1013,8 @@ class Document(models.Model):
 
 
 class DocumentItem(models.Model):
-    # Generic Foreign Key fields
+    """Model for items in documents (Invoice, Quote, Receipt).
+    """
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     content_object = GenericForeignKey("content_type", "object_id")
@@ -664,7 +1045,7 @@ class Fundraiser(models.Model):
     goal = models.DecimalField(max_digits=12, decimal_places=2)
     start_date = models.DateField()
     end_date = models.DateField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):

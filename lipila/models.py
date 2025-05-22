@@ -1,12 +1,11 @@
+from decimal import Decimal
 from django.contrib.auth.models import User
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
-from decimal import Decimal
 from commanddesk.globals import PROVINCES
-from commanddesk.models import BusinessEntity, Businesse
-
+from commanddesk.models import Businesse
 
 
 class Expense(models.Model):
@@ -39,28 +38,50 @@ class Budget(models.Model):
     total_budget = models.DecimalField(max_digits=10, decimal_places=2)  # Budget amount
 
     def __str__(self):
-        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}"
+        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}" if self.month else f"{self.user.username} - No Month Specified: K {self.total_budget}"
 
 
 class PayLaterFee(models.Model):
+    """
+    Stores paylater data
+    """
     fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    created_at =  models.DateTimeField(auto_now=True)
+    created_on =  models.DateTimeField(auto_now=True)
+
+    def get_fee(self):
+        """
+        Calculate the total fee based on the fixed amount and percentage amount.
+        :param amount: The base amount to calculate the percentage fee.
+        :return: The total fee as a Decimal.
+        """
+        return self.fixed_amount
 
 
 class Product(models.Model):
+    """
+    Represents a product that can be sold by a business.
+    """
+    # Define the currency choices
     CURRENCY = (
         ("USD", "USD"),
         ("ZMW", "ZMW"),
         ("ZAR", "ZAR"),
     )
+    # Define the fields for the Product model
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    stock = models.PositiveIntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
-    
+    created_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='products_added')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL,
+                                   null=True, related_name='product_updates')
+
+        
     def save(self, *args, **kwargs):
         if not self.business:
             raise ValueError("Product must belong to a business")
@@ -68,6 +89,7 @@ class Product(models.Model):
 
 
 class Discount(models.Model):
+
     DISCOUNT_TYPES = [
         ('percentage', 'Percentage'),
         ('fixed', 'Fixed Amount'),
@@ -108,7 +130,7 @@ class Discount(models.Model):
 class PosTransaction(models.Model):
     receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     item = models.JSONField()
     cost = models.DecimalField(max_digits=10, decimal_places=2)
     cash = models.DecimalField(max_digits=10, decimal_places=2)
@@ -129,10 +151,10 @@ class PosTransaction(models.Model):
         super().save(*args, **kwargs)
     
     def __str__(self):
-        return f"{self.business.name} - {self.cost} {self.created_at}"
+        return f"{self.business.name} - {self.cost} {self.created_on}"
     
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_on"]
 
     # Generate sequential receipt number
     @staticmethod
@@ -208,7 +230,7 @@ class BusinessPayLaterSetting(models.Model):
     business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name="pay_later_settings")
     max_credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Total credit available for the business
     max_purchases = models.PositiveIntegerField(null=True, blank=True)  # Optional limit on total pay later purchases
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     used_credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # Total credit used by the business
     
@@ -234,7 +256,7 @@ class UserPayLaterAccount(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_account")
     credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Maximum amount the user can borrow
     outstanding_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)  # Current unpaid amount
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     used_credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # Total credit used by the user
     
@@ -298,7 +320,7 @@ class PayLaterTransaction(models.Model):
     business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name="pay_later_transactions")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     processing_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_on = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, editable=False)
     status = models.CharField(
         max_length=20,

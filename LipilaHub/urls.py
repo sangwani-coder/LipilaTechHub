@@ -13,4 +13,5 @@ urlpatterns = [
     path('api/', include(('api.urls', 'api'), namespace='api')),
     path('lbs/', include(('lipila.urls', 'lipila'), namespace='lipila')),
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
+    path('investment/', include(('investment.urls', 'investment'), namespace='investment')),
 ]

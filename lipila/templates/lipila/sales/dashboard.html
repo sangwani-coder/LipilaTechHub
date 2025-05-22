@@ -8,15 +8,22 @@
 {% block content %}
 <div class="lipila-dashboard container">
     {% if request.session.is_verified %}
-    <h3 class="db-header">Quick Actions</h3>
+    <h3 class="db-header">Sales Quick Actions</h3>
     <!--Quick actions -->
     <div class="dashboar-quick-actions">       
-         <a class="" href="{% url 'create_invoice_quote'%}">
-            <i class="fas fa-file-invoice"></i> Create Document
+        <a class="btn btn-primary" href="{% url 'document_list' 'all' %}">
+            <i class="fas fa-file-invoice"></i> Documents
         </a>
-        <a class="" href="{% url 'document_list' 'all' %}">
-            <i class="fas fa-file-invoice"></i> Manage Documents
+        <a class="btn btn-primary" href="{% url 'lipila:transaction_history' %}">
+            <i class="fas fa-history"></i> Transaction History
         </a>
+        <a class="btn btn-primary" href="{% url 'customer_list' %}">
+            <i class="fas fa-users"></i> Customers
+        </a>
+        <a class="btn btn-primary" href="{% url 'lipila:products_list' %}">
+            <i class="fas fa-box"></i> Products
+        </a>
+
     </div>
     {% endif %}
 
@@ -29,7 +36,7 @@
                 <div class="card-icon balance-icon">
                     <i class="fas fa-wallet"></i>
                 </div>
-                <h3 class="collections">K{{ total_collected | comma_format }}</h3>
+                <h3 class="collections">K{{ total_collected | currency }}</h3>
                 <p>LBS Collections</p>
             </a>
         </div>
@@ -38,7 +45,7 @@
                 <div class="card-icon daily-icon">
                     <i class="fas fa-calendar-day"></i>
                 </div>
-                <h3 class="balance">K{{ total_collected_today | comma_format }}</h3>
+                <h3 class="balance">K{{ total_collected_today | currency }}</h3>
                 <p>Cash Collections</p>
             </a>
         </div>
@@ -47,7 +54,7 @@
                 <div class="card-icon">
                     <i class="fas fa-hand-holding-usd"></i>
                 </div>
-                <h3 class="balance">K{{ available_balance | comma_format }}</h3>
+                <h3 class="balance">K{{ available_balance | currency }}</h3>
                 <p>Balance</p>
             </a>
         </div>
@@ -56,7 +63,7 @@
                 <div class="card-icon">
                     <i class="fas fa-file-invoice"></i>
                 </div>
-                    <h3 class="credit">K{{ pending_collections | comma_format }}</h3>
+                    <h3 class="credit">K{{ pending_collections | currency }}</h3>
                 <p>Unpaid Invoices</p>  
             </a>
         </div>
@@ -81,8 +88,8 @@
                 {% for transaction in transactions %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td>{{ transaction.created_at | date:"Y-m-d H:i" }}</td>
-                    <td>{{ transaction.amount | comma_format }}</td>
+                    <td>{{ transaction.created_on | date:"Y-m-d H:i" }}</td>
+                    <td>{{ transaction.amount | currency }}</td>
                     <td>
                         {{ transaction.status }}
                     </td>

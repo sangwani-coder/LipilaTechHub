@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}Document Details {% endblock %}
+{% block title %}{{document_type}} | Details {% endblock %}
 {% block extrastylesheets %}
 
 <style>
@@ -27,6 +27,11 @@
 {% endblock %}
 {% block content %}
 <div class="container">
+    <div class="dashboard-header">
+        <a href="{% url 'document_list' 'all' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Documents
+        </a>
+    </div>
     <div class="doc-type">
         <h4>{{ document.document_type }}</h4>
     </div>
@@ -71,6 +76,12 @@
         {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
         <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
         {% endif %}
+        {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
+        <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
+        {% endif %}
+        {% if document_type == 'SALES_ORDER' and document.status != 'ACCEPTED' %}  
+        <a class="btn btn-primary" href="{% url 'document_edit' document.document_number %}">Edit</a>
+        {% endif %}
     {% endif %}
 
     <div class="table-container">
@@ -82,9 +93,9 @@
                 </div>
                 {% endif %}
             <h2 class="company">{{ business.name }}</h2>
-            <h3 class="tag-line">{{business.tag_line}}</h3>
-            <p>{{ business.address }}</p>
-            <p>{{ business.phone }} | {{ business.email }}</p>
+            <h3 class="tag-line">{{business.tag_line|default:""}}</h3>
+            <p>{{ business.address |default:"" }}</p>
+            <p>{{ business.phone|default:"" }} | {{ business.email|default:"" }}</p>
         </div>
 
         <!-- Document Details -->
@@ -92,15 +103,15 @@
             <div class="document-heading header">
             {% if document_type == 'INVOICE' %}
                 <p><strong>#</strong> {{ document.document_number }}</p>
-                <p><strong>Created on:</strong> {{ document.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Created on:</strong> {{ document.created_on|date:"d-m-Y H:i:s" }}</p>
                 <p><strong>Due Date:</strong> {{ document.due_date|date:"d-m-Y H:i:s" }}</p>
             {% else %}      
                 <p><strong>#</strong> {{ document.document_number }}</p>
-                <p><strong>Created on:</strong> {{ document.created_at|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Created on:</strong> {{ document.created_on|date:"d-m-Y H:i:s" }}</p>
                 <p><strong>Valid Till:</strong> {{ document.due_date|date:"d-m-Y H:i:s" }}</p>
             {% endif %}
             </div>
-            <h2>BILL TO</h2>
+            <h2>Send To</h2>
             <p>{{ document.customer.first_name }} {{ document.customer.last_name }}</p>
             <!-- Use if statement if adress email and phone -->
             {% if document.item.description %}
@@ -134,16 +145,16 @@
                     <td>{% if item.description %} {{ item.description }} {% else %} N/A {% endif %}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ item.unit_price }}</td>
-                    <td>{{ item.total_amount | comma_format}}</td>
+                    <td>{{ item.total_amount | currency}}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
         <!-- Discount and tax -->
       <div class="total">
-            <p><strong>Net Amount:</strong> {{ net_amount | comma_format }}</p>
-            <p><strong>VAT({{document.tax}}%):</strong> K{{ tax_amount |comma_format }}</p>
-            <p><strong>Sub Total:</strong> K{{ total_price | comma_format }}</p>
+            <p><strong>Net Amount:</strong> {{ net_amount | currency }}</p>
+            <p><strong>VAT({{document.tax}}%):</strong> K{{ tax_amount |currency }}</p>
+            <p><strong>Sub Total:</strong> K{{ total_price | currency }}</p>
         </div>
     </div>
     {% if document_type == 'INVOICE' and document.status != 'PAID' %}
