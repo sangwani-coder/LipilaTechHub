@@ -1,4 +1,5 @@
-{% extends 'layout.html' %}
+{% extends 'base.html' %}
+{% load custom_filters %}
 {% block title %}{{investor.user.get_full_name}} | Investor {% endblock %}
 {% block extrastylesheets %}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -46,7 +47,7 @@
                         </tr>
                         <tr>
                             <th>Account Balance</th>
-                            <td>K{{ investor.balance }}</td>
+                            <td>K{{ investor.balance | currency}}</td>
                         </tr>
                         <tr>
                             <th>Status</th>
@@ -86,7 +87,7 @@
                             <div class="card bg-light">
                                 <div class="card-body">
                                     <h5>Total Invested</h5>
-                                    <p class="display-6">K{{ investor.total_invested }}</p>
+                                    <p class="display-6">K{{ investor.total_invested|currency}}</p>
                                 </div>
                             </div>
                         </div>
@@ -94,7 +95,7 @@
                             <div class="card bg-light">
                                 <div class="card-body">
                                     <h5>Total Earned</h5>
-                                    <p class="display-6">K{{ investor.total_earned }}</p>
+                                    <p class="display-6">K{{ investor.total_earned|currency }}</p>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +103,7 @@
                             <div class="card bg-light">
                                 <div class="card-body">
                                     <h5>Current Balance</h5>
-                                    <p class="display-6">K{{ investor.balance }}</p>
+                                    <p class="display-6">K{{ investor.balance|currency}}</p>
                                 </div>
                             </div>
                         </div>
@@ -129,7 +130,7 @@
                                     <small>{{ investment.purchase_date|date:"M d, Y" }}</small>
                                 </div>
                                 <p class="mb-1">
-                                    {{ investment.quantity }} stock(s) · K{{ investment.total_investment }}
+                                    {{ investment.quantity }} stock(s) · K{{ investment.total_investment |currency}}
                                 </p>
                                 <small>
                                     Status: 

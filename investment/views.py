@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from commanddesk.decorators import custom_login_required
 from django.db.models import Q, Sum
@@ -65,9 +66,10 @@ class InvestorListView(LoginRequiredMixin, ListView):
         """
         Restrict to investors in the same business
         """
-        if self.request.user.investor_profile:
+        try:
             return Investor.objects.filter(business=self.request.user.investor_profile.business)
-        return Investor.objects.filter(business=get_user_business(self.request.user))
+        except User.investor_profile.RelatedObjectDoesNotExist:
+            return Investor.objects.filter(business=get_user_business(self.request.user))
 
 
 class InvestorDetailView(LoginRequiredMixin, DetailView):
@@ -77,7 +79,10 @@ class InvestorDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         # Restrict to investors in the same business
-        return Investor.objects.filter(business=get_user_business(self.request.user))
+        try:
+            return Investor.objects.filter(business=self.request.user.investor_profile.business)
+        except User.investor_profile.RelatedObjectDoesNotExist:
+            return Investor.objects.filter(business=get_user_business(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
