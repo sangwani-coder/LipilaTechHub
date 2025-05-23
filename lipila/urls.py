@@ -5,15 +5,7 @@ from django.conf.urls.static import static
 
 # Custom modules
 from .views import budget, generic
-from .views.payment import (
-    initiate_payment_view, process_payment_view,
-    complete_payment_view, confirm_ussd_payment,
-    pay_later_view, start_invoice_payment,
-    request_withdraw_view, disbursement_transactions,
-    approve_withdrawal, reject_withdrawal,
-    mtn_disbursement_view, AirtelDisbursementView,
-    list_pending_withdrawals,
-)
+
 from .views.auth import (
     login_view, logout_view, register_account_admin,
     register_consumer, register_business,
@@ -30,8 +22,7 @@ from .views.erp import (
     hr_recruitment_view, hr_performance_view, hr_dashboard_view,
     sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
     hr_edit_department, hr_create_department_from_modal, hr_employee_detail,
-    hr_employee_edit_view, product_add, product_edit, products_list, product_delete,
-    product_detail
+    hr_employee_edit_view
 )
 
 from .views.payroll import (
@@ -42,18 +33,6 @@ from .views.payroll import (
 urlpatterns = [
     # Discounts urls
     path('discounts/', generic.discounts_view, name='discounts'),
-    # Payment URLS
-    path('payment/complete/', complete_payment_view, name='complete_payment'),
-    path('payments/<int:unique_id>/',
-         process_payment_view, name='process_payment'),
-    path('payment/initiate/', initiate_payment_view, name='start_payment'),
-    path('bill/payment/paylater/<int:unique_id>/',
-         pay_later_view, name='pay_later'),
-    path('transactions/bill/payment/',
-         start_invoice_payment, name='invoice_payment'),
-    path('withdraw/', request_withdraw_view, name='withdraw'),
-    path('confirm/ussd/payment/', confirm_ussd_payment,
-         name='confirm_ussd_payment'),
     # user expense tracker
     path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
     path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
@@ -74,18 +53,6 @@ urlpatterns = [
     path('info/privacy-policy/', generic.privacy_policy_view, name='privacy_policy'),
     path('info/cookie-policy/', generic.cookie_policy_view, name='cookie_policy'),
     path('info/terms/', generic.terms_view, name='terms'),
-    # Disbursement urls
-    path('withdrawals/<int:pk>/approve/',
-         approve_withdrawal, name='approve_withdrawal'),
-    path('withdrawals/<int:pk>/reject/',
-         reject_withdrawal, name='reject_withdrawal'),
-    path('withdrawals/pending/', list_pending_withdrawals,
-         name='pending_withdrawals'),
-    path('disbursements/mtn/', mtn_disbursement_view, name='mtn_disbursement'),
-    path('disbursements/airtel', AirtelDisbursementView.as_view(),
-         name='airtel_disbursement_form'),
-    path('disbursements/transaction/history/',
-         disbursement_transactions, name='transactions'),
     # Transaction history URLS
     path('transactions/generate/invoice/<int:pk>/', generic.generate_document,
          name='generate_document'),
@@ -97,8 +64,6 @@ urlpatterns = [
          name='transaction_detail'),
     path('transactions/report/download/', generic.transaction_report_view,
          name='download_report'),
-    path('transaction/history/', generic.transaction_history_view,
-         name='transaction_history'),
     # Customer bill management URLS
     path('billing/my-bills/', generic.billing_view, name='billing'),
     path('billing/my-bills/', generic.billing_view, name='billing'),
@@ -107,7 +72,6 @@ urlpatterns = [
     path('dashboard/<str:user>/', generic.consumer_dashboard_view,
          name='consumer_dashboard'),
     path('dashboard/', generic.dashboard_view, name='dashboard'),
-    path('sales/dashboard/', generic.sales_dashboard_view, name='sales_dashboard'),
     path('generate_qr_code_pdf/<str:unique_id>/',
          generic.generate_pdf, name='generate_pdf'),
     # Account management URLS
@@ -154,12 +118,6 @@ urlpatterns = [
     path('hr/departments/', hr_departments_view, name='hr_departments'),
     path('hr/departments/<int:pk>/edit/', hr_edit_department,
          name='hr_department_edit'),
-    # Products
-    path('products/add/', product_add, name='product_add'),
-    path('products/edit/<int:pk>/', product_edit, name='product_edit'),
-    path('products/list/', products_list, name='products_list'),
-    path('products/delete/<int:pk>/', product_delete, name='product_delete'),
-    path('products/<int:pk>/', product_detail, name='product_detail'),
     # SM
     path('sm/dashboard/', sm_dashboard_view, name='sm_dashboard'),
 ]

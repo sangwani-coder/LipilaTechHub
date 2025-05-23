@@ -48,7 +48,7 @@
                         <ul class="navbar-nav">
                             {% if request.user.is_authenticated %}
                             {% if request.session.is_verified or request.user.is_staff %}
-                            <a href="{% url 'lipila:sales_dashboard' %}" class="nav-link">Sales</a>
+                            <a href="{% url 'sales:dashboard' %}" class="nav-link">Sales</a>
                             {% endif %}
                             {% else %}
                             <!-- Solutions -->

@@ -20,20 +20,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     # dashboard
     path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
-    # Customer Management URLS
-    path('lbs/customer/detail/<str:id>/', views.customer_detail, name='customer_detail'),
-    path('lbs/customer/edit/<int:pk>/', views.customer_edit, name='customer_edit'),
-    path('lbs/customers/create/', views.customer_create, name='customer_create'),
-    path('lbs/customers/list/', views.customer_list, name='customer_list'),
-    # Invoice Management URLS
-    path('lbs/documents/create/invoice/quote/', views.create_sales_doc, name='create_sales_doc'),
-    path('lbs/documents/create/<int:bill_to_id>/', views.document_create, name='document_create'),
-    path('lbs/documents/detail/<str:id>/', views.document_detail, name='document_detail'),
-    path('lbs/documents/status/update/<str:id>/', views.update_doc_status, name='document_status'),
-    path('lbs/documents/edit/<str:id>/', views.document_edit, name='document_edit'),
-    path('lbs/documents/delete/<str:id>/', views.document_delete, name='document_delete'),
-    path('lbs/documents/<str:document_type>/', views.document_list, name='document_list'),
-    path('lbs/billing/details/<str:identifier>/', views.pay_invoice, name='invoice_payment'),
+    
     # Information Page URLS
     path('lbs/contact-us/', views.contact_us_view, name='contact_us'),
     path('lbs/about/us/', views.about, name='about'),

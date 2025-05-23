@@ -20,7 +20,7 @@
                 <span class="costs">Total Costs: K{{ total_costs | currency }}</span><br>
             </div>
             <div class="modal-body">
-                <form method="post" action="{% url 'lipila:withdraw' %}">
+                <form method="post" action="{% url 'sales:withdraw' %}">
                     {% csrf_token %}
                     <div class="form-group">
                         <label for="withdraw-amount">Max Withdraw (K{{withdraw_balance}}):</label>
@@ -78,7 +78,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="ussd-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                <form id="ussd-checkout" method="post" action="{% url 'sales:complete_payment' %}">
                     {% csrf_token %}
                     <!-- Customer Details -->
                     <div class="form-group">
@@ -166,7 +166,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                <form id="momo-checkout" method="post" action="{% url 'sales:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
