@@ -11,7 +11,7 @@
         <h3>Lipila</h3>
     </div>
 
-    <form id="pay-code-form" method="post" action="{% url 'lipila:start_payment' %}">
+    <form id="pay-code-form" method="post" action="{% url 'sales:start_payment' %}">
         {% csrf_token %}
         <label for="payment_code">Enter Payment Code:</label>
       

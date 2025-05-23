@@ -1,0 +1,67 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <a id="lbs-brand" class="navbar-brand" href="{% url 'index' %}">LBS</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+        aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav me-auto">
+            <!-- Services Dropdown - Always Visible -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown" role="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    Services
+                </a>
+                <div class="dropdown-menu services-dropdown" aria-labelledby="servicesDropdown">
+                    <h6 class="dropdown-header text-white mb-3">Our Business Solutions</h6>
+                    <a class="dropdown-item" href="{% url 'lipila:about_services' %}#invoicing">
+                        <i class="bi bi-receipt service-icon"></i>
+                        <strong>Sales Management</strong>
+                        <span class="service-description">Generate and manage quotes/invoices, payments effortlessly.</span>
+                    </a>
+                    <a class="dropdown-item" href="{% url 'lipila:about_services' %}#hr-hub">
+                        <i class="bi bi-people service-icon"></i>
+                        <strong>HR Hub</strong>
+                        <span class="service-description">Manage HR tasks and employee data efficiently.</span>
+                    </a>
+                    <a class="dropdown-item" href="{% url 'lipila:about_services' %}#sales">
+                        <i class="bi bi-graph-up service-icon"></i>
+                        <strong>Investments Hub</strong>
+                        <span class="service-description">Manage Investors and stock of your business.</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'lipila:about_services' %}#school">
+                        <i class="bi bi-building service-icon"></i>
+                        <strong>LBS-School Manager</strong>
+                        <span class="service-description">Manage Your School efficiently.</span>
+                    </a>
+                    <a class="dropdown-item" href="{% url 'lipila:about_services' %}">
+                        <i class="bi bi-info-circle service-icon"></i>
+                        <strong>All Services</strong>
+                    </a>
+                </div>
+            </li>
+            <!-- Public Links -->
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'about' %}">About us</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'contact_us' %}">Contact us</a>
+            </li>
+            
+            <!-- Promos Link -->
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'promos' %}">Promos</a>
+            </li>
+        </ul>
+
+        <!-- Right-aligned items -->
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'lipila:login' %}">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>

@@ -7,8 +7,7 @@
 {% endblock extrastylesheets %}
 {% block content %}
 <div class="container">
-    <h6>Step 1:</h6>
-    <p>Account Adminstrator Details</p>
+    <h6>Step 1 of 2: Register Yourself As Administrator</h6>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}

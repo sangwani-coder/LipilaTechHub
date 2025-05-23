@@ -223,6 +223,7 @@ class BusinesseForm(forms.ModelForm):
     class Meta:
         model = Businesse
         fields = [
+            "category",
             "name",
             'nickname',
             "address",
@@ -230,7 +231,6 @@ class BusinesseForm(forms.ModelForm):
             "province",
             "district",
             "email",
-            "category",
             'website',
             'logo',
             'tax_id_number',
@@ -248,10 +248,10 @@ class BusinesseForm(forms.ModelForm):
             'address': forms.Textarea(attrs={'rows': 1}),
         }
         labels = {
+            'category': 'Select Business Category',
             'name': 'Legal Business Name',
             'address': 'Physical Address',
             'phone': 'Phone Number',
-            'category': 'Business Category',
             'website': 'Website',
             'logo': 'Logo',
             'tax_id_number': 'Tax ID Number',
@@ -264,11 +264,11 @@ class BusinessSignupForm(forms.ModelForm):
     class Meta:
         model = Businesse
         fields = [
+            "category",
             "name",
             "address",
             "province",
             "district",
-            "category",
         ]
 
         widgets = {
@@ -278,5 +278,5 @@ class BusinessSignupForm(forms.ModelForm):
             'name': 'Legal Business Name',
             'address': 'Physical Address',
             'phone': 'Phone Number',
-            'category': 'Business Category',
+            'category': 'Select Business Category',
         }
