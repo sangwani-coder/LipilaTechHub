@@ -51,7 +51,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="report" action="{% url 'lipila:download_report' %}" method="post">
+                <form id="report" action="{% url 'sales:download_report' %}" method="post">
                     {% csrf_token %}
                     <label for="start_date">Start Date:</label>
                     <input type="date" name="start_date" required>

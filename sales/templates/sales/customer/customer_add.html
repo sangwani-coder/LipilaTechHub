@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create Customer{% endblock %}
+{% block extrastylesheets %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Add a Customer </h1>
+            {% if form %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-field">
+                        {{form.first_name.label_tag}}
+                        {{form.first_name}}
+                    </div>
+                    <div class="form-field">
+                        {{form.last_name.label_tag}}
+                        {{form.last_name}}
+                    </div>
+                    <div>
+                        {{form.phone.label_tag}}
+                        {{form.phone}}
+                    </div>
+                    <div>
+                        {{form.email.label_tag}}
+                        {{form.email}}
+                    </div>
+                    <div>
+                        {{form.address.label_tag}}
+                        {{form.address}}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Customer</button>
+            </form>
+            {%else %}
+            <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
+            {% endif %}
+        </div>
+    </div>
+    {% include 'lipila/_modal.html' %}
+</div>
+{% endblock %}

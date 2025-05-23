@@ -6,21 +6,21 @@
     <div class="col-md-8">
         <div class="card mb-4">
             <div class="card-header bg-primary text-white">
-                Investment Summary
+                Sales Summary
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-4">
-                        <h5>Total Invested</h5>
-                        <p class="h3">K{{ investor.total_invested|default:"0" |currency }}</p>
+                        <h5>Total Collections</h5>
+                        <p class="h3">K{{ total_collected_today|default:"0" |currency }}</p>
                     </div>
                     <div class="col-md-4">
-                        <h5>Total Earned</h5>
-                        <p class="h3">K{{ investor.total_earned|default:"0" |currency }}</p>
+                        <h5>Wallet Balance</h5>
+                        <p class="h3">K{{ available_balance|default:"0" |currency }}</p>
                     </div>
                     <div class="col-md-4">
-                        <h5>Active Investments</h5>
-                        <p class="h3">{{ investor.investments.count }}</p>
+                        <h5>Pending Payments</h5>
+                        <p class="h3">K{{ pending_collections|default:0 |currency }}</p>
                     </div>
                 </div>
             </div>
@@ -28,30 +28,46 @@
 
         <div class="card">
             <div class="card-header bg-success text-white">
-                Recent Payouts
+                Recent Transactions
             </div>
             <div class="card-body">
-                {% if payouts %}
+                {% if transactions %}
                     <table class="table table-striped">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>Date</th>
+                                <th>Time</th>
                                 <th>Amount</th>
-                                <th>Investment</th>
+                                <th>Payer</th>
+                                <th>Description</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for payout in payouts %}
+                        {% for transaction in transactions %}
                             <tr>
-                                <td>{{ payout.period_end|date:"M d, Y" }}</td>
-                                <td>K{{ payout.amount }}</td>
-                                <td>{{ payout.investment.stock.name }}</td>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ transaction.created_on.date | date:"d-m-Y" }}</td>
+                                <td>{{ transaction.created_on.time | time:"H:i:s" }}</td>
+                                <td>K{{ transaction.amount | currency }}</td>
+                                <td>{{ transaction.payer_msisdn }}</td>                    
+                                <td>{{ transaction.transaction_type }}</td>
+                                <td>{{ transaction.reference }}</td>
+                                <td>
+                                    <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'sales:transaction_detail' transaction.id %}">View</a>
+                                </td>
                             </tr>
-                            {% endfor %}
+                            {% endfor %}                           
                         </tbody>
                     </table>
                 {% else %}
-                    <p>No payouts yet.</p>
+                    <p>No transactions yet.</p>
                 {% endif %}
             </div>
         </div>
@@ -63,14 +79,14 @@
                 Quick Actions
             </div>
             <div class="card-body">
-                <a href="{% url 'investment:investment_add' %}" class="btn btn-primary w-100 mb-2">
-                    Add New Investment
+                <a class="btn btn-primary w-100 mb-2" href="{% url 'sales:document_list' 'all' %}">
+                    <i class="fas fa-file-invoice"></i> Documents
                 </a>
-                <a href="{% url 'investment:stock_list' %}" class="btn btn-secondary w-100 mb-2">
-                    View Available Stocks
+                <a class="btn btn-secondary w-100 mb-2" href="{% url 'sales:customer_list' %}">
+                    <i class="fas fa-users"></i> Customers
                 </a>
-                <a href="{% url 'investment:payout_list' %}" class="btn btn-success w-100">
-                    View All Payouts
+                <a class="btn btn-primary w-100 mb-2" href="{% url 'sales:products_list' %}">
+                    <i class="fas fa-box"></i> Products
                 </a>
             </div>
         </div>

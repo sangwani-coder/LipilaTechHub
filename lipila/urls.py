@@ -31,8 +31,10 @@ from .views.payroll import (
     edit_payroll_period,)
 
 urlpatterns = [
-    # Discounts urls
-    path('discounts/', generic.discounts_view, name='discounts'),
+    # Dashboards
+    path('dashboard/<str:user>/', generic.consumer_dashboard_view,
+         name='consumer_dashboard'),
+    path('dashboard/', generic.main_dashboard_view, name='dashboard'),
     # user expense tracker
     path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
     path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
@@ -53,27 +55,7 @@ urlpatterns = [
     path('info/privacy-policy/', generic.privacy_policy_view, name='privacy_policy'),
     path('info/cookie-policy/', generic.cookie_policy_view, name='cookie_policy'),
     path('info/terms/', generic.terms_view, name='terms'),
-    # Transaction history URLS
-    path('transactions/generate/invoice/<int:pk>/', generic.generate_document,
-         name='generate_document'),
-    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/',
-         generic.generate_receipt, name='generate_receipt'),
-    path('transactions/receipt/<int:pk>/', generic.download_receipt,
-         name='download_receipt'),
-    path('transactions/report/<int:reference>/', generic.transaction_details_view,
-         name='transaction_detail'),
-    path('transactions/report/download/', generic.transaction_report_view,
-         name='download_report'),
-    # Customer bill management URLS
-    path('billing/my-bills/', generic.billing_view, name='billing'),
-    path('billing/my-bills/', generic.billing_view, name='billing'),
-    path('get_client_name/', generic.get_client_name, name='get_client_name'),
-    # General authenicated user URLS
-    path('dashboard/<str:user>/', generic.consumer_dashboard_view,
-         name='consumer_dashboard'),
-    path('dashboard/', generic.dashboard_view, name='dashboard'),
-    path('generate_qr_code_pdf/<str:unique_id>/',
-         generic.generate_pdf, name='generate_pdf'),
+    
     # Account management URLS
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),

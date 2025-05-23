@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Bill Detail{% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="container">
+    <h1>Bill Detail</h1>
+    <p>Amount: {{ bill.amount }}</p>
+    <p>Status: {{ bill.get_status_display }}</p>
+    <p>Due Date: {{ bill.due_date }}</p>
+    <p>Created At: {{ bill.created_on }}</p>
+    <p>Updated At: {{ bill.updated_at }}</p>
+</div>
+{% endblock %}

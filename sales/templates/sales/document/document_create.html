@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create Document {% endblock %}
+{% block extrastylesheets %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <h1>Create {{document_type}}</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="bill_to">Send To:</label>
+                    <input type="text" id="bill_to" name="bill_to" value="{{bill_to}}" readonly>
+                </div>
+                <div class="form-field">
+                    <label for="due_date">Due Date</label>
+                    <input type="date" name="due_date" required>
+                </div>
+            </div>
+                        
+            <h5>{{document_type}} Items</h5>
+
+           <!-- Dynamic Item Forms -->
+             <div id="item-forms">
+                {{ formset.management_form }}
+                {% for form in formset %}
+                    <div class="form-row">
+                        <div class="form-field">
+                            {{ form.name.label_tag }}
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="error">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-field">
+                            {{ form.unit_price.label_tag }}
+                            {{ form.unit_price }}
+                        </div>
+                        <div class="form-field">
+                            {{ form.quantity.label_tag }}
+                            {{ form.quantity }}
+                        </div>
+                        <div class="form-field">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="btn-group btn-group-lg" role="group" aria-label="Basic example">
+                <!-- Add Item Button -->
+                <button type="button" class="btn btn-primary" id="add-item">Add Item</button>
+                <!-- Button to remove form -->
+                <button type="button" class="btn btn-warning" id="remove-item">Remove Item</button>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extrascripts %}
+ <script>
+    let itemCount = {{ formset.total_form_count }}; // Initialize with the current number of forms
+
+    document.getElementById("add-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const newItemForm = document.createElement("div");
+        newItemForm.classList.add("form-row");
+        newItemForm.innerHTML = `
+                       <div class="form-field">
+                        <label for="id_form-${itemCount}-name">Item Name:</label>
+                        <input type="text" name="form-${itemCount}-name" id="id_form-${itemCount}-name" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="id_form-${itemCount}-unit_price">Unit Price:</label>
+                        <input type="number" name="form-${itemCount}-unit_price" id="id_form-${itemCount}-unit_price" step="0.01" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="id_form-${itemCount}-quantity">Quantity:</label>
+                        <input type="number" name="form-${itemCount}-quantity" id="id_form-${itemCount}-quantity" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="id_form-${itemCount}-description">Description:</label>
+                        <input type="text" name="form-${itemCount}-description" id="id_form-${itemCount}-description">
+                    </div>
+                `;
+        itemForms.appendChild(newItemForm);
+        itemCount++;
+
+        // Update the TOTAL_FORMS value in the management form
+        const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+        totalFormsInput.value = itemCount;
+    });
+
+    document.getElementById("remove-item").addEventListener("click", function () {
+        const itemForms = document.getElementById("item-forms");
+        const itemForm = itemForms.lastElementChild;
+        if (itemForm) {
+            itemForms.removeChild(itemForm);
+            itemCount--;
+
+            // Update the TOTAL_FORMS value in the management form
+            const totalFormsInput = document.getElementById("id_form-TOTAL_FORMS");
+            totalFormsInput.value = itemCount;
+        }
+    });
+</script>
+{% endblock %}

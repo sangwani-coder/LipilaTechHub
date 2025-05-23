@@ -1,6 +1,7 @@
+from django.contrib.auth.models import User
 from decimal import Decimal
 import requests
-from django.http import JsonResponse, HttpResponse, Http404
+from django.http import JsonResponse, HttpResponse, Http404, FileResponse
 from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -15,9 +16,16 @@ from django.http import JsonResponse
 from django.forms import formset_factory
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.contenttypes.models import ContentType
+from reportlab.lib.units import inch
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
+
+import qrcode
+import io
 from api.utils import generate_reference
-from commanddesk.models import (Document, Businesse, Transaction, Customer,
-                                Transaction, Document, DocumentItem)
+from commanddesk.models import (Document, Businesse, Transaction, Customer, 
+                                DocumentItem, Transaction, Document, DocumentItem, Bill)
 from commanddesk.decorators import custom_login_required, premium_account_required
 from commanddesk.utils import (
     create_transaction,
@@ -27,9 +35,13 @@ from commanddesk.utils import (
     recent_activities, calculate_vat, create_transaction,
 )
 from commanddesk.forms import DocumentItemForm, CustomerForm
-from lipila.utils import get_user_business, generate_pdf_receipt, get_bill_to_object
+from lipila.utils import (get_user_business, generate_pdf_receipt, get_bill_to_object,
+                          get_invoices_for_bill_to, generate_pdf_document,
+                          generate_transactions_statement_pdf,)
 from lipila.utils import apply_discount, update_discount_usage_count
-from lipila.models import PayLaterFee, PayLaterTransaction, Product, PosTransaction, Discount
+from lipila.models import (
+    PayLaterFee, PayLaterTransaction, Product, PosTransaction, Discount,
+    LipilaPromotionDiscount)
 
 DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
@@ -38,8 +50,6 @@ now = timezone.localtime(timezone.now())
 LIPILA_MTN_ENDPOINT = settings.LIPILA_MTN_ENDPOINT
 LIPILA_AIRTEL_ENDPOINT = settings.LIPILA_AIRTEL_ENDPOINT
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
-
-
 
 
 # Customer views
@@ -59,7 +69,7 @@ def customer_create(request):
             return redirect("customer_list")
     else:
         form = CustomerForm()
-    return render(request, "commanddesk/customer_add.html", {"form": form})
+    return render(request, "sales/customer/customer_add.html", {"form": form})
 
 @custom_login_required
 def customer_detail(request, id):
@@ -67,7 +77,7 @@ def customer_detail(request, id):
     Renders the detailed customer info
     """
     customer = get_object_or_404(Customer, id=id)
-    return render(request, "commanddesk/customer_detail.html", {"customer": customer})  
+    return render(request, "sales/customer/customer_detail.html", {"customer": customer})  
 
 @custom_login_required
 def customer_edit(request, pk):
@@ -87,10 +97,10 @@ def customer_edit(request, pk):
         else:
             messages.error(request, 'Plese correct the errors below!')
             form = CustomerForm(instance=customer)
-            return render(request, "commanddesk/customer_edit.html", {"form": form})
+            return render(request, "sales/customer/customer_edit.html", {"form": form})
     else:
         form = CustomerForm(instance=customer)
-    return render(request, "commanddesk/customer_edit.html", {"form": form})
+    return render(request, "sales/customer/customer_edit.html", {"form": form})
 
 @custom_login_required
 def customer_list(request):
@@ -104,7 +114,7 @@ def customer_list(request):
     context = {
         "customers": customers,
     }
-    return render(request, "commanddesk/customers_list.html", context)
+    return render(request, "sales/customer/customers_list.html", context)
 
 @custom_login_required
 def create_sales_doc(request):
@@ -132,7 +142,7 @@ def create_sales_doc(request):
                 }, status=400)
         
     customers = Customer.objects.filter(business=business)
-    return render(request, "commanddesk/create_sales_doc.html", {"customers": customers})
+    return render(request, "sales/document/create_sales_doc.html", {"customers": customers})
 
 
 # Invoice Views
@@ -158,7 +168,7 @@ def document_create(request, bill_to_id):
         if document_type.upper() not in doc_types:
             messages.error(request, f"Invalid Document type selected")
             formset = DocumentItemFormSet(prefix='form')
-            return render(request, "commanddesk/document_create.html", {
+            return render(request, "sales/document/document_create.html", {
                 "document_type": document_type,
                 'bill_to': customer,
                 'formset': formset,
@@ -193,7 +203,7 @@ def document_create(request, bill_to_id):
         else:
             messages.error(request, f"Please correct the errors below. {formset.errors}")
             formset = DocumentItemFormSet(prefix='form')
-            return render(request, "commanddesk/document_create.html", {
+            return render(request, "sales/document/document_create.html", {
                 "document_type": document_type,
                 'bill_to': customer,
                 'formset': formset,
@@ -202,7 +212,7 @@ def document_create(request, bill_to_id):
     else:
         formset = DocumentItemFormSet(prefix='form')
 
-    return render(request, "commanddesk/document_create.html", {
+    return render(request, "sales/document/document_create.html", {
         "document_type": document_type,
         'bill_to': customer,
         'formset': formset,
@@ -302,7 +312,7 @@ def document_edit(request, id):
         ]
         formset = DocumentItemFormSet(initial=initial_items, prefix='form')
 
-    return render(request, "commanddesk/document_edit.html", {
+    return render(request, "sales/document/document_edit.html", {
         'document': document,
         'formset': formset,
         'initial_data': initial_data,
@@ -353,7 +363,7 @@ def document_list(request, document_type):
         "documents": documents,
         "document_type": document_type,
     }
-    return render(request, "commanddesk/document_list.html", context)
+    return render(request, "sales/document/document_list.html", context)
     
 @custom_login_required
 @csrf_exempt
@@ -392,7 +402,7 @@ def document_detail(request, id):
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
     }
-    return render(request, "commanddesk/document_detail.html", context)
+    return render(request, "sales/document/document_detail.html", context)
 
 
 @custom_login_required
@@ -502,7 +512,7 @@ def pay_invoice(request, identifier):
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
         }
-    return render(request, "commanddesk/invoice_payment.html", context)
+    return render(request, "sales/document/invoice_payment.html", context)
 
 @custom_login_required
 def product_add(request):
@@ -528,10 +538,10 @@ def product_add(request):
         messages.success(request, f"Product {name} added successfully")
         # rerender the product_add view is save_and_another is clicked
         if request.POST.get("save_and_another"):
-            return render(request, "lipila/product_add")
+            return render(request, "sales/product/product_add")
         # redirect to products_list view if save is clicked
-        return redirect("lipila:products_list")
-    return render(request, "lipila/sales/product_add.html")
+        return redirect("sales:products_list")
+    return render(request, "sales/product/product_add.html")
 
 @custom_login_required
 def product_detail(request, pk):
@@ -540,7 +550,7 @@ def product_detail(request, pk):
     """
     product = get_object_or_404(Product, pk=pk)
 
-    return render(request, "lipila/sales/product_detail.html", {'product': product})
+    return render(request, "sales/product/product_detail.html", {'product': product})
 
 @custom_login_required
 def products_list(request):
@@ -552,7 +562,7 @@ def products_list(request):
     context = {
         "products": products,
     }
-    return render(request, "lipila/sales/products_list.html", context)
+    return render(request, "sales/product/products_list.html", context)
 
 
 @custom_login_required
@@ -580,12 +590,12 @@ def product_edit(request, pk):
         product.save()
         discount.save()
         messages.success(request, f"Product {product.name} updated successfully")
-        return redirect("lipila:products_list")
+        return redirect("sales:products_list")
     context = {
         "product": product,
         "discount": discount if discount else created,
     }
-    return render(request, "lipila/sales/product_edit.html", context)
+    return render(request, "sales/product/product_edit.html", context)
 
 
 @custom_login_required
@@ -594,23 +604,7 @@ def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     product.delete()
     messages.success(request, "Product deleted successfully")
-    return redirect("lipila:products_list")
-
-
-@custom_login_required
-def pos_view(request):
-    """
-    Renders the POS page.
-    """
-    business = Businesse.objects.get(owner=request.user)
-    try:
-        products = Product.objects.filter(business=business)
-    except Product.DoesNotExist:
-        products = None
-    context = {
-        "products": products,
-    }
-    return render(request, "lipila/admin/pos.html", context)
+    return redirect("sales:products_list")
 
 
 @custom_login_required
@@ -647,19 +641,13 @@ def add_discount(request, pk):
 
     return render(
         request,
-        "lipila/sales/product_detail.html",
+        "sales/product/product_detail.html",
         {
             "product": product,
             "discounted_price": discounted_price,
             "discount": discount if applicable_discounts else None,
         },
     )
-
-def invoice(request):
-    """
-    Renders the invoice page.
-    """
-    return render(request, "lipila/invoice.html")
   
 # Collection Views
 def initiate_payment_view(request):
@@ -669,7 +657,7 @@ def initiate_payment_view(request):
     if request.method == "POST":
         payment_code = request.POST.get("payment_code")
         success_url = request.build_absolute_uri(
-            reverse("lipila:process_payment", kwargs={"unique_id": payment_code})
+            reverse("sales:process_payment", kwargs={"unique_id": payment_code})
         )
         fail_url = request.build_absolute_uri(reverse("lipila:index"))
         data = {
@@ -681,8 +669,8 @@ def initiate_payment_view(request):
 
     if request.method == "GET":
         if request.user.is_authenticated:
-            return render(request, "lipila/regular/payment_start_authenticated.html")
-        return render(request, "lipila/regular/payment_start.html")
+            return render(request, "sales/payment_start_authenticated.html")
+        return render(request, "sales/payment_start.html")
 
 
 def process_payment_view(request, unique_id):
@@ -709,7 +697,7 @@ def process_payment_view(request, unique_id):
             messages.error(
                 request, "Invalid Code!. Please check the code and try again."
             )
-            return render(request, "lipila/regular/payment_start.html")
+            return render(request, "sales/payment_start.html")
         context = {
             "customer_discount": customer_discount,
             "min_purchase_amount": min_purchase_amount,
@@ -718,9 +706,9 @@ def process_payment_view(request, unique_id):
             "business_name": business.name,
             "unique_id": unique_id,
         }
-        return render(request, "lipila/regular/payment_complete.html", context)
+        return render(request, "sales/payment_complete.html", context)
     messages.error(request, "Method not allowed")
-    return render(request, "lipila/regular/payment_start.html")
+    return render(request, "sales/payment_start.html")
 
 
 def complete_payment_view(request):
@@ -757,7 +745,7 @@ def complete_payment_view(request):
             transaction = create_transaction(
             owner, related_entity, amount, mobile_number, user_reference_id, provider, description=description
             )
-            return render(request, "lipila/regular/airtel_ussd.html", {"transaction": transaction})
+            return render(request, "sales/airtel_ussd.html", {"transaction": transaction})
 
         api_url = LIPILA_MTN_ENDPOINT if provider == "mtn" else LIPILA_AIRTEL_ENDPOINT
 
@@ -844,7 +832,7 @@ def pay_later_view(request, unique_id):
         business = get_object_or_404(Businesse, unique_id=unique_id)
     except Businesse.DoesNotExist:
         messages.error(request, "Invalid Code!. Please check the code and try again.")
-        return render(request, "lipila/regular/payment_start.html")
+        return render(request, "sales/payment_start.html")
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
@@ -940,7 +928,7 @@ def pay_later_view(request, unique_id):
         "business_available_credit": business_available_credit,
         "fee": fee,
     }
-    return render(request, "lipila/regular/payment_paylater.html", context)
+    return render(request, "sales/payment_paylater.html", context)
 
 
 def start_invoice_payment(request):
@@ -968,7 +956,7 @@ def start_invoice_payment(request):
                 }
             )
 
-    return render(request, "lipila/regular/invoice_search.html")
+    return render(request, "sales/invoice_search.html")
 
 
 def request_withdraw_view(request):
@@ -1011,7 +999,7 @@ def disbursement_transactions(request):
 
     return render(
         request,
-        "lipila/admin/disbursement_transactions.html",
+        "sales/payment/disbursement_transactions.html",
         {"transactions": transactions},
     )
 
@@ -1025,7 +1013,7 @@ def list_pending_withdrawals(request):
         transaction_type="withdrawal", status="pending"
     )
     return render(
-        request, "lipila/admin/pending_withdrawals.html", {"withdrawals": withdrawals}
+        request, "sales/payment/pending_withdrawals.html", {"withdrawals": withdrawals}
     )
 
 
@@ -1046,7 +1034,7 @@ def approve_withdrawal(request, pk):
         is_valid, message = process_withdrawal(withdraw)
         if not is_valid:
             messages.info(request, message)
-            return redirect("lipila:pending_withdrawals")
+            return redirect("sales:pending_withdrawals")
 
         transaction = create_transaction(
             withdraw.owner,
@@ -1095,12 +1083,12 @@ def approve_withdrawal(request, pk):
             update_transaction_status(transaction.reference, status_update)
             # update the withdraw transaction status
             update_transaction_status(withdraw.reference, status_update)
-            return redirect("lipila:pending_withdrawals")
+            return redirect("sales:pending_withdrawals")
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return redirect("lipila:pending_withdrawals")
+            return redirect("sales:pending_withdrawals")
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
@@ -1221,9 +1209,8 @@ class AirtelDisbursementView(APIView):
             status=status.HTTP_200_OK,
         )
 
-
 @custom_login_required
-def dashboard_view(request):
+def sales_dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     # manage staff users, redirect to admin dashboard
     if request.user.is_staff:
@@ -1333,3 +1320,259 @@ def dashboard_view(request):
     }
 
     return render(request, "sales/dashboard.html", context)
+
+
+def download_receipt(request, pk):
+    transaction = Transaction.objects.get(id=pk)
+    business = get_user_business(transaction.owner)
+    receipt_type = 'Original'
+    receipt_date = transaction.created_on
+    report_generated_time = now
+    if report_generated_time > receipt_date:
+        receipt_type = 'Copy'
+    context = {
+        "receipt_type": receipt_type,
+        "transaction": transaction,
+        "business": business,
+        "report_generated_time": report_generated_time
+    }
+    return render(request, "receipt_template.html", context)
+
+@custom_login_required
+def transaction_details_view(request, reference):
+    transaction = get_object_or_404(Transaction, id=reference)
+    url = reverse("sales:download_receipt", args=[transaction.id])
+    receipt_url = request.build_absolute_uri(
+        f"http://localhost:8000{url}"
+    )
+    context = {
+        "transaction": transaction,
+        "receipt_url": receipt_url,
+        "receipt_type": 'Original',
+    }
+    return render(request, "sales/payment/transaction_details.html", context)
+
+
+@custom_login_required
+def transaction_history_view(request):
+    business = get_user_business(request.user)
+    
+    transactions_list = Transaction.objects.filter(
+        owner=request.user).order_by("-created_on")
+    paginator = Paginator(transactions_list, 10)  # 10 transactions per page
+    page_number = request.GET.get("page")
+    transactions = paginator.get_page(page_number)
+
+    context = {
+        "unique_id": business.unique_id,
+        "transactions": transactions,
+    }
+    return render(
+        request,
+        "sales/payment/transaction_history.html",
+        context,
+    )
+
+@custom_login_required
+def transaction_report_view(request):
+    if request.method == "POST":
+        start_date = request.POST.get("start_date")
+        end_date = request.POST.get("end_date")
+        business = get_user_business(request.user)
+
+        # Generate a unique identifier for the report (e.g., using a UUID)
+        report_id = generate_reference()
+
+        # Store the report parameters in the session or a temporary storage
+        request.session["report_params"] = {
+            "start_datetime": start_date,
+            "end_datetime": end_date,
+            "business_id": business.unique_id,
+            "report_id": report_id.lower(),
+        }
+
+        # Return the URL to download the report
+        success_url = reverse("sales:download_report")
+        return JsonResponse({"success": True, "success_url": success_url})
+
+    elif request.method == "GET":
+        # Retrieve the report parameters from the session
+        report_params = request.session.get("report_params", {})
+        if not report_params:
+            return HttpResponse("Report not found", status=404)
+
+        start_date = report_params["start_datetime"]
+        end_date = report_params["end_datetime"]
+
+        # Convert str dates to Datetime objects
+        start_datetime = timezone.make_aware(
+            timezone.datetime.strptime(start_date, "%Y-%m-%d")
+        )
+        end_datetime = timezone.make_aware(
+            timezone.datetime.strptime(end_date, "%Y-%m-%d")
+        )
+
+        # Fetch the business and transactions
+        business = get_object_or_404(Businesse, unique_id=report_params["business_id"])
+        transactions = Transaction.objects.filter(
+            owner=request.user, created_on__range=[start_datetime, end_datetime]
+        ).order_by("-created_on")
+
+        # Generate the PDF
+        period = [start_date, end_date]
+        pdf = generate_transactions_statement_pdf(business, transactions, period=period)
+        response = HttpResponse(pdf, content_type="application/pdf")
+        report_id = report_params["report_id"]
+        response["Content-Disposition"] = f'attachment; filename="{report_id}.pdf"'
+
+        # Clear the session data after the report is generated
+        if "report_params" in request.session:
+            del request.session["report_params"]
+
+        return response
+
+
+# @custom_login_required
+def generate_receipt(request, pk, receipt_type):
+    transaction = get_object_or_404(Transaction, id=pk)
+    business = get_user_business(request.user)
+    pdf = generate_pdf_receipt(business, transaction, receipt_type)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
+
+
+def generate_document(request, pk):
+    """
+    
+    """
+    document = get_object_or_404(Document, id=pk)
+    doc_number = document.document_number
+    creator = document.created_by
+    business = get_user_business(creator)
+    pdf = generate_pdf_document(business, document)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{doc_number}.pdf"'
+
+    return response
+
+
+@custom_login_required
+def generate_pdf(request, unique_id):
+    """
+    Generates a store's QR Code in PDF format with centered content and larger QR code.
+    """
+    # Fetch the business from the database
+    try:
+        business = Businesse.objects.get(unique_id=unique_id)
+    except Businesse.DoesNotExist:
+        return HttpResponse("Store not found", status=404)
+
+    # Create a file-like buffer to receive PDF data
+    buffer = io.BytesIO()
+
+    # Create the PDF object, using the buffer as its "file"
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+
+    # Define vertical offsets and calculate center positions
+    text_y_offset = 50
+    qr_size = 4 * inch  # Increase QR code size
+    qr_x = (width - qr_size) / 2
+    qr_y = height / 2 - qr_size / 2
+
+    # Draw the header text
+    header_y = height - 100
+    p.drawCentredString(width / 2, header_y, "SCAN Me")
+    p.drawCentredString(width / 2, header_y - text_y_offset, f"Pay with Momo")
+    p.drawCentredString(
+        width / 2,
+        header_y - 2 * text_y_offset,
+        f"{business.name} {business.unique_id}",
+    )
+    p.drawCentredString(width / 2, header_y - 3 * text_y_offset, "lipila.tech/lws")
+
+    # Generate the QR code
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=4,
+    )
+    payment_url = request.build_absolute_uri(
+        f"https://lbs.lipila.tech/lbs/payments/{unique_id}/?send-to={business.name}"
+    )
+    qr.add_data(payment_url)
+    qr.make(fit=True)
+    img = qr.make_image(fill="black", back_color="white")
+
+    # Save the QR code image to a buffer
+    qr_buffer = io.BytesIO()
+    img.save(qr_buffer)
+    qr_buffer.seek(0)
+
+    # Use ImageReader to handle the BytesIO object
+    qr_image = ImageReader(qr_buffer)
+
+    # Draw the QR code on the PDF
+    p.drawImage(qr_image, qr_x, qr_y, qr_size, qr_size)
+
+    # Close the PDF object cleanly
+    p.showPage()
+    p.save()
+
+    # Get the value of the BytesIO buffer and write it to the response
+    buffer.seek(0)
+    return FileResponse(
+        buffer, as_attachment=True, filename=f"{business.name}_qr_code.pdf"
+    )
+
+
+@custom_login_required
+def billing_view(request):
+    unique_id = request.session.get("unique_id")
+    business = Businesse.objects.get(unique_id=unique_id)
+    from_date = now
+    # define a date a  month from now
+    to_date = now + timezone.timedelta(days=30)
+    invoice, created = Bill.objects.get_or_create(
+        bill_to=business,
+        defaults = {
+                'bill_to':business,
+                'from_date': from_date,
+                'to_date': to_date,
+                'tax':16,
+                'reference': 'Platform Fees',
+            }
+        )
+    content_type = ContentType.objects.get_for_model(Bill)
+    if created:
+        invoice = Bill.objects.get(bill_to=business)
+        DocumentItem.objects.create(
+                        content_type=content_type,
+                        object_id=invoice.id,
+                        name='platform fee',
+                        description='platfrom costs',
+                        quantity=1,
+                        unit_price=0,
+                    )
+    tax_amount = calculate_vat(net_amount=invoice.total_amount, vat_rate=16)
+    context = {
+        "business": business,
+        "invoice": invoice,
+        'tax_amount': tax_amount['vat_amount'],
+        'net_amount': tax_amount['net_amount'],
+        'total_price': tax_amount['total_price'],
+    }
+    return render(request, "sales/payment/billing.html", context)
+
+
+@custom_login_required
+def discounts_view(request):
+    business = get_user_business(request.user)
+    discounts = LipilaPromotionDiscount.objects.filter(business=business)
+    context = {
+        "discounts": discounts,
+    }
+    return render(request, "sales/payment/discounts_info.html", context)

@@ -19,7 +19,7 @@ handler400 = 'commanddesk.views.handle_value_error'
 urlpatterns = [
     path('', views.index, name='index'),
     # dashboard
-    path('lbs/dashboard/admin/', views.admin_dashboard_view, name='admin_dashboard'),
+    path('lbs/dashboard/admin/', views.staff_dashboard_view, name='admin_dashboard'),
     
     # Information Page URLS
     path('lbs/contact-us/', views.contact_us_view, name='contact_us'),

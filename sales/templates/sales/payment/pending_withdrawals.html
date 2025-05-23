@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% load static %}
+{% block title %} Disbursement {% endblock title %}
+{% block extrastylesheets %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+
+
+
+{% endblock extrastylesheets %}
+
+{% block content %}
+<div class="container">
+    <div class="table-container">
+        {% if withdrawals %}
+        <h3>Pending Disbursements</h3>
+         <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Amount (ZMW)</th>
+                    <th>Owner</th>
+                    <th>Account</th>
+                    <th>Wallet Type</th>
+                    <th>Reference</th>
+                    <th>Created At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for withdraw in withdrawals %}
+                <tr>
+                    <td>{{forloop.counter}}</td>
+                    <td>{{ withdraw.amount | currency }}</td>
+                    <td>{{ withdraw.owner }}</td>
+                    <td>{{ withdraw.payee_msisdn }}</td>
+                    <td>{{ withdraw.wallet_type }}</td>
+                    <td>{{ withdraw.reference }}</td>
+                    <td>{{ withdraw.created_on }}</td>
+                    <td>{{ withdraw.status }}</td>
+                    <td>
+                        <!-- Approve Action -->
+                        <button type="submit" class="btn btn-primary" data-toggle="modal"
+                            data-target="#approveModal-{{ withdraw.id }}">Approve</button>
+                        <!-- Approve modal -->
+                        <div class="modal fade" id="approveModal-{{ withdraw.id }}" tabindex="-1" role="dialog"
+                            aria-labelledby="approveModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="approveModalLabel">Approve Disbursement</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Are you sure you want to approve this Withdraw?</p>
+                                        <div class="alert alert-danger" role="alert">
+                                            <strong>Warning!</strong> This action is irreversible.
+                                            <p><strong>Withdraw Details</strong></p>
+                                            <p>Owner: {{ withdraw.owner }}</p>
+                                            <p>Amount: K{{ withdraw.amount | currency }}</p>
+                                            <p>Account: {{ withdraw.payee_msisdn }}</p>
+                                            <p>Wallet Type: {{ withdraw.wallet_type }}</p>
+                                        </div>
+                                    </div>
+                                    <form method="post" action="{% url 'lipila:approve_withdrawal' withdraw.id %}">
+                                        {% csrf_token %}
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary"
+                                                data-dismiss="modal">Close</button>
+                                            <button type="submit" class="btn btn-primary">Approve
+                                                <span class="loader" style="display: none;"></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reject Action -->
+                        <button class="btn btn-danger" type="button" data-toggle="modal"
+                            data-target="#rejectModal-{{ withdraw.id }}">
+                            Reject
+                        </button>
+
+                        <!-- Reject Modal -->
+                        <div class="modal fade" id="rejectModal-{{ withdraw.id }}" tabindex="-1"
+                            aria-labelledby="rejectModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="rejectModalLabel">Reject Disbursement</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <form method="post" action="{% url 'lipila:reject_withdrawal' withdraw.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                        <p>Are you sure you want to Reject this Withdraw?</p>
+                                            <div class="alert alert-danger" role="alert">
+                                                <strong>Warning!</strong> This action is irreversible.
+                                                <p><strong>Withdraw Details</strong></p>
+                                                <p>Owner: {{withdraw.owner}}</p>
+                                                <p>Amount: K{{withdraw.amount | currency }}</p>
+                                                <p>Account: {{withdraw.payee_msisdn}}</p>
+                                                <p>Wallet Type: {{withdraw.wallet_type}}</p>
+                                            </div>
+                                            <label for="reason" class="form-label">Reason for Rejection:</label>
+                                            <textarea id="reason" name="reason" class="form-control"
+                                                required></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary"
+                                                data-dismiss="modal">Close</button>
+                                            <button type="submit" class="btn btn-danger">Reject
+                                                <span class="loader" style="display: none;"></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No pending disbursements found.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+{% block extrascripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+{% endblock %}

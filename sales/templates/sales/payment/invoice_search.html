@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %} Bill Payment | Lipila {% endblock %}
+{% load static %}
+{% block extrastylesheets %}
+
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="form-container">
+    <div id="branding">
+        <h3>Lipila Cloud Bill Collection </h3>
+    </div>
+
+    <form id="invoice-pay-form" method="post" action="{% url 'lipila:invoice_payment' %}">
+        {% csrf_token %}
+        <label for="invoice_number">Enter Invoice Number:</label>
+        <input id="invoice_number" type="text" name="invoice_number" required autofocus>
+        <button class="btn btn-primary" type="submit">Next
+            <span class="loader" style="display: none;"></span>
+        </button>
+    </form>
+    <a href="{% url 'lipila:terms' %}">Terms and Conditions</a>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('invoice-pay-form');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+
+{% endblock content %}

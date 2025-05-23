@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Add Product{% endblock %}
+{% block extrastylesheets %}
+
+<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
+{% endblock extrastylesheets %}
+{% block content %}
+<div class="container">
+    <!--Quick actions -->
+    <form action="{% url 'sales:product_add' %}" method="post">
+
+        <h3>Add A Product</h3>
+        {% csrf_token %}
+        <div>
+            <label for="product_name">Product Name:</label>
+            <input type="text" id="product_name" name="product_name" required autofocus>
+        </div>
+        <div>
+            <label for="currency">Currency:</label>
+            <select id="currency" name="currency" required>
+                <option value="ZMW">ZMW</option>
+                <option value="ZAR">ZAR</option>
+                <option value="USD">USD</option>
+            </select>
+        </div>
+        <div>
+            <label for="price">Unit Price:</label>
+            <input type="number" id="price" name="price" step="0.01" required>
+        </div>
+        <div>
+            <label for="description">Description (Optional):</label>
+            <input type="text" id="description" name="description" value="0">
+        </div>
+
+        <div>
+            <button type="submit" name="action" value="save">Save Product
+                <span class="loader" style="display: none;"></span>
+            </button>
+            <button type="submit" name="action" value="save_add_another">Save and Add Another
+                <span class="loader" style="display: none;"></span>
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

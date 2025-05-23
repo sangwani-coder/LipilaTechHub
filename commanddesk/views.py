@@ -11,7 +11,7 @@ from .forms import TestimonialForm
 
 
 @custom_login_required
-def admin_dashboard_view(request):
+def staff_dashboard_view(request):
     """
     Renders the admin dashboard
     """
