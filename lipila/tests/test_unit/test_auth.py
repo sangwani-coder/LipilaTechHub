@@ -38,11 +38,11 @@ class AuthManagementViewsTests(TestCase):
             "confirm_password": "testpass123",
         }
         # Call the view
-        response = self.client.post(reverse("lipila:register_consumer"), data)
+        response = self.client.post(reverse("lbs:register_consumer"), data)
 
         # Assert that the user was created and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lipila:consumer_dashboard", args=["newuser"]))
+        self.assertEqual(response.url, reverse("lbs:consumer_dashboard", args=["newuser"]))
 
         # Verify the user and associated account were created
         new_user = User.objects.get(username="newuser")
@@ -59,11 +59,11 @@ class AuthManagementViewsTests(TestCase):
         }
 
         # Call the view
-        response = self.client.post(reverse("lipila:register_account_admin"), data)
+        response = self.client.post(reverse("lbs:register_account_admin"), data)
 
         # Assert that the user was created and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lipila:register_business"))
+        self.assertEqual(response.url, reverse("lbs:register_business"))
 
         # Verify the user was created
         new_user = User.objects.get(username="adminuser")
@@ -85,11 +85,11 @@ class AuthManagementViewsTests(TestCase):
         }
         
         # Call the view
-        response = self.client.post(reverse("lipila:register_business"), data)
+        response = self.client.post(reverse("lbs:register_business"), data)
 
         # Assert that the business was created and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lipila:dashboard"))
+        self.assertEqual(response.url, reverse("lbs:dashboard"))
 
         # Verify the business was created
         business = Businesse.objects.get(name="Test Business")
@@ -116,11 +116,11 @@ class AuthManagementViewsTests(TestCase):
 
         # Simulate a GET request to activate the business
         # Call the view
-        response =  self.client.get(reverse("lipila:activate_business", args=[uid, token]))
+        response =  self.client.get(reverse("lbs:activate_business", args=[uid, token]))
 
         # Assert that the business was activated and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lipila:dashboard"))
+        self.assertEqual(response.url, reverse("lbs:dashboard"))
 
         # Verify the business is now active
         business.refresh_from_db()
@@ -134,7 +134,7 @@ class AuthManagementViewsTests(TestCase):
         uid = urlsafe_base64_encode(force_bytes(business.pk))
         invalid_token = "invalid-token"
 
-        activation_url = reverse("lipila:activate_business", kwargs={"uidb64": uid, "token": invalid_token})
+        activation_url = reverse("lbs:activate_business", kwargs={"uidb64": uid, "token": invalid_token})
         response = self.client.get(activation_url, follow=True)
 
         business.refresh_from_db()
@@ -151,12 +151,12 @@ class AuthManagementViewsTests(TestCase):
         }
                 
         # Call the view
-        response = self.client.post(reverse("lipila:login"), data)
+        response = self.client.post(reverse("lbs:login"), data)
 
         # Assert that the response is a JSON success
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["success"])
-        self.assertIn(reverse("lipila:dashboard"), response.json()["success_url"])
+        self.assertIn(reverse("lbs:dashboard"), response.json()["success_url"])
 
     def test_login_view_failure(self):
         """Test the login view with invalid credentials."""
@@ -166,9 +166,9 @@ class AuthManagementViewsTests(TestCase):
             "password": "wrongpassword",
         }
         # Call the view
-        response = self.client.post(reverse("lipila:login"), data)
+        response = self.client.post(reverse("lbs:login"), data)
 
         # Assert that the response is a JSON failure
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["success"])
-        self.assertIn(reverse("lipila:login"), response.json()["fail_url"])
+        self.assertIn(reverse("lbs:login"), response.json()["fail_url"])

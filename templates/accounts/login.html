@@ -8,7 +8,7 @@
 {% block content %}
 <div class="container">
     <h2>Login</h2>
-    <form id="login-form" method="post" action="{% url 'lipila:login' %}">
+    <form id="login-form" method="post" action="{% url 'lbs:login' %}">
         {% csrf_token %}
         <div class="form-group">
             <label for="username_or_email">Username:</label>
@@ -22,7 +22,7 @@
         <div class="form-check">
             <input type="checkbox" class="form-check-input" id="terms" required>
             <label class="form-check-label" for="exampleCheck1"><a
-                            href="{% url 'lipila:terms' %}">I Accept Terms of
+                            href="{% url 'lbs:terms' %}">I Accept Terms of
                             Service</a></label>
         </div>
         <button type="submit" id="login-btn">Login
@@ -32,8 +32,8 @@
             <a href="{% url 'password_reset' %}">Forgot Password?</a>
         </div>
     </form>
-    <p>Don't have an account? <a href="{% url 'lipila:register_consumer' %}">Sign up</a>.</p>
-    <p><a href="{% url 'lipila:register_account_admin' %}">Business Register here</a>.</p>
+    <p>Don't have an account? <a href="{% url 'lbs:register_consumer' %}">Sign up</a>.</p>
+    <p><a href="{% url 'lbs:register_account_admin' %}">Business Register here</a>.</p>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

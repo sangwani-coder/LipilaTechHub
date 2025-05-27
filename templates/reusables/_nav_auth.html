@@ -6,13 +6,13 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
         <div class="dashboard-link">
-            <a href="{% url 'lipila:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+            <a href="{% url 'lbs:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
         </div>
         <ul class="navbar-nav me-auto">
             <!-- Staff Links -->
             {% if perms.sales.view_discount %}
             <li class="nav-item">
-                <a class="nav-link" href="{% url 'lipila:discounts' %}">Discounts</a>
+                <a class="nav-link" href="{% url 'lbs:discounts' %}">Discounts</a>
             </li>
             {% endif %}
 
@@ -29,7 +29,7 @@
                         <strong>LBS-Sales</strong>
                         <span class="service-description">Manage the sales process easily..</span>
                     </a>
-                    <a class="dropdown-item" href="{% url 'lipila:hr_dashboard' %}">
+                    <a class="dropdown-item" href="{% url 'lbs:hr_dashboard' %}">
                         <i class="bi bi-people service-icon"></i>
                         <strong>LBS-HR</strong>
                         <span class="service-description">Manage HR tasks and employee data efficiently.</span>
@@ -40,7 +40,7 @@
                         <span class="service-description">Track and analyze your sales performance.</span>
                     </a>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{% url 'lipila:sm_dashboard' %}">
+                    <a class="dropdown-item" href="{% url 'lbs:sm_dashboard' %}">
                         <i class="bi bi-building service-icon"></i>
                         <strong>LBS-School Manager</strong>
                         <span class="service-description">Manage Your School efficiently.</span>
@@ -86,14 +86,14 @@
                     <span class="dropdown-item-text">
                         Account ID: {{ request.session.unique_id|default:"" }}
                     </span>
-                    <a class="dropdown-item" href="{% url 'lipila:business_profile_preview' request.session.unique_id %}">
+                    <a class="dropdown-item" href="{% url 'lbs:business_profile_preview' request.session.unique_id %}">
                         <i class="bi bi-gear"></i> Settings
                     </a>
                     {% else %}
-                    <a class="dropdown-item" href="{% url 'lipila:profile' %}">
+                    <a class="dropdown-item" href="{% url 'lbs:profile' %}">
                         <i class="bi bi-person"></i> Profile
                     </a>
-                    <a class="dropdown-item" href="{% url 'lipila:register_business' %}">
+                    <a class="dropdown-item" href="{% url 'lbs:register_business' %}">
                         <i class="bi bi-building"></i> Add Business
                     </a>
                     {% endif %}
@@ -101,7 +101,7 @@
                         <i class="bi bi-shield-lock"></i> Change Password
                     </a>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{% url 'lipila:logout' %}">
+                    <a class="dropdown-item" href="{% url 'lbs:logout' %}">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </a>
                 </div>

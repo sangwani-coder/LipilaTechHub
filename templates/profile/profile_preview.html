@@ -32,8 +32,8 @@
 {% block content %}
 <div class="container">
     <h2>Profile Summary</h2>
-    <a class="btn btn-primary" href="{% url 'lipila:profile_edit' %}">Edit</a>         
-    <a class="btn btn-secondary" href="{% url 'lipila:business_profile_preview' unique_id %}" >Business Profile</a>
+    <a class="btn btn-primary" href="{% url 'lbs:profile_edit' %}">Edit</a>         
+    <a class="btn btn-secondary" href="{% url 'lbs:business_profile_preview' unique_id %}" >Business Profile</a>
     <div class="row">
         <div class="col-md-4">
             {% if kyc_data.digital_photo %}

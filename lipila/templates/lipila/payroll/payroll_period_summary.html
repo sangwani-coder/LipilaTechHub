@@ -6,7 +6,7 @@
 {% block content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
-        <a class="btn btn-primary" href="{% url 'lipila:hr_payroll_create' %}">
+        <a class="btn btn-primary" href="{% url 'lbs:hr_payroll_create' %}">
             <i class="fas fa-plus"></i>
             Create New Payroll
         </a>
@@ -51,11 +51,11 @@
                     <td>{{ payroll.total_company_net_pay|currency }}</td>
                     <td>{{ payroll.is_closed }}</td>
                     <td>
-                        <a href="{% url 'lipila:payroll_period_detail' payroll.id %}" class="btn btn-info btn-sm">
+                        <a href="{% url 'lbs:payroll_period_detail' payroll.id %}" class="btn btn-info btn-sm">
                             <i class="fas fa-eye"></i> View
                         </a>
                         {% if not payroll.is_closed %}
-                        <a href="{% url 'lipila:edit_payroll_period' payroll.id %}" class="btn btn-warning btn-sm">
+                        <a href="{% url 'lbs:edit_payroll_period' payroll.id %}" class="btn btn-warning btn-sm">
                             <i class="fas fa-edit"></i> Edit
                         </a>
                         {% endif %}

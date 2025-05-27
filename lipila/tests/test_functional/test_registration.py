@@ -13,7 +13,7 @@ class UserRegistrationTests(FunctionalTest):
 
     def test_consumer_registration(self):
         """Test that a user can register as a consumer successfully."""
-        self.BROWSER.get(f"{self.live_server_url}{reverse('lipila:register_consumer')}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('lbs:register_consumer')}")
 
         # Fill out the form
         self.BROWSER.find_element(By.NAME, "username").send_keys("testuser")
@@ -28,7 +28,7 @@ class UserRegistrationTests(FunctionalTest):
         time.sleep(2)
 
         # Check if redirected to consumer dashboard
-        expected_url = f"{self.live_server_url}{reverse('lipila:consumer_dashboard', kwargs={'user': 'testuser'})}"
+        expected_url = f"{self.live_server_url}{reverse('lbs:consumer_dashboard', kwargs={'user': 'testuser'})}"
         self.assertEqual(self.BROWSER.current_url, expected_url)
 
         # Check success message
@@ -37,7 +37,7 @@ class UserRegistrationTests(FunctionalTest):
 
     def test_admin_registration(self):
         """Test that an admin can register successfully."""
-        self.BROWSER.get(f"{self.live_server_url}{reverse('lipila:register_account_admin')}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('lbs:register_account_admin')}")
 
         # Fill out the form
         self.BROWSER.find_element(By.NAME, "username").send_keys("adminuser")
@@ -52,13 +52,13 @@ class UserRegistrationTests(FunctionalTest):
         time.sleep(2)
 
         # Check if redirected to business registration
-        expected_url = f"{self.live_server_url}{reverse('lipila:register_business')}"
+        expected_url = f"{self.live_server_url}{reverse('lbs:register_business')}"
         self.assertEqual(self.BROWSER.current_url, expected_url)
 
     def test_business_registration(self):
         """Test that an admin can register a business successfully."""
         # First, log in a user
-        self.BROWSER.get(f"{self.live_server_url}{reverse('lipila:register_account_admin')}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('lbs:register_account_admin')}")
 
         self.BROWSER.find_element(By.NAME, "username").send_keys("bizuser")
         self.BROWSER.find_element(By.NAME, "email").send_keys("biz@example.com")
@@ -81,12 +81,12 @@ class UserRegistrationTests(FunctionalTest):
         time.sleep(2)
 
         # Check if redirected to dashboard
-        expected_url = f"{self.live_server_url}{reverse('lipila:dashboard')}"
+        expected_url = f"{self.live_server_url}{reverse('lbs:dashboard')}"
         self.assertEqual(self.BROWSER.current_url, expected_url)
 
     def test_invalid_business_activation(self):
         """Test an invalid activation link does not activate a business."""
-        self.BROWSER.get(f"{self.live_server_url}{reverse('lipila:activate_business', kwargs={'uidb64': 'invalid', 'token': 'invalid'})}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('lbs:activate_business', kwargs={'uidb64': 'invalid', 'token': 'invalid'})}")
 
         # Wait for error message to appear
         time.sleep(2)

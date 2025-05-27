@@ -15,7 +15,7 @@
     </div>
     <ul>
         <li>
-            <a href="{% url 'lipila:hr_department_add' %}">ADD New Department</a>
+            <a href="{% url 'lbs:hr_department_add' %}">ADD New Department</a>
         </li>
     </ul>
     {% include 'lipila/_modal.html' %}
@@ -43,7 +43,7 @@
                                 <div class="modal-content">
                                     <span class="close">&times;</span>
                                     <h2>Edit Department</h2>
-                                    <form method="POST" action="{% url 'lipila:hr_department_edit' department.id %}">
+                                    <form method="POST" action="{% url 'lbs:hr_department_edit' department.id %}">
                                         {% csrf_token %}
                                         <label for="department-name">Department Name:</label>
                                         <input type="text" id="department-name" name="department_name" value="{{ department.name }}" required>
@@ -52,7 +52,7 @@
                                 </div>
                             </div>
                         <!-- link to edit page -->
-                        <a href="{% url 'lipila:hr_department_edit' department.id %}" class="btn-primary">Edit</a>
+                        <a href="{% url 'lbs:hr_department_edit' department.id %}" class="btn-primary">Edit</a>
                     </td>
                 </tr>
 
@@ -68,7 +68,7 @@
     {% else %}
      <h6>Coming Soon</h6>
             
-            <p> back to <a href="{% url 'lipila:hr_dashboard' %}"> Dashboard</a></p>
+            <p> back to <a href="{% url 'lbs:hr_dashboard' %}"> Dashboard</a></p>
     {% endif %}
     <!-- Pagination -->
     <div class="pagination">

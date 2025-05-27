@@ -131,7 +131,7 @@ class CustomLoginRequiredDecoratorTests(TestCase):
 
         # Assert that the user is redirected to the login page
         self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("lipila:login"), response.url)
+        self.assertIn(reverse("lbs:login"), response.url)
 
         # Assert that the `next` parameter is included in the redirect URL
         self.assertIn("/lbs/login/?next=%2Fprotected-view%2F", response.url)

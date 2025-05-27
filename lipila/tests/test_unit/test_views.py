@@ -22,7 +22,7 @@ class BillCollectionViewGetTests(TestCase):
         )        
 
     def test_process_payment_view(self):
-        response = self.client.get(reverse('lipila:process_payment', args=['123456']))
+        response = self.client.get(reverse('lbs:process_payment', args=['123456']))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'lipila/regular/payment_complete.html')
         self.assertContains(response, 'Test Business')

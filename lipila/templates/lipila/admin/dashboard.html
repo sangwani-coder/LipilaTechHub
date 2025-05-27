@@ -124,7 +124,7 @@
     <hr>
     <div class="row">
         <div class="col-sm-6 mb-3 mb-sm-0">
-            <a href="{% url 'lipila:business_profile_preview' request.session.unique_id %}" >
+            <a href="{% url 'lbs:business_profile_preview' request.session.unique_id %}" >
                 <div class="card">
                     <div class="card-body">
                     <div class="card-logo-icon">
@@ -145,7 +145,7 @@
         <hr>
 
         <div class="col-sm-6">
-            <a href="{% url 'lipila:hr_dashboard' %}">
+            <a href="{% url 'lbs:hr_dashboard' %}">
                 <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">HR</h5>
@@ -166,7 +166,7 @@
             </a>
           </div>
           <div class="col-sm-6">
-            <a class="db-link" href="{% url 'lipila:sm_dashboard' %}">
+            <a class="db-link" href="{% url 'lbs:sm_dashboard' %}">
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">School Manager</h5>

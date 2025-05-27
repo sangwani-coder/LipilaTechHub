@@ -45,7 +45,7 @@
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item">
-                    <a class="download" href="{% url 'lipila:generate_document' document.id %}" target="_blank">Download</a>
+                    <a class="download" href="{% url 'lbs:generate_document' document.id %}" target="_blank">Download</a>
                 </a>
                 <a class="dropdown-item"
                     href="mailto:?subject=Payment Link&body=Here is your document payment link: {{ share_link }}"

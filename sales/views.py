@@ -450,8 +450,8 @@ def update_doc_status(request, id):
 
 @csrf_exempt
 def pay_invoice(request, identifier):
-    success_url = request.build_absolute_uri(reverse("lipila:success"))
-    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+    success_url = request.build_absolute_uri(reverse("lbs:success"))
+    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
     document_t = request.GET.get('type', None)
      # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
@@ -659,7 +659,7 @@ def initiate_payment_view(request):
         success_url = request.build_absolute_uri(
             reverse("sales:process_payment", kwargs={"unique_id": payment_code})
         )
-        fail_url = request.build_absolute_uri(reverse("lipila:index"))
+        fail_url = request.build_absolute_uri(reverse("lbs:index"))
         data = {
             "success": True,
             "success_url": success_url,
@@ -726,8 +726,8 @@ def complete_payment_view(request):
 
         # Get the owner of the store
 
-        success_url = request.build_absolute_uri(reverse("lipila:success"))
-        failure_url = request.build_absolute_uri(reverse("lipila:fail"))
+        success_url = request.build_absolute_uri(reverse("lbs:success"))
+        failure_url = request.build_absolute_uri(reverse("lbs:fail"))
         try:
             related_entity = Businesse.objects.get(unique_id=unique_id)
         except Businesse.DoesNotExist:
@@ -815,7 +815,7 @@ def confirm_ussd_payment(request, pk):
         transaction.status = "success"
         transaction.save()
         messages.success(request, "Payment Received Successfully.")
-        return redirect("lipila:success")
+        return redirect("lbs:success")
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
@@ -824,8 +824,8 @@ def pay_later_view(request, unique_id):
     """
     Process the payment and return the status of the payment
     """
-    success_url = request.build_absolute_uri(reverse("lipila:success"))
-    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+    success_url = request.build_absolute_uri(reverse("lbs:success"))
+    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
 
     # Fetch business and user credit details
     try:
@@ -935,8 +935,8 @@ def start_invoice_payment(request):
     """
     Inititates the payment of an invoice
     """
-    success_url = request.build_absolute_uri(reverse("lipila:success"))
-    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
+    success_url = request.build_absolute_uri(reverse("lbs:success"))
+    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
 
     if request.method == "POST":
         invoice_number = request.POST.get("invoice_number")
@@ -1159,8 +1159,8 @@ def mtn_disbursement_view(request):
             }, timeout=20
         )
 
-        success_url = reverse("lipila:success")
-        fail_url = reverse("lipila:fail")
+        success_url = reverse("lbs:success")
+        fail_url = reverse("lbs:fail")
 
         # Check if the API response was successful
         if response.status_code == 201:
@@ -1229,7 +1229,7 @@ def sales_dashboard_view(request):
         request.session['is_premium'] = business.is_premium
     else:
         return redirect(
-            reverse("lipila:consumer_dashboard", kwargs={"user": request.user})
+            reverse("lbs:consumer_dashboard", kwargs={"user": request.user})
         )
 
     # Get transactions (Collections, Withdrawals)

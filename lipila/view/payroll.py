@@ -26,7 +26,7 @@ def close_payroll_period(request, pk):
     payroll_period.save()
     messages.success(
         request, f"Payroll {payroll_period.get_period_display_name()} Closed.")
-    return redirect('lipila:payroll_period_detail', pk=pk)
+    return redirect('lbs:payroll_period_detail', pk=pk)
 
 
 @custom_login_required
@@ -42,7 +42,7 @@ def create_payroll_period(request):
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Created")
-            return redirect('lipila:payroll_period_summary')
+            return redirect('lbs:payroll_period_summary')
     else:
         form = PayrollPeriodForm()
 
@@ -62,7 +62,7 @@ def edit_payroll_period(request, pk):
             payroll.updated_on = now()
             payroll.save()
             messages.success(request, f"Payroll #{payroll.pk} Updated")
-            return redirect('lipila:payroll_period_detail', pk=payroll.pk)
+            return redirect('lbs:payroll_period_detail', pk=payroll.pk)
     form = PayrollPeriodForm(instance=payroll)
     return render(request, "lipila/payroll/edit_payroll_period.html", {"form": form})
 
@@ -81,7 +81,7 @@ def add_payroll_record(request, pk):
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Added")
-            return redirect('lipila:payroll_period_detail', pk=payroll_record.pk)
+            return redirect('lbs:payroll_period_detail', pk=payroll_record.pk)
         else:
             messages.error(request, "Please correct errors below.")
             form = PayrollRecordForm(request=request)

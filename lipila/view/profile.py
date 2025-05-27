@@ -55,7 +55,7 @@ def profile_edit(request):
             user_form.save()
             kyc_form.save()
             messages.success(request, "Profile updated successfully.")
-            return redirect('lipila:profile_edit')
+            return redirect('lbs:profile_edit')
         else:
             messages.error(request, "Please correct the errors below.")
     else:
@@ -82,7 +82,7 @@ def business_profile_edit(request):
         if business_form.is_valid():
             business_form.save()
             messages.success(request, "Business Profile updated successfully.")
-            return redirect('lipila:business_profile_edit')
+            return redirect('lbs:business_profile_edit')
         else:
             messages.error(request, "Please correct the errors below.")
     else:

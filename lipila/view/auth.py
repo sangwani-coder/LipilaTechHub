@@ -41,7 +41,7 @@ def register_consumer(request):
             UserPayLaterAccount.objects.create(user=user, credit_limit=0)
             login(request, user)
             messages.success(request, "Account created successfully.")
-            return redirect("lipila:consumer_dashboard", user=request.user)
+            return redirect("lbs:consumer_dashboard", user=request.user)
         else:
             messages.error(request, "Invalid form data. Please try again.")
             form = UserRegistrationForm()
@@ -53,7 +53,7 @@ def register_consumer(request):
 
 def register_account_admin(request):
     if request.user.is_authenticated:
-        return redirect("lipila:register_business")
+        return redirect("lbs:register_business")
 
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
@@ -63,7 +63,7 @@ def register_account_admin(request):
             user.save()
             messages.success(request, "Account created successfully. Add Business Details")
             login(request, user)
-            return redirect("lipila:register_business")
+            return redirect("lbs:register_business")
     else:
         form = UserRegistrationForm()
     return render(request, "accounts/register_account_admin.html", {"form": form})
@@ -83,7 +83,7 @@ def register_business(request):
             message = f"""
                 Hi {business.owner.username},
                 Please click or copy and open the link below to activate your business LBS business account:
-                https://lbs.lipila.tech{reverse('lipila:activate_business', args=[
+                https://lbs.lipila.tech{reverse('lbs:activate_business', args=[
                     urlsafe_base64_encode(force_bytes(business.pk)),
                     business_activation_token.make_token(business)
                 ])}
@@ -91,7 +91,7 @@ def register_business(request):
             send_mail(subject, message, "noreply@lbs.lipila.tech", [business.owner.email])
 
             messages.success(request, "Business account created. Please check your email to activate it.")
-            return redirect("lipila:dashboard")
+            return redirect("lbs:dashboard")
     else:
         form = BusinessSignupForm()
     return render(request, "accounts/register_business.html", {"form": form})
@@ -111,11 +111,11 @@ def activate_business(request, uidb64, token):
     else:
         messages.error(request, "Invalid activation link.")
 
-    return redirect("lipila:dashboard")
+    return redirect("lbs:dashboard")
 
 
 def login_view(request):
-    next_url = request.GET.get("next", reverse("lipila:dashboard"))
+    next_url = request.GET.get("next", reverse("lbs:dashboard"))
 
     if request.method == "POST":
         username_or_email = request.POST.get("username_or_email")
@@ -136,11 +136,11 @@ def login_view(request):
             # Determine redirection based on user type
             try:
                 Businesse.objects.get(owner=user)
-                success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
+                success_url = request.build_absolute_uri(reverse("lbs:dashboard"))
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(
-                    reverse("lipila:consumer_dashboard", kwargs={"user": user.username})
+                    reverse("lbs:consumer_dashboard", kwargs={"user": user.username})
                 )
 
             # If request is AJAX, return JSON
@@ -152,12 +152,12 @@ def login_view(request):
 
         else:
             messages.error(request, "Invalid credentials. Please try again.")
-            fail_url = request.build_absolute_uri(reverse("lipila:login"))
+            fail_url = request.build_absolute_uri(reverse("lbs:login"))
 
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({'fail_url': fail_url, 'success': False})
 
-            return redirect("lipila:login")
+            return redirect("lbs:login")
 
     return render(request, "accounts/login.html", {"next": next_url})
 
@@ -165,7 +165,7 @@ def login_view(request):
 def logout_view(request):
     # Logout the user and redirect to the login page
     logout(request)
-    return redirect(reverse("lipila:login"))
+    return redirect(reverse("lbs:login"))
 
 
 def change_password(request):
@@ -179,7 +179,7 @@ def change_password(request):
             # Keep the user logged in after password change
             update_session_auth_hash(request, user)
             messages.success(request, 'Your password was successfully updated!')
-            return redirect('lipila:dashboard')  # Or wherever you want to redirect
+            return redirect('lbs:dashboard')  # Or wherever you want to redirect
         else:
             messages.error(request, 'Please correct the error below.')
     else:

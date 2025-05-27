@@ -24,7 +24,7 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'lipila/regular/expense_add.html'  # Path to your template
-    success_url = reverse_lazy('lipila:add_expense')  # Redirect after successful addition
+    success_url = reverse_lazy('lbs:add_expense')  # Redirect after successful addition
 
     def form_valid(self, form):
         # Automatically associate the expense with the logged-in user
@@ -33,7 +33,7 @@ class ExpenseCreateView(LoginRequiredMixin, CreateView):
 
     # return a redirect to expense_tracker
     def get_success_url(self):
-        return reverse_lazy('lipila:expense_tracker', kwargs={'user': self.request.user})
+        return reverse_lazy('lbs:expense_tracker', kwargs={'user': self.request.user})
 
 @custom_login_required
 def expense_tracker(request, user):
@@ -55,12 +55,12 @@ def budget_maker(request, user):
 
         if not month or not total_budget:
             messages.error(request, "All fields are required.")
-            return redirect("lipila:budget_maker", request.user)
+            return redirect("lbs:budget_maker", request.user)
 
         # Save the budget to the database
         Budget.objects.create(user=request.user, month=month, total_budget=total_budget)
         messages.success(request, "Budget saved successfully!")
-        return redirect("lipila:budget_maker", request.user)
+        return redirect("lbs:budget_maker", request.user)
 
     # Fetch existing budgets for the logged-in user
     budgets = Budget.objects.filter(user=request.user).order_by("-month")

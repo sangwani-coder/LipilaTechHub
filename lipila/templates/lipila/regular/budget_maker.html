@@ -11,7 +11,7 @@
             <div class="card">
                 <div class="card-header bg-primary text-white">Create Budget</div>
                 <div class="card-body">
-                    <form method="POST" action="{% url 'lipila:budget_maker' request.user %}">
+                    <form method="POST" action="{% url 'lbs:budget_maker' request.user %}">
                         {% csrf_token %}
                         <div class="form-group">
                             <label for="month">Select Month</label>

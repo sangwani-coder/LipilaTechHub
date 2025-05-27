@@ -58,7 +58,7 @@
         {% if receipt_type == 'Copy' %}
         <p>Regenerated on: {{ report_generated_time }}</p>
         {% endif %}
-        <a class="download" href="{% url 'lipila:generate_receipt' transaction.id receipt_type %}" target="_blank">Download</a>
+        <a class="download" href="{% url 'lbs:generate_receipt' transaction.id receipt_type %}" target="_blank">Download</a>
         <h1 class="brand">LBS Pay Now</h1>
     </div>
 </div>

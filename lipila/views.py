@@ -43,7 +43,7 @@ def main_dashboard_view(request):
         request.session['is_premium'] = business.is_premium
     else:
         return redirect(
-            reverse("lipila:consumer_dashboard", kwargs={"user": request.user})
+            reverse("lbs:consumer_dashboard", kwargs={"user": request.user})
         )
 
     # Get transactions (Collections, Withdrawals)
@@ -148,7 +148,7 @@ def consumer_dashboard_view(request, user):
     business = get_user_business(request.user)
 
     if business:
-        return redirect(reverse("lipila:dashboard"))
+        return redirect(reverse("lbs:dashboard"))
     payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")

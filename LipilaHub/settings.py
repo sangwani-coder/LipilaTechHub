@@ -45,6 +45,7 @@ TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
 
 INSTALLED_APPS = [
+    'hr_hub',
     'sales',
     'investment',
     'commanddesk',
@@ -240,7 +241,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 CORS_ORIGIN_ALLOW_ALL = True
 
-LOGIN_URL = 'lipila:login'
+LOGIN_URL = 'lbs:login'
 
 LOGOUT_URL="login"
 

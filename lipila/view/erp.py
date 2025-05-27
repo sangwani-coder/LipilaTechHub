@@ -43,7 +43,7 @@ def hr_employee_add_view(request):
             employee.company = company
             employee.save()
             messages.success(request, 'Success: Employee added.')
-            return redirect('lipila:hr_employees')
+            return redirect('lbs:hr_employees')
 
     form = EmployeeQuickCreateForm()
     return render(request, 'lipila/hr/employee_add.html', {'form': form})
@@ -69,7 +69,7 @@ def hr_employee_edit_view(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, 'Success: Employee updated.')
-            return redirect('lipila:hr_employees')
+            return redirect('lbs:hr_employees')
     else:
         form = EmployeeForm(instance=employee)
     return render(request, 'lipila/hr/employee_edit.html',
@@ -96,7 +96,7 @@ def hr_create_department(request):
             department.business = get_user_business(request.user)
             department.save()
             messages.success(request, 'Success: Department added.')
-            return redirect('lipila:hr_departments')
+            return redirect('lbs:hr_departments')
     form = DepartmentCreateForm()
     return render(request, 'lipila/hr/department_add.html', {'form': form})
 
@@ -122,7 +122,7 @@ def hr_delete_department(request, pk):
     department = get_object_or_404(Department, id=pk)
     department.delete()
     messages.success(request, 'Success: Department deleted.')
-    return redirect('lipila:hr_departments')
+    return redirect('lbs:hr_departments')
 
 def hr_departments_view(request):
     """
@@ -141,7 +141,7 @@ def hr_edit_department(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, 'Success: Department updated.')
-            return redirect('lipila:hr_departments')
+            return redirect('lbs:hr_departments')
     else:
         form = DepartmentCreateForm(instance=department)
     return render(request, 'lipila/hr/department_edit.html',
