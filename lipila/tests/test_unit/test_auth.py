@@ -7,7 +7,7 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 
 # Import your views and models
-from lipila.views.auth import (
+from lipila.view.auth import (
     register_consumer,
     register_account_admin,
     register_business,

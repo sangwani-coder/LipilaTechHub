@@ -3,7 +3,7 @@ from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 from sales import views
-from lipila.views import budget
+from lipila.view import budget
 
 
 urlpatterns = [

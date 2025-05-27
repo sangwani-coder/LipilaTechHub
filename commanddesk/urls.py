@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.urls import path
 from django.conf.urls.static import static  
-from lipila.views.auth import (
+from lipila.view.auth import (
     change_password,
     CustomPasswordResetView,
     CustomPasswordResetDoneView,

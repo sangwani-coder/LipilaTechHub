@@ -4,20 +4,21 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 # Custom modules
-from .views import budget, generic
+from . import views
+from .view import budget
 
-from .views.auth import (
+from .view.auth import (
     login_view, logout_view, register_account_admin,
     register_consumer, register_business,
     activate_business,
 )
 
-from .views.profile import (
+from .view.profile import (
     profile_preview, business_profile_preview,
     profile_edit, business_profile_edit)
 
 
-from .views.erp import (
+from .view.erp import (
     hr_employees_view,  hr_employee_add_view,
     hr_recruitment_view, hr_performance_view, hr_dashboard_view,
     sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
@@ -25,16 +26,16 @@ from .views.erp import (
     hr_employee_edit_view
 )
 
-from .views.payroll import (
+from .view.payroll import (
     PayrollPeriodDetailView, PayrollPeriodSummaryView,
     add_payroll_record, create_payroll_period, hr_payslip_view,close_payroll_period,
     edit_payroll_period,)
 
 urlpatterns = [
     # Dashboards
-    path('dashboard/<str:user>/', generic.consumer_dashboard_view,
+    path('dashboard/<str:user>/', views.consumer_dashboard_view,
          name='consumer_dashboard'),
-    path('dashboard/', generic.main_dashboard_view, name='dashboard'),
+    path('dashboard/', views.main_dashboard_view, name='dashboard'),
     # user expense tracker
     path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
     path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
@@ -48,13 +49,13 @@ urlpatterns = [
     path('profile/edit/', profile_edit, name='profile_edit'),
     path('profile/business/edit/', business_profile_edit,
          name='business_profile_edit'),
-    path('', generic.index, name='index'),
+    path('', views.index, name='index'),
     # Information URLS - services, terms and privacy
-    path('info/services/', generic.about_services_view, name='about_services'),
-    path('info/help/', generic.help_view, name='help'),
-    path('info/privacy-policy/', generic.privacy_policy_view, name='privacy_policy'),
-    path('info/cookie-policy/', generic.cookie_policy_view, name='cookie_policy'),
-    path('info/terms/', generic.terms_view, name='terms'),
+    path('info/services/', views.about_services_view, name='about_services'),
+    path('info/help/', views.help_view, name='help'),
+    path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
+    path('info/cookie-policy/', views.cookie_policy_view, name='cookie_policy'),
+    path('info/terms/', views.terms_view, name='terms'),
     
     # Account management URLS
     path('login/', login_view, name='login'),
