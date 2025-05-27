@@ -40,7 +40,13 @@ class InvestmentConsoleView(LoginRequiredMixin, DetailView):
         ).first()
         return context
 
-    
+    def get(self, *args, **kwargs):
+        try:
+            if self.request.user.investor_profile:
+                return redirect('investment:investor_dashboard')
+        except Exception:
+            return render(self.request, 'investment_console.html')
+        
 # Investor Views
 @custom_login_required
 def register_investor(request):
