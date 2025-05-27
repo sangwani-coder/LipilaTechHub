@@ -16,7 +16,12 @@ def dashboard_view(request):
     """
     Renders the HR dashboard.
     """
-    return render(request, 'hr/dashboard.html')
+    employees = get_user_business(request.user).employees.all()
+    context = {
+        "employee_count": len(employees),
+        "employees": employees,
+    }
+    return render(request, 'hr/dashboard.html', context)
 
 # Employee Management Views
 @custom_login_required

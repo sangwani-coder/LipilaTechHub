@@ -61,6 +61,20 @@
             {% block content %}
             {% endblock %}
         </main>
+        {% if request.user.is_authenticated %}
+        <footer class="mt-auto py-3 bg-light">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span class="text-muted">Lipila Business Suite &copy; L-Tech {% now "Y" %}</span>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="text-muted">Version 1.0.0</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        {% else %}
 
         <footer class="footer">
             <p>&copy; 2025 Lipila Tech Ltd. All Rights Reserved. | Design: <a href="https://lipila.tech">Lipila
@@ -71,6 +85,7 @@
                 <a href="{% url 'lbs:cookie_policy' %}">Cookie Policy</a>
             </p>
         </footer>
+        {% endif %}
     </div>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->

@@ -134,7 +134,7 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
         payroll_records = payroll_period.get_payroll_records()
         # Calculate summary statistics
         context.update({
-            'total_employees': payroll_period.employee_count,
+            'total_employees': payroll_period.employee_count(),
             'total_gross_pay': payroll_period.total_company_payroll(),
             'total_deductions': payroll_period.total_company_deductions(),
             'total_net_pay': payroll_period.total_company_net_pay(),

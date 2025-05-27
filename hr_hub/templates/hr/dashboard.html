@@ -16,12 +16,12 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="card-title text-uppercase mb-2">Total Employees</h6>
-                        <h2 class="mb-0">142</h2>
+                        <h2 class="mb-0">{{employee_count | default:0}}</h2>
                     </div>
                     <i class="fas fa-users fa-3x opacity-50"></i>
                 </div>
                 <p class="card-text mt-3 mb-0">
-                    <span class="me-2"><i class="fas fa-arrow-up me-1"></i> 5.3%</span>
+                    <span class="me-2"><i class="fas fa-arrow-up me-1"></i> {{turnover|default:0}}</span>
                     <span>vs last month</span>
                 </p>
             </div>
@@ -35,13 +35,13 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="card-title text-uppercase mb-2">Today's Attendance</h6>
-                        <h2 class="mb-0">92%</h2>
+                        <h2 class="mb-0">{{attendance|default:0}}</h2>
                     </div>
                     <i class="fas fa-calendar-check fa-3x opacity-50"></i>
                 </div>
                 <p class="card-text mt-3 mb-0">
-                    <span class="me-2">8 Absent</span>
-                    <span>2 Late</span>
+                    <span class="me-2">{{absent|default:0}} Absent</span>
+                    <span>{{late|default:0}} Late</span>
                 </p>
             </div>
         </div>
@@ -54,13 +54,13 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="card-title text-uppercase mb-2">Pending Leave</h6>
-                        <h2 class="mb-0">12</h2>
+                        <h2 class="mb-0">{{pending_leave|default:0}}</h2>
                     </div>
                     <i class="fas fa-calendar-minus fa-3x opacity-50"></i>
                 </div>
                 <p class="card-text mt-3 mb-0">
-                    <span class="me-2">5 Vacation</span>
-                    <span>7 Sick</span>
+                    <span class="me-2">{{vacation|default:0}} on Vacation</span>
+                    <span>{{sick|default:0}} Sick</span>
                 </p>
             </div>
         </div>
@@ -73,12 +73,12 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="card-title text-uppercase mb-2">Payroll Due</h6>
-                        <h2 class="mb-0">$124,560</h2>
+                        <h2 class="mb-0">K{{payroll_due|default:0}}</h2>
                     </div>
                     <i class="fas fa-money-bill-wave fa-3x opacity-50"></i>
                 </div>
                 <p class="card-text mt-3 mb-0">
-                    <span>Next payroll in 3 days</span>
+                    <span>Next payroll in {{next_payroll|default:0}} days</span>
                 </p>
             </div>
         </div>
@@ -104,36 +104,22 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% if employees %}
+                            {% for employee in employees %}
                             <tr>
-                                <td>John Smith</td>
-                                <td>Developer</td>
-                                <td>IT</td>
-                                <td>May 15, 2023</td>
+                                <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                                <td>{{ employee.job_title }}</td>
+                                <td>{{ employee.department }}</td>
+                                <td>{{ employee.hire_date | date:"d-m-Y" }}</td>                          
                             </tr>
+        
+                            {% endfor %}
+                            {% else %}
                             <tr>
-                                <td>Sarah Johnson</td>
-                                <td>HR Manager</td>
-                                <td>Human Resources</td>
-                                <td>May 10, 2023</td>
+                                <td colspan="5">No employees found.</td>
                             </tr>
-                            <tr>
-                                <td>Michael Brown</td>
-                                <td>Sales Executive</td>
-                                <td>Sales</td>
-                                <td>May 5, 2023</td>
-                            </tr>
-                            <tr>
-                                <td>Emily Davis</td>
-                                <td>Marketing Specialist</td>
-                                <td>Marketing</td>
-                                <td>April 28, 2023</td>
-                            </tr>
-                            <tr>
-                                <td>Robert Wilson</td>
-                                <td>Accountant</td>
-                                <td>Finance</td>
-                                <td>April 20, 2023</td>
-                            </tr>
+                            {% endif %}
+                        </tbody>
                         </tbody>
                     </table>
                 </div>
@@ -152,6 +138,7 @@
             </div>
             <div class="card-body">
                 <div class="list-group">
+                    {% if birthdays %}
                     <a href="#" class="list-group-item list-group-item-action">
                         <div class="d-flex w-100 justify-content-between">
                             <h6 class="mb-1">John Smith</h6>
@@ -187,6 +174,9 @@
                         </div>
                         <p class="mb-1">Accountant - Finance</p>
                     </a>
+                    {% else %}
+                    <p class="mb-1">No upcoming birthdays</p>
+                    {% endif %}
                 </div>
             </div>
             <div class="card-footer bg-transparent">
@@ -211,6 +201,7 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
+                    {% if pending_leave %}
                     <table class="table table-hover">
                         <thead>
                             <tr>
@@ -224,6 +215,7 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for leave in pending_leave %}
                             <tr>
                                 <td>John Smith</td>
                                 <td>Vacation</td>
@@ -236,32 +228,12 @@
                                     <button class="btn btn-sm btn-danger">Reject</button>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>Sarah Johnson</td>
-                                <td>Sick Leave</td>
-                                <td>May 25, 2023</td>
-                                <td>May 26, 2023</td>
-                                <td>2</td>
-                                <td>Medical appointment</td>
-                                <td>
-                                    <button class="btn btn-sm btn-success me-1">Approve</button>
-                                    <button class="btn btn-sm btn-danger">Reject</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Michael Brown</td>
-                                <td>Personal</td>
-                                <td>June 5, 2023</td>
-                                <td>June 5, 2023</td>
-                                <td>1</td>
-                                <td>Personal matters</td>
-                                <td>
-                                    <button class="btn btn-sm btn-success me-1">Approve</button>
-                                    <button class="btn btn-sm btn-danger">Reject</button>
-                                </td>
-                            </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
+                    {% else %}
+                    <p>No Pending leave</p>
+                    {% endif %}
                 </div>
             </div>
         </div>
