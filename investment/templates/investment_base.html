@@ -44,9 +44,9 @@
                 <span class="navbar-text me-3 text-white">
                     {% if user.is_authenticated %}
                     Hello, {{ user.username }} |
-                    <a href="{% url 'lbs:logout' %}" class="text-white">Logout</a>
+                    <a href="{% url 'accounts:logout' %}" class="text-white">Logout</a>
                     {% else %}
-                    <a href="{% url 'lbs:login' %}" class="text-white">Login</a>
+                    <a href="{% url 'accounts:login' %}" class="text-white">Login</a>
                     {% endif %}
                 </span>
             </div>

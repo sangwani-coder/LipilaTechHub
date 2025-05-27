@@ -17,4 +17,5 @@ urlpatterns = [
     path('sales/', include(('sales.urls', 'sales'), namespace='sales')),
     path('hr-hub/', include(('hr_hub.urls', 'hr_hub'), namespace='hr')),
     path('school-manager/', include(('school_manager.urls', 'school_manager'), namespace='sm')),
+    path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
 ]

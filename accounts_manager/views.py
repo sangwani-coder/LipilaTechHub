@@ -2,7 +2,7 @@
 from django.contrib.auth import logout
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.core.mail import send_mail
@@ -10,25 +10,108 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.auth.models import User
-# views.py
-from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.shortcuts import render, redirect
-
 from django.contrib.auth.views import (
     PasswordResetView, 
     PasswordResetDoneView,
     PasswordResetConfirmView,
     PasswordResetCompleteView
 )
-from django.urls import reverse_lazy
-
-# Custom modules
-from lipila.forms import UserRegistrationForm, BusinessSignupForm
-from lipila.models import UserPayLaterAccount
 from commanddesk.models import Businesse
-from lipila.tokens import business_activation_token  # Custom token generator
+from commanddesk.decorators import custom_login_required
+from lipila.forms import (UserRegistrationForm, BusinessSignupForm,
+                          UserEditForm, KYCEditForm, BusinesseForm)
+from lipila.models import UserPayLaterAccount, KYCData
+from lipila.tokens import business_activation_token
+from lipila.utils import get_user_business
+
+@custom_login_required
+def profile_preview(request):
+    profile = request.user
+    business = get_user_business(profile)
+    try:
+        kyc_data = KYCData.objects.get(user=profile)
+    except KYCData.DoesNotExist:
+        kyc_data = (
+            KYCData.objects.create(
+            user=request.user
+        ))
+    if kyc_data.is_verified == False:
+        messages.info(request, "Your profile is not verified. Please update your profile.")
+    context = {
+        'profile': profile,
+        'kyc_data': kyc_data,
+        'unique_id': business.unique_id if business else None,
+    }
+    return render(request, 'profile/profile_preview.html', context)
+
+
+def business_profile_preview(request, unique_id):
+    business = Businesse.objects.get(unique_id=unique_id)
+    context = {
+        'business_profile': business,
+    }
+    return render(request, 'profile/profile_preview_business.html', context)
+
+
+def profile_edit(request):
+    user = request.user
+    try:
+        kyc_data = user.kyc_data  # Access the OneToOne relationship
+    except KYCData.DoesNotExist:
+        kyc_data = KYCData.objects.create(user=user)  # Create if missing
+
+    business = get_user_business(user)
+    
+   
+    if request.method == 'POST':
+        user_form = UserEditForm(request.POST, instance=user)
+        kyc_form = KYCEditForm(request.POST, request.FILES, instance=kyc_data)
+        
+        if user_form.is_valid() and kyc_form.is_valid():
+            user_form.save()
+            kyc_form.save()
+            messages.success(request, "Profile updated successfully.")
+            return redirect('accounts:profile_edit')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        user_form = UserEditForm(instance=user)
+        kyc_form = KYCEditForm(instance=kyc_data)
+       
+    context = {
+        'unique_id': business.unique_id if business else None,
+        'user_form': user_form,
+        'kyc_form': kyc_form,
+        'is_owner': True,
+    }
+    return render(request, 'profile/profile_edit.html', context)
+
+
+@custom_login_required
+def business_profile_edit(request):
+    user = request.user
+    business = Businesse.objects.get(owner=user)
+   
+    if request.method == 'POST':
+        business_form = BusinesseForm(request.POST, request.FILES, instance=business)
+
+        if business_form.is_valid():
+            business_form.save()
+            messages.success(request, "Business Profile updated successfully.")
+            return redirect('accounts:business_profile_edit')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        business_form =BusinesseForm(instance=business)
+
+    context = {
+        'form': business_form,
+        'business': business,
+    }
+    return render(request, 'profile/profile_edit_business.html', context)
 
 
 def register_consumer(request):
@@ -53,7 +136,7 @@ def register_consumer(request):
 
 def register_account_admin(request):
     if request.user.is_authenticated:
-        return redirect("lbs:register_business")
+        return redirect("accounts:register_business")
 
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
@@ -63,7 +146,7 @@ def register_account_admin(request):
             user.save()
             messages.success(request, "Account created successfully. Add Business Details")
             login(request, user)
-            return redirect("lbs:register_business")
+            return redirect("accounts:register_business")
     else:
         form = UserRegistrationForm()
     return render(request, "accounts/register_account_admin.html", {"form": form})
@@ -83,7 +166,7 @@ def register_business(request):
             message = f"""
                 Hi {business.owner.username},
                 Please click or copy and open the link below to activate your business LBS business account:
-                https://lbs.lipila.tech{reverse('lbs:activate_business', args=[
+                https://lbs.lipila.tech{reverse('accounts:activate_business', args=[
                     urlsafe_base64_encode(force_bytes(business.pk)),
                     business_activation_token.make_token(business)
                 ])}
@@ -152,12 +235,12 @@ def login_view(request):
 
         else:
             messages.error(request, "Invalid credentials. Please try again.")
-            fail_url = request.build_absolute_uri(reverse("lbs:login"))
+            fail_url = request.build_absolute_uri(reverse("accounts:login"))
 
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({'fail_url': fail_url, 'success': False})
 
-            return redirect("lbs:login")
+            return redirect("accounts:login")
 
     return render(request, "accounts/login.html", {"next": next_url})
 
@@ -165,7 +248,7 @@ def login_view(request):
 def logout_view(request):
     # Logout the user and redirect to the login page
     logout(request)
-    return redirect(reverse("lbs:login"))
+    return redirect(reverse("accounts:login"))
 
 
 def change_password(request):

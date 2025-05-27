@@ -7,9 +7,9 @@
 
 {% block content %}
 <div class="container">
-    <a class="btn btn-primary" href="{% url 'lbs:profile' %}" >Preview</a>
+    <a class="btn btn-primary" href="{% url 'accounts:profile' %}" >Preview</a>
     {% if unique_id %}
-    <a class="btn btn-primary" href="{% url 'lbs:business_profile_preview' unique_id %}" >Business Profile</a>
+    <a class="btn btn-primary" href="{% url 'accounts:business_profile_preview' unique_id %}" >Business Profile</a>
     {% endif %}
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}

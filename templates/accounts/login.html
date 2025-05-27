@@ -8,7 +8,7 @@
 {% block content %}
 <div class="container">
     <h2>Login</h2>
-    <form id="login-form" method="post" action="{% url 'lbs:login' %}">
+    <form id="login-form" method="post" action="{% url 'accounts:login' %}">
         {% csrf_token %}
         <div class="form-group">
             <label for="username_or_email">Username:</label>
@@ -29,11 +29,11 @@
             <span class="loader" style="display: none;"></span>
         </button>
         <div class="form-group">
-            <a href="{% url 'password_reset' %}">Forgot Password?</a>
+            <a href="{% url 'accounts:password_reset' %}">Forgot Password?</a>
         </div>
     </form>
-    <p>Don't have an account? <a href="{% url 'lbs:register_consumer' %}">Sign up</a>.</p>
-    <p><a href="{% url 'lbs:register_account_admin' %}">Business Register here</a>.</p>
+    <p>Don't have an account? <a href="{% url 'accounts:register_consumer' %}">Sign up</a>.</p>
+    <p><a href="{% url 'accounts:register_account_admin' %}">Business Register here</a>.</p>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

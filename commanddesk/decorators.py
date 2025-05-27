@@ -13,7 +13,7 @@ def custom_login_required(view_func):
         if not request.user.is_authenticated:
             messages.info(request, "You must log in to access this page.")
             next_url = request.get_full_path()  # Capture the current URL
-            login_url = f"{reverse('lbs:login')}?{urlencode({'next': next_url})}"
+            login_url = f"{reverse('accounts:login')}?{urlencode({'next': next_url})}"
             return redirect(login_url)  # Redirect to login with `next` param
         return view_func(request, *args, **kwargs)
     return wrapper
@@ -32,5 +32,5 @@ def premium_account_required(view_func):
                 return redirect("lbs:dashboard")
         else:
             messages.error(request, "You must have a business account to access this feature.")
-            return redirect("lbs:register_business")
+            return redirect("accounts:register_business")
     return wrapper
