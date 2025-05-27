@@ -10,7 +10,7 @@
 {% block content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
-        <a href="{% url 'lbs:hr_employee_add' %}" class="btn btn-primary">
+        <a href="{% url 'hr_hub:hr_employee_add' %}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Add Employee
         </a>
         <a href="#" class="btn btn-primary">
@@ -62,7 +62,7 @@
                         <span class="{{ employee.is_active }}">{{ employee.is_active }}</span>
                     </td>
                     <td>
-                        <a href="{% url 'lbs:hr_employee_detail' employee.id %}">Manage</a>
+                        <a href="{% url 'hr_hub:hr_employee_detail' employee.id %}">Manage</a>
                     </td>
                 </tr>
 
@@ -78,7 +78,7 @@
     {% else %}
      <h6>Coming Soon</h6>
             
-            <p> back to <a href="{% url 'lbs:hr_dashboard' %}"> Dashboard</a></p>
+            <p> back to <a href="{% url 'hr_hub:hr_dashboard' %}"> Dashboard</a></p>
     {% endif %}
     <!-- Pagination -->
     <div class="pagination">

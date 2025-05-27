@@ -3,7 +3,6 @@ from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 from sales import views
-from lipila.view import budget
 
 
 urlpatterns = [
@@ -36,13 +35,7 @@ urlpatterns = [
     path('withdraw/', views.request_withdraw_view, name='withdraw'),
     path('confirm/ussd/payment/', views.confirm_ussd_payment,
          name='confirm_ussd_payment'),
-    # user expense tracker
-    path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
-    path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
-         name='expense_tracker'),
-    path('tools/budget-maker/<str:user>/',
-         budget.budget_maker, name='budget_maker'),
-    
+        
     # Disbursement urls
     path('withdrawals/<int:pk>/approve/',
          views.approve_withdrawal, name='approve_withdrawal'),
@@ -73,9 +66,6 @@ urlpatterns = [
     path('generate_qr_code_pdf/<str:unique_id>/',
          views.generate_pdf, name='generate_pdf'),
     
-    # Template Views urls
-    path('success/', TemplateView.as_view(template_name='success.html'), name='success'),
-    path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
     # Products
     path('products/add/', views.product_add, name='product_add'),
     path('products/edit/<int:pk>/', views.product_edit, name='product_edit'),

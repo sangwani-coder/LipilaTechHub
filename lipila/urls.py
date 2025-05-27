@@ -5,7 +5,6 @@ from django.conf.urls.static import static
 
 # Custom modules
 from . import views
-from .view import budget
 
 from .view.auth import (
     login_view, logout_view, register_account_admin,
@@ -17,31 +16,11 @@ from .view.profile import (
     profile_preview, business_profile_preview,
     profile_edit, business_profile_edit)
 
-
-from .view.erp import (
-    hr_employees_view,  hr_employee_add_view,
-    hr_recruitment_view, hr_performance_view, hr_dashboard_view,
-    sm_dashboard_view, hr_create_department, hr_delete_department, hr_departments_view,
-    hr_edit_department, hr_create_department_from_modal, hr_employee_detail,
-    hr_employee_edit_view
-)
-
-from .view.payroll import (
-    PayrollPeriodDetailView, PayrollPeriodSummaryView,
-    add_payroll_record, create_payroll_period, hr_payslip_view,close_payroll_period,
-    edit_payroll_period,)
-
 urlpatterns = [
     # Dashboards
     path('dashboard/<str:user>/', views.consumer_dashboard_view,
          name='consumer_dashboard'),
     path('dashboard/', views.main_dashboard_view, name='dashboard'),
-    # user expense tracker
-    path('tools/add/expense/', budget.ExpenseCreateView.as_view(), name='add_expense'),
-    path('tools/expense-tracker/<str:user>/', budget.ExpenseListView.as_view(),
-         name='expense_tracker'),
-    path('tools/budget-maker/<str:user>/',
-         budget.budget_maker, name='budget_maker'),
     # profile management url
     path('profile/preview/', profile_preview, name='profile'),
     path('profile/business/preview/<str:unique_id>/', business_profile_preview,
@@ -69,40 +48,6 @@ urlpatterns = [
     # Template Views urls
     path('success/', TemplateView.as_view(template_name='success.html'), name='success'),
     path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
-
-    # Employee management URLS
-    path('hr/dashboard/', hr_dashboard_view, name='hr_dashboard'),
-    path('hr/employees/', hr_employees_view, name='hr_employees'),
-    path('hr/employee/<int:pk>/manage/',
-         hr_employee_detail, name='hr_employee_detail'),
-    path('hr/employee/add', hr_employee_add_view, name='hr_employee_add'),
-    path('hr/employee/<int:pk>/edit/',
-         hr_employee_edit_view, name='hr_employee_edit'),
-    # Payroll record management
-    path('hr/payroll/periods/<int:pk>/detail/', PayrollPeriodDetailView.as_view(),
-         name='payroll_period_detail'),
-    path('hr/payroll/periods/summary/', PayrollPeriodSummaryView.as_view(),
-         name='payroll_period_summary'),
-    path('hr/payroll/<int:pk>/edit/', add_payroll_record, name='add_payroll_record'),
-    path('hr/payroll-period/<int:pk>/edit/', edit_payroll_period, name='edit_payroll_period'),
-    path('hr/payroll/<int:pk>/close/', close_payroll_period, name='close_payroll_period'),
-    path('hr/payroll/create', create_payroll_period,
-         name='hr_payroll_create'),
-    path('hr/payslip/', hr_payslip_view, name='hr_payslip'),
-
-    path('hr/recruitment/', hr_recruitment_view, name='hr_recruitment'),
-    path('hr/performance/', hr_performance_view, name='hr_performance'),
-    # Department management
-    path('hr/departments/add/', hr_create_department, name='hr_department_add'),
-    path('hr/departments/add/modal/', hr_create_department_from_modal,
-         name='hr_department_add_modal'),
-    path('hr/departments/<int:pk>/delete/', hr_delete_department,
-         name='hr_department_delete'),
-    path('hr/departments/', hr_departments_view, name='hr_departments'),
-    path('hr/departments/<int:pk>/edit/', hr_edit_department,
-         name='hr_department_edit'),
-    # SM
-    path('sm/dashboard/', sm_dashboard_view, name='sm_dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

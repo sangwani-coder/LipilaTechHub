@@ -15,7 +15,7 @@ def hr_payslip_view(request):
     """
     Render the payslip page.
     """
-    return render(request, 'lipila/payroll/payslip.html')
+    return render(request, 'payroll/payslip.html')
 
 
 @custom_login_required
@@ -26,7 +26,7 @@ def close_payroll_period(request, pk):
     payroll_period.save()
     messages.success(
         request, f"Payroll {payroll_period.get_period_display_name()} Closed.")
-    return redirect('lbs:payroll_period_detail', pk=pk)
+    return redirect('hr_hub:payroll_period_detail', pk=pk)
 
 
 @custom_login_required
@@ -42,11 +42,11 @@ def create_payroll_period(request):
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Created")
-            return redirect('lbs:payroll_period_summary')
+            return redirect('hr_hub:payroll_period_summary')
     else:
         form = PayrollPeriodForm()
 
-    return render(request, 'lipila/payroll/payroll_create.html', {'form': form})
+    return render(request, 'payroll/payroll_create.html', {'form': form})
 
 
 @custom_login_required
@@ -62,9 +62,9 @@ def edit_payroll_period(request, pk):
             payroll.updated_on = now()
             payroll.save()
             messages.success(request, f"Payroll #{payroll.pk} Updated")
-            return redirect('lbs:payroll_period_detail', pk=payroll.pk)
+            return redirect('hr_hub:payroll_period_detail', pk=payroll.pk)
     form = PayrollPeriodForm(instance=payroll)
-    return render(request, "lipila/payroll/edit_payroll_period.html", {"form": form})
+    return render(request, "payroll/edit_payroll_period.html", {"form": form})
 
 
 @custom_login_required
@@ -81,20 +81,20 @@ def add_payroll_record(request, pk):
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Added")
-            return redirect('lbs:payroll_period_detail', pk=payroll_record.pk)
+            return redirect('hr_hub:payroll_period_detail', pk=payroll_record.pk)
         else:
             messages.error(request, "Please correct errors below.")
             form = PayrollRecordForm(request=request)
-            return render(request, 'lipila/payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
+            return render(request, 'payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
     form = PayrollRecordForm(request=request)
     messages.info(request, "Please fill in the form to add a payroll record.")
-    return render(request, 'lipila/payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
+    return render(request, 'payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
 
 
 class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
     """Manages the display of all Payrolls for a business as a table."""
     model = PayrollPeriod
-    template_name = 'lipila/payroll/payroll_period_summary.html'
+    template_name = 'payroll/payroll_period_summary.html'
     context_object_name = 'payroll_periods'
 
     def get_queryset(self):
@@ -120,7 +120,7 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
     Manages the display of a payrolls Details
     """
     model = PayrollPeriod
-    template_name = 'lipila/payroll/payroll_period_detail.html'
+    template_name = 'payroll/payroll_period_detail.html'
     context_object_name = 'payroll_period'
 
     def get_queryset(self):

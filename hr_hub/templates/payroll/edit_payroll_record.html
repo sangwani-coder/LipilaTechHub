@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %} Edit Payroll {% endblock %}
+{% block title %} Edit Payroll Record {% endblock %}
 {% block extrastylesheets %}
 <style>
     /* align items in row */
@@ -114,7 +114,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary mt-3">Save Payroll Record</button>
-        <a href="{% url 'lbs:payroll_period_summary' %}" class="btn btn-secondary mt-3">Cancel</a>
+        <a href="{% url 'hr_hub:payroll_period_summary' %}" class="btn btn-secondary mt-3">Cancel</a>
     </form>
 </div>
 {% endblock %}
