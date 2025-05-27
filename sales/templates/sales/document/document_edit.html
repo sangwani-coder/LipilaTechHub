@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Edit {{document_type}}{% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 <style>
     input[name$="-DELETE"] {
         display: none;
@@ -93,7 +93,7 @@
     </div>
 </div>
 {% endblock %}
-{% block extrascripts %}
+{% block extra_js %}
 
 <!-- JavaScript to Add/Remove Item Forms -->
 <script>

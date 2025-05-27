@@ -2,9 +2,9 @@
 {% load static %}
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 <div class="invoice-payment">
         {% if invoice_type == 'invoice' %}
@@ -95,7 +95,7 @@
         {% endif %}
 </div>
 {% endblock %}
-{% block extrascripts %}
+{% block extra_js %}
 <script type="text/javascript">
     $(document).ready(function () {
         // calculate total amount
@@ -117,4 +117,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}

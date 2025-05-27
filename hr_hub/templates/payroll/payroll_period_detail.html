@@ -3,7 +3,7 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block extrastylesheets %}
+{% block extra_css %}
 <style>
     /* Add to your existing CSS or create new file */
     .table-hover tbody tr:hover {
@@ -166,7 +166,7 @@
     </div>
 </div>
 {% endblock %}
-{% block extrascripts %}
+{% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const closePayrollButton = document.querySelector('a[href*="close_payroll_period"]');

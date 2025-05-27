@@ -2,7 +2,7 @@
 {% load static %}
 {% load custom_filters %}
 {% block title %} Edit Payroll Record {% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 <style>
     /* align items in row */
     .section-box {
@@ -22,7 +22,7 @@
     }
 </style>
 
-{% endblock extrastylesheets%}
+{% endblock extra_css%}
 {% block content %}
 <div class="container">
     <h1>{{payroll_period.payroll_type}} Payroll Period: {{payroll_period.start_date}} to

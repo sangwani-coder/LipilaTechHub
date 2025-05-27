@@ -3,10 +3,10 @@
 {% block title %}Dashboard{% endblock %}
 {% load static %}
 {% load custom_filters %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 
 {% block content %}
 <div class="lipila-dashboard container">
@@ -138,7 +138,7 @@
     </div>
 </div>
 {% endblock content %}
-{% block extrascripts %}
+{% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('momo-checkout');
@@ -150,4 +150,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}

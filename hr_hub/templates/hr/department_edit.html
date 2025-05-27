@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% block title %}Edit Department{% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
 {% endblock %}
 {% block content %}
@@ -23,7 +23,7 @@
 </div>
 
 {% endblock %}
-{% block extrascripts %}
+{% block extra_js %}
 <script>
     // confrimation for delete
     document.querySelectorAll('.btn-danger').forEach(button => {
@@ -34,4 +34,4 @@
         });
     });
 </script>
-{% endblock extrascripts%}
+{% endblock extra_js%}

@@ -2,9 +2,9 @@
 
 {% load static %}
 {% block title %}Edit Business Profile{% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 <div class="container">
     <a class="btn btn-primary" href="{% url 'accounts:business_profile_preview' business.unique_id %}" >Preview</a>

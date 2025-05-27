@@ -2,8 +2,8 @@
 {% load static %}
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
-{% block extrastylesheets %}
-{% endblock extrastylesheets %}
+{% block extra_css %}
+{% endblock extra_css %}
 {% block content %}
 <div class="invoice-payment">
     {% if invoice_type == 'invoice' %}
@@ -104,7 +104,7 @@
     <a class="download" href="{% url 'lbs:generate_document' invoice.id %}" target="_blank">Download</a>
 </div>
 {% endblock %}
-{% block extrascripts %}
+{% block extra_js %}
 <script type="text/javascript">
     $(document).ready(function () {
         // calculate total amount
@@ -126,4 +126,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}

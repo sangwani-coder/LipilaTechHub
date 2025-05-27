@@ -3,7 +3,7 @@
 {% block title %} Dashboard{% endblock %}
 {% load static %}
 {% load custom_filters %}
-{% block extrastylesheets %}
+{% block extra_css %}
 <style>
     .card {
         position: relative; /* Needed for absolute positioning of logo */
@@ -85,7 +85,7 @@
         }
     }
 </style>
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 {% include 'lipila/_modal.html' %}
 <div class="lipila-dashboard container">
@@ -188,7 +188,7 @@
     </div>
     
 {% endblock content %}
-{% block extrascripts %}
+{% block extra_js %}
 <!-- JavaScript for USSD Payment Logic -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -201,4 +201,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}

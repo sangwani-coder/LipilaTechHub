@@ -3,8 +3,8 @@
 {% block title %}Edit Employee - {{ employee.first_name }} {{ employee.last_name }}{% endblock %}
 {% load static %}
 
-{% block extrastylesheets %}
-{% endblock extrastylesheets %}
+{% block extra_css %}
+{% endblock extra_css %}
 
 {% block content %}
 <div class="lipila-dashboard container employee-edit-container">
@@ -224,7 +224,7 @@
 </div>
 {% endblock content %}
 
-{% block extrascripts %}
+{% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
     const statusSelect = document.getElementById('id_employment_status');
@@ -245,4 +245,4 @@
     toggleTerminationFields(); // Initialize on load
 });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}
