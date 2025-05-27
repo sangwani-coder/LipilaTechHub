@@ -12,7 +12,7 @@ from lipila.forms import (
 
 # HR Manager Views
 @custom_login_required
-def hr_dashboard_view(request):
+def dashboard_view(request):
     """
     Renders the HR dashboard.
     """
@@ -20,7 +20,7 @@ def hr_dashboard_view(request):
 
 # Employee Management Views
 @custom_login_required
-def hr_employees_view(request):
+def employees_view(request):
     """
     Renders a page listing all employees.
     """
@@ -31,7 +31,7 @@ def hr_employees_view(request):
     return render(request, 'hr/employees_list.html', context)
 
 @custom_login_required
-def hr_employee_add_view(request):
+def employee_add_view(request):
     """
     Add and employee
     """
@@ -43,14 +43,14 @@ def hr_employee_add_view(request):
             employee.company = company
             employee.save()
             messages.success(request, 'Success: Employee added.')
-            return redirect('hr_hub:hr_employees')
+            return redirect('hr_hub:employee_list')
 
     form = EmployeeQuickCreateForm()
     return render(request, 'hr/employee_add.html', {'form': form})
 
 
 @custom_login_required
-def hr_employee_detail(request, pk):
+def employee_detail(request, pk):
     """
     Manage an employee
     """
@@ -59,7 +59,7 @@ def hr_employee_detail(request, pk):
                   {'employee':employee})
 
 @custom_login_required
-def hr_employee_edit_view(request, pk):
+def employee_edit_view(request, pk):
     """
     Edit an employee
     """
@@ -69,23 +69,23 @@ def hr_employee_edit_view(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, 'Success: Employee updated.')
-            return redirect('hr_hub:hr_employees')
+            return redirect('hr_hub:employee_list')
     else:
         form = EmployeeForm(instance=employee)
     return render(request, 'hr/employee_edit.html',
                   {'form': form, 'employee': employee})
 
-def hr_recruitment_view(request):
+def recruitment_view(request):
     """
     Handle recruitment functionality.
     """
     return render(request, 'hr/recruitment.html')
 
-def hr_performance_view(request):
+def performance_reviews(request):
     """Handle performance review functionality."""
     return render(request, 'hr/performance.html')
 
-def hr_create_department(request):
+def create_department(request):
     """
     Create a company department
     """
@@ -96,11 +96,11 @@ def hr_create_department(request):
             department.business = get_user_business(request.user)
             department.save()
             messages.success(request, 'Success: Department added.')
-            return redirect('hr_hub:hr_departments')
+            return redirect('hr_hub:departments')
     form = DepartmentCreateForm()
     return render(request, 'hr/department_add.html', {'form': form})
 
-def hr_create_department_from_modal(request):
+def create_department_from_modal(request):
     """
     Create a company department from a modal form
     """
@@ -115,23 +115,23 @@ def hr_create_department_from_modal(request):
         return render(request, 'hr/employee_add.html', {'form': form})
         
 
-def hr_delete_department(request, pk):
+def delete_department(request, pk):
     """
     Delete a department
     """
     department = get_object_or_404(Department, id=pk)
     department.delete()
     messages.success(request, 'Success: Department deleted.')
-    return redirect('hr_hub:hr_departments')
+    return redirect('hr_hub:departments')
 
-def hr_departments_view(request):
+def departments_view(request):
     """
     Render the departments page.
     """
     departments = get_list_or_404(Department, business=get_user_business(request.user))
     return render(request, 'hr/departments.html', {'departments': departments})
 
-def hr_edit_department(request, pk):
+def edit_department(request, pk):
     """
     Edit a department update data from form data sent on modal form
     """
@@ -141,7 +141,7 @@ def hr_edit_department(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, 'Success: Department updated.')
-            return redirect('hr_hub:hr_departments')
+            return redirect('hr_hub:departments')
     else:
         form = DepartmentCreateForm(instance=department)
     return render(request, 'hr/department_edit.html',

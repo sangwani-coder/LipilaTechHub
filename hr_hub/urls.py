@@ -12,13 +12,13 @@ from .payroll import (
 
 urlpatterns = [    
     # Employee management URLS
-    path('dashboard/', views.hr_dashboard_view, name='hr_dashboard'),
-    path('employees/', views.hr_employees_view, name='hr_employees'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('employees/', views.employees_view, name='employee_list'),
     path('employee/<int:pk>/manage/',
-         views.hr_employee_detail, name='hr_employee_detail'),
-    path('employee/add', views.hr_employee_add_view, name='hr_employee_add'),
+         views.employee_detail, name='employee_detail'),
+    path('employee/add', views.employee_add_view, name='employee_add'),
     path('employee/<int:pk>/edit/',
-         views.hr_employee_edit_view, name='hr_employee_edit'),
+         views.employee_edit_view, name='employee_edit'),
     # Payroll record management
     path('payroll/periods/<int:pk>/detail/', PayrollPeriodDetailView.as_view(),
          name='payroll_period_detail'),
@@ -28,20 +28,20 @@ urlpatterns = [
     path('payroll-period/<int:pk>/edit/', edit_payroll_period, name='edit_payroll_period'),
     path('payroll/<int:pk>/close/', close_payroll_period, name='close_payroll_period'),
     path('payroll/create', create_payroll_period,
-         name='hr_payroll_create'),
-    path('payslip/', hr_payslip_view, name='hr_payslip'),
+         name='payroll_create'),
+    path('payslip/', hr_payslip_view, name='payslip'),
 
-    path('recruitment/', views.hr_recruitment_view, name='hr_recruitment'),
-    path('performance/', views.hr_performance_view, name='hr_performance'),
+    path('recruitment/', views.recruitment_view, name='recruitment'),
+    path('performance/', views.performance_reviews, name='performance_reviews'),
     # Department management
-    path('departments/add/', views.hr_create_department, name='hr_department_add'),
-    path('departments/add/modal/', views.hr_create_department_from_modal,
-         name='hr_department_add_modal'),
-    path('departments/<int:pk>/delete/', views.hr_delete_department,
-         name='hr_department_delete'),
-    path('departments/', views.hr_departments_view, name='hr_departments'),
-    path('departments/<int:pk>/edit/', views.hr_edit_department,
-         name='hr_department_edit'),
+    path('departments/add/', views.create_department, name='department_add'),
+    path('departments/add/modal/', views.create_department_from_modal,
+         name='department_add_modal'),
+    path('departments/<int:pk>/delete/', views.delete_department,
+         name='department_delete'),
+    path('departments/', views.departments_view, name='departments'),
+    path('departments/<int:pk>/edit/', views.edit_department,
+         name='department_edit'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

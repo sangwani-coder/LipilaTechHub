@@ -1,89 +1,94 @@
-{% extends 'layout.html' %}
+{% extends 'hr_base.html' %}
 {% load custom_filters %}
 {% block title %}Payroll Period Summary{% endblock %}
 {% load static %}
 
 {% block content %}
-<div class="lipila-dashboard container">
+<div class="container">
     <div class="dashboard-header">
-        <a class="btn btn-primary" href="{% url 'hr_hub:hr_payroll_create' %}">
+        <a class="btn btn-primary" href="{% url 'hr_hub:payroll_create' %}">
             <i class="fas fa-plus"></i>
             Create New Payroll
         </a>
     </div>
 
     {% include 'lipila/_modal.html' %}
-
-    <!-- Summary Statistics -->
-    <h1>Payroll Period Summary</h1>
-    <div class="summary-statistics">
-        <p><strong>Total Payrolls:</strong> {{ total_payrolls }}</p>
-        <p><strong>Total Employees:</strong> {{ total_employees }}</p>
-        <p><strong>Total Gross Pay:</strong> {{ total_gross_pay|currency }}</p>
-        <p><strong>Total Deductions:</strong> {{ total_deductions|currency }}</p>
-        <p><strong>Total Net Pay:</strong> {{ total_net_pay|currency }}</p>
-    </div>
-
-    <!-- Payroll Periods Table -->
-    <div class="table-container">
-        <table class="items">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Period</th>
-                    <th>Employees</th>
-                    <th>Gross Pay</th>
-                    <th>Deductions</th>
-                    <th>Net Pay</th>
-                    <th>Closed</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if payroll_periods %}
-                {% for payroll in payroll_periods %}
-                <tr>
-                    <td>{{ payroll.id }}</td>
-                    <td>{{ payroll.get_period_display_name }}</td>
-                    <td>{{ payroll.employee_count }}</td>
-                    <td>{{ payroll.total_company_payroll|currency }}</td>
-                    <td>{{ payroll.total_company_deductions|currency }}</td>
-                    <td>{{ payroll.total_company_net_pay|currency }}</td>
-                    <td>{{ payroll.is_closed }}</td>
-                    <td>
-                        <a href="{% url 'hr_hub:payroll_period_detail' payroll.id %}" class="btn btn-info btn-sm">
-                            <i class="fas fa-eye"></i> View
-                        </a>
-                        {% if not payroll.is_closed %}
-                        <a href="{% url 'hr_hub:edit_payroll_period' payroll.id %}" class="btn btn-warning btn-sm">
-                            <i class="fas fa-edit"></i> Edit
-                        </a>
+    <div class="card">
+        <!-- Summary Statistics -->
+        <div class="card-header">
+            <h1 class="card-title">Payroll Period Summary</h1>
+        </div>
+        <!-- Payroll Periods Table -->
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Period</th>
+                            <th>Employees</th>
+                            <th>Gross Pay</th>
+                            <th>Deductions</th>
+                            <th>Net Pay</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if payroll_periods %}
+                        {% for payroll in payroll_periods %}
+                        <tr>
+                            <td>{{ payroll.id }}</td>
+                            <td>{{ payroll.get_period_display_name }}</td>
+                            <td>{{ payroll.employee_count }}</td>
+                            <td>{{ payroll.total_company_payroll|currency }}</td>
+                            <td>{{ payroll.total_company_deductions|currency }}</td>
+                            <td>{{ payroll.total_company_net_pay|currency }}</td>
+                            <td>
+                                {% if payroll.is_closed %}
+                                <span class="badge bg-secondary float-end">Closed</span>
+                                {% else %}
+                                <span class="badge bg-success float-end">Current Period</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'hr_hub:payroll_period_detail' payroll.id %}"
+                                    class="btn btn-info btn-sm" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if not payroll.is_closed %}
+                                <a href="{% url 'hr_hub:edit_payroll_period' payroll.id %}"
+                                    class="btn btn-warning btn-sm" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="12">No payroll periods found for the selected filters.</td>
+                        </tr>
                         {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-                {% else %}
-                <tr>
-                    <td colspan="12">No payroll periods found for the selected filters.</td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    <!-- Pagination -->
-    <div class="pagination">
-        {% if payroll_periods.has_previous %}
-        <a
-            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payroll_periods.previous_page_number }}">&laquo;
-            Previous</a>
-        {% endif %}
-        <span>Page {{ payroll_periods.number }} of {{ payroll_periods.paginator.num_pages }}</span>
-        {% if payroll_periods.has_next %}
-        <a
-            href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payroll_periods.next_page_number }}">Next
-            &raquo;</a>
-        {% endif %}
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if payroll_periods.has_previous %}
+            <a
+                href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payroll_periods.previous_page_number }}">&laquo;
+                Previous</a>
+            {% endif %}
+            <span>Page {{ payroll_periods.number }} of {{ payroll_periods.paginator.num_pages }}</span>
+            {% if payroll_periods.has_next %}
+            <a
+                href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ payroll_periods.next_page_number }}">Next
+                &raquo;</a>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock content %}

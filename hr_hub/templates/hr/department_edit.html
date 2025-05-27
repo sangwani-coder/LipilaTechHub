@@ -1,4 +1,4 @@
-{% extends 'layout.html' %}
+{% extends 'hr_base.html' %}
 {% load static %}
 {% block title %}Edit Department{% endblock %}
 {% block extra_css %}
@@ -14,9 +14,9 @@
             <input type="text" id="name" name="name" value="{{ department.name }}" required>
         </div>
         <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="{% url 'hr_hub:hr_departments' %}" class="btn btn-secondary">Cancel</a>
+        <a href="{% url 'hr_hub:departments' %}" class="btn btn-secondary">Cancel</a>
     </form>
-    <form method="POST" action="{% url 'hr_hub:hr_department_delete' department.id %}" style="display:inline;">
+    <form method="POST" action="{% url 'hr_hub:department_delete' department.id %}" style="display:inline;">
         {% csrf_token %}
         <button type="submit" class="btn-danger">Delete</button>
     </form>

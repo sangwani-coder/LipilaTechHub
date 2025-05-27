@@ -1,4 +1,4 @@
-{% extends 'layout.html' %}
+{% extends 'hr_base.html' %}
 {% load static %}
 {% block title %}Create Department{% endblock %}
 {% block extra_css %}
@@ -23,7 +23,7 @@
             {%else %}
             <h6>Coming Soon</h6>
             
-            <p> back to <a href="{% url 'hr_hub:hr_dashboard' %}"> Dashboard</a></p>
+            <p> back to <a href="{% url 'hr_hub:dashboard' %}"> Dashboard</a></p>
             {% endif %}
         </div>
     </div>

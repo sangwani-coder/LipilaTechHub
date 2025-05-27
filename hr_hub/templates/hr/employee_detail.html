@@ -1,4 +1,4 @@
-{% extends 'layout.html' %}
+{% extends 'hr_base.html' %}
 {% load custom_filters %}
 {% block title %} {{employee.first_name}} {{employee.last_name}}{% endblock %}
 {% load static %}
@@ -9,7 +9,7 @@
 {% block content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
-        <a href="{% url 'hr_hub:hr_employees' %}" class="btn btn-primary">
+        <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-primary">
             <i class="fas fa-arrow-left"></i> Back to Employees
         </a>
     </div>
@@ -87,13 +87,13 @@
         </div>
 
         <div class="employee-actions">
-            <a href="{% url 'hr_hub:hr_employee_edit' employee.id%}">
+            <a href="{% url 'hr_hub:employee_edit' employee.id%}">
                 <i class="fas fa-edit"></i> Edit
         </div>
     </div>
     {% else %}
     <h6>Coming Soon</h6>
-    <p> back to <a href="{% url 'hr_hub:hr_dashboard' %}"> Dashboard</a></p>
+    <p> back to <a href="{% url 'hr_hub:dashboard' %}"> Dashboard</a></p>
     {% endif %}
 </div>
 {% endblock content %}

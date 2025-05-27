@@ -1,35 +1,10 @@
-{% extends "layout.html" %}
+{% extends "hr_base.html" %}
 {% block title %}Payroll Detail{% endblock %}
 {% load static %}
 {% load custom_filters %}
 
 {% block extra_css %}
-<style>
-    /* Add to your existing CSS or create new file */
-    .table-hover tbody tr:hover {
-        background-color: rgba(0, 123, 255, 0.1);
-    }
 
-    .table th.text-end,
-    .table td.text-end {
-        padding-right: 1.5rem;
-    }
-
-    .card-title {
-        font-size: 1rem;
-        font-weight: 500;
-    }
-
-    .card-text.display-4 {
-        font-size: 2rem;
-        margin-bottom: 0;
-    }
-
-    .badge {
-        font-size: 0.875rem;
-        font-weight: 500;
-    }
-</style>
 {% endblock %}
 {% block content %}
 <div class="container mt-4">
@@ -80,8 +55,8 @@
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="items">
-                    <thead class="">
+                <table class="table table-hover">
+                    <thead>
                         <tr>
                             <th>Employee</th>
                             <th>Department</th>
@@ -119,8 +94,8 @@
                             <!-- Net Pay -->
                             <td class="text-end fw-bold text-success">K{{ record.net_pay|floatformat:2 }}</td>
                             <td>
-                                <a href="" class="btn btn-primary btn-sm">
-                                    <i class="fas fa-edit"></i> Edit
+                                <a href="" class="btn btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
                                 </a>
                             </td>
                         </tr>
