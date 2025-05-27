@@ -96,6 +96,7 @@ class InvestorDashboardView(LoginRequiredMixin, DetailView):
         
         return context
     
+    
 class InvestorListView(LoginRequiredMixin, ListView):
     model = Investor
     template_name = 'investors/investors_list.html'
@@ -211,6 +212,7 @@ class StockItemListView(LoginRequiredMixin, ListView):
         
         return context
 
+
 class StockItemCreateView(LoginRequiredMixin, CreateView):
     model = StockItem
     form_class = StockItemForm
@@ -227,6 +229,7 @@ class StockItemCreateView(LoginRequiredMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context['form_title'] = 'Add New Stock Item'
         return context
+
 
 class StockItemUpdateView(LoginRequiredMixin, UpdateView):
     model = StockItem
@@ -280,6 +283,7 @@ class InvestmentListView(LoginRequiredMixin, ListView):
         
         return context
 
+
 class InvestmentCreateView(LoginRequiredMixin, CreateView):
     model = Investment
     form_class = InvestmentForm
@@ -302,6 +306,7 @@ class InvestmentCreateView(LoginRequiredMixin, CreateView):
         )
         
         return response
+
 
 class InvestmentDetailView(LoginRequiredMixin, DetailView):
     model = Investment
