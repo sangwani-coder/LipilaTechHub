@@ -1,31 +1,13 @@
 {% extends 'hr_base.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %} Edit Payroll {% endblock %}
+{% block title %} Update Payroll {% endblock %}
 {% block extra_css %}
-<style>
-    /* align items in row */
-    .section-box {
-        border: 1px solid #dee2e6;
-        border-radius: 0.5rem;
-        padding: 1.5rem;
-        margin-bottom: 2rem;
-        background-color: #f8f9fa;
-
-    }
-
-    .section-title {
-        margin-bottom: 1rem;
-        font-weight: 600;
-        border-bottom: 2px solid #ced4da;
-        padding-bottom: 0.5rem;
-    }
-</style>
 
 {% endblock extra_css%}
 {% block content %}
 <div class="container">
-    <h1>{{payroll_period.payroll_type}} Payroll Period: {{payroll_period.start_date}} to
+    <h1>Payroll Period: {{payroll_period.start_date}} to
         {{payroll_period.end_date}}</h1>
     <form method="post">
         {% csrf_token %}

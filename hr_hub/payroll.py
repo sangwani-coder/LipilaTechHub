@@ -3,10 +3,10 @@ from django.views.generic import DetailView, ListView
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils.timezone import now
-from commanddesk.models import PayrollPeriod
+from commanddesk.models import PayrollPeriod, PayrollRecord
 from commanddesk.decorators import custom_login_required
 from lipila.utils import get_user_business
-from lipila.forms import PayrollRecordForm, PayrollPeriodForm
+from lipila.forms import AddPayrollRecordForm, PayrollPeriodForm, PayrollRecordEditForm
 
 
 # Payroll Management Views
@@ -74,7 +74,7 @@ def add_payroll_record(request, pk):
     """
     payroll_period = get_object_or_404(PayrollPeriod, pk=pk)
     if request.method == 'POST':
-        form = PayrollRecordForm(request.POST, request=request)
+        form = AddPayrollRecordForm(request.POST, request=request, payroll_period=payroll_period)
         if form.is_valid():
             payroll_record = form.save(commit=False)
             payroll_record.payroll_period = payroll_period
@@ -84,11 +84,39 @@ def add_payroll_record(request, pk):
             return redirect('hr_hub:payroll_period_detail', pk=payroll_record.pk)
         else:
             messages.error(request, "Please correct errors below.")
-            form = PayrollRecordForm(request=request)
+            form = AddPayrollRecordForm(request=request)
             return render(request, 'payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
-    form = PayrollRecordForm(request=request)
+    form = AddPayrollRecordForm(request=request, payroll_period=payroll_period)
     messages.info(request, "Please fill in the form to add a payroll record.")
     return render(request, 'payroll/add_payroll_record.html', {'payroll_period': payroll_period, 'form': form})
+
+@custom_login_required
+def edit_payroll_record(request, pk):
+    record = get_object_or_404(PayrollRecord, pk=pk)
+    if request.method == 'POST':
+        form = PayrollRecordEditForm(request.POST, instance=record, request=request)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Payroll Record #{record.id} Updated")
+            return redirect('hr_hub:payroll_period_detail', pk=record.payroll_period.pk)
+        else:
+            messages.error(request, f"Please correct errors. {form.errors}")
+            form = PayrollRecordEditForm(instance=record, request=request)
+            context = {
+                'form': form,
+                'payroll_period': record.payroll_period,
+                'record': record
+            }
+            return render(request, 'payroll/edit_payroll_record.html', context)
+    form = PayrollRecordEditForm(instance=record, request=request)
+    context = {
+        'form': form,
+        'payroll_period': record.payroll_period,
+        'record': record
+    }
+    messages.info(request, "Please fill in the form to edit the payroll record.")
+    
+    return render(request, 'payroll/edit_payroll_record.html', context)
 
 
 class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
@@ -134,13 +162,13 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
         payroll_records = payroll_period.get_payroll_records()
         # Calculate summary statistics
         context.update({
-            'total_employees': payroll_period.employee_count(),
+            'total_employees': payroll_period.employee_count,
             'total_gross_pay': payroll_period.total_company_payroll(),
             'total_deductions': payroll_period.total_company_deductions(),
             'total_net_pay': payroll_period.total_company_net_pay(),
             'payroll_records': payroll_records,
             'earnings_columns': [
-                'Regular Pay', 'Overtime', 'Bonus', 'Hours Worked',
+                'Monthly Pay', 'Overtime', 'Bonus', 'Meal Allowance',
                 'Total Earnings'
             ],
             'deductions_columns': [

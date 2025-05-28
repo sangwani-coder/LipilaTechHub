@@ -77,24 +77,24 @@
                             <td>{{ record.employee.get_full_name }}</td>
                             <td>{{ record.employee.department }}</td>
                             {% if record.employee.salary %}
-                            <td>{{ record.employee.salary }}/month</td>
+                            <td>K{{ record.employee.salary | currency}}/Year</td>
                             {% else %}
-                            <td>{{ record.employee.hourly_rate }}/hr</td>
+                            <td>K{{ record.employee.hourly_rate | currency }}/hr</td>
                             {% endif %}
                             <!-- Earnings -->
                             <td class="text-end">K{{ record.regular_pay|floatformat:2 }}</td>
-                            <td class="text-end">K{{ record.overtime_pay|floatformat:2 }}</td>
+                            <td class="text-end">K{{ record.overtime_hours|floatformat:2 }}</td>
                             <td class="text-end">K{{ record.bonus|floatformat:2 }}</td>
-                            <td class="text-end">{{ record.hours_worked|floatformat:2 }}</td>
+                            <td class="text-end">{{ record.meal_allowance|floatformat:2 }}</td>
                             <td class="text-end fw-bold">K{{ record.total_earnings|floatformat:2 }}</td>
 
                             <!-- Deductions -->
                             <td class="text-end fw-bold">K{{ record.total_deductions|floatformat:2 }}</td>
 
                             <!-- Net Pay -->
-                            <td class="text-end fw-bold text-success">K{{ record.net_pay|floatformat:2 }}</td>
+                            <td class="text-end fw-bold text-success">K{{ record.net_pay|currency }}</td>
                             <td>
-                                <a href="" class="btn btn-outline-primary" title="Edit">
+                                <a href="{% url 'hr_hub:edit_payroll_record' record.id %}" class="btn btn-outline-primary" title="Edit Record">
                                     <i class="fas fa-edit"></i>
                                 </a>
                             </td>
@@ -110,9 +110,8 @@
                     </tbody>
                     <tfoot class="table-dark">
                         <tr>
-                            <th colspan="3">Totals</th>
+                            <th colspan="7">Totals</th>
                             <th class="text-end">K{{ payroll_period.total_company_payroll|currency }}</th>
-                            <th colspan="{{ earnings_columns|length|add:deductions_columns|length|add:-5 }}"></th>
                             <th class="text-end">K{{ payroll_period.total_company_deductions|currency }}</th>
                             <th class="text-end">K{{ payroll_period.total_company_net_pay|currency }}</th>
                         </tr>

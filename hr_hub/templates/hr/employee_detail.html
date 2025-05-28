@@ -7,9 +7,9 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="lipila-dashboard container">
-    <div class="dashboard-header">
-        <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-primary">
+<div class="container card">
+    <div class="card-header">
+        <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-success">
             <i class="fas fa-arrow-left"></i> Back to Employees
         </a>
     </div>
@@ -17,7 +17,7 @@
 
     <!-- Employee Card -->
     {% if employee %}
-    <div class="employee-card">
+    <div class="employee-card card-body">
         <div class="employee-header">
             <div class="employee-name">{{ employee.first_name }} {{ employee.last_name }}</div>
             <div class="employee-status {{ employee.is_active|lower }}">Active: {{ employee.is_active }}</div>
@@ -78,7 +78,7 @@
                 <div class="detail-label">Salary</div>
                 <div class="detail-value">
                     {% if employee.salary %}
-                    K{{ employee.salary | currency }}/Month
+                    K{{ employee.salary | currency }}/Year
                     {% else %}
                     K{{ employee.hourly_rate | currency }}/hour
                     {% endif %}

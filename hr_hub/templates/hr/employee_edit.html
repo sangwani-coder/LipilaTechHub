@@ -7,11 +7,11 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="lipila-dashboard container employee-edit-container">
+<div class="container employee-edit-container">
     <div class="dashboard-header">
         <h1>Edit Employee: {{ employee.first_name }} {{ employee.last_name }}</h1>
     </div>
-    <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-primary">
+    <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-success">
         <i class="fas fa-arrow-left"></i> Back to Employees
     </a>
 
@@ -56,7 +56,7 @@
                     {% endif %}
                 </div>
                 <div class="form-group">
-                    <label for="id_national_id_number"></label>
+                    <label for="id_national_id_number">National ID Number</label>
                     <input type="text" id="id_national_id_number" name="national_id_number" class="form-control" 
                            value="{{ form.national_id_number.value|default_if_none:'' }}">
                     {% if form.national_id_number.errors %}
@@ -64,7 +64,7 @@
                     {% endif %}
                 </div>
                 <div class="form-group">
-                    <label for="id_id_document"></label>
+                    <label for="id_id_document">ID File</label>
                     <input type="file" id="id_id_document" name="id_document" class="form-control">
                     {% if form.id_document.errors %}
                         <div class="error">{{ form.id_document.errors }}</div>
