@@ -1,11 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% block title %} Disbursement MTN {% endblock title %}
 {% block extra_css %}
 
 {% endblock extra_css %}
 
-{% block content %}
+{% block sales_content %}
     <h1>Create a Disbursement (MTN) </h1>
     <form method="post" action="{% url 'api:mtn-transactions-list' %}?transaction=disbursement">
         {% csrf_token %}

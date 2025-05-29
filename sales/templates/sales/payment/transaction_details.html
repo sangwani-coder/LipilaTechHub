@@ -1,11 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% load custom_filters %}
 {% block title %}Transaction Detail - Lipila{% endblock %}
 {% block extra_css %}
 
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="transaction-receipt">
     <h2>Transaction Detail</h2>
     <p><strong>Transaction Number:</strong> {{ transaction.id }}</p>
@@ -20,7 +20,7 @@
     {% if transaction.status == 'successful' %}    
     <!-- Share Transaction Dropdown -->
          <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share Receipt
             </button>

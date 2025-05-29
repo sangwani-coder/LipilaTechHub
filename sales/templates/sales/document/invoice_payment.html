@@ -1,10 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
 {% block extra_css %}
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="invoice-payment">
     {% if invoice_type == 'invoice' %}
         {% if invoice.status == "PAID" %}
@@ -98,7 +98,7 @@
     {% include 'lipila/_modal_invoice.html' %}
 
     {% if invoice.status == "PENDING" %}
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#invoicePaymentModal">Pay
         Now</button>
     {% endif %}
     <a class="download" href="{% url 'lbs:generate_document' invoice.id %}" target="_blank">Download</a>

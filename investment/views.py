@@ -23,7 +23,7 @@ from lipila.utils import get_user_business
 
 class InvestmentConsoleView(LoginRequiredMixin, DetailView):
     model = Investor
-    template_name = 'investment_console.html'
+    template_name = 'investment/console.html'
     context_object_name = 'investor'
     
     def get_object(self):
@@ -45,7 +45,7 @@ class InvestmentConsoleView(LoginRequiredMixin, DetailView):
             if self.request.user.investor_profile:
                 return redirect('investment:investor_dashboard')
         except Exception:
-            return render(self.request, 'investment_console.html')
+            return render(self.request, 'investment/console.html')
         
 # Investor Views
 @custom_login_required

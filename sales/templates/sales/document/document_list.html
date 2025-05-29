@@ -1,19 +1,12 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% load custom_filters %}
 {% block title %}Sales Documents{% endblock %}
 {% block extra_css %}
 
-<link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
-
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
-    <div>
-        <a class="btn btn-secondary" href="{% url 'sales:create_sales_doc' %}">
-            <i class="bi bi-plus-circle"></i> Create New Document
-        </a>
-    </div>
    <!-- Filter Form -->
     <form method="get" action="{% url 'sales:document_list' document_type %}" class="filter-form">
         <label for="document_type">Document Type:</label>
@@ -45,8 +38,7 @@
          <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Document Number</th>
+                    <th>Document #</th>
                     <th>Send To</th>
                     <th>Amount (ZWM)</th>
                     <th>Due Date</th>
@@ -57,14 +49,13 @@
             <tbody>
                 {% for document in documents %}
                 <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td><a href="{% url 'sales:customer_detail' document.id %}">{{ document.document_number }}</a></td>
+                    <td><a href="{% url 'sales:document_detail' document.id %}">{{ document.document_number }}</a></td>
                     <td>{{ document.customer }}</td>
                     <td>{{ document.total_amount | currency }}</td>
                     <td>{{ document.due_date }}</td>
                     <td>{{ document.status }}</td>
                     <td>
-                        <a href="{% url 'sales:customer_detail' document.id %}" class="btn btn-outline-primary" title="View">
+                        <a href="{% url 'sales:document_detail' document.id %}" class="btn btn-outline-primary" title="View">
                          <i class="bi bi-eye"></i>
                         </a>
                     </td>

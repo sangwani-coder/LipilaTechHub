@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 
 {% block title %}Confirm USSD Payment{% endblock %}
 {% load static %}
@@ -6,7 +6,7 @@
 {% block extra_css %}
 
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="success-body">
    <h3>Confirm USSD Payment</h3>
     <p>Confirm that you have received the payment from the customer.</p>
@@ -39,4 +39,4 @@
         <button type="submit" class="btn btn-primary" value="ok">OK</button>
     </form>
 </div>
-{% endblock content %}
+{% endblock sales_content %}

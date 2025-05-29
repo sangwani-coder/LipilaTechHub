@@ -66,7 +66,7 @@ def customer_create(request):
             customer.created_by = request.user
             customer.save()
             messages.success(request, "Customer created successfully.")
-            return redirect("customer_list")
+            return redirect("sales:customer_list")
     else:
         form = CustomerForm()
     return render(request, "sales/customer/customer_add.html", {"form": form})
@@ -93,7 +93,7 @@ def customer_edit(request, pk):
             customer.save()
             messages.success(request,
                              f"Success: {customer.first_name} {customer.last_name} Updated.")
-            return redirect("customer_list")
+            return redirect("sales:customer_list")
         else:
             messages.error(request, 'Plese correct the errors below!')
             form = CustomerForm(instance=customer)
@@ -571,7 +571,7 @@ def product_edit(request, pk):
     Edit the details of a product.
     """
     product = get_object_or_404(Product, pk=pk)
-    start_time = now()
+    start_time = now
     discount, created = Discount.objects.get_or_create(
         product=product,
         defaults={"value": 0, "discount_type": "percentage", "start_time": start_time},

@@ -1,94 +1,96 @@
-{% extends 'base.html' %}
-{% block title %} Dashboard{% endblock %}
+{% extends "sales_base.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
 {% load custom_filters %}
-{% block content %}
-<div class="row">
-    <div class="col-md-8">
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">
-                Sales Summary
-            </div>
+{% block sales_content %}
+<div class="dashboard-container">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card">
             <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
-                        <h5>Total Collections</h5>
-                        <p class="h3">K{{ total_collected_today|default:"0" |currency }}</p>
-                    </div>
-                    <div class="col-md-4">
-                        <h5>Wallet Balance</h5>
-                        <p class="h3">K{{ available_balance|default:"0" |currency }}</p>
-                    </div>
-                    <div class="col-md-4">
-                        <h5>Pending Payments</h5>
-                        <p class="h3">K{{ pending_collections|default:0 |currency }}</p>
-                    </div>
-                </div>
+                <h5>Monthly Revenue</h5>
+                <h2>K{{ monthly_revenue|default:0.0|currency}}</h2>
+                <p>{{ monthly_percentage_change }}% from last month</p>
             </div>
         </div>
-
+        
         <div class="card">
-            <div class="card-header bg-success text-white">
-                Recent Transactions
-            </div>
             <div class="card-body">
-                {% if transactions %}
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Date</th>
-                                <th>Time</th>
-                                <th>Amount</th>
-                                <th>Payer</th>
-                                <th>Description</th>
-                                <th>Reference</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        {% for transaction in transactions %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td>{{ transaction.created_on.date | date:"d-m-Y" }}</td>
-                                <td>{{ transaction.created_on.time | time:"H:i:s" }}</td>
-                                <td>K{{ transaction.amount | currency }}</td>
-                                <td>{{ transaction.payer_msisdn }}</td>                    
-                                <td>{{ transaction.transaction_type }}</td>
-                                <td>{{ transaction.reference }}</td>
-                                <td>
-                                    <span class="status {{ transaction.status }}">{{ transaction.status }}</span>
-                                </td>
-                                <td>
-                                    <a href="{% url 'sales:transaction_detail' transaction.id %}">View</a>
-                                </td>
-                            </tr>
-                            {% endfor %}                           
-                        </tbody>
-                    </table>
-                {% else %}
-                    <p>No transactions yet.</p>
-                {% endif %}
+                <h5>Pending Invoices</h5>
+                <h2>{{ pending_invoices_count }}</h2>
+                <p>K{{ pending_invoices_amount|default:0.0|currency }} total</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5>Active Quotes</h5>
+                <h2>{{ active_quotes_count }}</h2>
+                <p>{{ quotes_conversion_rate }}% conversion rate</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5>New Customers</h5>
+                <h2>{{ new_customers_count }}</h2>
+                <p>This month</p>
             </div>
         </div>
     </div>
-    
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header bg-info text-white">
-                Quick Actions
+
+    <!-- Charts Section -->
+    <div class="dashboard-charts">
+        <div class="chart-card">
+            <h4>Revenue Trend</h4>
+            <canvas id="revenueChart" height="250"></canvas>
+        </div>
+        
+        <div class="chart-card">
+            <h4>Top Products</h4>
+            <canvas id="productsChart" height="250"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity">
+        <h4>Recent Activity</h4>
+        <div class="activity-list">
+            {% for activity in recent_activities %}
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-{{ activity.icon }}"></i>
+                </div>
+                <div class="activity-details">
+                    <p>{{ activity.description }}</p>
+                    <small>{{ activity.timestamp|timesince }} ago</small>
+                </div>
+                {% if activity.amount %}
+                <div class="activity-amount">
+                    ${{ activity.amount|floatformat:2 }}
+                </div>
+                {% endif %}
             </div>
-            <div class="card-body">
-                <a class="btn btn-primary w-100 mb-2" href="{% url 'sales:document_list' 'all' %}">
-                    <i class="fas fa-file-invoice"></i> Documents
-                </a>
-                <a class="btn btn-secondary w-100 mb-2" href="{% url 'sales:customer_list' %}">
-                    <i class="fas fa-users"></i> Customers
-                </a>
-                <a class="btn btn-primary w-100 mb-2" href="{% url 'sales:products_list' %}">
-                    <i class="fas fa-box"></i> Products
-                </a>
-            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <h4>Quick Actions</h4>
+        <div class="action-buttons">
+            <a href="{% url 'sales:create_sales_doc' %}" class="action-btn">
+                <i class="bi bi-file"></i>
+                <span>Create Document</span>
+            </a>
+            <a href="{% url 'sales:customer_create' %}" class="action-btn">
+                <i class="bi bi-plus"></i>
+                <span>Add Customer</span>
+            </a>
+            <a href="{% url 'sales:product_add' %}" class="action-btn">
+                <i class="bi bi-box"></i>
+                <span>Add Product</span>
+            </a>
         </div>
     </div>
 </div>

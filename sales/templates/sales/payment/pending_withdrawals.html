@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load custom_filters %}
 {% load static %}
 {% block title %} Disbursement {% endblock title %}
@@ -9,7 +9,7 @@
 
 {% endblock extra_css %}
 
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="table-container">
         {% if withdrawals %}
@@ -41,8 +41,8 @@
                     <td>{{ withdraw.status }}</td>
                     <td>
                         <!-- Approve Action -->
-                        <button type="submit" class="btn btn-primary" data-toggle="modal"
-                            data-target="#approveModal-{{ withdraw.id }}">Approve</button>
+                        <button type="submit" class="btn btn-primary" data-bs-toggle="modal"
+                            data-bs-target="#approveModal-{{ withdraw.id }}">Approve</button>
                         <!-- Approve modal -->
                         <div class="modal fade" id="approveModal-{{ withdraw.id }}" tabindex="-1" role="dialog"
                             aria-labelledby="approveModalLabel" aria-hidden="true">
@@ -50,7 +50,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="approveModalLabel">Approve Disbursement</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -70,7 +70,7 @@
 
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary"
-                                                data-dismiss="modal">Close</button>
+                                                data-bs-dismiss="modal">Close</button>
                                             <button type="submit" class="btn btn-primary">Approve
                                                 <span class="loader" style="display: none;"></span>
                                             </button>
@@ -81,8 +81,8 @@
                         </div>
 
                         <!-- Reject Action -->
-                        <button class="btn btn-danger" type="button" data-toggle="modal"
-                            data-target="#rejectModal-{{ withdraw.id }}">
+                        <button class="btn btn-danger" type="button" data-bs-toggle="modal"
+                            data-bs-target="#rejectModal-{{ withdraw.id }}">
                             Reject
                         </button>
 
@@ -93,7 +93,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="rejectModalLabel">Reject Disbursement</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -115,7 +115,7 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary"
-                                                data-dismiss="modal">Close</button>
+                                                data-bs-dismiss="modal">Close</button>
                                             <button type="submit" class="btn btn-danger">Reject
                                                 <span class="loader" style="display: none;"></span>
                                             </button>

@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'layout.html' %}
 {% load static %}
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
@@ -91,7 +91,7 @@
         {% include 'lipila/_modal_invoice.html' %}
 
         {% if invoice.status == "pending" %}
-            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#invoicePaymentModal">Pay Now</button>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#invoicePaymentModal">Pay Now</button>
         {% endif %}
 </div>
 {% endblock %}

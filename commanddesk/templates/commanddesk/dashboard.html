@@ -13,22 +13,22 @@
     <!--Quick actions -->
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#paymentModal">
             Collect Payment
         </button>
         <!-- Withdraw Funds button-->
         {% if pending_withdrawals %}
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawDetailModal" disabled>
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#withdrawDetailModal" disabled>
             Pending PayOut: K{{ pending_withdrawals.0.amount | currency }}
         </button>
         {% else %}
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#withdrawModal">
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#withdrawModal">
             Disburse Funds
         </button>
         {% endif %}
         <!-- Share Payment Link Dropdown -->
         <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share Payment Link
             </button>

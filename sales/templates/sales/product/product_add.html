@@ -1,11 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% block title %}Add Product{% endblock %}
 {% block extra_css %}
 
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <!--Quick actions -->
     <form action="{% url 'sales:product_add' %}" method="post">

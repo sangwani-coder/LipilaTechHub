@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load custom_filters %}
 {% block title %}Collection History {% endblock %}
 {% load static %}
@@ -8,7 +8,7 @@
 
 {% endblock extra_css %}
 
-{% block content %}
+{% block sales_content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
         <h1>Payout Transaction History</h1>
@@ -71,4 +71,4 @@
         {% endif %}
     </div>
 </div>
-{% endblock content %}
+{% endblock sales_content %}

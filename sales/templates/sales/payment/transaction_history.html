@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load custom_filters %}
 {% block title %}Collection History {% endblock %}
 {% load static %}
@@ -6,7 +6,7 @@
 {% block extra_css %}
 
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="lipila-dashboard container">
     <div class="dashboard-header">
         <h1>Transaction History</h1>
@@ -14,8 +14,8 @@
     {% if transactions %}
     <div class="dashboard-header">
         <div class="dashboard-actions-btns">
-            <button class="btn-withdraw" type="button" data-toggle="modal"
-                data-target="#reportModal">
+            <button class="btn-withdraw" type="button" data-bs-toggle="modal"
+                data-bs-target="#reportModal">
                 Download Statement
             </button>
         </div>
@@ -83,7 +83,7 @@
         {% endif %}
     </div>
 </div>
-{% endblock content %}
+{% endblock sales_content %}
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {

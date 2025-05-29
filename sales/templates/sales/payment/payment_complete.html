@@ -1,11 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 
 {% block title %}Make Payment  {% endblock %}
 {% load static %}
 {% block extra_css %}
 
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="form-container">
     <div id="branding">
         <h1>{{ business_name }}</h1>
@@ -61,4 +61,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock content %}
+{% endblock sales_content %}

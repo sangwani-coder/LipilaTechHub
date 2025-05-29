@@ -1,10 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% block title %}Create Sales Document {% endblock %}
 {% block extra_css %}
 
 {% endblock %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="dashboard-header">
         <a href="{% url 'sales:document_list' 'all' %}" class="btn btn-primary">
@@ -31,7 +31,9 @@
                             <option value="{{customer.id}}">{{customer.first_name }} {{customer.last_name}}</option>
                         {% endfor %}
                     </select>
-                <a class="btn" href="{% url 'sales:customer_create' %}"> + New Customer</a>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'sales:customer_create' %}" title="Add New Customer"> 
+                    <i class="bi bi-plus"></i>
+                </a>
                 </div>
             </div>
             <button type="submit" class="btn btn-primary">Save and Edit</button>

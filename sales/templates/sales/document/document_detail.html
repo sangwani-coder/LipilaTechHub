@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% load custom_filters %}
 {% block title %}{{document_type}} | Details {% endblock %}
@@ -25,7 +25,7 @@
 </style>
 
 {% endblock %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="dashboard-header">
         <a href="{% url 'sales:document_list' 'all' %}" class="btn btn-primary">
@@ -39,7 +39,7 @@
     {% if document %}
     {% if document.status != 'DRAFT' %}
      <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share
             </button>

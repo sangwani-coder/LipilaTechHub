@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load custom_filters %}
 {% block title %}{{product.name}}{% endblock %}
 {% load static %}
@@ -6,7 +6,7 @@
 {% block extra_css %}
 {% endblock extra_css %}
 
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="dashboard-header">
         <a href="{% url 'sales:products_list' %}" class="btn btn-secondary">
@@ -82,7 +82,7 @@
     <p> back to <a href="{% url 'sales:dashboard' %}"> Dashboard</a></p>
     {% endif %}
 </div>
-{% endblock content %}
+{% endblock sales_content %}
 
 {% block extra_js %}
 {% endblock extra_js %}

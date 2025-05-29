@@ -1,9 +1,9 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% block title %}Manage Customers{% endblock %}
 {% block extra_css %}
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="table-container">
         <a href="{% url 'sales:customer_create' %}" class="btn btn-primary">

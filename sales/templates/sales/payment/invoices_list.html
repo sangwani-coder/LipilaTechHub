@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'sales_base.html' %}
 {% load static %}
 {% block title %}Quotes - Lipila{% endblock %}
 {% block extra_css %}
@@ -6,7 +6,7 @@
 <link href="{% static 'lipila/css/pos.css' %}" rel="stylesheet">
 
 {% endblock extra_css %}
-{% block content %}
+{% block sales_content %}
 <div class="container">
     <div class="table-container">
        {% if invoice_type == 'quotation' %}
