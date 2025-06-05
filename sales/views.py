@@ -133,7 +133,7 @@ def create_sales_doc(request):
                 customer=customer,
                 document_type=document_type.upper(),
             )
-            return redirect("document_edit", id=document.document_number)
+            return redirect("sales:document_edit", id=document.document_number)
         except ValueError as e:
             if 'Unsupported Document type specified' in str(e):
                 return render(request, '400.html', {
@@ -158,7 +158,7 @@ def document_create(request, bill_to_id):
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid Customer ID provided.")
-        return redirect("document_list", 'documents')
+        return redirect("sales:document_list", 'documents')
 
     document_type = request.GET.get("type", 'INVOICE')  # Default to Invoice
     doc_types = ['INVOICE', 'QUOTE']
@@ -199,7 +199,7 @@ def document_create(request, bill_to_id):
                     )
 
             messages.success(request, f"{document.get_document_type_display()} created successfully.")
-            return redirect("document_detail", document.id)
+            return redirect("sales:document_detail", document.id)
         else:
             messages.error(request, f"Please correct the errors below. {formset.errors}")
             formset = DocumentItemFormSet(prefix='form')
@@ -224,7 +224,7 @@ def document_edit(request, id):
     document = get_object_or_404(Document, document_number=id)
     if document.status == Document.InvoiceStatus.PAID:
         messages.error(request, "This document has already been paid.")
-        return redirect("document_detail", document.id)
+        return redirect("sales:document_detail", document.id)
     
     content_type = ContentType.objects.get_for_model(Document)
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1, can_delete=True)
@@ -290,7 +290,7 @@ def document_edit(request, id):
                     DocumentItem.objects.filter(id__in=items_to_delete).delete()
 
                 messages.success(request, f"{document.get_document_type_display()} updated successfully.")
-                return redirect("document_detail", document.id)
+                return redirect("sales:document_detail", document.id)
             else:
                 messages.error(request, "Please correct the errors below.")
                 
@@ -377,7 +377,7 @@ def document_detail(request, id):
         document = get_object_or_404(Document, id=id)
     except Http404:
         messages.error(request, "Invalid document ID provided.")
-        return redirect("document_list", 'documents')
+        return redirect("sales:document_list", 'documents')
 
     business = get_user_business(request.user)
     base_url = settings.BASE_URL
@@ -417,7 +417,7 @@ def document_delete(request, id):
         document = get_object_or_404(Document, id=id)
         document.delete()
         messages.success(request, f"Document number {document.document_number} deleted successfully.")
-        return redirect("document_list", 'documents')
+        return redirect("sales:document_list", 'documents')
 
 
 @custom_login_required
@@ -446,7 +446,7 @@ def update_doc_status(request, id):
         else:
             messages.info(request, "Unknown status provided.")
         document.save()
-        return redirect("document_detail", document.id)
+        return redirect("sales:document_detail", document.id)
 
 @csrf_exempt
 def pay_invoice(request, identifier):

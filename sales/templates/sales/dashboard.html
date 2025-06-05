@@ -1,97 +1,28 @@
-{% extends "sales_base.html" %}
+{% extends "base.html" %}
 
-{% block page_title %}Dashboard{% endblock %}
 {% load custom_filters %}
-{% block sales_content %}
-<div class="dashboard-container">
-    <!-- Summary Cards -->
-    <div class="summary-cards">
-        <div class="card">
-            <div class="card-body">
-                <h5>Monthly Revenue</h5>
-                <h2>K{{ monthly_revenue|default:0.0|currency}}</h2>
-                <p>{{ monthly_percentage_change }}% from last month</p>
-            </div>
-        </div>
-        
-        <div class="card">
-            <div class="card-body">
-                <h5>Pending Invoices</h5>
-                <h2>{{ pending_invoices_count }}</h2>
-                <p>K{{ pending_invoices_amount|default:0.0|currency }} total</p>
-            </div>
-        </div>
-        
-        <div class="card">
-            <div class="card-body">
-                <h5>Active Quotes</h5>
-                <h2>{{ active_quotes_count }}</h2>
-                <p>{{ quotes_conversion_rate }}% conversion rate</p>
-            </div>
-        </div>
-        
-        <div class="card">
-            <div class="card-body">
-                <h5>New Customers</h5>
-                <h2>{{ new_customers_count }}</h2>
-                <p>This month</p>
-            </div>
-        </div>
-    </div>
+{% block content %}
 
-    <!-- Charts Section -->
-    <div class="dashboard-charts">
-        <div class="chart-card">
-            <h4>Revenue Trend</h4>
-            <canvas id="revenueChart" height="250"></canvas>
-        </div>
-        
-        <div class="chart-card">
-            <h4>Top Products</h4>
-            <canvas id="productsChart" height="250"></canvas>
-        </div>
+<h2 class="text-2xl font-bold text-gray-800 mb-4">Sales Dashboard</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="bg-blue-500 text-white p-6 rounded-lg shadow-md">
+        <h3 class="text-xl font-semibold mb-2">Monthly Revenue</h3>
+        <h2>K{{ monthly_revenue|default:0.0|currency}}</h2>
+        <p>{{ monthly_percentage_change }}% from last month</p>
     </div>
-
-    <!-- Recent Activity -->
-    <div class="recent-activity">
-        <h4>Recent Activity</h4>
-        <div class="activity-list">
-            {% for activity in recent_activities %}
-            <div class="activity-item">
-                <div class="activity-icon">
-                    <i class="fas fa-{{ activity.icon }}"></i>
-                </div>
-                <div class="activity-details">
-                    <p>{{ activity.description }}</p>
-                    <small>{{ activity.timestamp|timesince }} ago</small>
-                </div>
-                {% if activity.amount %}
-                <div class="activity-amount">
-                    ${{ activity.amount|floatformat:2 }}
-                </div>
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
+    <div class="bg-green-500 text-white p-6 rounded-lg shadow-md">
+        <h3 class="text-xl font-semibold mb-2">New Customers</h3>
+        <h2>{{ new_customers_count }}</h2>
+        <p>Added this month</p>
     </div>
-
-    <!-- Quick Actions -->
-    <div class="quick-actions-section">
-        <h4>Quick Actions</h4>
-        <div class="action-buttons">
-            <a href="{% url 'sales:create_sales_doc' %}" class="action-btn">
-                <i class="bi bi-file"></i>
-                <span>Create Document</span>
-            </a>
-            <a href="{% url 'sales:customer_create' %}" class="action-btn">
-                <i class="bi bi-plus"></i>
-                <span>Add Customer</span>
-            </a>
-            <a href="{% url 'sales:product_add' %}" class="action-btn">
-                <i class="bi bi-box"></i>
-                <span>Add Product</span>
-            </a>
-        </div>
+    <div class="bg-yellow-500 text-white p-6 rounded-lg shadow-md">
+        <h3 class="text-xl font-semibold mb-2">Pending Invoices</h3>
+        <h2>{{ pending_invoices_count }}</h2>
+        <p>K{{ pending_invoices_amount|default:0.0|currency }} total</p>
     </div>
-</div>
-{% endblock %}
+    <div class="bg-purple-500 text-white p-6 rounded-lg shadow-md">
+        <h3 class="text-xl font-semibold mb-2">Active Quotes</h3>
+        <h2>{{ active_quotes_count }}</h2>
+        <p>{{ quotes_conversion_rate }}% conversion rate</p>
+    </div>
+    {% endblock %}

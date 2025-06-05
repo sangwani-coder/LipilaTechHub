@@ -6,9 +6,9 @@
 {% block extra_css %}
 {% endblock extra_css %}
 
-{% block sales_content %}
+{% block content %}
 <div class="lipila-dashboard container">
-    <div class="dashboard-header">
+    <div class="card-header">
         <a href="{% url 'sales:customer_list' %}" class="btn btn-primary">
             <i class="fas fa-arrow-left"></i> Back to Customers
         </a>
@@ -64,7 +64,7 @@
     <p> back to <a href="{% url 'sales:dashboard' %}"> Dashboard</a></p>
     {% endif %}
 </div>
-{% endblock sales_content %}
+{% endblock content %}
 
 {% block extra_js %}
 {% endblock extra_js %}

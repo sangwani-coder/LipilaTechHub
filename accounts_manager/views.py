@@ -47,7 +47,7 @@ def profile_preview(request):
     }
     return render(request, 'profile/profile_preview.html', context)
 
-
+@custom_login_required
 def business_profile_preview(request, unique_id):
     business = Businesse.objects.get(unique_id=unique_id)
     context = {
@@ -55,7 +55,7 @@ def business_profile_preview(request, unique_id):
     }
     return render(request, 'profile/profile_preview_business.html', context)
 
-
+@custom_login_required
 def profile_edit(request):
     user = request.user
     try:
@@ -151,8 +151,11 @@ def register_account_admin(request):
         form = UserRegistrationForm()
     return render(request, "accounts/register_account_admin.html", {"form": form})
 
-
+@custom_login_required
 def register_business(request):
+    if hasattr(request.user, 'businesse_entities'):
+        messages.error(request, "You already have a business account. Please contact support if you need assistance.")
+        return redirect("lbs:dashboard")
     if request.method == "POST":
         form = BusinessSignupForm(request.POST)
         if form.is_valid():

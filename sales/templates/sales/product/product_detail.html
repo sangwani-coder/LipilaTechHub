@@ -6,9 +6,9 @@
 {% block extra_css %}
 {% endblock extra_css %}
 
-{% block sales_content %}
+{% block content %}
 <div class="container">
-    <div class="dashboard-header">
+    <div class="card-header">
         <a href="{% url 'sales:products_list' %}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Back to Products
         </a>
@@ -82,7 +82,7 @@
     <p> back to <a href="{% url 'sales:dashboard' %}"> Dashboard</a></p>
     {% endif %}
 </div>
-{% endblock sales_content %}
+{% endblock content %}
 
 {% block extra_js %}
 {% endblock extra_js %}
