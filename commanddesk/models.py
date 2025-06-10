@@ -132,7 +132,7 @@ class Transaction(models.Model):
         super().save(*args, **kwargs)
 
     @staticmethod
-    def get_total_collections(user):
+    def get_monthly_revenue(user):
         """
         Returns the total amount of successful collections for a user.
         """
@@ -144,7 +144,7 @@ class Transaction(models.Model):
         )
 
     @staticmethod
-    def get_total_collections_for_period(user, start_date, end_date):
+    def get_monthly_revenue_for_period(user, start_date, end_date):
         """
         Returns the total amount of successful collections for a user within a specified period.
         """
@@ -187,7 +187,7 @@ class Transaction(models.Model):
         """
         Calculates the dynamically available balance: Total Collections - Total Disbursements.
         """
-        return Transaction.get_total_collections(
+        return Transaction.get_monthly_revenue(
             user
         ) - Transaction.get_total_disbursements(user)
 

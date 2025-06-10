@@ -60,12 +60,12 @@ def main_dashboard_view(request):
     transactions = paginator.get_page(page_number)
 
     # Calculate balance dynamically
-    total_collections = Transaction.get_total_collections(request.user)
+    monthly_revenue = Transaction.get_monthly_revenue(request.user)
     available_balance = Transaction.get_available_balance(request.user)
     # get time from 01 to 23 hrs
     start_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    total_collected_today = Transaction.get_total_collections_for_period(
+    total_collected_today = Transaction.get_monthly_revenue_for_period(
         request.user, start_time, end_time
     )
     # Sum all invoice pending amounts total
@@ -113,7 +113,7 @@ def main_dashboard_view(request):
     context = {
         "transactions": transactions,
         "tpin": business.tax_id_number,
-        "total_collected": total_collections,
+        "total_collected": monthly_revenue,
         "total_collected_today": total_collected_today,
         "recent_activity": recent_activity,
         "available_balance": float(available_balance),

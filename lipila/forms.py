@@ -326,6 +326,7 @@ class BusinesseForm(forms.ModelForm):
             "category",
             "name",
             'nickname',
+            'tag_line',
             "address",
             "phone",
             "province",
@@ -344,6 +345,16 @@ class BusinesseForm(forms.ModelForm):
             'mobile_money_number',
         ]
 
+        # helper text for tag_line
+        help_texts = {
+            'tag_line': 'A short description of your business, e.g. "We provide quality products at affordable prices."',
+            'bank_name': 'Name of your bank, e.g. "Zambia National Commercial Bank"',
+            'bank_branch': 'Branch of your bank, e.g. "Lusaka Main Branch"',
+            'bank_account_name': 'Name on the bank account, e.g. "Lipila Enterprises Ltd"',
+            'bank_account_number': 'Your bank account number, e.g. "1234567890"',
+            'mobile_money_provider': 'e.g. "MTN Mobile Money", "Airtel Money", etc.',
+        }
+        # make address a textarea
         widgets = {
             'address': forms.Textarea(attrs={'rows': 1}),
         }

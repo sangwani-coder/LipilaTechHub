@@ -4,63 +4,70 @@
 {% block extra_css %}
 {% endblock extra_css %}
 {% block content %}
-<div class="container">
-    <div class="table-container">
-        <a href="{% url 'sales:customer_create' %}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Add Customer
-        </a>
-        <a href="#" class="btn btn-secondary">
-            <i class="fas fa-file-import"></i> Import Customers
-        </a>
-        <a href="#" class="btn btn-success">
-            <i class="fas fa-file-export"></i> Export Customers
-        </a>
-        <a href="#" class="btn btn-primary">
-            <i class="fas fa-file-alt"></i> Customer Report
-        </a>
-        <h3>Existing Customers</h3>
-         <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Address</th>
-                    <th>Phone</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for customer in customers %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td> {{ customer.first_name }} {{ customer.last_name }}</td>
-                    <td>{% if customer.email %} {{ customer.email }} {% else %} N/A {% endif %}</td>
-                    <td>{% if customer.address %} {{ customer.address }} {% else %} N/A {% endif %}</td>
-                    <td>{{ customer.phone }}</td>
-                    <td>
-                        <a href="{% url 'sales:customer_detail' customer.id %}" class="btn btn-outline-info"
-                        title="View">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <a href="{% url 'sales:document_create' customer.id %}?type=quote" class="btn-outline-success"
-                         title="Quote">
-                            <i class="bi bi-plus-lg"></i>
-                        </a>
-                        <a href="{% url 'sales:document_create' customer.id %}?type=invoice" class="btn-outline-primary"
-                        title="Invoice">
-                           <i class="bi bi-plus-lg"></i>
-                       </a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4">No customers to display</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="container card">
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <a href="{% url 'sales:customer_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Customer
+                </a>
+                <a href="#" class="btn btn-secondary">
+                    <i class="fas fa-file-import"></i> Import Customers
+                </a>
+                <a href="#" class="btn btn-success">
+                    <i class="fas fa-file-export"></i> Export Customers
+                </a>
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-file-alt"></i> Customer Report
+                </a>
+            </div>
+        </div>
     </div>
+</div>
+<div class="table-container">
+    <h3>Existing Customers</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td> {{ customer.first_name }} {{ customer.last_name }}</td>
+                <td>{% if customer.email %} {{ customer.email }} {% else %} N/A {% endif %}</td>
+                <td>{% if customer.address %} {{ customer.address }} {% else %} N/A {% endif %}</td>
+                <td>{{ customer.phone }}</td>
+                <td>
+                    <a href="{% url 'sales:customer_detail' customer.id %}" class="btn btn-outline-info" title="View">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'sales:document_create' customer.id %}?type=quote" class="btn-outline-success"
+                        title="Quote">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                    <a href="{% url 'sales:document_create' customer.id %}?type=invoice" class="btn-outline-primary"
+                        title="Invoice">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No customers to display</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
 </div>
 

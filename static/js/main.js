@@ -1,74 +1,74 @@
 /**
  * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
  */
-$(document).ready(function() {
-    // Calculate discounted amount
-    function calculateDiscount() {
-        const amount = parseFloat($('#ussdbillAmount').val());
-        const discountType = $('#ussddiscount_type').val();
-        const discountValue = parseFloat($('#discount-value').text());
-        
-        let discountedAmount = amount;
-        if (discountType === 'percentage') {
-            discountedAmount = amount - (amount * (discountValue / 100));
-        } else {
-            discountedAmount = amount - discountValue;
-        }
-        
-        $('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
-        $('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
-    }
+$(document).ready(function () {
+	// Calculate discounted amount
+	function calculateDiscount() {
+		const amount = parseFloat($('#ussdbillAmount').val());
+		const discountType = $('#ussddiscount_type').val();
+		const discountValue = parseFloat($('#discount-value').text());
 
-    // Generate a random reference number
-    function generateReference() {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        let result = 'LIP';
-        for (let i = 0; i < 5; i++) {
-            result += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        return result;
-    }
+		let discountedAmount = amount;
+		if (discountType === 'percentage') {
+			discountedAmount = amount - (amount * (discountValue / 100));
+		} else {
+			discountedAmount = amount - discountValue;
+		}
 
-    // Initialize payment
-    $('#initiate-payment').click(function() {
-        // Validate inputs
-        const mobileNumber = $('#ussdmobile_number').val();
-        const amount = $('#ussdbillAmount').val();
-        
-        if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
-            alert('Please enter a valid mobile number starting with 09 or 07');
-            return;
-        }
-        
-        if (!amount || parseFloat(amount) <= 0) {
-            alert('Please enter a valid amount');
-            return;
-        }
-        
-        // Generate transaction details
-        const transactionId = 'TXN' + Date.now();
-        const referenceNumber = generateReference();
-        
-        // Display transaction details
-        $('#transaction-id-display').text(transactionId);
-        $('#reference-number-display').text(referenceNumber);
-        $('#ussd-reference').text(referenceNumber);
-        
-        // Set hidden fields
-        $('#transaction_id').val(transactionId);
-        $('#reference_number').val(referenceNumber);
-        
-        // Show transaction details and confirm button
-        $('#transaction-details').show();
-        $('#initiate-payment').hide();
-        $('#confirm-payment').show();
-        
-        // Calculate and display discounted amount
-        calculateDiscount();
-    });
+		$('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
+		$('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
+	}
 
-    // Recalculate when amount changes
-    $('#ussdbillAmount').on('input', calculateDiscount);
+	// Generate a random reference number
+	function generateReference() {
+		const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+		let result = 'LIP';
+		for (let i = 0; i < 5; i++) {
+			result += chars.charAt(Math.floor(Math.random() * chars.length));
+		}
+		return result;
+	}
+
+	// Initialize payment
+	$('#initiate-payment').click(function () {
+		// Validate inputs
+		const mobileNumber = $('#ussdmobile_number').val();
+		const amount = $('#ussdbillAmount').val();
+
+		if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
+			alert('Please enter a valid mobile number starting with 09 or 07');
+			return;
+		}
+
+		if (!amount || parseFloat(amount) <= 0) {
+			alert('Please enter a valid amount');
+			return;
+		}
+
+		// Generate transaction details
+		const transactionId = 'TXN' + Date.now();
+		const referenceNumber = generateReference();
+
+		// Display transaction details
+		$('#transaction-id-display').text(transactionId);
+		$('#reference-number-display').text(referenceNumber);
+		$('#ussd-reference').text(referenceNumber);
+
+		// Set hidden fields
+		$('#transaction_id').val(transactionId);
+		$('#reference_number').val(referenceNumber);
+
+		// Show transaction details and confirm button
+		$('#transaction-details').show();
+		$('#initiate-payment').hide();
+		$('#confirm-payment').show();
+
+		// Calculate and display discounted amount
+		calculateDiscount();
+	});
+
+	// Recalculate when amount changes
+	$('#ussdbillAmount').on('input', calculateDiscount);
 });
 
 function addDiscount() {
@@ -160,7 +160,7 @@ function updateProvider() {
  */
 async function handleSubmit(event, checkPayLater = false) {
 	event.preventDefault(); // Prevent default form submission
-	
+
 	const form = event.target;
 	const formData = new FormData(form);
 
@@ -264,12 +264,29 @@ function verifyWithdrawal() {
 	}
 }
 
-// export functions for testing
-//module.exports = {
-//	addDiscount,
-//	updateProvider,
-//	handleSubmit,
-//	goBack,
-//	copyToClipboard,
-//	verifyWithdrawal
-//};
+
+document.getElementById('delete-doc').addEventListener('click', function (event) {
+
+	// Prevent the default form submission
+	event.preventDefault();
+
+	// Show the confirmation dialog
+	if (confirm('Are you sure you want to delete this document?')) {
+		document.getElementById('delete-form').submit(); // Submit the form
+	} else {
+		console.log('User cancelled deletion');
+	}
+});
+
+document.getElementById('set-paid').addEventListener('click', function (event) {
+
+	// Prevent the default form submission
+	event.preventDefault();
+
+	// Show the confirmation dialog
+	if (confirm('Confirm Document Status update?')) {
+		document.getElementById('status-update').submit(); // Submit the form
+	} else {
+		console.log('User cancelled deletion');
+	}
+});

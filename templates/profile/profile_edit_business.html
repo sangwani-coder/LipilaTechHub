@@ -30,6 +30,13 @@
                 {% endif %}
             </div>
             <div class="form-field">
+                {{form.tag_line.label_tag}}
+                {{form.tag_line}}
+                {% if form.tag_line.errors %}
+                    <div class="error">{{ form.tag_line.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
                 {{form.tax_id_number.label_tag}}
                 {{form.tax_id_number}}
                 {% if form.tax_id_number.errors %}

@@ -1,5 +1,5 @@
 /* Sales Dashboard Styles */
- .sales-sidebar {
+.sales-sidebar {
     background: #2c3e50;
     /* Original background color */
     color: white;
@@ -60,7 +60,7 @@
     /* Use flex for icon and text alignment */
     align-items: center;
     padding: 12px 20px;
-    color: #ecf0f1;
+    color: #05576b;
     text-decoration: none;
     transition: all 0.3s;
     border-radius: 8px;
@@ -71,9 +71,9 @@
 
 .nav-item a:hover,
 .nav-item.active a {
-    background: #34495e;
+    background: #bdd0e4;
     /* Original hover background */
-    color: #3498db;
+    color: #3992ce;
     /* Original hover text color */
 }
 
@@ -246,4 +246,39 @@
 
 .action-btn span {
     font-size: 13px;
+}
+
+.my-card-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.detail-group {
+    flex: 1 1 calc(50% - 1rem);
+    /* Two columns layout */
+    background-color: #f8f9fa;
+    /* Light background */
+    border: 1px solid #dee2e6;
+    /* Border color */
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    /* Subtle shadow */
+}
+
+.detail-label {
+    font-weight: bold;
+    color: #495057;
+    /* Dark gray for labels */
+    margin-bottom: 0.5rem;
+}
+
+.detail-value {
+    color: #212529;
+    /* Darker text for values */
+    font-size: 1rem;
+    word-wrap: break-word;
+    /* Prevent overflow */
 }

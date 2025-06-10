@@ -1,13 +1,13 @@
 {% extends 'sales_base.html' %}
 {% load custom_filters %}
-{% block title %}{{customer.name}}{% endblock %}
+{% block title %}{{customer}}{% endblock %}
 {% load static %}
 
 {% block extra_css %}
 {% endblock extra_css %}
 
 {% block content %}
-<div class="lipila-dashboard container">
+<div class="container card">
     <div class="card-header">
         <a href="{% url 'sales:customer_list' %}" class="btn btn-primary">
             <i class="fas fa-arrow-left"></i> Back to Customers
@@ -16,8 +16,8 @@
 
     <!-- Employee Card -->
     {% if customer %}
-    <div class="employee-card">
-        <div class="employee-details">
+    <div class="card-body">
+        <div class="my-card-body">
             <div class="detail-group">
                 <div class="detail-label">Customer ID</div>
                 <div class="detail-value">{{ customer.id }}</div>
@@ -28,7 +28,7 @@
             </div>
             <div class="detail-group">
                 <div class="detail-label">Contact</div>
-                <div class="detail-value">Email: {{customer.email}} Phone: {{ customer.phone }} </div>
+                <div class="detail-value">Email: {{customer.email|default:""}} Phone: {{ customer.phone|default:"" }} </div>
             </div>
             <div class="detail-group">
                 <div class="detail-label">Address</div>
@@ -54,7 +54,7 @@
             </div>
         </div>
 
-        <div class="employee-actions">
+        <div class="">
             <a href="{% url 'sales:customer_edit' customer.id%}">
                 <i class="fas fa-edit"></i> Edit
         </div>

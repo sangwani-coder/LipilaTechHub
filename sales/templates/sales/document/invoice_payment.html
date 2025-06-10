@@ -101,7 +101,7 @@
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#invoicePaymentModal">Pay
         Now</button>
     {% endif %}
-    <a class="download" href="{% url 'lbs:generate_document' invoice.id %}" target="_blank">Download</a>
+    <a class="download" href="{% url 'sales:generate_document' invoice.id %}" target="_blank">Download</a>
 </div>
 {% endblock %}
 {% block extra_js %}

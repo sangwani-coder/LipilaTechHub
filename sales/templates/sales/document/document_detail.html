@@ -1,51 +1,32 @@
 {% extends 'sales_base.html' %}
 {% load static %}
 {% load custom_filters %}
-{% block title %}{{document_type}} | Details {% endblock %}
+{% block title %}{{document_type}} Details {% endblock %}
 {% block extra_css %}
-
-<style>
-/*  align total to right  */
-.total {
-    text-align: right;
-}
-#delete-doc {
-    width: 100px;
-}
- /* align doc-type to right */
- .doc-type {
-    text-align: right;
-    margin-bottom: 15px;
-  }
-  .doc-type h4 {
-    margin: 0;
-    font-size: 16px;
-    color: #333;
-  }
-</style>
 
 {% endblock %}
 {% block content %}
-<div class="container card">
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div class="card-header">
         <a href="{% url 'sales:document_list' 'all' %}" class="btn btn-primary">
             <i class="fas fa-arrow-left"></i> Back to Documents
         </a>
     </div>
-    <div class="doc-type">
-        <h4>{{ document.document_type }}</h4>
+    <div>
+        <h1>{{ document.document_type }}</h1>
     </div>
     <!-- Edit link -->
     {% if document %}
     {% if document.status != 'DRAFT' %}
-     <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item">
-                    <a class="download" href="{% url 'lbs:generate_document' document.id %}" target="_blank">Download</a>
+                    <a class="download" href="{% url 'sales:generate_document' document.id %}" target="_blank">Download</a>
                 </a>
                 <a class="dropdown-item"
                     href="mailto:?subject=Payment Link&body=Here is your document payment link: {{ share_link }}"
@@ -67,26 +48,29 @@
             {% csrf_token %}
             <input type="hidden" value="{{document.id}}" name="document-id">
             <input type="hidden" name="status" value="ready">
-            <button type="button" class="btn btn-success" id="set-paid">Mark Ready</button>
+            <button type="button" class="btn btn-outline-success" id="set-paid">Mark Ready</button>
         </form>
         {% endif %}
         {% if document_type == 'INVOICE' and document.status != 'PAID' %}
-        <a class="btn btn-primary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
-        <a class="btn btn-primary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
-        <a class="btn btn-primary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% if document_type == 'SALES_ORDER' and document.status != 'ACCEPTED' %}  
-        <a class="btn btn-primary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
         {% endif %}
     {% endif %}
+    </div>
+</div>
+    <hr>
 
-    <div class="table-container">
+    <div class="container">
         <!-- Header Section -->
-        <div class="header">
+        <div class="card">
             {% if business.logo %}
                 <div class="logo-container">
                     <img src="{{ business.logo.url }}" alt="{{ business.name }} Logo" class="business-logo">
@@ -144,7 +128,7 @@
                     <td>{{ item.name }}</td>
                     <td>{% if item.description %} {{ item.description }} {% else %} N/A {% endif %}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>{{ item.unit_price }}</td>
+                    <td>{{ item.unit_price|currency }}</td>
                     <td>{{ item.total_amount | currency}}</td>
                 </tr>
                 {% endfor %}
@@ -177,35 +161,4 @@
 </div>
 {% endblock %}
 {% block extra_js %}
-<!-- write a function that submits the form to delete a doc
-and ask user to confirm before submit.
- -->
- <script>
-   document.getElementById('delete-doc').addEventListener('click', function (event) {
-    
-    // Prevent the default form submission
-    event.preventDefault();
-
-    // Show the confirmation dialog
-    if (confirm('Are you sure you want to delete this document?')) {
-        document.getElementById('delete-form').submit(); // Submit the form
-    } else {
-        console.log('User cancelled deletion');
-    }
-});
-
-   document.getElementById('set-paid').addEventListener('click', function (event) {
-    
-    // Prevent the default form submission
-    event.preventDefault();
-
-    // Show the confirmation dialog
-    if (confirm('Confrim Document update?')) {
-        document.getElementById('status-update').submit(); // Submit the form
-    } else {
-        console.log('User cancelled deletion');
-    }
-});
-</script>
-
 {% endblock %}

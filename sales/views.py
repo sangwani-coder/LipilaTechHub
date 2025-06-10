@@ -36,7 +36,7 @@ from commanddesk.utils import (
 )
 from commanddesk.forms import DocumentItemForm, CustomerForm
 from lipila.utils import (get_user_business, generate_pdf_receipt, get_bill_to_object,
-                          get_invoices_for_bill_to, generate_pdf_document,
+                            get_business_new_customers, generate_pdf_document, 
                           generate_transactions_statement_pdf,)
 from lipila.utils import apply_discount, update_discount_usage_count
 from lipila.models import (
@@ -382,7 +382,7 @@ def document_detail(request, id):
     business = get_user_business(request.user)
     base_url = settings.BASE_URL
     share_link = request.build_absolute_uri(
-        f"{base_url}/lbs/billing/details/{document.document_number}/?type={document.document_type}"
+        f"{base_url}/sales/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
@@ -958,7 +958,7 @@ def start_invoice_payment(request):
 
     return render(request, "sales/invoice_search.html")
 
-
+@custom_login_required
 def request_withdraw_view(request):
     """
     Handles a users request to withdraw funds.
@@ -1246,22 +1246,25 @@ def sales_dashboard_view(request):
     transactions = paginator.get_page(page_number)
 
     # Calculate balance dynamically
-    total_collections = Transaction.get_total_collections(request.user)
+    monthly_revenue = Transaction.get_monthly_revenue(request.user)
     available_balance = Transaction.get_available_balance(request.user)
     # get time from 01 to 23 hrs
     start_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    total_collected_today = Transaction.get_total_collections_for_period(
+    total_collected_today = Transaction.get_monthly_revenue_for_period(
         request.user, start_time, end_time
     )
     # Sum all invoice pending amounts total
-    invoices = Document.objects.filter(
-        created_by=request.user, status="PENDING"
+    active_invoices = Document.objects.filter(
+        created_by=request.user, status="READY", document_type="INVOICE"
+    ).order_by("-created_on")
+    active_quotes = Document.objects.filter(
+        created_by=request.user, status="READY", document_type="QUOTE"
     ).order_by("-created_on")
 
-    pending_collections = 0
-    for invoice in invoices:
-        pending_collections += invoice.total_amount
+    pending_invoices_amount = 0
+    for invoice in active_invoices:
+        pending_invoices_amount += invoice.total_amount
 
     # Payment URL
     payment_url = request.build_absolute_uri(
@@ -1299,7 +1302,7 @@ def sales_dashboard_view(request):
     context = {
         "transactions": transactions,
         "tpin": business.tax_id_number,
-        "total_collected": total_collections,
+        "monthly_revenue": monthly_revenue,
         "total_collected_today": total_collected_today,
         "recent_activity": recent_activity,
         "available_balance": float(available_balance),
@@ -1312,7 +1315,10 @@ def sales_dashboard_view(request):
         "business_category": business.category,
         "payment_link": payment_url,
         "discount_value": discount_value,
-        "pending_collections": pending_collections,
+        "pending_invoices_amount": pending_invoices_amount,
+        "pending_invoices_count": len(active_invoices),
+        "active_quotes_count": len(active_quotes),
+        "new_customer_count": get_business_new_customers(business),
         "customer_discount": customer_discount,
         "min_purchase_amount": min_purchase_amount,
         "max_purchase_amount": max_purchase_amount,

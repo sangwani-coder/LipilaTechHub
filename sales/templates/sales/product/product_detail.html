@@ -7,7 +7,7 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="container">
+<div class="container card">
     <div class="card-header">
         <a href="{% url 'sales:products_list' %}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Back to Products
@@ -16,27 +16,27 @@
 
     <!-- Employee Card -->
     {% if product %}
-    <div class="card">
-        <div class="card-body">
-            <div class="row mb-4">
+    <div class="card-body">
+        <div class="my-card-body">
+            <div class="detail-group">
                 <div class="detail-label">Product ID</div>
                 <div class="detail-value">{{ product.id }}</div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Product Name</div>
                 <div class="detail-value">{{ product.name}}</div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Unit Price</div>
                 <div class="detail-value">{{product.currency}}{{ product.price }} </div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Description</div>
                 <div class="detail-value">
                     {{product.description|default:"No Description"}}
                 </div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Discounts</div>
                 <div class="detail-value">
                     {% with product.discounts.all as discounts %}
@@ -54,19 +54,19 @@
                     {% endwith %}
                 </div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Created On</div>
                 <div class="detail-value">{{ product.created_on|date:"d-m-Y" }}</div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Last Updated</div>
                 <div class="detail-value">{{ product.updated_on|date:"d-m-Y" }}</div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Created By</div>
                 <div class="detail-value">{{ product.created_by|default:"" }}</div>
             </div>
-            <div class="row mb-4">
+            <div class="detail-group">
                 <div class="detail-label">Last Updated By</div>
                 <div class="detail-value">{{ product.updated_by|default:"" }}</div>
             </div>
