@@ -1,0 +1,242 @@
+{% extends 'hr_base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block extra_css %}
+
+{% endblock extra_css %}
+{% block content %}
+<!-- Default dashboard content -->
+<div class="row">
+    <!-- Employee Stats Card -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-2">Total Employees</h6>
+                        <h2 class="mb-0">{{employee_count | default:0}}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+                <p class="card-text mt-3 mb-0">
+                    <span class="me-2"><i class="fas fa-arrow-up me-1"></i> {{turnover|default:0}}</span>
+                    <span>vs last month</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Stats Card -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-2">Today's Attendance</h6>
+                        <h2 class="mb-0">{{attendance|default:0}}</h2>
+                    </div>
+                    <i class="fas fa-calendar-check fa-3x opacity-50"></i>
+                </div>
+                <p class="card-text mt-3 mb-0">
+                    <span class="me-2">{{absent|default:0}} Absent</span>
+                    <span>{{late|default:0}} Late</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Stats Card -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-2">Pending Leave</h6>
+                        <h2 class="mb-0">{{pending_leave|default:0}}</h2>
+                    </div>
+                    <i class="fas fa-calendar-minus fa-3x opacity-50"></i>
+                </div>
+                <p class="card-text mt-3 mb-0">
+                    <span class="me-2">{{vacation|default:0}} on Vacation</span>
+                    <span>{{sick|default:0}} Sick</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payroll Stats Card -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-2">Payroll Due</h6>
+                        <h2 class="mb-0">K{{payroll_due|default:0}}</h2>
+                    </div>
+                    <i class="fas fa-money-bill-wave fa-3x opacity-50"></i>
+                </div>
+                <p class="card-text mt-3 mb-0">
+                    <span>Next payroll in {{next_payroll|default:0}} days</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Employees -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Employees</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Join Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if employees %}
+                            {% for employee in employees %}
+                            <tr>
+                                <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                                <td>{{ employee.job_title }}</td>
+                                <td>{{ employee.department }}</td>
+                                <td>{{ employee.hire_date | date:"d-m-Y" }}</td>                          
+                            </tr>
+        
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="5">No employees found.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-sm btn-outline-primary">View All Employees</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Birthdays -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Upcoming Birthdays</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% if birthdays %}
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">John Smith</h6>
+                            <small class="text-muted">Tomorrow</small>
+                        </div>
+                        <p class="mb-1">Developer - IT Department</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Sarah Johnson</h6>
+                            <small class="text-muted">In 3 days</small>
+                        </div>
+                        <p class="mb-1">HR Manager - Human Resources</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Michael Brown</h6>
+                            <small class="text-muted">In 5 days</small>
+                        </div>
+                        <p class="mb-1">Sales Executive - Sales</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Emily Davis</h6>
+                            <small class="text-muted">In 1 week</small>
+                        </div>
+                        <p class="mb-1">Marketing Specialist - Marketing</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Robert Wilson</h6>
+                            <small class="text-muted">In 10 days</small>
+                        </div>
+                        <p class="mb-1">Accountant - Finance</p>
+                    </a>
+                    {% else %}
+                    <p class="mb-1">No upcoming birthdays</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <button class="btn btn-sm btn-outline-primary">Send Birthday Wishes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Pending Leave Requests -->
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Pending Leave Requests</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-success me-2">Approve All</button>
+                        <button class="btn btn-sm btn-outline-danger">Reject All</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    {% if pending_leave %}
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in pending_leave %}
+                            <tr>
+                                <td>John Smith</td>
+                                <td>Vacation</td>
+                                <td>June 1, 2023</td>
+                                <td>June 7, 2023</td>
+                                <td>5</td>
+                                <td>Family vacation</td>
+                                <td>
+                                    <button class="btn btn-sm btn-success me-1">Approve</button>
+                                    <button class="btn btn-sm btn-danger">Reject</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No Pending leave</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

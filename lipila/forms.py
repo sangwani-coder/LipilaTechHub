@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from decimal import Decimal
 from commanddesk.models import (
     Businesse, Employee, Department, PayrollRecord, PayrollPeriod
     )
@@ -7,7 +8,7 @@ from lipila.utils import get_user_business
 from .models import KYCData, Expense
 
 
-class PayrollRecordForm(forms.ModelForm):
+class AddPayrollRecordForm(forms.ModelForm):
     """Form to manage payroll record creation and updating
     """
     class Meta:
@@ -35,15 +36,34 @@ class PayrollRecordForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
+        self.payroll_period = kwargs.pop('payroll_period', None)
         super().__init__(*args, **kwargs)
         company = get_user_business(self.request.user)
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
-            # Filter employees to only those belonging to the user's business
-            # and those not already on the payroll.
-            self.fields['employee'].queryset = Employee.objects.filter(
-                company=company, employment_status='ACTIVE'
-            )
+            
+            if self.payroll_period:
+                # Get IDs of employees already in this payroll period
+                existing_employee_ids = self.payroll_period.payroll_records.values_list('employee_id', flat=True)
+                
+                # Exclude the current record's employee (if editing an existing record)
+                if self.instance and self.instance.pk:
+                    existing_employee_ids = existing_employee_ids.exclude(pk=self.instance.employee_id)
+                
+                # Filter employees to only active employees not already in this payroll period
+                self.fields['employee'].queryset = Employee.objects.filter(
+                    company=company,
+                    employment_status='ACTIVE'
+                ).exclude(
+                    id__in=existing_employee_ids
+                )
+            else:
+                # If no payroll period is set (shouldn't happen in edit form), just show active employees
+                self.fields['employee'].queryset = Employee.objects.filter(
+                    company=company,
+                    employment_status='ACTIVE'
+                )
+
         # Set allowances and deduction fields as not required
         optional_fields = [
             'hours_worked', 'overtime_hours', 'transport_allowance', 'housing_allowance',
@@ -54,6 +74,82 @@ class PayrollRecordForm(forms.ModelForm):
         for field in optional_fields:
             self.fields[field].required = False
         
+
+class PayrollRecordEditForm(forms.ModelForm):
+    class Meta:
+        model = PayrollRecord
+        fields = [
+            'employee', 'hours_worked', 'overtime_hours', 'transport_allowance', 'housing_allowance',
+            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax','meal_allowance',
+            'social_security', 'medicare', 'health_insurance',
+            'retirement_contributions', 'other_deductions'
+        ]
+    
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        super().__init__(*args, **kwargs)
+        company = get_user_business(self.request.user)
+        
+        if self.request and hasattr(self.request.user, 'businesse_entities'):
+            # Get the current payroll period instance from the form instance
+            payroll_period = self.instance.payroll_period if self.instance else None
+            
+            if payroll_period:
+                # Get IDs of employees already in this payroll period
+                existing_employee_ids = payroll_period.payroll_records.values_list('employee_id', flat=True)
+                
+                # Exclude the current record's employee (if editing an existing record)
+                if self.instance and self.instance.pk:
+                    existing_employee_ids = existing_employee_ids.exclude(pk=self.instance.employee_id)
+                
+                # Filter employees to only active employees not already in this payroll period
+                self.fields['employee'].queryset = Employee.objects.filter(
+                    company=company,
+                    employment_status='ACTIVE'
+                ).exclude(
+                    id__in=existing_employee_ids
+                )
+            else:
+                # If no payroll period is set (shouldn't happen in edit form), just show active employees
+                self.fields['employee'].queryset = Employee.objects.filter(
+                    company=company,
+                    employment_status='ACTIVE'
+                )
+        # Set allowances and deduction fields as not required
+        # and initial values
+        optional_fields = [
+            'hours_worked', 'overtime_hours', 'transport_allowance', 'housing_allowance',
+            'bonus', 'commission', 'other_earnings', 'federal_tax', 'state_tax', 'meal_allowance',
+            'social_security', 'medicare', 'health_insurance',
+            'retirement_contributions', 'other_deductions'
+        ]
+        for field in optional_fields:
+            self.fields[field].required = False
+            self.fields[field].initial = 0.0
+
+
+    def save(self, commit=True):
+        payroll_record = super().save(commit=False)
+        
+        # List of all numeric fields that should default to 0.0 if None
+        numeric_fields = [
+            'transport_allowance', 'housing_allowance', 'meal_allowance',
+            'bonus', 'commission', 'other_earnings',
+            'federal_tax', 'state_tax', 'social_security',
+            'medicare', 'health_insurance', 'retirement_contributions',
+            'other_deductions', 'hours_worked', 'overtime_hours'
+        ]
+        
+        # Set all numeric fields to 0.0 if they're None
+        for field in numeric_fields:
+            if getattr(payroll_record, field) is None:
+                setattr(payroll_record, field, Decimal('0.0'))
+        
+        if commit:
+            payroll_record.save()
+        
+        return payroll_record
+
 
 class PayrollPeriodForm(forms.ModelForm):
     """
@@ -138,7 +234,8 @@ class EmployeeQuickCreateForm(forms.ModelForm):
         """Exclude some fields for quick creation"""
         model = Employee
         fields = [
-            'first_name', 'last_name', 'department',
+            'first_name',  'middle_name', 'last_name', 'date_of_birth',
+            'national_id_number', 'department',
             'job_title', 'employment_type', 'hire_date'
         ]
 
@@ -152,6 +249,9 @@ class EmployeeQuickCreateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['department'].required = False
         self.fields['hire_date'].required = False
+        self.fields['employment_type'].required = False
+        self.fields['national_id_number'].required = False
+        self.fields['date_of_birth'].required = False
 
 
 class DepartmentCreateForm(forms.ModelForm):
@@ -223,14 +323,15 @@ class BusinesseForm(forms.ModelForm):
     class Meta:
         model = Businesse
         fields = [
+            "category",
             "name",
             'nickname',
+            'tag_line',
             "address",
             "phone",
             "province",
             "district",
             "email",
-            "category",
             'website',
             'logo',
             'tax_id_number',
@@ -244,14 +345,24 @@ class BusinesseForm(forms.ModelForm):
             'mobile_money_number',
         ]
 
+        # helper text for tag_line
+        help_texts = {
+            'tag_line': 'A short description of your business, e.g. "We provide quality products at affordable prices."',
+            'bank_name': 'Name of your bank, e.g. "Zambia National Commercial Bank"',
+            'bank_branch': 'Branch of your bank, e.g. "Lusaka Main Branch"',
+            'bank_account_name': 'Name on the bank account, e.g. "Lipila Enterprises Ltd"',
+            'bank_account_number': 'Your bank account number, e.g. "1234567890"',
+            'mobile_money_provider': 'e.g. "MTN Mobile Money", "Airtel Money", etc.',
+        }
+        # make address a textarea
         widgets = {
             'address': forms.Textarea(attrs={'rows': 1}),
         }
         labels = {
+            'category': 'Select Business Category',
             'name': 'Legal Business Name',
             'address': 'Physical Address',
             'phone': 'Phone Number',
-            'category': 'Business Category',
             'website': 'Website',
             'logo': 'Logo',
             'tax_id_number': 'Tax ID Number',
@@ -264,11 +375,11 @@ class BusinessSignupForm(forms.ModelForm):
     class Meta:
         model = Businesse
         fields = [
+            "category",
             "name",
             "address",
             "province",
             "district",
-            "category",
         ]
 
         widgets = {
@@ -278,5 +389,5 @@ class BusinessSignupForm(forms.ModelForm):
             'name': 'Legal Business Name',
             'address': 'Physical Address',
             'phone': 'Phone Number',
-            'category': 'Business Category',
+            'category': 'Select Business Category',
         }

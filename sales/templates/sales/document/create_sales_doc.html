@@ -1,0 +1,42 @@
+{% extends 'sales_base.html' %}
+{% load static %}
+{% block title %}Create Sales Document {% endblock %}
+{% block extra_css %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card-header">
+        <a href="{% url 'sales:document_list' 'all' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Documents
+        </a>
+    </div>
+    <h1>Create Sales Document </h1>
+        <form method="post" action="{% url 'sales:create_sales_doc' %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="document_type">Select Document Type:</label>
+                    <select id="document_type" name="document_type">
+                        <option value="quote">QUOTATION</option>
+                        <option value="invoice">INVOICE</option>
+                        <option value="purchase_order">PURCHASE ORDER</option>
+                        <option value="sales_order">SALES ORDER</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="customer_id">Send To:</label>
+                    <select id="customer_id" name="customer_id">
+                        {% for customer in customers %}
+                            <option value="{{customer.id}}">{{customer.first_name }} {{customer.last_name}}</option>
+                        {% endfor %}
+                    </select>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'sales:customer_create' %}" title="Add New Customer"> 
+                    <i class="bi bi-plus"></i>
+                </a>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save and Edit</button>
+        </form>
+</div>
+{% endblock %}

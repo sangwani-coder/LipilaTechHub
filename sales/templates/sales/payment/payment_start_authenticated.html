@@ -1,0 +1,33 @@
+s{% extends 'sales_base.html' %}
+
+{% block title %}Make Payment  {% endblock %}
+{% load static %}
+{% block extra_css %}
+
+{% endblock extra_css %}
+{% block content %}
+<div class="form-container">
+    <div id="branding">
+        <h1>{{ request.session.business_name }}</h1>
+        <h3>Lipila</h3>
+    </div>
+
+    <form id="pay-code-form" method="post" action="{% url 'sales:start_payment' %}">
+        {% csrf_token %}
+        <label for="payment_code">Enter Store Payment Code:</label>
+
+        <input id="payment_code" type="text" name="payment_code" required autofocus>
+        <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Pay Now
+            <span class="loader" style="display: none;"></span>
+        </button>
+    </form>
+    <a href="{% url 'lbs:terms' %}">Terms and Conditions</a>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('pay-code-form');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+
+{% endblock content %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="sales-container">
+    <!-- Sidebar Navigation -->
+    <div class="sales-sidebar">
+        <div class="sales-brand">
+            <h2>LBS Sales</h2>
+        </div>
+        <ul class="sales-nav">
+            <li class="nav-item {% if 'dashboard' in request.path %}active{% endif %}">
+                <a href="{% url 'sales:dashboard' %}">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item {% if 'customers' in request.path %}active{% endif %}">
+                <a href="{% url 'sales:customer_list' %}">
+                    <i class="fas fa-users"></i> Customers
+                </a>
+            </li>
+            <li class="nav-item {% if 'invoices' in request.path %}active{% endif %}">
+                <a href="{% url 'sales:document_list' 'all' %}">
+                    <i class="fas fa-file-invoice-dollar"></i> Documents
+                </a>
+            </li>
+            <li class="nav-item {% if 'products' in request.path %}active{% endif %}">
+                <a href="{% url 'sales:products_list' %}">
+                    <i class="fas fa-boxes"></i> Products
+                </a>
+            </li>
+            <li class="nav-item {% if 'reports' in request.path %}active{% endif %}">
+                <a href="">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+            </li>
+            <li class="nav-item {% if 'settings' in request.path %}active{% endif %}">
+                <a href="">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="sales-main">
+        <!-- Top Navigation Bar -->
+        <div class="sales-topbar">
+            <div class="topbar-left">
+                <h3>{% block page_title %}{% endblock %}</h3>
+            </div>
+            <div class="topbar-right">
+                <div class="quick-actions">
+                    <a href="{% url 'sales:create_sales_doc' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Document
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="sales-content">
+            {% block sales_content %}
+            {% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

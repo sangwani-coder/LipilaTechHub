@@ -1,0 +1,102 @@
+{% extends 'hr_base.html' %}
+{% load custom_filters %}
+{% block title %} {{employee.first_name}} {{employee.last_name}}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+{% endblock extra_css %}
+
+{% block content %}
+<div class="container card">
+    <div class="card-header">
+        <a href="{% url 'hr_hub:employee_list' %}" class="btn btn-success">
+            <i class="fas fa-arrow-left"></i> Back to Employees
+        </a>
+    </div>
+    {% include 'lipila/_modal.html' %}
+
+    <!-- Employee Card -->
+    {% if employee %}
+    <div class="employee-card card-body">
+        <div class="employee-header">
+            <div class="employee-name">{{ employee.first_name }} {{ employee.last_name }}</div>
+            <div class="employee-status {{ employee.is_active|lower }}">Active: {{ employee.is_active }}</div>
+        </div>
+
+        <div class="employee-details">
+            <div class="detail-group">
+                <div class="detail-label">Employee ID</div>
+                <div class="detail-value">{{ employee.id }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Date of Birth</div>
+                <div class="detail-value">{{ employee.date_of_birth | date:"d-m-Y" }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">NRC</div>
+                <div class="detail-value">{{ employee.national_id_number }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Id Document</div>
+                <div class="detail-value">
+                    {% if employee.id_document %}
+                    <a href="{{ employee.id_document.url }}" target="_blank">View Document</a>
+                    {% else %}
+                    No Document
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-group">
+                <div class="detail-label">Department</div>
+                <div class="detail-value">{{ employee.department }}</div>
+            </div>
+
+            <div class="detail-group">
+                <div class="detail-label">Job Title</div>
+                <div class="detail-value">{{ employee.job_title }}</div>
+            </div>
+
+            <div class="detail-group">
+                <div class="detail-label">Hire Date</div>
+                <div class="detail-value">{{ employee.hire_date | date:"d-m-Y" }}</div>
+            </div>
+
+            <div class="detail-group">
+                <div class="detail-label">Employment Type</div>
+                <div class="detail-value">{{ employee.employment_type }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Phone</div>
+                <div class="detail-value">{{ employee.phone }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ employee.email }}</div>
+            </div>
+            <div class="detail-group">
+                <div class="detail-label">Salary</div>
+                <div class="detail-value">
+                    {% if employee.salary %}
+                    K{{ employee.salary | currency }}/Year
+                    {% else %}
+                    K{{ employee.hourly_rate | currency }}/hour
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="employee-actions">
+            <a href="{% url 'hr_hub:employee_edit' employee.id%}">
+                <i class="fas fa-edit"></i> Edit
+        </div>
+    </div>
+    {% else %}
+    <h6>Coming Soon</h6>
+    <p> back to <a href="{% url 'hr_hub:dashboard' %}"> Dashboard</a></p>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+{% endblock extra_js %}

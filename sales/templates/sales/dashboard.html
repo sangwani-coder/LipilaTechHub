@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %} Dashboard {% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block content %}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'sales:create_sales_doc' %}" class="btn btn-outline-primary" title="Create Sales Document">
+                <i class="bi bi-file"></i>
+            </a>
+            <a href="{% url 'sales:customer_create' %}" class="btn btn-outline-secondary" title="Add New Customer">
+                <i class="bi bi-person-plus"></i>
+            </a>
+            <a href="{% url 'sales:product_add' %}" class="btn btn-outline-success" title="Add New Product">
+                <i class="bi bi-plus-square"></i>
+            </a>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body">
+                <h3 class="card-title">Monthly Revenue</h3>
+                <h2>K{{ monthly_revenue|default:0.0|currency }}</h2>
+                <p>{{ monthly_percentage_change }}% from last month</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body">
+                <h3 class="card-title">New Customers</h3>
+                <h2>{{ new_customers_count }}</h2>
+                <p>Added this month</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card bg-warning text-white shadow">
+            <div class="card-body">
+                <h3 class="card-title">Pending Invoices</h3>
+                <h2>{{ pending_invoices_count }}</h2>
+                <p>K{{ pending_invoices_amount|default:0.0|currency }} total</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card bg-purple shadow">
+            <div class="card-body">
+                <h3 class="card-title">Active Quotes</h3>
+                <h2>{{ active_quotes_count }}</h2>
+                <p>{{ quotes_conversion_rate }}% conversion rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

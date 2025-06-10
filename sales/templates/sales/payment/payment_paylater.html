@@ -1,0 +1,49 @@
+{% extends 'sales_base.html' %}
+
+{% block title %}Make Payment  {% endblock %}
+{% load static %}
+{% block extra_css %}
+
+{% endblock extra_css %}
+{% block content %}
+<div class="form-container">
+    <div id="">
+        <h3>Pay later</h3>
+        <h6>{{ business_name }}: {{ unique_id }} </h6>
+        <p>Your Limit: K{{ pay_later_limit }}</p>
+        <p>Available: K{{ available_credit }}</p>
+    </div>
+    <form id="pay-later-form" method="post" action="{% url 'lbs:pay_later' request.session.unique_id %}">
+        <input id="available_credit" type="hidden" name="pay_later" value="{{available_credit}}">
+        {% csrf_token %}
+        <div id="notice-text" class="notice-text" style="display: none;">
+            <p>1. You will receive a loan of: K<span id="notice-m-id"></span>.</p>
+            <p>2. The loan will attract a k1 daily interest until repaid.</p>
+            <p>2. Processing Fee {{fee}}.</p>
+        </div>
+        <div class="limit-text" id="limit-text" style="display: none;">
+            <p>Amount must be between K10 and K<span id="limit-amount"></p>
+        </div>
+        <label for="amount">Amount (K):</label>
+        <input type="number" id="amount" name="amount" required placeholder="Ex. 35">
+        <input type="hidden" name="owner" value="{{ owner }}">
+        <label for="description">Reference:</label>
+        <input type="text" name="description" required placeholder="Ex. Drinks and Chips">
+        <label for="pay_later">Pay Later Agreement:</label>
+                    <input type="checkbox" id="pay_later" name="pay_later" value="true" required>
+                    <!-- infor user about loan terms -->
+                    <p id="checkbox-txt" >By checking this box, you agree to pay this invoice with credit. Failure to repay your debt pay on time will result in penalties.</p>
+        <button type="submit" id="pay-later-btn" disabled>Pay Now
+            <span class="loader" style="display: none;"></span>
+        </button>
+        <button onclick="goBack()" class="back-btn">Go Back</button>
+    </form>
+    <a href="{% url 'lbs:terms' %}">Terms and Conditions</a>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('pay-later-form');
+        form.addEventListener('submit', handleSubmit);
+    });
+</script>
+{% endblock content %}

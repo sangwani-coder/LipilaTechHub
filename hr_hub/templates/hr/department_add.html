@@ -1,0 +1,31 @@
+{% extends 'hr_base.html' %}
+{% load static %}
+{% block title %}Create Department{% endblock %}
+{% block extra_css %}
+
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Add a Department </h1>
+            {% if form %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-field">
+                        {{form.name.label_tag}}
+                        {{form.name}}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </form>
+            {%else %}
+            <h6>Coming Soon</h6>
+            
+            <p> back to <a href="{% url 'hr_hub:dashboard' %}"> Dashboard</a></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

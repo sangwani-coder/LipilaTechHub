@@ -18,7 +18,7 @@ class LoginTest(FunctionalTest):
 
     def test_username_login_with_valid_credentials(self):
         """Test Username login using valid credentials"""
-        self.BROWSER.get(self.live_server_url + reverse("lipila:login"))
+        self.BROWSER.get(self.live_server_url + reverse("accounts:login"))
 
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
@@ -33,17 +33,17 @@ class LoginTest(FunctionalTest):
 
         # Wait for JavaScript-based redirection by checking URL change
         WebDriverWait(self.BROWSER, 10).until(
-            lambda driver: driver.current_url != self.live_server_url + reverse("lipila:login")
+            lambda driver: driver.current_url != self.live_server_url + reverse("accounts:login")
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lipila:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)
 
     def test_email_login_with_valid_credentials(self):
         """Test Email login using valid credentials"""
         user = User.objects.create_user(username="emailuser", email="email@example.com", password="testpassword")
 
-        self.BROWSER.get(self.live_server_url + reverse("lipila:login"))
+        self.BROWSER.get(self.live_server_url + reverse("accounts:login"))
 
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
@@ -58,15 +58,15 @@ class LoginTest(FunctionalTest):
         time.sleep(2)
         # Wait for JavaScript-based redirection by checking URL change
         WebDriverWait(self.BROWSER, 10).until(
-            lambda driver: driver.current_url != self.live_server_url + reverse("lipila:login")
+            lambda driver: driver.current_url != self.live_server_url + reverse("accounts:login")
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lipila:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)
 
     def test_login_with_invalid_credentials(self):
         """Test login with invalid credentials"""
-        self.BROWSER.get(self.live_server_url + reverse("lipila:login"))
+        self.BROWSER.get(self.live_server_url + reverse("accounts:login"))
 
         # Find input fields and login button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
@@ -79,7 +79,7 @@ class LoginTest(FunctionalTest):
         login_button.click()
 
         # Check if redirected URL is the expected failure URL
-        self.assertIn(reverse("lipila:login"), self.BROWSER.current_url)
+        self.assertIn(reverse("accounts:login"), self.BROWSER.current_url)
 
 
     def test_login_business_with_valid_credentials(self):
@@ -88,7 +88,7 @@ class LoginTest(FunctionalTest):
         Businesse.objects.create(
             name='Test Business', owner=user
             )
-        self.BROWSER.get(self.live_server_url + reverse("lipila:login"))
+        self.BROWSER.get(self.live_server_url + reverse("accounts:login"))
 
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
@@ -103,8 +103,8 @@ class LoginTest(FunctionalTest):
 
         # Wait for JavaScript-based redirection by checking URL change
         WebDriverWait(self.BROWSER, 10).until(
-            lambda driver: driver.current_url != self.live_server_url + reverse("lipila:login")
+            lambda driver: driver.current_url != self.live_server_url + reverse("accounts:login")
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lipila:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)

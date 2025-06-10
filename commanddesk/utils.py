@@ -287,13 +287,13 @@ def total_costs_for_business(owner):
     platform_cost_per_txn = Decimal(0.1)  # 10 Ngwee per transaction
 
     # Get total successful collections
-    total_collections = Transaction.get_total_collections(owner)
+    monthly_revenue = Transaction.get_monthly_revenue(owner)
 
     # Get total successful withdrawals
     total_withdrawn = Transaction.get_total_withdrawals(owner)
 
     # Compute the remaining balance that can be withdrawn
-    pending_withdrawable_amount = total_collections - total_withdrawn
+    pending_withdrawable_amount = monthly_revenue - total_withdrawn
 
     # Calculate costs only on collections that haven't been withdrawn yet
     collection_costs = round(pending_withdrawable_amount * collection_percentage, 2)

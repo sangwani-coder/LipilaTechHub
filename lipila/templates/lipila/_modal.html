@@ -7,7 +7,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="withdrawModalLabel">Withdraw Funds</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -20,7 +20,7 @@
                 <span class="costs">Total Costs: K{{ total_costs | currency }}</span><br>
             </div>
             <div class="modal-body">
-                <form method="post" action="{% url 'lipila:withdraw' %}">
+                <form method="post" action="{% url 'sales:withdraw' %}">
                     {% csrf_token %}
                     <div class="form-group">
                         <label for="withdraw-amount">Max Withdraw (K{{withdraw_balance}}):</label>
@@ -46,12 +46,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="reportModalLabel">Download Report in PDF</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form id="report" action="{% url 'lipila:download_report' %}" method="post">
+                <form id="report" action="{% url 'sales:download_report' %}" method="post">
                     {% csrf_token %}
                     <label for="start_date">Start Date:</label>
                     <input type="date" name="start_date" required>
@@ -73,12 +73,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="airtelpaymentModalLabel">Collect Airtel USSD Payment</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form id="ussd-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                <form id="ussd-checkout" method="post" action="{% url 'sales:complete_payment' %}">
                     {% csrf_token %}
                     <!-- Customer Details -->
                     <div class="form-group">
@@ -144,7 +144,7 @@
 
                     <!-- Action Buttons -->
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" id="initiate-payment" class="btn btn-primary" disabled>Initiate Payment</button>
                         <button type="submit" id="confirm-payment" class="btn btn-success" style="display: none;">Confirm Payment</button>
                     </div>
@@ -161,12 +161,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="paymentModalLabel">Collect (MTN, Airtel, Zamtel) Payment</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                <form id="momo-checkout" method="post" action="{% url 'sales:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
@@ -210,7 +210,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="cashPaymentModalLabel">Collect Cash Payment</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -243,12 +243,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="departmentModalLabel">Add Department</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form method="post" action="{% url 'lipila:hr_department_add_modal' %}">
+                <form method="post" action="{% url 'hr_hub:department_add_modal' %}">
                     {% csrf_token %}
                     <div class="form-row">
                         <div class="form-field">

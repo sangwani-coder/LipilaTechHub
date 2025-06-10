@@ -1,0 +1,102 @@
+{% extends 'hr_base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %} Edit Payroll Record {% endblock %}
+{% block extra_css %}
+
+{% endblock extra_css%}
+{% block content %}
+<div class="container">
+    <h1> Payroll Period: {{payroll_period.start_date}} to
+        {{payroll_period.end_date}}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="section-box">
+                    <h4 class="section-title">Employee</h4>
+                    <div class="mb-3">
+                        {{ form.employee.label_tag }}
+                        {{ form.employee }}
+                        {% if form.employee.errors %}
+                        <div>
+                            {{ form.employee.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <h4 class="section-title">Earnings</h4>
+                <div class="section-box form-row">
+                    <div class="mb-3">
+                        {{ form.hours_worked.label_tag }}
+                        {{ form.hours_worked }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.overtime_hours.label_tag }}
+                        {{ form.overtime_hours }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.transport_allowance.label_tag }}
+                        {{ form.transport_allowance }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.housing_allowance.label_tag }}
+                        {{ form.housing_allowance }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.meal_allowance.label_tag }}
+                        {{ form.meal_allowance }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.bonus.label_tag }}
+                        {{ form.bonus }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.commision.label_tag }}
+                        {{ form.commision }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.other_earnings.label_tag }}
+                        {{ form.other_earnings }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <h4 class="section-title">Deductions</h4>
+            <div class="section-box form-row">
+                <div class="mb-3">
+                    {{ form.federal_tax.label_tag }}
+                    {{ form.federal_tax }}
+                </div>
+                <div class="mb-3">
+                    {{ form.state_tax.label_tag }}
+                    {{ form.state_tax }}
+                </div>
+                <div class="mb-3">
+                    {{ form.social_security.label_tag }}
+                    {{ form.social_security }}
+                </div>
+                <div class="mb-3">
+                    {{ form.medicare.label_tag }}
+                    {{ form.medicare }}
+                </div>
+                <div class="mb-3">
+                    {{ form.other_deductions.label_tag }}
+                    {{ form.other_deductions }}
+                </div>
+                <div class="mb-3">
+                    {{ form.retirement_contributions.label_tag }}
+                    {{ form.retirement_contributions }}
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save Payroll Record</button>
+        <a href="{% url 'hr_hub:payroll_period_summary' %}" class="btn btn-secondary mt-3">Cancel</a>
+    </form>
+</div>
+{% endblock %}

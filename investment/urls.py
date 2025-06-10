@@ -3,7 +3,7 @@ from . import views
 
 urlpatterns = [
     # Console
-    path('console/', views.InvestmentConsoleView.as_view(), name='investment_dashboard'),
+    path('console/', views.InvestmentConsoleView.as_view(), name='dashboard'),
     # Investor URLs
     path('investor/register/', views.register_investor, name='register_investor'),
     path('investor/dashboard/', views.InvestorDashboardView.as_view(), name='investor_dashboard'),

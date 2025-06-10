@@ -1,114 +1,40 @@
 {% extends 'layout.html' %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %} Dashboard{% endblock %}
 {% load static %}
 {% load custom_filters %}
-{% block extrastylesheets %}
-<style>
-    .card {
-        position: relative; /* Needed for absolute positioning of logo */
-    }
-    
-    .card-logo-icon {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        width: 70px; /* Adjust size as needed */
-        height: 70px;
-        border-radius: 50%; /* Makes it circular */
-        overflow: hidden; /* Ensures the image stays within bounds */
-        border: 2px solid #fff; /* Optional border */
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Optional shadow */
-    }
-    
-    .card-logo-icon img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover; /* Ensures the image covers the space without distortion */
-    }
-    .card-body {
-        padding-left: 80px; /* Make space for the logo */
-        min-height: 80px; /* Ensure card is tall enough for logo */
-    }
-    
-    .card-title {
-        margin-top: 0;
-        font-size: 1.25rem; /* Default h5 size */
-        margin-bottom: 0.75rem;
-    }
-    
-    .card-body p {
-        margin-bottom: 0.5rem;
-        font-size: 1rem; /* Default p size */
-        line-height: 1.4;
-    }
-    
-    /* Medium devices (tablets, 768px and up) */
-    @media (max-width: 768px) {
-        .card-title {
-            font-size: 1.1rem;
-        }
-        
-        .card-body p {
-            font-size: 0.9rem;
-        }
-        
-        .card-logo-icon {
-            width: 70px;
-            height: 70px;
-        }
-        
-        .card-body {
-            padding-left: 70px;
-            min-height: 70px;
-        }
-    }
-    
-    /* Small devices (phones, 576px and up) */
-    @media (max-width: 576px) {
-        .card-title {
-            font-size: 1rem;
-        }
-        
-        .card-body p {
-            font-size: 0.8rem;
-        }
-        
-        .card-logo-icon {
-            width: 60px;
-            height: 60px;
-        }
-        
-        .card-body {
-            padding-left: 70px;
-            min-height: 70px;
-        }
-    }
-</style>
-{% endblock extrastylesheets %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lbs_dashboard.css' %}" />
+{% endblock extra_css %}
 {% block content %}
 {% include 'lipila/_modal.html' %}
-<div class="lipila-dashboard container">
+<div class="container">
     {% if request.session.is_verified %}
     <h3 class="db-header">Quick Actions</h3>
     <!--Quick actions -->
     <div class="dashboard-actions-btns">
         <!-- Collect Payment button-->
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#paymentModal">
-        Online Momo Payment
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#paymentModal"
+        title="Initiate mobile money Payment">
+        Momo Collector
         </button>
-        <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#airtelpaymentModal">
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#airtelpaymentModal"
+        title="Instruct User to initiate Airtel USSD Payment">
             Airtel USSD Payment
+         </button>
+         <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#airtelpaymentModal"
+         title="Instruct User to initiate MTN USSD Payment">
+            MTN USSD Payment
          </button>
     
         <!-- Share Payment Link Dropdown -->
         <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 Share Payment Link
             </button>
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="{% url 'lipila:generate_pdf' unique_id %}">
+                <a class="dropdown-item" href="{% url 'sales:generate_pdf' unique_id %}">
                     <i class="Fab fa-file" ></i>Download PDF</a>
                 <a class="dropdown-item"
                     href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
@@ -124,7 +50,7 @@
     <hr>
     <div class="row">
         <div class="col-sm-6 mb-3 mb-sm-0">
-            <a href="{% url 'lipila:business_profile_preview' request.session.unique_id %}" >
+            <a href="{% url 'accounts:business_profile_preview' request.session.unique_id %}" >
                 <div class="card">
                     <div class="card-body">
                     <div class="card-logo-icon">
@@ -134,9 +60,9 @@
                             <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Logo">
                             {% endif %}
                     </div>
-                    <h5 class="card-title">Administrator</h5>
-                    <p><strong>Username:</strong> {{ request.user }}</p>
-                        <p><strong>Full Name:</strong> {{ request.user.get_full_name }}</p>
+                    <h5 class="card-title">Logged in User</h5>
+                    <p><strong>Role:</strong> Administrator</p>
+                        <p><strong>Name:</strong> {{ request.user.get_full_name | default:request.user.username}}</p>
                         <p><strong>Email:</strong> {{ request.user.email }}</p>
                     </div>
                 </div>
@@ -145,42 +71,22 @@
         <hr>
 
         <div class="col-sm-6">
-            <a href="{% url 'lipila:hr_dashboard' %}">
+            <a href="{% url 'sales:billing' %}">
                 <div class="card">
                 <div class="card-body">
-                    <h5 class="card-title">HR</h5>
-                    <p> Manage Employees and Payroll</p>
+                    <h5 class="card-title">Pending Bills</h5>
+                    <p> K{{pending_bills|default:0.0|currency}}</p>
                 </div>
                 </div>
             </a>
           </div>
           
           <div class="col-sm-6">
-            <a class="db-link" href="{% url 'lipila:sales_dashboard' %}">
+            <a class="db-link" href="#">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">Sales</h5>
-                        <p> Create Procurement and sales documents</p>
-                    </div>
-                </div>
-            </a>
-          </div>
-          <div class="col-sm-6">
-            <a class="db-link" href="{% url 'lipila:sm_dashboard' %}">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">School Manager</h5>
-                        <p> Manage School</p>
-                    </div>
-                </div>
-            </a>
-          </div>
-          <div class="col-sm-6">
-            <a class="db-link" href="{% url 'investment:investment_dashboard' %}">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Investment</h5>
-                        <p> Sell Stock to Investros</p>
+                        <h5 class="card-title">Notifications</h5>
+                        <p> {{notifications|default:0}}</p>
                     </div>
                 </div>
             </a>
@@ -188,7 +94,7 @@
     </div>
     
 {% endblock content %}
-{% block extrascripts %}
+{% block extra_js %}
 <!-- JavaScript for USSD Payment Logic -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -201,4 +107,4 @@
         form.addEventListener('submit', handleSubmit);
     });
 </script>
-{% endblock extrascripts %}
+{% endblock extra_js %}

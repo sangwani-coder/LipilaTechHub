@@ -178,6 +178,25 @@ def get_user_business(user):
             continue
     return None
 
+def get_business_new_customers(business, start_date=None, end_date=None):
+    """
+    Get new customers for a business within a specified date range.
+    
+    Args:
+        business (Businesse): The business entity.
+        start_date (datetime, optional): The start date of the range. Defaults to None.
+        end_date (datetime, optional): The end date of the range. Defaults to None.
+    
+    Returns:
+        QuerySet: Customers who registered within the specified date range.
+    """
+    filters = {'business': business}
+    if start_date:
+        filters['created_on__gte'] = start_date
+    if end_date:
+        filters['created_on__lte'] = end_date
+
+    return Customer.objects.filter(**filters).order_by('created_on')
 
 def generate_pdf_receipt(business, transaction, receipt_type='Original'):
     """

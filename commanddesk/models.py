@@ -132,7 +132,7 @@ class Transaction(models.Model):
         super().save(*args, **kwargs)
 
     @staticmethod
-    def get_total_collections(user):
+    def get_monthly_revenue(user):
         """
         Returns the total amount of successful collections for a user.
         """
@@ -144,7 +144,7 @@ class Transaction(models.Model):
         )
 
     @staticmethod
-    def get_total_collections_for_period(user, start_date, end_date):
+    def get_monthly_revenue_for_period(user, start_date, end_date):
         """
         Returns the total amount of successful collections for a user within a specified period.
         """
@@ -187,7 +187,7 @@ class Transaction(models.Model):
         """
         Calculates the dynamically available balance: Total Collections - Total Disbursements.
         """
-        return Transaction.get_total_collections(
+        return Transaction.get_monthly_revenue(
             user
         ) - Transaction.get_total_disbursements(user)
 
@@ -533,7 +533,7 @@ class Employee(models.Model):
     middle_name = models.CharField(max_length=50, blank=True, null=True)
     national_id_number = models.CharField(max_length=20, blank=True, null=True)
     id_document = models.FileField(upload_to='documents/', blank=True, null=True)
-    date_of_birth = models.DateField()
+    date_of_birth = models.DateField(blank=True, null=True)
     department = models.ForeignKey(Department, on_delete=models.SET_NULL,
                                    null=True, blank=True)
     job_title = models.CharField(max_length=100)
@@ -580,7 +580,7 @@ class Employee(models.Model):
         verbose_name_plural = 'Employees'
 
     def __str__(self):
-        basic_pay = f"K{self.salary}/month" if self.salary else f"{self.hourly_rate}/hr"
+        basic_pay = f"K{self.salary}/Year" if self.salary else f"{self.hourly_rate}/hr"
         return f"{self.first_name} {self.last_name}- Basic Pay: {basic_pay})- Hired: {self.hire_date}"
 
     @property
@@ -826,7 +826,9 @@ class PayrollRecord(models.Model):
             self.overtime_pay() + 
             self.bonus + 
             self.commission + 
-            self.other_earnings
+            self.other_earnings + self.meal_allowance +
+            self.housing_allowance +
+            self.transport_allowance
         )
 
     def total_taxes(self):

@@ -1,9 +1,9 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% block title %}Customer Promos{% endblock title %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 <div class="container">
     <h1>Current Promotions</h1>
@@ -23,7 +23,7 @@
         </div>
         {% empty %}
         <p>No promos yet.</p>
-         <a href="{%  url 'lipila:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+         <a href="{%  url 'lbs:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
     {% endfor %}
     </div>
 </div>

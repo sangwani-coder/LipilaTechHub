@@ -1,38 +1,42 @@
 /* General Styles */
 #nav ul li {
-    position: relative; /* Required for the tooltip positioning */
+    position: relative;
+    /* Required for the tooltip positioning */
 }
 
-
-/* General wrapper styles */
-#main-wrapper1 {
-    padding: 20px; /* Add padding to the main wrapper */
-    display: flex;
-    justify-content: center;
-}
-
-/* Wrapper style for content */
-.wrapper1 {
-    width: 100%;
-    max-width: 1200px; /* Limit the width on larger screens */
-    margin: 0 auto;
-    padding: 20px; /* Add padding around the content */
-    box-sizing: border-box;
-}
-
-/* Inner div styling */
-.wrapper1.style1 .inner {
-    background-color: #f9f9f9; /* Light background for better readability */
+/* Services dropdown styling */
+.services-dropdown {
+    background: linear-gradient(135deg, rgba(41, 128, 185, 0.9) 0%, rgba(109, 213, 250, 0.9) 100%);
     border-radius: 8px;
-    padding: 30px; /* Ensure sufficient spacing inside the form */
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add a subtle shadow */
+    padding: 1.5rem;
+    min-width: 300px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-/* Responsive styles for smaller screens */
-@media (max-width: 768px) {
-    .lipila-wrapper.style1 .inner {
-        padding: 20px; /* Reduce padding for smaller screens */
-    }
+.services-dropdown .dropdown-item {
+    color: #fff;
+    padding: 0.5rem 1rem;
+    margin: 0.25rem 0;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.services-dropdown .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateX(5px);
+}
+
+.service-icon {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+.service-description {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-top: 2px;
 }
 
 .field {
@@ -84,95 +88,67 @@
     border-radius: 5px;
 }
 
-/* General styling for message container */
-.message-container {
-    align-items: center;
- }
- 
- .messages {
-     list-style: none;
-     padding: 0;
-     margin: 1rem 0;
-     width: 100%;
-     max-width: 500px;
- }
- 
- /* Base style for each message */
- .messages li {
-     margin: 0.5rem 0;
-     padding: 1rem;
-     border-radius: 5px;
-     font-size: 0.9rem;
-     font-weight: 500;
-     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-     text-align: center;
- }
- 
- /* Styling for different message types */
- .messages li.success {
-     background-color: #d4edda;
-     color: #155724;
-     border: 1px solid #c3e6cb;
- }
- 
- .messages li.error {
-     background-color: #f8d7da;
-     color: #721c24;
-     border: 1px solid #f5c6cb;
- }
- 
- .messages li.warning {
-     background-color: #fff3cd;
-     color: #856404;
-     border: 1px solid #ffeeba;
- }
- 
- .messages li.info {
-     background-color: #d1ecf1;
-     color: #0c5460;
-     border: 1px solid #bee5eb;
- }
- 
- /* Animation for fade-in effect */
- .messages li {
-     animation: fadeIn 0.5s ease-in-out;
- }
- 
- @keyframes fadeIn {
-     from {
-         opacity: 0;
-         transform: translateY(-10px);
-     }
-     to {
-         opacity: 1;
-         transform: translateY(0);
-     }
- }
- 
- 
-/* Footer */
-.footer {
-    background-color: #2c3e50;
-    /* Match navbar color */
-    color: white;
+.messages {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Base style for each message */
+.messages li {
+    margin: 0.5rem 0;
+    padding: 1rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     text-align: center;
-    padding: 10px 20px;
-    margin-top: 20px;
-    font-size: 0.9em;
 }
 
-.footer a {
-    color: #f39c12;
-    /* Gold links in footer */
-    text-decoration: none;
-    margin: 0 10px;
-    transition: color 0.3s ease;
+/* Styling for different message types */
+.messages li.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
 }
 
-.footer a:hover {
-    color: #e74c3c;
-    /* Red hover effect for footer links */
+.messages li.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
 }
+
+.messages li.warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.messages li.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+/* Animation for fade-in effect */
+.messages li {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 
 .staff-nav {
     /* background-color: #f8f9fa; */
@@ -208,51 +184,23 @@
 }
 
 @-webkit-keyframes spin {
-    0% { -webkit-transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); }
+    0% {
+        -webkit-transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(360deg);
+    }
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-.dropdown-item {
-    position: relative; /* Required for tooltip positioning */
-}
-
-.dropdown-item::after {
-    content: attr(data-description); /* Use the data-description as content */
-    position: absolute;
-    left: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-    margin-left: 10px;
-    padding: 5px 10px;
-    background-color: #333;
-    color: #fff;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.dropdown-item:hover::after {
-    opacity: 1;
-    visibility: visible;
-}
-.dropdown-item {
-    font-weight: 500; /* Medium font weight */
-    color: #333; /* Dark text for readability */
-    padding: 0.5rem 1rem; /* Comfortable padding */
-    transition: background-color 0.3s ease, color 0.3s ease; /* Smooth hover effect */
+    0% {
+        transform: rotate(0deg);
     }
 
-.dropdown-item:hover {
-    background-color: #FF0000; /* Red background on hover */
-    color: #FFF; /* White text on hover */
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 /* .info sections */
@@ -318,10 +266,14 @@
 /* General branding link styling */
 .brand {
     font-family: 'Arial', sans-serif;
-    font-size: 1.5rem; /* Adjust size for branding emphasis */
-    font-weight: 700; /* Bold branding text */
-    color: #333; /* Neutral color for the text */
-    text-decoration: none; /* Remove underline */
+    font-size: 1.5rem;
+    /* Adjust size for branding emphasis */
+    font-weight: 700;
+    /* Bold branding text */
+    color: #333;
+    /* Neutral color for the text */
+    text-decoration: none;
+    /* Remove underline */
     display: inline-block;
     margin: 1rem 0;
     text-align: center;
@@ -330,69 +282,42 @@
 
 /* Emphasize Lipila */
 .brand span.lipila {
-    color: #007bff; /* Use a primary color for Lipila */
-    font-weight: 800; /* Extra bold for Lipila */
+    color: #007bff;
+    /* Use a primary color for Lipila */
+    font-weight: 800;
+    /* Extra bold for Lipila */
 }
 
 .brand span.welcome {
     font-weight: 200;
 }
+
 /* Emphasize client */
 .brand span.client {
-    color: #ff5722; 
-    font-weight: 900; /* Extra bold for client */
-    text-transform: uppercase; /* Make client name uppercase */
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3); /* Subtle shadow for prominence */
+    color: #ff5722;
+    font-weight: 900;
+    /* Extra bold for client */
+    text-transform: uppercase;
+    /* Make client name uppercase */
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    /* Subtle shadow for prominence */
 }
 
 /* Add hover effect */
 .brand:hover {
     color: #007bff;
-    transform: scale(1.05); /* Slight zoom on hover */
+    transform: scale(1.05);
+    /* Slight zoom on hover */
 }
 
-
-#lipila-header {
-    position: relative;
-    border-radius: 10px;
-    background-color: #2c3e50;
-    /* Dark blue/gray background for navbar */
-    color: white;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 0.75em;
-    margin-bottom: 0;
-}
-
-    #lipila-header .inner {
-        background-image: -moz-linear-gradient(top, rgba(33, 69, 142, 0), rgba(18, 103, 142, 0.35)), url("../images/bg02.png");
-        background-image: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("../images/bg02.png");
-        background-image: linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)), url("../images/bg02.png");
-        position: relative;
-        height: 5.5em;
-        background-color: #2c3e50;
-        background-color: #2c3e50;
-        border-radius: 8px;
-        box-shadow: inset 0px 0px 0px 1px rgba(0, 0, 0, 0.45), inset 0px 2px 1px 0px rgba(255, 255, 255, 0.15);
-        text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.5);
-    }
-
-    #lipila-header h1 {
-        position: absolute;
-        left: 1.75em;
-        top: 50%;
-        margin-top: -0.65em;
-        font-size: 1.5em;
-        color: #fff;
-    }
 
 main {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    max-width: 1200px;
-    margin: 10px auto;
-    background-color: #f9f9f9;
+    max-width: 100%;
+    background-color: #e4dfdf;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
 }
@@ -444,17 +369,6 @@ main a:hover {
 }
 
 
-/* Container for form */
-.form-container {
-    width: 100%;
-    max-width: 400px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    text-align: center;
-}
-
 /* Heading */
 h1 {
     font-size: 1.5rem;
@@ -468,61 +382,6 @@ p {
     margin: 8px 0;
 }
 
-/* Form and label styling */
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-top: 20px;
-}
-
-label {
-    font-weight: bold;
-    color: #555;
-    text-align: left;
-}
-
-/* Input and select fields */
-input[type="text"],
-select {
-    width: 100%;
-    padding: 10px;
-    font-size: 1rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    transition: border-color 0.3s;
-}
-
-input[type="text"]:focus,
-select:focus {
-    border-color: #007bff;
-    outline: none;
-}
-
-/* Submit button styling */
-button[type="submit"] {
-    padding: 12px;
-    font-size: 1rem;
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-/* Disabled button */
-button[class="close"] {
-    padding: 12px;
-    font-size: 1rem;
-    background-color: #d31919;
-    color: #fcfbfb;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    text-decoration: line-through;
-}
 .summary-header {
     font-size: 1.2rem;
     color: #007bff;
@@ -591,7 +450,9 @@ input:invalid {
 }
 
 
-#provider-logo, #mtn-logo, #airtel-logo {
+#provider-logo,
+#mtn-logo,
+#airtel-logo {
     width: 30px;
     height: auto;
 }
@@ -641,36 +502,47 @@ input:invalid {
     background-color: #007BFF;
     color: white;
     padding: 10px 20px;
-    border: none; 
+    border: none;
     border-radius: 5px;
-    cursor:pointer;
+    cursor: pointer;
 }
 
 button:disabled {
-    background-color: #d6d6d6; /* Light gray to indicate it's disabled */
-    color: #7a7a7a;           /* Muted text color */
-    border: 1px solid #c1c1c1; /* Subtle border to match the background */
-    cursor: not-allowed;      /* Change cursor to 'not-allowed' */
-    opacity: 0.7;             /* Slightly transparent for a disabled effect */
-    box-shadow: none;         /* Remove any shadows */
+    background-color: #d6d6d6;
+    /* Light gray to indicate it's disabled */
+    color: #7a7a7a;
+    /* Muted text color */
+    border: 1px solid #c1c1c1;
+    /* Subtle border to match the background */
+    cursor: not-allowed;
+    /* Change cursor to 'not-allowed' */
+    opacity: 0.7;
+    /* Slightly transparent for a disabled effect */
+    box-shadow: none;
+    /* Remove any shadows */
 }
 
 .form-row {
     display: flex;
-    gap: 10px; /* Space between fields */
+    gap: 10px;
+    /* Space between fields */
 }
+
 .form-field {
-    flex: 1; /* Distribute space equally */
+    flex: 1;
+    /* Distribute space equally */
 }
+
 .form-field label {
-    display: block; /* Ensure labels are above inputs */
+    display: block;
+    /* Ensure labels are above inputs */
 }
 
 .error {
     color: red;
     font-size: 0.9em;
-    }
-    
+}
+
 @media (max-width: 768px) {
     .form-row {
         flex-direction: column;

@@ -23,7 +23,7 @@ from lipila.utils import get_user_business
 
 class InvestmentConsoleView(LoginRequiredMixin, DetailView):
     model = Investor
-    template_name = 'investment_console.html'
+    template_name = 'investment/console.html'
     context_object_name = 'investor'
     
     def get_object(self):
@@ -40,7 +40,13 @@ class InvestmentConsoleView(LoginRequiredMixin, DetailView):
         ).first()
         return context
 
-    
+    def get(self, *args, **kwargs):
+        try:
+            if self.request.user.investor_profile:
+                return redirect('investment:investor_dashboard')
+        except Exception:
+            return render(self.request, 'investment/console.html')
+        
 # Investor Views
 @custom_login_required
 def register_investor(request):
@@ -89,6 +95,7 @@ class InvestorDashboardView(LoginRequiredMixin, DetailView):
         ).order_by('-period_end')[:10]
         
         return context
+    
     
 class InvestorListView(LoginRequiredMixin, ListView):
     model = Investor
@@ -205,6 +212,7 @@ class StockItemListView(LoginRequiredMixin, ListView):
         
         return context
 
+
 class StockItemCreateView(LoginRequiredMixin, CreateView):
     model = StockItem
     form_class = StockItemForm
@@ -221,6 +229,7 @@ class StockItemCreateView(LoginRequiredMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context['form_title'] = 'Add New Stock Item'
         return context
+
 
 class StockItemUpdateView(LoginRequiredMixin, UpdateView):
     model = StockItem
@@ -274,6 +283,7 @@ class InvestmentListView(LoginRequiredMixin, ListView):
         
         return context
 
+
 class InvestmentCreateView(LoginRequiredMixin, CreateView):
     model = Investment
     form_class = InvestmentForm
@@ -296,6 +306,7 @@ class InvestmentCreateView(LoginRequiredMixin, CreateView):
         )
         
         return response
+
 
 class InvestmentDetailView(LoginRequiredMixin, DetailView):
     model = Investment

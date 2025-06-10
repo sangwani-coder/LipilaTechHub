@@ -1,10 +1,10 @@
 {% extends 'layout.html' %}
 
-{% block title %}Register Step1 | Lipila{% endblock %}
+{% block title %}Register Step1 {% endblock %}
 {% load static %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 <div class="container">
     <h6>Signup:</h6>
@@ -15,7 +15,7 @@
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-    <p>Already registered? <a href="{% url 'lipila:login' %}">Sign in</a>.</p>
-    <p><a href="{% url 'lipila:register_account_admin' %}">Business Register here</a>.</p>
+    <p>Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+    <p><a href="{% url 'accounts:register_account_admin' %}">Business Register here</a>.</p>
 </div>
 {% endblock content %}

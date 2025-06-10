@@ -2,14 +2,14 @@
 
 {% load static %}
 {% block title %}Edit Business Profile{% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 {% block content %}
 <div class="container">
-    <a class="btn btn-primary" href="{% url 'lipila:business_profile_preview' business.unique_id %}" >Preview</a>
+    <a class="btn btn-primary" href="{% url 'accounts:business_profile_preview' business.unique_id %}" >Preview</a>
 
-    <a class="btn btn-primary" href="{% url 'lipila:profile' %}" >Admin Profile</a>
+    <a class="btn btn-primary" href="{% url 'accounts:profile' %}" >Admin Profile</a>
     <h2>Edit Business Profile</h2>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
@@ -27,6 +27,13 @@
                 {{form.nickname}}
                 {% if form.nickname.errors %}
                     <div class="error">{{ form.nickname.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.tag_line.label_tag}}
+                {{form.tag_line}}
+                {% if form.tag_line.errors %}
+                    <div class="error">{{ form.tag_line.errors }}</div>
                 {% endif %}
             </div>
             <div class="form-field">

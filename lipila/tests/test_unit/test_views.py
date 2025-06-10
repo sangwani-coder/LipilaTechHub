@@ -22,7 +22,7 @@ class BillCollectionViewGetTests(TestCase):
         )        
 
     def test_process_payment_view(self):
-        response = self.client.get(reverse('lipila:process_payment', args=['123456']))
+        response = self.client.get(reverse('lbs:process_payment', args=['123456']))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'lipila/regular/payment_complete.html')
         self.assertContains(response, 'Test Business')
@@ -41,7 +41,7 @@ class BillCollectionViewPostTests(TestCase):
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT
-        self.payment_url = reverse('lipila:complete_payment')
+        self.payment_url = reverse('sales:complete_payment')
         self.client.force_login(self.user)
         
     @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
@@ -153,7 +153,7 @@ class DiscountPaymentTest(TestCase):
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT
-        self.payment_url = reverse('lipila:complete_payment')
+        self.payment_url = reverse('sales:complete_payment')
 
     @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')

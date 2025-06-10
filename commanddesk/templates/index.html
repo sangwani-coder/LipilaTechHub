@@ -1,8 +1,8 @@
 {% extends 'layout.html' %}
 {% load static %}
-{% block title %} LBS - Home {% endblock title %}
+{% block title %} Home {% endblock title %}
 
-{% block extrastylesheets %}
+{% block extra_css %}
 {% endblock %}
 
 {% block content %}
@@ -17,11 +17,11 @@
                 <br> Collect Mobile <a href="#">Payments</a> and Generate <a href="#">Reports</a>.
             </p>
             <div class="quick-actions">
-                <a href="{% url 'lipila:start_payment' %}" class="button icon  fa fa-dollar">Make a Payment </a>
-                <a href="{% url 'lipila:register_account_admin' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
+                <a href="{% url 'sales:start_payment' %}" class="button icon  fa fa-dollar">Make a Payment </a>
+                <a href="{% url 'accounts:register_account_admin' %}" class="button icon solid fa-arrow-circle-right">Get Started</a>
             </div>
         </header>
-        <a  href="{% url 'lipila:about_services' %}">Learn More</a>
+        <a  href="{% url 'lbs:about_services' %}">Learn More</a>
     </section>
 
     <!-- Use Cases Section -->
@@ -151,7 +151,7 @@
         </p>
         <div class="features-row">
              <div class="feature-item">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                <a href="{% url 'accounts:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/quote.png' %}" alt="Quote Icon">
                     </div>
@@ -160,7 +160,7 @@
                 </a>
             </div>
             <div class="feature-item">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                <a href="{% url 'accounts:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/invoice.png' %}" alt="Invoice Icon">
                     </div>
@@ -171,7 +171,7 @@
         </div>
         <div class="features-row">
            <div class="feature-item  coming-soon">
-                <a href="{% url 'lipila:start_payment' %}" class="service-link">
+                <a href="{% url 'sales:start_payment' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/mobile-payment.png' %}" alt="Mobile Payment Icon">
                     </div>
@@ -180,7 +180,7 @@
                 </a>
             </div>
             <div class="feature-item  coming-soon">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                <a href="{% url 'accounts:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/payroll.png' %}" alt="Payroll Icon">
                     </div>
@@ -191,7 +191,7 @@
         </div>
         <div class="features-row">
             <div class="feature-item  coming-soon">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                <a href="{% url 'accounts:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/inventory.png' %}" alt="Inventory Icon">
                     </div>
@@ -200,7 +200,7 @@
                 </a>
             </div>
             <div class="feature-item  coming-soon">
-                <a href="{% url 'lipila:register_account_admin' %}" class="service-link">
+                <a href="{% url 'accounts:register_account_admin' %}" class="service-link">
                     <div class="service-icon">
                         <img src="{% static 'images/icons/report.png' %}" alt="Report Icon">
                     </div>
@@ -225,7 +225,7 @@
                     <li>Receive Mobile Money Payments</li>
                     <li>Basic Support</li>
                 </ul>
-                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button">Get Started</a>
+                <a href="{% url 'accounts:register_account_admin' %}" class="pricing-button">Get Started</a>
             </div>
 
             <!-- Pro Plan -->
@@ -239,7 +239,7 @@
                     <li>Inventory Management</li>
                     <li>Priority Support</li>
                 </ul>
-                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
+                <a href="{% url 'accounts:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
             </div>
 
             <!-- Enterprise Plan -->
@@ -253,7 +253,7 @@
                     <li>Dedicated Account Manager</li>
                     <li>24/7 Premium Support</li>
                 </ul>
-                <a href="{% url 'lipila:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
+                <a href="{% url 'accounts:register_account_admin' %}" class="pricing-button coming-soon">Coming Soon</a>
             </div>
         </div>
     </section>

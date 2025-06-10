@@ -1,0 +1,111 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <a id="lbs-brand" class="navbar-brand" href="{% url 'index' %}">LBS</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+        aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <div class="dashboard-link">
+            <a href="{% url 'lbs:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+        </div>
+        <ul class="navbar-nav me-auto">
+            <!-- Staff Links -->
+            {% if perms.sales.view_discount %}
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'lbs:discounts' %}">Discounts</a>
+            </li>
+            {% endif %}
+
+            <!-- Services Dropdown - Always Visible -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown" role="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    Services
+                </a>
+                <div class="dropdown-menu services-dropdown" aria-labelledby="servicesDropdown">
+                    <h6 class="dropdown-header text-white mb-3">Our Business Solutions</h6>
+                    <a class="dropdown-item" href="{% url 'sales:dashboard' %}">
+                        <i class="bi bi-receipt service-icon"></i>
+                        <strong>LBS-Sales</strong>
+                        <span class="service-description">Manage the sales process easily..</span>
+                    </a>
+                    <a class="dropdown-item" href="{% url 'hr_hub:dashboard' %}">
+                        <i class="bi bi-people service-icon"></i>
+                        <strong>LBS-HR</strong>
+                        <span class="service-description">Manage HR tasks and employee data efficiently.</span>
+                    </a>
+                    <a class="dropdown-item" href="{% url 'investment:dashboard' %}">
+                        <i class="bi bi-graph-up service-icon"></i>
+                        <strong>LBS-Investment</strong>
+                        <span class="service-description">Track and analyze your sales performance.</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'sm:sm_dashboard' %}">
+                        <i class="bi bi-building service-icon"></i>
+                        <strong>LBS-School Manager</strong>
+                        <span class="service-description">Manage Your School efficiently.</span>
+                    </a>
+                </div>
+            </li>
+            <!-- Billing Dropdown -->
+            {% if perms.billing.view_bill or request.session.is_verified %}
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="billingDropdown" role="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    Billing
+                </a>
+                <div class="dropdown-menu" aria-labelledby="billingDropdown">
+                    <a class="dropdown-item" href="{% url 'sales:billing' %}">
+                        <i class="bi bi-credit-card"></i> My Bills
+                    </a>
+                    {% if perms.billing.add_bill %}
+                    <a class="dropdown-item" href="{% url 'billing:create' %}">
+                        <i class="bi bi-plus-circle"></i> Create Bill
+                    </a>
+                    {% endif %}
+                </div>
+            </li>
+            {% endif %}
+
+            <!-- Promos Link -->
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'promos' %}">Promos</a>
+            </li>
+        </ul>
+
+        <!-- Right-aligned items -->
+        <ul class="navbar-nav ms-auto">
+            <!-- User Dropdown -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    {{ request.session.business_name|default:request.user.username}}
+                </a>
+                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                    {% if request.session.business_name %}
+                    <span class="dropdown-item-text">
+                        Account ID: {{ request.session.unique_id|default:"" }}
+                    </span>
+                    <a class="dropdown-item" href="{% url 'accounts:business_profile_preview' request.session.unique_id %}">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                    {% else %}
+                    <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                        <i class="bi bi-person"></i> Profile
+                    </a>
+                    <a class="dropdown-item" href="{% url 'accounts:register_business' %}">
+                        <i class="bi bi-building"></i> Add Business
+                    </a>
+                    {% endif %}
+                    <a class="dropdown-item" href="{% url 'accounts:change_password' %}">
+                        <i class="bi bi-shield-lock"></i> Change Password
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{% url 'accounts:logout' %}">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>

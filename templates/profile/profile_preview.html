@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% load static %}
 {% block title %}Profile Preview{% endblock %}
-{% block extrastylesheets %}
+{% block extra_css %}
 <style>
     .profile-img {
         max-width: 100%;
@@ -27,13 +27,13 @@
     }
 </style>
 
-{% endblock extrastylesheets %}
+{% endblock extra_css %}
 
 {% block content %}
 <div class="container">
     <h2>Profile Summary</h2>
-    <a class="btn btn-primary" href="{% url 'lipila:profile_edit' %}">Edit</a>         
-    <a class="btn btn-secondary" href="{% url 'lipila:business_profile_preview' unique_id %}" >Business Profile</a>
+    <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Edit</a>         
+    <a class="btn btn-secondary" href="{% url 'accounts:business_profile_preview' unique_id %}" >Business Profile</a>
     <div class="row">
         <div class="col-md-4">
             {% if kyc_data.digital_photo %}

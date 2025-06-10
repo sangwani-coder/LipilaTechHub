@@ -6,12 +6,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="invoicePaymentModalLabel">Pay Invoice K{{invoice.total_amount | currency }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'lipila:complete_payment' %}">
+                <form id="momo-checkout" method="post" action="{% url 'sales:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Enter Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
