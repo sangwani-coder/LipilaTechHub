@@ -659,7 +659,7 @@ def initiate_payment_view(request):
         success_url = request.build_absolute_uri(
             reverse("sales:process_payment", kwargs={"unique_id": payment_code})
         )
-        fail_url = request.build_absolute_uri(reverse("lbs:index"))
+        fail_url = request.build_absolute_uri(reverse("sales:start_payment"))
         data = {
             "success": True,
             "success_url": success_url,
@@ -668,9 +668,7 @@ def initiate_payment_view(request):
         return JsonResponse(data)
 
     if request.method == "GET":
-        if request.user.is_authenticated:
-            return render(request, "sales/payment_start_authenticated.html")
-        return render(request, "sales/payment_start.html")
+        return render(request, "sales/payment/payment_start.html")
 
 
 def process_payment_view(request, unique_id):
@@ -695,9 +693,9 @@ def process_payment_view(request, unique_id):
             discount_type = business.discounts.discount_type
         except Businesse.DoesNotExist:
             messages.error(
-                request, "Invalid Code!. Please check the code and try again."
+                request, "Invalid Pay Code!. Please check the code and try again."
             )
-            return render(request, "sales/payment_start.html")
+            return redirect(reverse('sales:start_payment'))
         context = {
             "customer_discount": customer_discount,
             "min_purchase_amount": min_purchase_amount,
@@ -706,9 +704,8 @@ def process_payment_view(request, unique_id):
             "business_name": business.name,
             "unique_id": unique_id,
         }
-        return render(request, "sales/payment_complete.html", context)
-    messages.error(request, "Method not allowed")
-    return render(request, "sales/payment_start.html")
+        return render(request, "sales/payment/payment_complete.html", context)
+    return redirect(reverse('sales:start_payment'))
 
 
 def complete_payment_view(request):
@@ -832,7 +829,7 @@ def pay_later_view(request, unique_id):
         business = get_object_or_404(Businesse, unique_id=unique_id)
     except Businesse.DoesNotExist:
         messages.error(request, "Invalid Code!. Please check the code and try again.")
-        return render(request, "sales/payment_start.html")
+        return redirect(reverse('sales:start_payment'))
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
@@ -928,7 +925,7 @@ def pay_later_view(request, unique_id):
         "business_available_credit": business_available_credit,
         "fee": fee,
     }
-    return render(request, "sales/payment_paylater.html", context)
+    return render(request, "sales/payment/payment_paylater.html", context)
 
 
 def start_invoice_payment(request):

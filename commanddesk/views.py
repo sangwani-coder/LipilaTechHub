@@ -27,6 +27,15 @@ def staff_dashboard_view(request):
     return render(request, "commanddesk/dashboard.html", context)
 
 
+def index(request):
+    """Renders the index page
+    """
+    testimonials = Testimonial.objects.filter(is_approved=True)
+    context = {
+        "testimonials": testimonials,
+    }
+    return render(request, "index.html", context)
+
 def contact_us_view(request):
     """Manages the customer conatc form.
     """
@@ -56,19 +65,16 @@ def contact_us_view(request):
 
     return render(request, "commanddesk/contact_us.html")
 
-def index(request):
-    """Renders the index page
-    """
-    testimonials = Testimonial.objects.filter(is_approved=True)
-    context = {
-        "testimonials": testimonials,
-    }
-    return render(request, "index.html", context)
 
-def about(request):
-    """Renders the adbout page
+def features(request):
+    """Renders the features page
     """
-    return render(request, "commanddesk/about.html")
+    return render(request, "commanddesk/features.html")
+
+def pricing(reqeust):
+    """Renders the pricing page
+    """
+    return render(reqeust, "commanddesk/pricing.html")
 
 # Accounts views
 def accounts_reports_view(request):

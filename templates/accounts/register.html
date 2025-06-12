@@ -1,21 +1,48 @@
-{% extends 'layout.html' %}
+{% extends 'lbs_base.html' %}
 
-{% block title %}Register Step1 {% endblock %}
+{% block title %}Registration {% endblock %}
 {% load static %}
 {% block extra_css %}
 
 {% endblock extra_css %}
 {% block content %}
-<div class="container">
-    <h6>Signup:</h6>
-    <form method="post">
+<div class="max-w-md mx-auto mt-12 bg-white shadow-lg rounded-lg p-6">
+    <h6 class="text-2xl font-bold text-gray-800 mb-6 text-center">Signup:</h6>
+    <form method="post" class="space-y-6">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" id="register-btn">Submit
+        <div>
+            <label for="username" class="block text-sm font-medium text-gray-700">Username:</label>
+            <input type="text" name="username" id="username" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
+        </div>
+        <div>
+            <label for="email" class="block text-sm font-medium text-gray-700">Email:</label>
+            <input type="email" name="email" id="email" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
+        </div>
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Password:</label>
+            <input type="password" id="password" name="password" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
+        </div>
+        <div>
+            <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirm Password:</label>
+            <input type="password" id="confirm_password" name="confirm_password" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
+        </div>
+        <div class="form-check flex items-center">
+            <input type="checkbox" class="form-check-input h-4 w-4 text-yellow-500 border-gray-300 rounded focus:ring-yellow-500" id="terms" required>
+            <label class="form-check-label ml-2 text-sm text-gray-700" for="terms">
+                <a href="{% url 'lbs:terms' %}" class="text-yellow-500 hover:underline">I Accept Terms of Service</a>
+            </label>
+        </div>
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <button type="submit" id="register-btn"
+        class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2">Next
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-    <p>Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
-    <p><a href="{% url 'accounts:register_account_admin' %}">Business Register here</a>.</p>
+    <p class="bg-green-300 hover:bg-green-600 text-white px-6 py-3 rounded-full text-sm font-semibold transition"><a href="{% url 'accounts:login' %}">Login</a>.</p>
+    <p class="bg-white hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-full text-sm font-semibold transition"><a href="{% url 'accounts:register_account_admin' %}">Business Register here</a>.</p>
 </div>
 {% endblock content %}
