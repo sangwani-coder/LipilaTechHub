@@ -4,13 +4,13 @@ from django.shortcuts import (
 )
 from django.contrib import messages
 
-from commanddesk.decorators import custom_login_required
+from commanddesk.decorators import custom_login_required, business_account_required
 from commanddesk.models import Department, Employee
 from lipila.utils import get_user_business
 from lipila.forms import (
     EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm)
 
-# HR Manager Views
+@business_account_required
 @custom_login_required
 def dashboard_view(request):
     """

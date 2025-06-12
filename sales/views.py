@@ -26,7 +26,7 @@ import io
 from api.utils import generate_reference
 from commanddesk.models import (Document, Businesse, Transaction, Customer, 
                                 DocumentItem, Transaction, Document, DocumentItem, Bill)
-from commanddesk.decorators import custom_login_required, premium_account_required
+from commanddesk.decorators import custom_login_required, premium_account_required, business_account_required
 from commanddesk.utils import (
     create_transaction,
     update_transaction_status,
@@ -1206,6 +1206,7 @@ class AirtelDisbursementView(APIView):
             status=status.HTTP_200_OK,
         )
 
+@business_account_required
 @custom_login_required
 def sales_dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
