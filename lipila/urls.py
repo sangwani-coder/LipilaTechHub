@@ -8,7 +8,6 @@ from . import views
 
 
 urlpatterns = [
-    path('', views.index, name='index'),
     # Dashboards
     path('dashboard/<str:user>/', views.consumer_dashboard_view,
          name='consumer_dashboard'),

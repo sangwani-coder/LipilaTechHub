@@ -18,11 +18,6 @@ now = timezone.localtime(timezone.now())
 # Define your API endpoints
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
-
-def index(request):
-    return render(request, "lipila/index.html")
-
-
 @custom_login_required
 def main_dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
