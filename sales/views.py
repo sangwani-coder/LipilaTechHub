@@ -230,6 +230,10 @@ def document_edit(request, id):
         'due_date': document.due_date if document.due_date else '',
         'tax': document.tax,
         'tax_calc_type': document.tax_calc_type,
+        'terms': document.terms,
+        'notes': document.notes,
+        'description': document.description,
+        'prepared_by': document.prepared_by,
     }
 
     if request.method == "POST":
@@ -240,6 +244,10 @@ def document_edit(request, id):
                 document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
             document.tax = request.POST.get("tax")
             document.tax_calc_type = request.POST.get("tax_calc_type")
+            document.terms = request.POST.get("terms")
+            document.notes = request.POST.get("notes")
+            document.description = request.POST.get("description")
+            document.prepared_by = request.POST.get("prepared_by")
             document.save()
 
             # Process formset

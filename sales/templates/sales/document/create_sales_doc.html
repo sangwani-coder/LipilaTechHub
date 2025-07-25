@@ -25,7 +25,7 @@
                     </select>
                 </div>
                 <div class="form-field">
-                    <label for="customer_id">Send To:</label>
+                    <label for="customer_id">Bill To:</label>
                     <select id="customer_id" name="customer_id">
                         {% for customer in customers %}
                             <option value="{{customer.id}}">{{customer.first_name }} {{customer.last_name}}</option>

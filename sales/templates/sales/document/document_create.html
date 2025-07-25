@@ -12,7 +12,7 @@
             {% csrf_token %}
             <div class="form-row">
                 <div class="form-field">
-                    <label for="bill_to">Send To:</label>
+                    <label for="bill_to">Bill To:</label>
                     <input type="text" id="bill_to" name="bill_to" value="{{bill_to}}" readonly>
                 </div>
                 <div class="form-field">
@@ -20,34 +20,34 @@
                     <input type="date" name="due_date" required>
                 </div>
             </div>
-                        
+
             <h5>{{document_type}} Items</h5>
 
-           <!-- Dynamic Item Forms -->
-             <div id="item-forms">
+            <!-- Dynamic Item Forms -->
+            <div id="item-forms">
                 {{ formset.management_form }}
                 {% for form in formset %}
-                    <div class="form-row">
-                        <div class="form-field">
-                            {{ form.name.label_tag }}
-                            {{ form.name }}
-                            {% if form.name.errors %}
-                                <div class="error">{{ form.name.errors }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="form-field">
-                            {{ form.unit_price.label_tag }}
-                            {{ form.unit_price }}
-                        </div>
-                        <div class="form-field">
-                            {{ form.quantity.label_tag }}
-                            {{ form.quantity }}
-                        </div>
-                        <div class="form-field">
-                            {{ form.description.label_tag }}
-                            {{ form.description }}
-                        </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        {{ form.name.label_tag }}
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <div class="error">{{ form.name.errors }}</div>
+                        {% endif %}
                     </div>
+                    <div class="form-field">
+                        {{ form.unit_price.label_tag }}
+                        {{ form.unit_price }}
+                    </div>
+                    <div class="form-field">
+                        {{ form.quantity.label_tag }}
+                        {{ form.quantity }}
+                    </div>
+                    <div class="form-field">
+                        {{ form.description.label_tag }}
+                        {{ form.description }}
+                    </div>
+                </div>
                 {% endfor %}
             </div>
 
@@ -65,7 +65,7 @@
 </div>
 {% endblock %}
 {% block extra_js %}
- <script>
+<script>
     let itemCount = {{ formset.total_form_count }}; // Initialize with the current number of forms
 
     document.getElementById("add-item").addEventListener("click", function () {

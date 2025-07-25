@@ -250,6 +250,10 @@ def generate_pdf_document(business, invoice):
     else:
         business.logo_pdf_path = os.path.join(settings.STATIC_ROOT, 'images/default.jpg')
 
+    terms = invoice.terms
+    notes = invoice.notes
+    term_sentences = [s.strip() + '.' for s in terms.split('.') if s.strip()]
+    note_sentences = [s.strip() + '.' for s in notes.split('.') if s.strip()]
     context = {
         "business": business,
         "invoice": invoice,
@@ -258,7 +262,8 @@ def generate_pdf_document(business, invoice):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
-        
+        'terms': term_sentences,
+        'notes': note_sentences,
     }
     
     html = render_to_string("doc_download.html", context)

@@ -5,253 +5,134 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{invoice.coument_type}}</title>
+  <title>{{invoice.document_type}}</title>
   <style type="text/css">
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       padding: 0;
       background-color: #fff;
+      font-size: 11px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 20px;
     }
 
     .header {
       text-align: center;
       border-bottom: 1px dashed #ccc;
-      padding-bottom: 10px;
+      padding-bottom: 5px;
       margin-bottom: 10px;
     }
 
-    .header h2 {
+    .company-title {
+      font-size: 1.5em;
+      color: #333;
       margin: 0;
-      font-size: 18px;
-      color: #333;
     }
 
-    .header p {
-      margin: 5px 0;
-      font-size: 12px;
+    .tag-line {
       color: #666;
-    }
-
-    .header .company-title {
-      font-size: 1.9em;
-      color: #333;
-    }
-
-    .header .tag-line {
-      color: #666;
-      margin-top: 5px;
-      margin-bottom: 5px;
       font-style: italic;
+      margin: 2px 0;
     }
 
     .business-logo {
-      max-width: 150px;
-      max-height: 100px;
+      max-width: 120px;
+      max-height: 80px;
       object-fit: contain;
-      margin-top: 10px;
-      margin-bottom: 10px;
-      border-radius: 5px;
+      margin-bottom: 8px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
     }
 
-    .container {
-      width: 100%;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .details {
-      margin-bottom: 15px;
-    }
-
-    .details p {
-      margin: 5px 0;
+    .doc-type {
+      text-align: right;
       font-size: 12px;
-      color: #666;
+      margin-bottom: 10px;
     }
 
-    .details h4 {
-      margin: 0;
-      font-size: 16px;
-      color: #333;
+    .details p,
+    .description p {
+      margin: 2px 0;
+    }
+
+    .details,
+    .description {
+      margin-bottom: 10px;
     }
 
     .items {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 20px;
+      margin: 10px 0;
     }
 
     .items th,
     .items td {
       border: 1px solid #ccc;
-      padding: 8px;
-      text-align: left;
-      font-size: 12px;
+      padding: 4px;
+      font-size: 11px;
     }
 
     .items th {
       background-color: #f2f2f2;
-      font-weight: bold;
     }
 
     .items tr:nth-child(even) {
       background-color: #f9f9f9;
     }
 
-    /* align logo to left of title */
-    .logo-container {
-      float: left;
-      margin-right: 15px;
-      /* Adds spacing between the logo and the header text */
-    }
-
     .total {
       text-align: right;
-      margin-top: 20px;
+      margin-top: 10px;
     }
 
     .total p {
-      margin: 5px 0;
-      font-size: 14px;
-      color: #333;
+      margin: 3px 0;
+      font-size: 11px;
     }
 
-    .total p strong {
-      font-weight: bold;
+    .terms,
+    .notes {
+      margin-top: 10px;
+    }
+
+    .terms ul,
+    .notes ul {
+      padding-left: 18px;
+      margin: 5px 0;
+    }
+
+    #doc-status {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #doc-status p {
+      margin: 2px 0;
     }
 
     .footer-1 {
       text-align: center;
       border-top: 1px dashed #ccc;
-      padding-top: 10px;
+      padding-top: 5px;
       margin-top: 10px;
-      font-size: 10px;
-      color: #666;
+      font-size: 11px;
+      color: #333;
     }
 
-    .brand {
+    .footer-1 .brand {
       font-size: 14px;
-      color: #333;
-      margin: 0;
-    }
-
-    .footer-1 h1 {
-      margin: 0;
-      font-size: 14px;
-      color: #333;
-    }
-
-    .footer-1 p {
-      margin: 5px 0;
-      font-size: 12px;
-      color: #666;
-    }
-
-    .footer-1 p strong {
       font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    .footer-1 p span {
-      float: right;
-    }
-
-    .footer-1 p span strong {
-      font-weight: bold;
-    }
-
-    /* center doc-status */
-    #doc-status {
-      text-align: center;
-      margin-bottom: 15px;
-    }
-
-    #doc-status h4 {
-      margin: 0;
-      font-size: 16px;
-      color: #333;
-    }
-
-    #doc-status p {
-      margin: 5px 0;
-      font-size: 12px;
-      color: #666;
-    }
-
-    #doc-status p strong {
-      font-weight: bold;
-    }
-
-    #doc-status p span {
-      float: right;
-    }
-
-    #doc-status p span strong {
-      font-weight: bold;
-    }
-
-    #doc-status p span {
-      float: right;
-    }
-
-    /* align doc-type to right */
-    .doc-type {
-      text-align: right;
-      margin-bottom: 15px;
-    }
-
-    .doc-type h4 {
-      margin: 0;
-      font-size: 16px;
-      color: #333;
-    }
-
-    .terms {
-      margin-top: 20px;
-      font-size: 12px;
-      color: #666;
+      color: #444;
+      margin: 5px 0 0;
+      letter-spacing: 1px;
     }
   </style>
 </head>
@@ -259,40 +140,39 @@
 <body>
   <div class="container">
     <div class="doc-type">
-      <h4><strong>#</strong>:{{ invoice.document_number }}</h4>
-    </div>
-    <div class="header">
-      {% if business.logo %}
-      <div class="logo-container">
-        <img src="{{ business.logo_pdf_path }}" alt="logo" class="business-logo" />
-      </div>
-      {% endif %}
-      <h2 class="company-title">{{ business.name }}</h2>
-      <h3 class="tag-line">{{ business.tag_line|default:"" }}</h3>
-      <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country |default:"Zambia"
-        }}.</p>
-      {% if business.tax_id_number %}
-      <p><strong>TPIN</strong>: {{ business.tax_id_number }}</p>
-      {% endif %}
-      <p></p>
-      <p><strong>Phone</strong>: {{ business.phone }} | <strong>Email</strong>: {{ business.email }}</p>
+      <h4>{{ invoice.document_type }} <strong>#</strong>{{ invoice.document_number }}</h4>
     </div>
 
-    <!-- Transaction Details -->
-    <div class="details">
-      <div id="doc-status">
-        <p>
-          {{ invoice.document_type }}
-        </p>
-        <p>
-          <strong>Due Date:</strong> {{ invoice.due_date }}
-        </p>
-      </div>
-      <p>
-        <strong>Send To:</strong>
+    <div class="header">
+      {% if business.logo %}
+      <img src="{{ business.logo_pdf_path }}" alt="logo" class="business-logo" />
+      {% endif %}
+      <h2 class="company-title">{{ business.name }}</h2>
+      <div class="tag-line">{{ business.tag_line|default:"" }}</div>
+      <p>{{ business.address|default:"" }}, {{ business.province|default:"" }}, {{ business.country|default:"Zambia" }}</p>
+      
+      <p>{% if business.tax_id_number %}
+      <strong>TPIN:</strong> {{ business.tax_id_number }}
+      {% endif %}
+      {% if business.pacra_registration_number %}
+      | Reg No.: {{business.pacra_registration_number}}
+      {% endif %}
       </p>
+      <p><strong>Phone:</strong> {{ business.phone }} | <strong>Email:</strong> {{ business.email }}</p>
+    </div>
+
+    <div id="doc-status">
+      <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+    </div>
+
+    <div class="details">
+      {% if invoice.prepared_by %}
+      <p><strong>Prepared By:</strong> </p>
+      <p>{{ invoice.prepared_by }}</p>
+      {% endif %}
+      <br>
+      <p><strong>Bill To:</strong></p>
       <p>{{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
-      <!-- Use if statement if adress email and phone -->
       {% if invoice.customer.address %}
       <p>{{ invoice.customer.address }}</p>
       {% endif %}
@@ -303,15 +183,22 @@
       <p>{{ invoice.customer.phone }}</p>
       {% endif %}
     </div>
-    <!-- Items Table -->
+
+    {% if invoice.description %}
+    <div class="description">
+      <h4>Description</h4>
+      <p>{{ invoice.description }}</p>
+    </div>
+    {% endif %}
+
     {% if invoice.items %}
     <h4>Items</h4>
     <table class="items">
       <thead>
         <tr>
           <th>Description</th>
-          <th>Quantity</th>
-          <th>Unit Price</th>
+          <th>Qty</th>
+          <th>Unit Price ({{ invoice.currency|default:'ZMW' }})</th>
           <th>Total</th>
         </tr>
       </thead>
@@ -321,31 +208,43 @@
           <td>{{ item.name }}</td>
           <td>{{ item.quantity }}</td>
           <td>{{ item.unit_price|currency }}</td>
-          <td id="subTotal">{{ item.total_amount|currency }}</td>
+          <td>{{ item.total_amount|currency }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     {% endif %}
-    <!-- Total Amount -->
+
     <div class="total">
-      <p>
-        <strong>Net Amount:</strong> {{ net_amount|currency }}
-      </p>
-      <p>
-        <strong>VAT({{ invoice.tax }}%):</strong> K{{ tax_amount|currency }}
-      </p>
-      <p>
-        <strong>Sub Total:</strong> K{{ total_price|currency }}
-      </p>
+      <p><strong>Net Amount:</strong> {{ invoice.currency|default:'ZMW' }} {{ net_amount|currency }}</p>
+      <p><strong>VAT ({{ invoice.tax }}%):</strong> {{ invoice.currency|default:'ZMW' }} {{ tax_amount|currency }}</p>
+      <p><strong>Total:</strong> {{ invoice.currency|default:'ZMW' }} {{ total_price|currency }}</p>
     </div>
-    <div class="Terms">
-      <p><strong>Terms:</strong> {{ invoice.terms }}</p>
-      <p><strong>Notes:</strong> {{ invoice.notes }}</p>
+
+    {% if terms %}
+    <div class="terms">
+      <p><strong>Terms:</strong></p>
+      <ul>
+        {% for item in terms %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
     </div>
-    <!-- Footer Section -->
+    {% endif %}
+
+    {% if notes %}
+    <div class="notes">
+      <p><strong>Notes:</strong></p>
+      <ul>
+        {% for item in notes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
     <div class="footer-1">
-      <h1 class="brand">LBS Invoicing</h1>
+      <p class="brand">LBS Invoicing</p>
     </div>
   </div>
 </body>

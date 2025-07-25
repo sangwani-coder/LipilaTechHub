@@ -954,6 +954,10 @@ class Document(models.Model):
     tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     discount = models.OneToOneField(Discount, on_delete=models.SET_NULL, null=True, blank=True, related_name='document')
+    # add terms and notes fields
+    terms = models.TextField(blank=True, null=True, verbose_name="Terms and Conditions")
+    notes = models.TextField(blank=True, null=True, verbose_name="Notes")
+    prepared_by = models.CharField(blank=True, null=True, max_length=100, verbose_name="Prepared By")
 
     def __str__(self):
         # return date and time from created at
