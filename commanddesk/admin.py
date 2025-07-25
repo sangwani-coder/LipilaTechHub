@@ -337,5 +337,7 @@ class DisbursementRequestAdmin(admin.ModelAdmin):
         "user_reference_id",
     )
 
-admin.site.site_header = "LBS"
+admin.site.site_header = "Lipila Business Suite"
 admin.site.site_title = "LBS"
+admin.site.index_title = "Welcome to the Lipila Business Suite Admin"
+admin.site.enable_nav_sidebar = False

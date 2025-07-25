@@ -11,7 +11,7 @@
     <div class="header">
         <p>Customer Copy: {{ receipt_type }}</p>
         <p> {{ transaction.created_on|date:"d-m-Y H:i:s" }}</p>
-        <h2>{{ business.name }} {{ business.address }}</h2>
+        <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country |default:"Zambia" }}.</p>
         <p>Tax ID: {{business.tax_id_number}}</p>
         <p></p>
         <p>{{ business.phone }} | {{ business.email }}</p>

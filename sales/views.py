@@ -106,11 +106,8 @@ def customer_edit(request, pk):
 def customer_list(request):
     """Handles listing all customers of a business.
     """
-    if request.user.is_staff:
-        customers = Businesse.objects.filter().order_by('-created_on')
-    else:
-        business = get_object_or_404(Businesse, owner=request.user)
-        customers = Customer.objects.filter(business=business).order_by('-created_on')
+    business = get_object_or_404(Businesse, owner=request.user)
+    customers = Customer.objects.filter(business=business).order_by('-created_on')
     context = {
         "customers": customers,
     }
@@ -1206,13 +1203,13 @@ class AirtelDisbursementView(APIView):
             status=status.HTTP_200_OK,
         )
 
-@business_account_required
 @custom_login_required
+@business_account_required
 def sales_dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    # manage staff users, redirect to admin dashboard
-    if request.user.is_staff:
-        return redirect(reverse("admin_dashboard"))
+    # if request.user.is_staff:
+    #     return redirect(reverse("admin_dashboard"))
+
     business = get_user_business(request.user)
     if business:
         if not business.is_active:

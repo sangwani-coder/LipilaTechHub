@@ -15,6 +15,7 @@ urlpatterns = [
     path('lbs/contact-us/', views.contact_us_view, name='contact_us'),
     path('lbs/features/', views.features, name='features'),
     path('lbs/terms/pricing/', views.pricing, name='pricing'),
+    path('lbs/get-started/', views.get_started, name='get_started'),
     # Costs URLs
     path('lbs/costs/estimates/', views.cost_estimates_view, name='cost_estimates'),
     path('lbs/costs/platform/', views.platform_costs_view, name='platform_costs'),

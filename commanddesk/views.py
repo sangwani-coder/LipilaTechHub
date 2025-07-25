@@ -26,6 +26,8 @@ def staff_dashboard_view(request):
     }
     return render(request, "commanddesk/dashboard.html", context)
 
+def get_started(request):
+    return render(request, 'commanddesk/get_started.html')
 
 def index(request):
     """Renders the index page

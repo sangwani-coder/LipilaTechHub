@@ -3,9 +3,25 @@
 {% load custom_filters %}
 {% block title %}Billing Details {% endblock %}
 {% block extra_css %}
+<style>
+    .terms {
+        margin-top: 20px;
+    }
+    .terms p {
+        margin: 0;
+    }
+    .total {
+        margin-top: 20px;
+        /* move to far right to match last table column */
+        text-align: right;
+    }
+    .total p {
+        margin: 0;
+    }
+</style>
 {% endblock extra_css %}
 {% block content %}
-<div class="invoice-payment">
+<div class="container">
     {% if invoice_type == 'invoice' %}
         {% if invoice.status == "PAID" %}
             <p>PAID: {{ invoice.paid_at }}</p>
@@ -13,7 +29,7 @@
             <p>NOT PAID</p>
         {% endif %}
     {% endif %}
-    <div class="invoice">
+    <div>
         <!-- Header Section -->
         <div class="header">
             {% if business.logo %}
@@ -23,7 +39,7 @@
             {% endif %}
             <h2 class="company">{{ business.name }}</h2>
             <h3 class="tag-line">{{business.tag_line}}</h3>
-            <p>{{ business.address }}</p>
+            <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country |default:"Zambia" }}.</p>
             <p>Tax ID: {{business.tax_id_number}}</p>
             <p></p>
             <p>{{ business.phone }} | {{ business.email }}</p>
@@ -87,6 +103,10 @@
             <p><strong>Net Amount:</strong> {{ net_amount | currency }}</p>
             <p><strong>VAT({{invoice.tax}}%):</strong> K{{ tax_amount |currency }}</p>
             <p><strong>Sub Total:</strong> K{{ total_price | currency }}</p>
+        </div>
+        <div class="terms">
+            <p><strong>Terms:</strong> {{ invoice.terms }}</p>
+            <p><strong>Notes:</strong> {{ invoice.notes }}</p>
         </div>
         <!-- Footer Section -->
         <div class="footer-1">

@@ -97,7 +97,7 @@
 
 <!-- JavaScript to Add/Remove Item Forms -->
 <script>
-    let itemCount = {{ formset.total_form_count }}; // Initialize with the current number of forms
+    let itemCount = {{ formset.total_form_count|default:0 }}; // Initialize with the current number of forms
 
     document.getElementById("add-item").addEventListener("click", function () {
         const itemForms = document.getElementById("item-forms");

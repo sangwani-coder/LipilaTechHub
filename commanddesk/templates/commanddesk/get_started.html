@@ -1,0 +1,43 @@
+{% extends 'lbs_base.html' %}
+{% block title %}Get Started - Lipila Business Suite{% endblock %}
+{% block content %}
+
+<div class="min-h-screen bg-gray-900 text-white py-16 px-6">
+  <div class="max-w-4xl mx-auto text-center mb-12">
+    <h1 class="text-4xl font-bold mb-4 text-yellow-400">Get Started with LBS</h1>
+    <p class="text-gray-300 text-lg">Choose how you'd like to use the Lipila Business Suite platform.</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+    
+    <!-- Business -->
+    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+      <h2 class="text-2xl font-semibold mb-4">Business</h2>
+      <p class="text-gray-300 mb-6 text-sm">For small to medium enterprises that want to manage sales, HR, investments, and more.</p>
+      <a href="{% url 'accounts:register_account_admin' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register as Business
+      </a>
+    </div>
+
+    <!-- Content Creator -->
+    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+      <h2 class="text-2xl font-semibold mb-4">Creator / Patron</h2>
+      <p class="text-gray-300 mb-6 text-sm">For artists, musicians, and influencers who want to monetize support using LBS:Patron.</p>
+      <a href="{% url 'accounts:register_consumer' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register as Creator or Patron
+      </a>
+    </div>
+
+    <!-- Organization -->
+    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+      <h2 class="text-2xl font-semibold mb-4">Organization</h2>
+      <p class="text-gray-300 mb-6 text-sm">For churches, schools, or community groups managing donations or payments online.</p>
+      <a href="#" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register as Organization
+      </a>
+    </div>
+    
+  </div>
+</div>
+
+{% endblock %}

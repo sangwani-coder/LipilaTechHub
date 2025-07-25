@@ -78,7 +78,7 @@
                 {% endif %}
             <h2 class="company">{{ business.name }}</h2>
             <h3 class="tag-line">{{business.tag_line|default:""}}</h3>
-            <p>{{ business.address |default:"" }}</p>
+            <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country |default:"Zambia" }}.</p>
             <p>{{ business.phone|default:"" }} | {{ business.email|default:"" }}</p>
         </div>
 

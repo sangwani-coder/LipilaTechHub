@@ -1,79 +1,70 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'lbs_base.html' %}
 {% load static %}
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LBS Features - Lipila Business Suite</title>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
-</head>
-<body class="relative min-h-screen w-full bg-black text-white overflow-x-hidden">
+{% load i18n %}
+{% block title %}Features - Lipila Business Suite{% endblock %}
+{% block content %}
+<!-- Content -->
+<main class="relative z-20 max-w-7xl mx-auto px-4 py-20 text-center">
+  <!-- Animated Heading -->
+  <h1 class="text-4xl md:text-5xl font-bold mb-8">
+    <span id="animated-heading" class="text-yellow-400"></span>
+  </h1>
 
-  <!-- Background Image -->
-  <div class="absolute inset-0 bg-cover bg-center z-0" style="background-image: url('/static/images/lbs-bg.jpg');"></div>
-  <div class="absolute inset-0 bg-black bg-opacity-70 z-10"></div>
-
-  {% include 'nav_bar.html' %}
-  <!-- Content -->
-  <main class="relative z-20 max-w-7xl mx-auto px-4 py-20 text-center">
-    <!-- Animated Heading -->
-    <h1 class="text-4xl md:text-5xl font-bold mb-8">
-      <span id="animated-heading" class="text-yellow-400"></span>
-    </h1>
-
-    <!-- Feature Grid -->
-    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 text-left">
-      <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-        <h2 class="text-xl font-bold text-yellow-300">LBS-Sales</h2>
-        <p class="mt-2">Manage the sales process easily with inventory, invoices, and reporting all in one place.</p>
-      </div>
-
-      <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-        <h2 class="text-xl font-bold text-yellow-300">LBS-HR</h2>
-        <p class="mt-2">Efficiently manage employee data, attendance, payroll and recruitment tasks.</p>
-      </div>
-
-      <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-        <h2 class="text-xl font-bold text-yellow-300">LBS-Investment</h2>
-        <p class="mt-2">Track and analyze your business investments and growth strategies with visual insights.</p>
-      </div>
-
-      <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-        <h2 class="text-xl font-bold text-yellow-300">LBS-School Manager</h2>
-        <p class="mt-2">Run your school operations from enrollment to fees management under one dashboard.</p>
-      </div>
-
-      <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-        <h2 class="text-xl font-bold text-yellow-300">LBS-Patron</h2>
-        <p class="mt-2">Accept and manage donations, track contributors, and keep your supporters informed.</p>
-      </div>
+  <!-- Feature Grid -->
+  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 text-left">
+    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
+      <h2 class="text-xl font-bold text-yellow-300">LBS-Sales</h2>
+      <p class="mt-2">Manage the sales process easily with inventory, invoices, and reporting all in one place.</p>
     </div>
 
-    <!-- CTA Buttons -->
-    <div class="mt-16 flex flex-col md:flex-row justify-center gap-4">
-      <a href="{% url 'accounts:register_account_admin' %}" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Get Started</a>
-      <a href="{% url 'sales:start_payment' %}" class="bg-white hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-full text-lg font-semibold transition">Make Payment</a>
+    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
+      <h2 class="text-xl font-bold text-yellow-300">LBS-HR</h2>
+      <p class="mt-2">Efficiently manage employee data, attendance, payroll and recruitment tasks.</p>
     </div>
-  </main>
 
-  <!-- Scripts -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      new Typed("#animated-heading", {
-        strings: [
-          "Explore Our Business Solutions",
-          "Powerful Tools for Your Growth",
-          "All-in-One Suite for African Businesses"
-        ],
-        typeSpeed: 50,
-        backSpeed: 30,
-        backDelay: 2000,
-        loop: true
-      });
+    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
+      <h2 class="text-xl font-bold text-yellow-300">LBS-Investment</h2>
+      <p class="mt-2">Track and analyze your business investments and growth strategies with visual insights.</p>
+    </div>
+
+    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
+      <h2 class="text-xl font-bold text-yellow-300">LBS-School Manager</h2>
+      <p class="mt-2">Run your school operations from enrollment to fees management under one dashboard.</p>
+    </div>
+
+    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
+      <h2 class="text-xl font-bold text-yellow-300">LBS-Patron</h2>
+      <p class="mt-2">Accept and manage donations, track contributors, and keep your supporters informed.</p>
+    </div>
+  </div>
+
+  <!-- CTA Buttons -->
+  <div class="mt-16 flex flex-col md:flex-row justify-center gap-4">
+    <a href="{% url 'accounts:register_account_admin' %}"
+      class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Get
+      Started</a>
+    <a href="{% url 'sales:start_payment' %}"
+      class="bg-white hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-full text-lg font-semibold transition">Make
+      Payment</a>
+  </div>
+</main>
+
+{% block extra_css %}
+
+<!-- <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    new Typed("#animated-heading", {
+      strings: [
+        "Explore Our Business Solutions",
+        "Powerful Tools for Your Growth",
+        "All-in-One Suite for African Businesses"
+      ],
+      typeSpeed: 50,
+      backSpeed: 30,
+      backDelay: 2000,
+      loop: true
     });
-  </script>
-  <script src="{% static 'js/commanddesk.js' %}"></script>
-</body>
-</html>
+  });
+</script> -->
+{% endblock %}
+{% endblock %}

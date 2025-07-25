@@ -15,7 +15,7 @@
           <a href="{% url 'accounts:logout' %}" class="text-white hover:text-yellow-400 transition">Logout</a>
           {% else %}
           <a href="{% url 'accounts:login' %}" class="text-white hover:text-yellow-400 transition">Login</a>
-          <a href="{% url 'accounts:register_account_admin' %}" class="text-white hover:text-yellow-400 transition">Register</a>
+          <a href="{% url 'get_started' %}" class="text-white hover:text-yellow-400 transition">Register</a>
           {% endif %}
         </div>
         <div class="md:hidden">
@@ -34,7 +34,7 @@
         <a href="{% url 'accounts:logout' %}" class="text-white hover:text-yellow-400 transition">Logout</a>
         {% else %}
         <a href="{% url 'accounts:login' %}" class="text-white hover:text-yellow-400 transition">Login</a>
-        <a href="{% url 'accounts:register_account_admin' %}" class="text-white hover:text-yellow-400 transition">Register</a>
+        <a href="{% url 'get_started' %}" class="text-white hover:text-yellow-400 transition">Register</a>
         {% endif %}
       </div>
     </div>
