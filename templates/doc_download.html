@@ -149,20 +149,31 @@
       {% endif %}
       <h2 class="company-title">{{ business.name }}</h2>
       <div class="tag-line">{{ business.tag_line|default:"" }}</div>
-      <p>{{ business.address|default:"" }}, {{ business.province|default:"" }}, {{ business.country|default:"Zambia" }}</p>
-      
+      <p>{{ business.address|default:"" }}, {{ business.province|default:"" }}, {{ business.country|default:"Zambia" }}
+      </p>
+
       <p>{% if business.tax_id_number %}
-      <strong>TPIN:</strong> {{ business.tax_id_number }}
-      {% endif %}
-      {% if business.pacra_registration_number %}
-      | Reg No.: {{business.pacra_registration_number}}
-      {% endif %}
+        <strong>TPIN:</strong> {{ business.tax_id_number }}
+        {% endif %}
+        {% if business.pacra_registration_number %} | Reg No.: {{business.pacra_registration_number}}
+        {% endif %}
       </p>
       <p><strong>Phone:</strong> {{ business.phone }} | <strong>Email:</strong> {{ business.email }}</p>
     </div>
 
     <div id="doc-status">
-      <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+      <p><strong>Generated on:</strong> {{ report_generated_time|date:"d-m-Y H:i:s" }}</p>
+      <p><strong>SALES INVOICE</strong></p>
+      <h3 style="color: gray;">{{invoice.status}}</h3>
+      {% if download_status %}
+      <p>{{download_status}} Copy</p>
+      {% if download_status == 'Duplicate' %}
+      <p><strong>Paid on:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+      {% endif %}
+      {% endif %}
+      {% if invoice.status != 'PAID' %}
+      <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>      
+      {% endif %}
     </div>
 
     <div class="details">
@@ -220,7 +231,20 @@
       <p><strong>VAT ({{ invoice.tax }}%):</strong> {{ invoice.currency|default:'ZMW' }} {{ tax_amount|currency }}</p>
       <p><strong>Total:</strong> {{ invoice.currency|default:'ZMW' }} {{ total_price|currency }}</p>
     </div>
-
+    {% if invoice.document_type == 'INVOICE' %}
+    <div class="notes">
+      {% if invoice_payments %}
+      <p><strong>Paid Amount:</strong> ZMW {{invoice_payments.amount|currency}}</p>
+      <p><strong>Remaining Balance:</strong> ZMW {{ invoice_payments.remaining_balance|currency }}</p>
+      <p><strong>Payment Method:</strong> {{ invoice_payments.payment_method }}</p>
+      <p><strong>Paid Date:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+      <p><strong>Reference:</strong> {{ invoice_payments.reference_number }}</p>
+      {% else %}
+      <p><strong>No payments made yet.</strong></p>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if invoice.status != 'PAID' %}
     {% if terms %}
     <div class="terms">
       <p><strong>Terms:</strong></p>
@@ -242,9 +266,10 @@
       </ul>
     </div>
     {% endif %}
-
+    {% endif %}
+    
     <div class="footer-1">
-      <p class="brand">LBS Invoicing</p>
+      <p class="brand">LBS</p>
     </div>
   </div>
 </body>

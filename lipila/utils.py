@@ -11,8 +11,8 @@ from weasyprint import HTML, CSS
 from decimal import Decimal
 
 from commanddesk.utils import calculate_vat
-from commanddesk.models import Document, Transaction, Businesse, Customer
-from .models import PosTransaction, PayLaterTransaction, LipilaPromotionDiscount
+from commanddesk.models import Document, Transaction, Businesse, Customer, DocumentDownload
+from .models import PayLaterTransaction, LipilaPromotionDiscount
 
 
 def get_total_costs(business):
@@ -254,6 +254,12 @@ def generate_pdf_document(business, invoice):
     notes = invoice.notes
     term_sentences = [s.strip() + '.' for s in terms.split('.') if s.strip()]
     note_sentences = [s.strip() + '.' for s in notes.split('.') if s.strip()]
+    # check download count
+    download_count = DocumentDownload.objects.filter(document=invoice).count()
+    if download_count == 0:
+        download_status = 'Original'
+    else:
+        download_status = 'Duplicate'
     context = {
         "business": business,
         "invoice": invoice,
@@ -264,6 +270,10 @@ def generate_pdf_document(business, invoice):
         'total_price': response['total_price'],
         'terms': term_sentences,
         'notes': note_sentences,
+        'invoice_payments': invoice.payments.first() if invoice.payments.exists() else None,
+        'invoice_balance': invoice.payments.first().remaining_balance,
+        'report_generated_time': now(),
+        'download_status': download_status,
     }
     
     html = render_to_string("doc_download.html", context)

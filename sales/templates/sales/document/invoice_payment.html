@@ -52,10 +52,11 @@
             <h2 class="company">{{ business.name }}</h2>
             <h3 class="tag-line">{{business.tag_line}}</h3>
             <p>
-                {{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country|default:"Zambia" }}.
+                {{ business.address |default:"" }}, {{ business.province |default:"" }}, {{
+                business.country|default:"Zambia" }}.
             </p>
             <p>Tax ID: {{business.tax_id_number}} | Reg No.: {{business.pacra_registration_number}}</p>
-            
+
             <p>{{ business.phone }} | {{ business.email }}</p>
         </div>
 
@@ -63,8 +64,12 @@
         <div class="details">
             <div class="invoice-heading header">
                 {% if document_type == 'INVOICE' %}
-                <h2>Invoice <strong>#</strong> {{ invoice.document_number }}</h2>
-                <p><strong>Due Date:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>SALES INVOICE</strong></p>
+                <h6 style="color: green;">{{invoice.status}}</h6>
+                <p><strong>Generated on:</strong> {{ report_generated_time|date:"d-m-Y H:i:s" }}</p>
+                {% if invoice.status != 'PAID' %}
+                <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+                {% endif %}
                 {% else %}
                 <h2>Quotation <strong>#</strong> {{ invoice.document_number }}</h2>
                 <p><strong>Valid Till:</strong> {{ invoice.due_date|date:"d-m-Y H:i:s" }}</p>
@@ -87,7 +92,9 @@
             {% if invoice.customer.phone %}
             <p>{{ invoice.customer.phone }}</p>
             {% endif %}
-            <p><strong>Status:</strong> {{ invoice.status }}</p>
+            {% if download_status == 'Duplicate' %}
+            <p><strong>Paid on:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+            {% endif %}
         </div>
     </div class="description">
     {% if invoice.description %}
@@ -113,7 +120,8 @@
 
                 <td>{{ item.quantity }}</td>
                 <td>{{ item.unit_price | currency}}</td>
-                <td id="subTotal">{{ item.total_amount | currency}}</td </tr>
+                <td id="subTotal">{{ item.total_amount | currency}}</td 
+            </tr>
                 {% endfor %}
         </tbody>
     </table>
@@ -126,7 +134,7 @@
         <p><strong>VAT({{invoice.tax}}%):</strong> {{invoice.currency|default:'ZMW' }} {{ tax_amount |currency }}</p>
         <p><strong>Sub Total:</strong> {{invoice.currency|default:'ZMW' }} {{ total_price | currency }}</p>
     </div>
-    
+
     <div class="terms" id="text-to-list">
         <p><strong></strong> {{ invoice.terms }}</p>
     </div>
@@ -146,6 +154,19 @@
             <!-- This will be populated by JavaScript -->
         </ul>
     </div>
+    {% if document_type == 'INVOICE' %}
+    <div class="notes">
+        {% if invoice_payments %}
+        <p><strong>Paid Amount:</strong> ZMW {{invoice_payments.amount|currency}}</p>
+        <p><strong>Remaining Balance:</strong> ZMW {{ invoice_balance|currency }}</p>
+        <p><strong>Payment Method:</strong> {{ invoice_payments.payment_method }}</p>
+        <p><strong>Paid Date:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+        <p><strong>Reference:</strong> {{ invoice_payments.reference_number }}</p>
+        {% else %}
+        <p><strong>No payments made yet.</strong></p>
+        {% endif %}
+    </div>
+    {% endif %}
     <!-- Footer Section -->
     <div class="footer-1">
         <h1 class="brand">LBS Invoicing</h1>

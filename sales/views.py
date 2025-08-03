@@ -12,7 +12,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.utils import timezone
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.forms import formset_factory
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.contenttypes.models import ContentType
@@ -20,12 +20,13 @@ from reportlab.lib.units import inch
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
-
 import qrcode
 import io
 from api.utils import generate_reference
-from commanddesk.models import (Document, Businesse, Transaction, Customer, 
-                                DocumentItem, Transaction, Document, DocumentItem, Bill)
+from commanddesk.models import (
+    Document, Businesse, Transaction,
+    Customer, InvoicePayment, DocumentDownload,
+    DocumentItem, Transaction, Document, DocumentItem, Bill)
 from commanddesk.decorators import custom_login_required, premium_account_required, business_account_required
 from commanddesk.utils import (
     create_transaction,
@@ -387,7 +388,7 @@ def document_detail(request, id):
     business = get_user_business(request.user)
     base_url = settings.BASE_URL
     share_link = request.build_absolute_uri(
-        f"{base_url}/sales/billing/details/{document.document_number}/?type={document.document_type}"
+        f"{base_url}:8000/sales/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
@@ -396,7 +397,16 @@ def document_detail(request, id):
     if document.tax_calc_type == 'reverse':
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     
-    
+    payment_methods = ['airtel', 'mtn', 'cash', 'bank_transfer']
+    # get payments if exists
+    if document.document_type == 'INVOICE':
+        try:
+            payment = InvoicePayment.objects.get(invoice=document)
+            invoice_balance = payment.remaining_balance
+        except InvoicePayment.DoesNotExist:
+            payment = None
+    # Get download count
+    download_count = DocumentDownload.objects.filter(document=document).count()
     context = {
         "document": document,
         "share_link": share_link,
@@ -406,6 +416,10 @@ def document_detail(request, id):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
+        'payment_methods': payment_methods,
+        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
+        'download_count': download_count,
     }
     return render(request, "sales/document/document_detail.html", context)
 
@@ -453,8 +467,51 @@ def update_doc_status(request, id):
         document.save()
         return redirect("sales:document_detail", document.id)
 
+@custom_login_required
+def invoice_payment(request, identifier):
+    """Handles the payment of an invoice."""
+    if request.method == "POST":
+        try:
+            invoice = get_object_or_404(Document, id=identifier)
+        except Http404:
+            messages.error(request, "Invalid invoice ID provided.")
+        if invoice.status == Document.InvoiceStatus.PAID:
+            messages.error(request, "This invoice has already been paid.")
+            return redirect("sales:document_detail", invoice.id)
+        payment_method = request.POST.get('payment_method', 'cash')
+        if payment_method not in ['cash', 'mtn', 'airtel', 'bank_transfer']:
+            messages.error(request, "Invalid payment method selected.")
+            return redirect("sales:document_detail", invoice.id)
+        amount_paid = request.POST.get('paid_amount', 0)
+        payment_date = request.POST.get('paid_date', timezone.now())
+        # convert date string to timezone aware datetime object
+        if isinstance(payment_date, str):
+            try:
+                tz_payment_date = timezone.make_aware(timezone.datetime.strptime(payment_date, "%Y-%m-%d"))
+            except ValueError:
+                messages.error(request, "Invalid payment date format. Use YYYY-MM-DD")
+        try:
+            invoice_payment = InvoicePayment.objects.create(
+                invoice=invoice,
+                payment_method=payment_method,
+                amount=amount_paid,
+                payment_date=tz_payment_date,
+            )
+        except Exception as e:
+            messages.error(request, f"Error processing payment: {str(e)}")
+            return redirect("sales:document_detail", invoice.id)
+        # Chectk if the invoice is fully paid
+        if invoice_payment.remaining_balance <= 0:
+            invoice.status = Document.InvoiceStatus.PAID
+        else:
+            invoice.status = Document.InvoiceStatus.PARTIALLY_PAID
+        invoice.save()
+        messages.success(request, "Invoice payment successful.")
+        return redirect("sales:document_detail", invoice.id)
+      
+
 @csrf_exempt
-def pay_invoice(request, identifier):
+def share_document(request, identifier):
     success_url = request.build_absolute_uri(reverse("lbs:success"))
     fail_url = request.build_absolute_uri(reverse("lbs:fail"))
     document_t = request.GET.get('type', None)
@@ -507,6 +564,12 @@ def pay_invoice(request, identifier):
         response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
     if document.tax_calc_type == 'reverse':
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
+    if document.document_type == 'INVOICE':
+        try:
+            payment = InvoicePayment.objects.get(invoice=document)
+            invoice_balance = payment.remaining_balance
+        except InvoicePayment.DoesNotExist:
+            payment = None
     context = {
         'invoice': document,
         'document_type': document_t,
@@ -516,6 +579,9 @@ def pay_invoice(request, identifier):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
+        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
+        'report_generated_time': now,
         }
     return render(request, "sales/document/invoice_payment.html", context)
 
@@ -1454,13 +1520,19 @@ def generate_receipt(request, pk, receipt_type):
 
 def generate_document(request, pk):
     """
-    
+    Generates a PDF document for the given document ID.
     """
     document = get_object_or_404(Document, id=pk)
     doc_number = document.document_number
     creator = document.created_by
     business = get_user_business(creator)
     pdf = generate_pdf_document(business, document)
+    # Create a document download count
+    DocumentDownload.objects.create(
+        document=document,
+        user=request.user,
+    )
+    # Create a PDF response
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{doc_number}.pdf"'
 

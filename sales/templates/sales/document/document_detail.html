@@ -9,6 +9,12 @@
       font-size: 12px;
       color: #666;
     }
+
+    .notes {
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #666;
+    }
 </style>
 {% endblock %}
 {% block content %}
@@ -20,6 +26,7 @@
     </div>
     <div>
         <h1>{{ document.document_type }}</h1>
+        <p class="text-muted">Download count: {{ download_count |default:0 }}</p>
     </div>
     <!-- Edit link -->
     {% if document %}
@@ -51,6 +58,8 @@
             </div>
         </div>
         {% else %}
+        <!-- preview -->
+        <a class="btn btn-outline-secondary" href="{{ share_link }}" target="_blank">Preview</a>
         <!-- send document to be set to paid if Invoice -->
         <form id="status-update" method="post" action="{% url 'sales:document_status' document.id %}">
             {% csrf_token %}
@@ -94,9 +103,9 @@
     <div class="details">
         <div class="document-heading header">
             {% if document_type == 'INVOICE' %}
-            <p><strong>#</strong> {{ document.document_number }}</p>
-            <p><strong>Created on:</strong> {{ document.created_on|date:"d-m-Y H:i:s" }}</p>
-            <p><strong>Due Date:</strong> {{ document.due_date|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>SALES INVOICE</strong></p>
+                <h6 style="color: green;">{{invoice.status}}</h6>
+                <p><strong>Due Date:</strong> {{ document.due_date }}</p>
             {% else %}
             <p><strong>#</strong> {{ document.document_number }}</p>
             <p><strong>Created on:</strong> {{ document.created_on|date:"d-m-Y H:i:s" }}</p>
@@ -164,6 +173,19 @@
     <div class="notes" id="note-to-list">
         <p><strong></strong> {{ document.notes }}</p>
     </div>
+    {% if document_type == 'INVOICE' %}
+    <div class="notes">
+        {% if invoice_payments %}
+        <p><strong>Paid Amount:</strong> ZMW {{invoice_payments.amount|currency}}</p>
+        <p><strong>Remaining Balance:</strong> ZMW {{ invoice_balance|currency }}</p>
+        <p><strong>Payment Method:</strong> {{ invoice_payments.payment_method }}</p>
+        <p><strong>Paid Date:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+        <p><strong>Reference:</strong> {{ invoice_payments.reference_number }}</p>
+        {% else %}
+        <p><strong>No payments made yet.</strong></p>
+        {% endif %}
+    </div>
+    {% endif %}
 
     <div class="converted-terms">
         <p><strong>Terms:</strong></p>
@@ -179,13 +201,47 @@
     </div>
 </div>
 {% if document_type == 'INVOICE' and document.status != 'PAID' %}
-<!-- send document to be set to paid if Invoice -->
-<form id="status-update" method="post" action="{% url 'sales:document_status' document.id %}">
-    {% csrf_token %}
-    <input type="hidden" value="{{document.id}}" name="document-id">
-    <button type="button" class="btn btn-success" id="set-paid">Mark Paid</button>
-    <input type="hidden" name="status" value="paid">
-</form>
+<!-- button to open paidModal -->
+ <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paidModal">
+    Add Payment
+</button>
+
+<!-- Modal to input paid amount and payment method -->
+<div class="modal fade" id="paidModal" tabindex="-1" aria-labelledby="paidModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paidModalLabel">Mark Invoice as Paid</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="paid-form" action="{% url 'sales:invoice_payment' document.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="paid">
+                    <!-- add date picker fied -->
+                    <div class="mb-3">
+                        <label for="paid_date" class="form-label">Paid Date</label>
+                        <input type="date" class="form-control" id="paid_date" name="paid_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="paid_amount" class="form-label">Paid Amount</label>
+                        <input type="number" class="form-control" id="paid_amount" name="paid_amount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="payment_method" class="form-label">Payment Method</label>
+                        <select class="form-select" id="payment_method" name="payment_method" required>
+                            <option value="" selected disabled>Select Payment Method</option>
+                            {% for method in payment_methods %}
+                            <option value="{{ method }}">{{ method }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endif %}
 <!-- Danger/delete section -->
 <div class="delete">
