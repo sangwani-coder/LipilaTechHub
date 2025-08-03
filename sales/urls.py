@@ -52,7 +52,7 @@ urlpatterns = [
     # Transaction history URLS
     path('transactions/generate/invoice/<int:pk>/', views.generate_document,
          name='generate_document'),
-    path('transactions/generate/receipt/<int:pk>/<str:receipt_type>/',
+    path('transactions/generate/receipt/<int:pk>/',
          views.generate_receipt, name='generate_receipt'),
     path('transactions/receipt/<int:pk>/', views.download_receipt,
          name='download_receipt'),

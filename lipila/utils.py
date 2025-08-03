@@ -226,7 +226,7 @@ def generate_pdf_receipt(business, transaction, receipt_type='Original'):
 import os
 from django.conf import settings
 
-def generate_pdf_document(business, invoice):
+def generate_pdf_document(business, invoice, document_type='INVOICE'):
     """
     Generate invoice
     Args:
@@ -275,8 +275,10 @@ def generate_pdf_document(business, invoice):
         'report_generated_time': now(),
         'download_status': download_status,
     }
-    
-    html = render_to_string("doc_download.html", context)
+    if document_type == 'RECEIPT':
+        html = render_to_string("receipt_download.html", context)
+    else:
+        html = render_to_string("doc_download.html", context)
     
     # generate a pdf document that fits A4 page
     pdf = HTML(

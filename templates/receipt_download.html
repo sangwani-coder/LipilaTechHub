@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+{% load static %}
+{% load custom_filters %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>RECEIPT</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            font-size: 11px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 10px 20px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .company-title {
+            font-size: 1.5em;
+            color: #333;
+            margin: 0;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .footer-1 {
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 5px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #333;
+        }
+
+        .business-logo {
+            max-width: 120px;
+            max-height: 80px;
+            object-fit: contain;
+            margin-bottom: 8px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-1 {
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 5px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #333;
+        }
+
+        .footer-1 .brand {
+            font-size: 14px;
+            font-weight: bold;
+            color: #444;
+            margin: 5px 0 0;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            {% if business.logo %}
+            <img src="{{ business.logo_pdf_path }}" alt="logo" class="business-logo" />
+            {% endif %}
+            <h2 class="company-title">{{ business.name }}</h2>
+            <p>{{ business.address|default:"" }}, {{ business.province|default:"" }}</p>
+            <p><strong>Phone:</strong> {{ business.phone }}</p>
+            <p>{% if business.tax_id_number %}
+                <strong>TPIN:</strong> {{ business.tax_id_number }}
+                {% endif %}
+                {% if business.pacra_registration_number %} | Reg No.: {{business.pacra_registration_number}}
+                {% endif %}
+            </p>
+        </div>
+
+        <h3 style="text-align: center;">RECEIPT #{{ invoice.document_number }}</h3>
+        <p><strong>Date:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
+
+        <p><strong>Received from:</strong> {{ invoice.customer.first_name }} {{ invoice.customer.last_name }}</p>
+        {% if invoice.customer.phone %}
+        <p><strong>Phone:</strong> {{ invoice.customer.phone }}</p>
+        {% endif %}
+
+        <p><strong>For:</strong> Invoice #{{ invoice.document_number }}</p>
+
+        <div class="total">
+            <p><strong>Amount Received:</strong> {{ invoice.currency|default:'ZMW' }}
+                {{invoice_payments.amount|currency}}</p>
+            <p><strong>Payment Method:</strong> {{ invoice_payments.payment_method }}</p>
+            <p><strong>Reference:</strong> {{ invoice_payments.reference_number }}</p>
+        </div>
+
+        <div class="footer-1">
+            <p>Thank you for your business!</p>
+            <div class="footer-1">
+                <p class="brand">LBS</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

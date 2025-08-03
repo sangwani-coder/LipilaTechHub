@@ -68,6 +68,17 @@
             <button type="button" class="btn btn-outline-success" id="set-paid">Mark Ready</button>
         </form>
         {% endif %}
+        {% if document_type == 'INVOICE' and document.status == 'PAID' %}
+        <!-- DOWNLOAD Receipt link -->
+        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+            target="_blank">Download Receipt</a>
+        {% endif %}
+        {% if document_type == 'INVOICE' and document.status == 'PARTIALLY_PAID' %}
+        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+            target="_blank">Download Receipt</a>
+        {% endif %}
+        {% if document_type == 'INVOICE' and document.status == 'PARTIALLY_PAID' %}
+        {% endif %}
         {% if document_type == 'INVOICE' and document.status != 'PAID' %}
         <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
         {% endif %}

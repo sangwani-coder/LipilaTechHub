@@ -59,6 +59,15 @@
 
             <p>{{ business.phone }} | {{ business.email }}</p>
         </div>
+        {% if document_type == 'INVOICE' and document.status == 'PAID' %}
+        <!-- DOWNLOAD Receipt link -->
+        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+            target="_blank">Download Receipt</a>
+        {% endif %}
+        {% if document_type == 'INVOICE' and document.status == 'PARTIALLY_PAID' %}
+        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+            target="_blank">Download Receipt</a>
+        {% endif %}
 
         <!-- Transaction Details -->
         <div class="details">

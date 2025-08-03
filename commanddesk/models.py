@@ -1033,7 +1033,7 @@ class InvoicePayment(models.Model):
     
     def save(self, *args, **kwargs):
         """Override save to ensure proper calculations"""
-        if self.amount <= 0:
+        if int(self.amount) <= 0:
             raise ValueError("Payment amount must be greater than zero")
         
         # generate a reference number if not provided
@@ -1041,14 +1041,16 @@ class InvoicePayment(models.Model):
             self.reference_number = f"PAY-{self.invoice.document_number}-{self.payment_date.strftime('%Y%m%d%H%M%S')}"
         
         # Ensure the payment does not exceed the invoice total
-        if self.amount > self.invoice.total_amount:
+        if int(self.amount) > int(self.invoice.total_amount):
             raise ValueError("Payment amount cannot exceed invoice total amount")
-        super().save(*args, **kwargs)
 
         # Ensure additional payments on same invoice does not exceed the invoive total
         total_payments = sum(payment.amount for payment in self.invoice.payments.all())
-        if total_payments > self.invoice.total_amount:
+        if int(total_payments) + int(self.amount) > int(self.invoice.total_amount):
             raise ValueError("Total payments cannot exceed invoice total amount")
+        
+        super().save(*args, **kwargs)
+
     
     @property
     def is_partial_payment(self):

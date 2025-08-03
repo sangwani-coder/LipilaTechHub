@@ -1,3 +1,4 @@
+from pydoc import Doc
 from django.contrib.auth.models import User
 from decimal import Decimal
 import requests
@@ -508,7 +509,21 @@ def invoice_payment(request, identifier):
         invoice.save()
         messages.success(request, "Invoice payment successful.")
         return redirect("sales:document_detail", invoice.id)
-      
+
+
+
+@custom_login_required
+def generate_receipt(request, pk):
+    """
+    Generates a request
+    """
+    business = get_user_business(request.user)
+    transaction = get_object_or_404(PosTransaction, id=pk)
+    pdf = generate_pdf_receipt(business, transaction)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
 
 @csrf_exempt
 def share_document(request, identifier):
@@ -676,20 +691,6 @@ def product_delete(request, pk):
     product.delete()
     messages.success(request, "Product deleted successfully")
     return redirect("sales:products_list")
-
-
-@custom_login_required
-def generate_receipt(request, pk):
-    """
-    Generates a request
-    """
-    business = get_user_business(request.user)
-    transaction = get_object_or_404(PosTransaction, id=pk)
-    pdf = generate_pdf_receipt(business, transaction)
-    response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
-
-    return response
 
 
 def add_discount(request, pk):
@@ -1508,10 +1509,16 @@ def transaction_report_view(request):
 
 
 # @custom_login_required
-def generate_receipt(request, pk, receipt_type):
-    transaction = get_object_or_404(Transaction, id=pk)
+def generate_receipt(request, pk):
+    document = get_object_or_404(Document, id=pk)
     business = get_user_business(request.user)
-    pdf = generate_pdf_receipt(business, transaction, receipt_type)
+    # Generate the PDF
+    pdf = generate_pdf_document(business, document, document_type="RECEIPT")
+    # Create a document download count
+    DocumentDownload.objects.create(
+        document=document,
+        user=request.user,
+    )
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
 
