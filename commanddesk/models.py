@@ -1044,6 +1044,16 @@ class InvoicePayment(models.Model):
         if self.amount > self.invoice.total_amount:
             raise ValueError("Payment amount cannot exceed invoice total amount")
         super().save(*args, **kwargs)
+
+        # Ensure additional payments on same invoice does not exceed the invoive total
+        total_payments = sum(payment.amount for payment in self.invoice.payments.all())
+        if total_payments > self.invoice.total_amount:
+            raise ValueError("Total payments cannot exceed invoice total amount")
+    
+    @property
+    def is_partial_payment(self):
+        """Check if this payment is a partial payment"""
+        return self.invoice.total_amount > self.amount
         
     @property
     def is_full_payment(self):
