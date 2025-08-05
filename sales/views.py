@@ -1,3 +1,4 @@
+from pydoc import Doc
 from django.contrib.auth.models import User
 from decimal import Decimal
 import requests
@@ -12,7 +13,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.utils import timezone
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.forms import formset_factory
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.contenttypes.models import ContentType
@@ -20,13 +21,14 @@ from reportlab.lib.units import inch
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
-
 import qrcode
 import io
 from api.utils import generate_reference
-from commanddesk.models import (Document, Businesse, Transaction, Customer, 
-                                DocumentItem, Transaction, Document, DocumentItem, Bill)
-from commanddesk.decorators import custom_login_required, premium_account_required
+from commanddesk.models import (
+    Document, Businesse, Transaction,
+    Customer, InvoicePayment, DocumentDownload,
+    DocumentItem, Transaction, Document, DocumentItem, Bill)
+from commanddesk.decorators import custom_login_required, premium_account_required, business_account_required
 from commanddesk.utils import (
     create_transaction,
     update_transaction_status,
@@ -106,11 +108,8 @@ def customer_edit(request, pk):
 def customer_list(request):
     """Handles listing all customers of a business.
     """
-    if request.user.is_staff:
-        customers = Businesse.objects.filter().order_by('-created_on')
-    else:
-        business = get_object_or_404(Businesse, owner=request.user)
-        customers = Customer.objects.filter(business=business).order_by('-created_on')
+    business = get_object_or_404(Businesse, owner=request.user)
+    customers = Customer.objects.filter(business=business).order_by('-created_on')
     context = {
         "customers": customers,
     }
@@ -233,6 +232,10 @@ def document_edit(request, id):
         'due_date': document.due_date if document.due_date else '',
         'tax': document.tax,
         'tax_calc_type': document.tax_calc_type,
+        'terms': document.terms,
+        'notes': document.notes,
+        'description': document.description,
+        'prepared_by': document.prepared_by,
     }
 
     if request.method == "POST":
@@ -243,6 +246,10 @@ def document_edit(request, id):
                 document.due_date = timezone.make_aware(timezone.datetime.strptime(due_date, "%Y-%m-%d"))
             document.tax = request.POST.get("tax")
             document.tax_calc_type = request.POST.get("tax_calc_type")
+            document.terms = request.POST.get("terms")
+            document.notes = request.POST.get("notes")
+            document.description = request.POST.get("description")
+            document.prepared_by = request.POST.get("prepared_by")
             document.save()
 
             # Process formset
@@ -382,7 +389,7 @@ def document_detail(request, id):
     business = get_user_business(request.user)
     base_url = settings.BASE_URL
     share_link = request.build_absolute_uri(
-        f"{base_url}/sales/billing/details/{document.document_number}/?type={document.document_type}"
+        f"{base_url}:8000/sales/billing/details/{document.document_number}/?type={document.document_type}"
     )
     discount = 0
     # calculate VAT
@@ -391,7 +398,16 @@ def document_detail(request, id):
     if document.tax_calc_type == 'reverse':
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     
-    
+    payment_methods = ['airtel', 'mtn', 'cash', 'bank_transfer']
+    # get payments if exists
+    if document.document_type == 'INVOICE':
+        try:
+            payment = InvoicePayment.objects.get(invoice=document)
+            invoice_balance = payment.remaining_balance
+        except InvoicePayment.DoesNotExist:
+            payment = None
+    # Get download count
+    download_count = DocumentDownload.objects.filter(document=document).count()
     context = {
         "document": document,
         "share_link": share_link,
@@ -401,6 +417,10 @@ def document_detail(request, id):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
+        'payment_methods': payment_methods,
+        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
+        'download_count': download_count,
     }
     return render(request, "sales/document/document_detail.html", context)
 
@@ -448,8 +468,65 @@ def update_doc_status(request, id):
         document.save()
         return redirect("sales:document_detail", document.id)
 
+@custom_login_required
+def invoice_payment(request, identifier):
+    """Handles the payment of an invoice."""
+    if request.method == "POST":
+        try:
+            invoice = get_object_or_404(Document, id=identifier)
+        except Http404:
+            messages.error(request, "Invalid invoice ID provided.")
+        if invoice.status == Document.InvoiceStatus.PAID:
+            messages.error(request, "This invoice has already been paid.")
+            return redirect("sales:document_detail", invoice.id)
+        payment_method = request.POST.get('payment_method', 'cash')
+        if payment_method not in ['cash', 'mtn', 'airtel', 'bank_transfer']:
+            messages.error(request, "Invalid payment method selected.")
+            return redirect("sales:document_detail", invoice.id)
+        amount_paid = request.POST.get('paid_amount', 0)
+        payment_date = request.POST.get('paid_date', timezone.now())
+        # convert date string to timezone aware datetime object
+        if isinstance(payment_date, str):
+            try:
+                tz_payment_date = timezone.make_aware(timezone.datetime.strptime(payment_date, "%Y-%m-%d"))
+            except ValueError:
+                messages.error(request, "Invalid payment date format. Use YYYY-MM-DD")
+        try:
+            invoice_payment = InvoicePayment.objects.create(
+                invoice=invoice,
+                payment_method=payment_method,
+                amount=amount_paid,
+                payment_date=tz_payment_date,
+            )
+        except Exception as e:
+            messages.error(request, f"Error processing payment: {str(e)}")
+            return redirect("sales:document_detail", invoice.id)
+        # Chectk if the invoice is fully paid
+        if invoice_payment.remaining_balance <= 0:
+            invoice.status = Document.InvoiceStatus.PAID
+        else:
+            invoice.status = Document.InvoiceStatus.PARTIALLY_PAID
+        invoice.save()
+        messages.success(request, "Invoice payment successful.")
+        return redirect("sales:document_detail", invoice.id)
+
+
+
+@custom_login_required
+def generate_receipt(request, pk):
+    """
+    Generates a request
+    """
+    business = get_user_business(request.user)
+    transaction = get_object_or_404(PosTransaction, id=pk)
+    pdf = generate_pdf_receipt(business, transaction)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+
+    return response
+
 @csrf_exempt
-def pay_invoice(request, identifier):
+def share_document(request, identifier):
     success_url = request.build_absolute_uri(reverse("lbs:success"))
     fail_url = request.build_absolute_uri(reverse("lbs:fail"))
     document_t = request.GET.get('type', None)
@@ -502,6 +579,12 @@ def pay_invoice(request, identifier):
         response = calculate_vat(net_amount=document.total_amount, vat_rate=document.tax)
     if document.tax_calc_type == 'reverse':
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
+    if document.document_type == 'INVOICE':
+        try:
+            payment = InvoicePayment.objects.get(invoice=document)
+            invoice_balance = payment.remaining_balance
+        except InvoicePayment.DoesNotExist:
+            payment = None
     context = {
         'invoice': document,
         'document_type': document_t,
@@ -511,6 +594,9 @@ def pay_invoice(request, identifier):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
+        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
+        'report_generated_time': now,
         }
     return render(request, "sales/document/invoice_payment.html", context)
 
@@ -607,20 +693,6 @@ def product_delete(request, pk):
     return redirect("sales:products_list")
 
 
-@custom_login_required
-def generate_receipt(request, pk):
-    """
-    Generates a request
-    """
-    business = get_user_business(request.user)
-    transaction = get_object_or_404(PosTransaction, id=pk)
-    pdf = generate_pdf_receipt(business, transaction)
-    response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
-
-    return response
-
-
 def add_discount(request, pk):
     """
     Adds discount to product.
@@ -659,7 +731,7 @@ def initiate_payment_view(request):
         success_url = request.build_absolute_uri(
             reverse("sales:process_payment", kwargs={"unique_id": payment_code})
         )
-        fail_url = request.build_absolute_uri(reverse("lbs:index"))
+        fail_url = request.build_absolute_uri(reverse("sales:start_payment"))
         data = {
             "success": True,
             "success_url": success_url,
@@ -668,9 +740,7 @@ def initiate_payment_view(request):
         return JsonResponse(data)
 
     if request.method == "GET":
-        if request.user.is_authenticated:
-            return render(request, "sales/payment_start_authenticated.html")
-        return render(request, "sales/payment_start.html")
+        return render(request, "sales/payment/payment_start.html")
 
 
 def process_payment_view(request, unique_id):
@@ -695,9 +765,9 @@ def process_payment_view(request, unique_id):
             discount_type = business.discounts.discount_type
         except Businesse.DoesNotExist:
             messages.error(
-                request, "Invalid Code!. Please check the code and try again."
+                request, "Invalid Pay Code!. Please check the code and try again."
             )
-            return render(request, "sales/payment_start.html")
+            return redirect(reverse('sales:start_payment'))
         context = {
             "customer_discount": customer_discount,
             "min_purchase_amount": min_purchase_amount,
@@ -706,9 +776,8 @@ def process_payment_view(request, unique_id):
             "business_name": business.name,
             "unique_id": unique_id,
         }
-        return render(request, "sales/payment_complete.html", context)
-    messages.error(request, "Method not allowed")
-    return render(request, "sales/payment_start.html")
+        return render(request, "sales/payment/payment_complete.html", context)
+    return redirect(reverse('sales:start_payment'))
 
 
 def complete_payment_view(request):
@@ -832,7 +901,7 @@ def pay_later_view(request, unique_id):
         business = get_object_or_404(Businesse, unique_id=unique_id)
     except Businesse.DoesNotExist:
         messages.error(request, "Invalid Code!. Please check the code and try again.")
-        return render(request, "sales/payment_start.html")
+        return redirect(reverse('sales:start_payment'))
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
@@ -928,7 +997,7 @@ def pay_later_view(request, unique_id):
         "business_available_credit": business_available_credit,
         "fee": fee,
     }
-    return render(request, "sales/payment_paylater.html", context)
+    return render(request, "sales/payment/payment_paylater.html", context)
 
 
 def start_invoice_payment(request):
@@ -1210,11 +1279,12 @@ class AirtelDisbursementView(APIView):
         )
 
 @custom_login_required
+@business_account_required
 def sales_dashboard_view(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    # manage staff users, redirect to admin dashboard
-    if request.user.is_staff:
-        return redirect(reverse("admin_dashboard"))
+    # if request.user.is_staff:
+    #     return redirect(reverse("admin_dashboard"))
+
     business = get_user_business(request.user)
     if business:
         if not business.is_active:
@@ -1439,10 +1509,16 @@ def transaction_report_view(request):
 
 
 # @custom_login_required
-def generate_receipt(request, pk, receipt_type):
-    transaction = get_object_or_404(Transaction, id=pk)
+def generate_receipt(request, pk):
+    document = get_object_or_404(Document, id=pk)
     business = get_user_business(request.user)
-    pdf = generate_pdf_receipt(business, transaction, receipt_type)
+    # Generate the PDF
+    pdf = generate_pdf_document(business, document, document_type="RECEIPT")
+    # Create a document download count
+    DocumentDownload.objects.create(
+        document=document,
+        user=request.user,
+    )
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
 
@@ -1451,13 +1527,19 @@ def generate_receipt(request, pk, receipt_type):
 
 def generate_document(request, pk):
     """
-    
+    Generates a PDF document for the given document ID.
     """
     document = get_object_or_404(Document, id=pk)
     doc_number = document.document_number
     creator = document.created_by
     business = get_user_business(creator)
     pdf = generate_pdf_document(business, document)
+    # Create a document download count
+    DocumentDownload.objects.create(
+        document=document,
+        user=request.user,
+    )
+    # Create a PDF response
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{doc_number}.pdf"'
 

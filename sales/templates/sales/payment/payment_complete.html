@@ -1,54 +1,72 @@
-{% extends 'sales_base.html' %}
+{% extends 'lbs_base.html' %}
 
-{% block title %}Make Payment  {% endblock %}
+{% block title %}LBS Make Payment{% endblock %}
 {% load static %}
 {% block extra_css %}
 
 {% endblock extra_css %}
 {% block content %}
-<div class="form-container">
-    <div id="branding">
-        <h1>{{ business_name }}</h1>
-        <p>Payment Code: {{ unique_id }}</p>
+<div class="max-w-lg mx-auto mt-12 bg-white shadow-lg rounded-lg p-6">
+    <div id="branding" class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">{{ business_name }}</h1>
+        <p class="text-gray-600">Payment Code: <span class="font-semibold">{{ unique_id }}</span></p>
     </div>
-    <form id="checkout" method="post" action="{% url 'sales:complete_payment' %}">
+    <form id="checkout" method="post" action="{% url 'sales:complete_payment' %}" class="space-y-6">
+        <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}" readonly>
         {% csrf_token %}
-        <label id="mobile_number_lbl" for="mobile_number">Mobile Money Payment:</label>
-        <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="Enter Your Mobile Number"
-            pattern="^0(7|9)\d{8}$">
-        <img id="provider-logo" src="" alt="Momo Wallet Provider logo" style="display:none;">
-        <div id="notice-text" class="notice-text" style="display: none;">
-            <p>1. You will a receive a prompt on: <span id="notice-m-id"></span>.</p>
+        <div class="form-group">
+            <label id="mobile_number_lbl" for="mobile_number" class="block text-sm font-medium text-gray-700">Mobile Money Payment:</label>
+            <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="Enter Your Mobile Number"
+                pattern="^0(7|9)\d{8}$"
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 text-gray-800">
+        </div>
+        <img id="provider-logo" src="" alt="Momo Wallet Provider logo" class="mx-auto mb-4 hidden">
+        <div id="notice-text" class="hidden text-gray-600">
+            <p>1. You will receive a prompt on: <span id="notice-m-id" class="font-semibold"></span>.</p>
             <p>2. Enter your Mobile Money PIN to authorize payment.</p>
         </div>
-        <label for="amount">Amount (K):</label>
-        <input type="number" name="amount" value="{{ amount }}" id="billAmount" required>
+        <div class="form-group">
+            <label for="amount" class="block text-sm font-medium text-gray-700">Amount (K):</label>
+            <input type="number" name="amount" value="{{ amount }}" id="billAmount" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 text-gray-800">
+        </div>
         {% if customer_discount %}
-        <div class="discount-notice">
-            <p><strong>Lipila Discount</strong>
+        <div class="discount-notice bg-yellow-100 p-4 rounded-md shadow-md">
+            <p class="text-gray-800"><strong>Lipila Discount</strong>
                 {% if discount_type == 'percentage' %}
                 (%):
                 {% else %}
                 (ZMW):
                 {% endif %}
-                 <span id="discount-value"> {{ customer_discount}}</span></p>
-            <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}"readonly>
+                <span id="discount-value" class="font-semibold">{{ customer_discount }}</span>
+            </p>
             <input type="hidden" name="min_purchase_amount" id="min_purchase_amount" value="{{ min_purchase_amount }}">
-            <input type="hidden" name="max_purchase_amount"  id="max_purchase_amount" value="{{ max_purchase_amount }}">
-            <input type="hidden" name="discount_type"  id="discount_type" value="{{ discount_type }}">
-            <p><strong>Sub Total</strong>: <span id="discount-amount"></span>.</p>
+            <input type="hidden" name="max_purchase_amount" id="max_purchase_amount" value="{{ max_purchase_amount }}">
+            <input type="hidden" name="discount_type" id="discount_type" value="{{ discount_type }}">
+            <p class="text-gray-800"><strong>Sub Total:</strong> <span id="discount-amount" class="font-semibold"></span></p>
         </div>
         {% endif %}
-        <label for="description">Reference:</label>
-        <input type="text" name="description" value="{{ description }}" required placeholder="Ex. Drinks and Chips">
+        <div class="form-group">
+            <label for="description" class="block text-sm font-medium text-gray-700">Reference:</label>
+            <input type="text" name="description" value="{{ description }}" required placeholder="Ex. Drinks and Chips"
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 text-gray-800">
+        </div>
         <input type="hidden" id="hidden-provider" name="provider" value="none" required>
-
-        <button type="submit">Get Prompt
-            <span class="loader" style="display: none;"></span>
-        </button>
-        <button onclick="goBack()" class="back-btn">Go Back</button>
+        <div class="flex space-x-4">
+            <button type="submit"
+                class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2">
+                Get Prompt
+                <span class="loader hidden"></span>
+            </button>
+            <button type="button" onclick="goBack()"
+                class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                Go Back
+            </button>
+        </div>
     </form>
-    <a href="{% url 'lbs:terms' %}">Terms and Conditions</a>
+    <div class="text-center mt-4">
+        <a href="{% url 'lbs:terms' %}" class="text-sm text-yellow-500 hover:underline">Terms and Conditions</a>
+    </div>
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

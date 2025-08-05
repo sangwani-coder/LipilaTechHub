@@ -1,26 +1,32 @@
-{% extends 'sales_base.html' %}
+{% extends 'lbs_base.html' %}
 
-{% block title %}Make Payment  {% endblock %}
+{% block title %}LBS: Payment{% endblock %}
 {% load static %}
 {% block extra_css %}
 
 {% endblock extra_css %}
 {% block content %}
-<div class="form-container">
-    <div id="branding">
-        <h3>Lipila</h3>
+<div class="max-w-md mx-auto mt-12 bg-white shadow-lg rounded-lg p-6">
+    <div id="branding" class="text-center mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">LBS: Payment</h3>
     </div>
 
-    <form id="pay-code-form" method="post" action="{% url 'sales:start_payment' %}">
+    <form id="pay-code-form" method="post" action="{% url 'sales:start_payment' %}" class="space-y-6">
         {% csrf_token %}
-        <label for="payment_code">Enter Payment Code:</label>
-      
-        <input id="payment_code" type="text" name="payment_code" required autofocus>
-        <button class="btn btn-primary" type="submit" name="momo_pay" value="momo_pay">Next
+        <div class="form-group">
+            <label for="payment_code" class="block text-sm font-medium text-gray-700">Enter Pay Code:</label>
+            <input id="payment_code" type="text" name="payment_code" required autofocus
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
+        </div>
+        <button class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2"
+            type="submit" name="momo_pay" value="momo_pay">
+            Next
             <span class="loader" style="display: none;"></span>
         </button>
     </form>
-   <a href="{% url 'lbs:terms' %}">Terms and Conditions</a>
+    <div class="text-center mt-4">
+        <a href="{% url 'lbs:terms' %}" class="text-sm text-yellow-500 hover:underline">Terms and Conditions</a>
+    </div>
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -136,6 +136,10 @@ def register_consumer(request):
 
 def register_account_admin(request):
     if request.user.is_authenticated:
+        user_business = get_user_business(request.user)
+        if user_business:
+            messages.error(request, "You already have a business account. Please contact support if you need assistance.")
+            return redirect("lbs:dashboard")
         return redirect("accounts:register_business")
 
     if request.method == "POST":
@@ -153,7 +157,8 @@ def register_account_admin(request):
 
 @custom_login_required
 def register_business(request):
-    if hasattr(request.user, 'businesse_entities'):
+    user_business = get_user_business(request.user)
+    if user_business:
         messages.error(request, "You already have a business account. Please contact support if you need assistance.")
         return redirect("lbs:dashboard")
     if request.method == "POST":
@@ -201,6 +206,11 @@ def activate_business(request, uidb64, token):
 
 
 def login_view(request):
+    if request.user.is_authenticated:
+        # If the user is already authenticated, redirect to the dashboard
+        return redirect("lbs:dashboard")
+    
+    # If the user is not authenticated, proceed with the login process
     next_url = request.GET.get("next", reverse("lbs:dashboard"))
 
     if request.method == "POST":

@@ -7,6 +7,17 @@ from django.urls import reverse
 from commanddesk.models import Businesse
 
 
+def business_account_required(view_func):
+    """Decorator to check that users with business account can access the view."""
+    def wrapper(request, *args, **kwargs):
+        try:
+            Businesse.objects.get(owner=request.user)
+            return view_func(request, *args, **kwargs)
+        except Businesse.DoesNotExist:
+            messages.error(request, "You must have a business account to access this feature.")
+            return redirect("accounts:register_business")
+    return wrapper
+
 def custom_login_required(view_func):
     """Decorator to add a message when login is required and redirect back after login."""
     def wrapper(request, *args, **kwargs):

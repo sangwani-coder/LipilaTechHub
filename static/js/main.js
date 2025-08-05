@@ -188,19 +188,18 @@ async function handleSubmit(event, checkPayLater = false) {
 				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
 			},
 		});
-
 		loader.style.display = 'none';
 		submitButton.disabled = false;
-
+		console.log(response);
 		if (response.ok) {
 			const data = await response.json();
 			if (data.success) {
-				window.location.href = data.success_url; // Redirect to success URL
+				window.location.href = data.success_url;
 			} else {
-				window.location.href = data.fail_url; // Redirect to failure URL
+				window.location.href = data.fail_url;
 			}
 		} else {
-			alert('An error occurred while processing your request.');
+			alert('An error occurred while processing your request. Try again later!');
 		}
 	} catch (error) {
 		loader.style.display = 'none';
@@ -264,29 +263,37 @@ function verifyWithdrawal() {
 	}
 }
 
+const deleteButton = document.getElementById('delete-doc');
 
-document.getElementById('delete-doc').addEventListener('click', function (event) {
+if (deleteButton) {
+	deleteButton.addEventListener('click', function (event) {
+		event.preventDefault();
 
-	// Prevent the default form submission
-	event.preventDefault();
+		if (confirm('Are you sure you want to delete this document?')) {
+			const deleteForm = document.getElementById('delete-form');
+			if (deleteForm) {
+				deleteForm.submit();
+			} else {
+				console.warn('Delete form not found.');
+			}
+		} else {
+			console.log('User cancelled deletion');
+		}
+	});
+}
 
-	// Show the confirmation dialog
-	if (confirm('Are you sure you want to delete this document?')) {
-		document.getElementById('delete-form').submit(); // Submit the form
-	} else {
-		console.log('User cancelled deletion');
-	}
-});
+const setPaidButton = document.getElementById('set-paid');
 
-document.getElementById('set-paid').addEventListener('click', function (event) {
-
-	// Prevent the default form submission
-	event.preventDefault();
-
-	// Show the confirmation dialog
-	if (confirm('Confirm Document Status update?')) {
-		document.getElementById('status-update').submit(); // Submit the form
-	} else {
-		console.log('User cancelled deletion');
-	}
-});
+if (setPaidButton) {
+	setPaidButton.addEventListener('click', function (event) {
+		// Prevent the default form submission
+		event.preventDefault();
+	
+		// Show the confirmation dialog
+		if (confirm('Confirm Document Status update?')) {
+			document.getElementById('status-update').submit(); // Submit the form
+		} else {
+			console.log('User cancelled deletion');
+		}
+	});
+}

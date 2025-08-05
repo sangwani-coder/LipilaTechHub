@@ -1,45 +1,49 @@
-{% extends 'layout.html' %}
+{% extends 'lbs_base.html' %}
 
-{% block title %}Login{% endblock %}
+{% block title %}LBS Login - Lipila Business Suite{% endblock %}
 {% load static %}
-{% block extra_css %}
-
-{% endblock extra_css %}
 {% block content %}
-<div class="container">
-    <h2>Login</h2>
-    <form id="login-form" method="post" action="{% url 'accounts:login' %}">
+<div class="max-w-md mx-auto mt-12 bg-white shadow-lg rounded-lg p-6">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Login</h2>
+    <form id="login-form" method="post" action="{% url 'accounts:login' %}" class="space-y-6">
         {% csrf_token %}
         <div class="form-group">
-            <label for="username_or_email">Username:</label>
-            <input type="text" name="username_or_email" required>
+            <label for="username_or_email" class="block text-sm font-medium text-gray-700">Username:</label>
+            <input type="text" name="username_or_email" id="username_or_email" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
         </div>
         <div class="form-group">
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" required>
+            <label for="password" class="block text-sm font-medium text-gray-700">Password:</label>
+            <input type="password" id="password" name="password" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500 bg-gray-50 text-gray-800">
             <input type="hidden" name="next" value="{{ request.GET.next }}">
         </div>
-        <div class="form-check">
-            <input type="checkbox" class="form-check-input" id="terms" required>
-            <label class="form-check-label" for="exampleCheck1"><a
-                            href="{% url 'lbs:terms' %}">I Accept Terms of
-                            Service</a></label>
+        <div class="form-check flex items-center">
+            <input type="checkbox" class="form-check-input h-4 w-4 text-yellow-500 border-gray-300 rounded focus:ring-yellow-500" id="terms" required>
+            <label class="form-check-label ml-2 text-sm text-gray-700" for="terms">
+                <a href="{% url 'lbs:terms' %}" class="text-yellow-500 hover:underline">I Accept Terms of Service</a>
+            </label>
         </div>
-        <button type="submit" id="login-btn">Login
+        <button type="submit" id="login-btn"
+            class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2">
+            Login
             <span class="loader" style="display: none;"></span>
         </button>
-        <div class="form-group">
-            <a href="{% url 'accounts:password_reset' %}">Forgot Password?</a>
+        <div class="form-group text-center">
+            <a href="{% url 'accounts:password_reset' %}" class="text-sm text-yellow-500 hover:underline">Forgot Password?</a>
         </div>
     </form>
-    <p>Don't have an account? <a href="{% url 'accounts:register_consumer' %}">Sign up</a>.</p>
-    <p><a href="{% url 'accounts:register_account_admin' %}">Business Register here</a>.</p>
+    <p class="text-center text-sm text-gray-600 mt-4">
+        Don't have an account? <a href="{% url 'accounts:register_consumer' %}" class="text-yellow-500 hover:underline">Sign up</a>.
+    </p>
+    <p class="text-center text-sm text-gray-600 mt-2">
+        <a href="{% url 'accounts:register_account_admin' %}" class="text-yellow-500 hover:underline">Business Register here</a>.
+    </p>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('login-form');
     form.addEventListener('submit', handleSubmit);
 });
-
 </script>
 {% endblock content %}

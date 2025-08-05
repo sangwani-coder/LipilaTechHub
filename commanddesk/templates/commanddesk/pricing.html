@@ -1,0 +1,58 @@
+{% extends 'lbs_base.html' %}
+{% block title %}Pricing - Lipila Business Suite{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-white py-16 px-6">
+  <div class="max-w-7xl mx-auto text-center mb-12">
+    <h1 class="text-4xl font-bold mb-4">Pricing Plans</h1>
+    <p class="text-gray-300 text-lg">Choose a plan that fits your business or mission.</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+    <!-- Starter Plan -->
+    <div class="bg-gray-800 rounded-xl shadow-lg p-8 flex flex-col items-center">
+      <h2 class="text-2xl font-semibold mb-4 text-yellow-400">Starter (Free)</h2>
+      <p class="text-gray-300 text-center mb-6">Perfect for small businesses starting out. Create quotes and invoices using <strong>LBS:Sales</strong>.</p>
+      <ul class="space-y-2 mb-6 text-sm text-gray-200">
+        <li>✔ Create and send quotes</li>
+        <li>✔ Generate invoices</li>
+        <li>✖ No access to HR, Investments or School Manager</li>
+      </ul>
+      <a href="{% url 'sales:dashboard' %}" class="mt-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-2 rounded-full transition">
+        Get Started Free
+      </a>
+    </div>
+
+    <!-- Premium Business Plan -->
+    <div class="bg-white text-gray-900 rounded-xl shadow-xl p-8 border-4 border-yellow-400 flex flex-col items-center">
+      <h2 class="text-2xl font-semibold mb-4 text-yellow-600">Business Pro</h2>
+      <p class="text-gray-700 text-center mb-6">Full access to all business tools to scale your operations.</p>
+      <ul class="space-y-2 mb-6 text-sm text-gray-800">
+        <li>✔ LBS:Sales (Quotes, Invoices, Payments)</li>
+        <li>✔ LBS:HR (Employee Management)</li>
+        <li>✔ LBS:Investment (Performance tracking)</li>
+        <li>✔ LBS:School Manager (if applicable)</li>
+      </ul>
+      <div class="text-3xl font-bold mb-4">K200/mo</div>
+      <a href="#" class="mt-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-2 rounded-full transition">
+        Upgrade to Pro
+      </a>
+    </div>
+
+    <!-- Patron Plan -->
+    <div class="bg-gray-800 rounded-xl shadow-lg p-8 flex flex-col items-center">
+      <h2 class="text-2xl font-semibold mb-4 text-yellow-400">Patron Plan</h2>
+      <p class="text-gray-300 text-center mb-6">For creators, churches, and organizations collecting contributions or donations.</p>
+      <ul class="space-y-2 mb-6 text-sm text-gray-200">
+        <li>✔ Manage Patrons and Supporters</li>
+        <li>✔ Track Contributions</li>
+        <li>✔ Export Payment Records</li>
+        <li>✔ SMS & Email Alerts</li>
+      </ul>
+      <div class="text-3xl font-bold mb-4">K100/mo</div>
+      <a href="#" class="mt-auto bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-6 py-2 rounded-full transition">
+        Subscribe to Patron
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

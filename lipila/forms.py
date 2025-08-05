@@ -361,7 +361,7 @@ class BusinesseForm(forms.ModelForm):
         labels = {
             'category': 'Select Business Category',
             'name': 'Legal Business Name',
-            'address': 'Physical Address',
+            'address': 'Business Address',
             'phone': 'Phone Number',
             'website': 'Website',
             'logo': 'Logo',
@@ -383,11 +383,11 @@ class BusinessSignupForm(forms.ModelForm):
         ]
 
         widgets = {
-            'address': forms.Textarea(attrs={'rows': 1}),
+            'address': forms.Textarea(attrs={'rows': 2}),
         }
         labels = {
             'name': 'Legal Business Name',
-            'address': 'Physical Address',
-            'phone': 'Phone Number',
+            'address': 'Business Address',
+            'phone': 'Business Phone Number',
             'category': 'Select Business Category',
         }
