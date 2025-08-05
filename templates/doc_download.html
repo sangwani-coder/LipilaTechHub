@@ -167,7 +167,7 @@
       <h3 style="color: gray;">{{invoice.status}}</h3>
       {% if download_status %}
       <p>{{download_status}} Copy</p>
-      {% if download_status == 'Duplicate' %}
+      {% if download_status == 'Copy' %}
       <p><strong>Paid on:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
       {% endif %}
       {% endif %}
@@ -231,41 +231,43 @@
       <p><strong>VAT ({{ invoice.tax }}%):</strong> {{ invoice.currency|default:'ZMW' }} {{ tax_amount|currency }}</p>
       <p><strong>Total:</strong> {{ invoice.currency|default:'ZMW' }} {{ total_price|currency }}</p>
     </div>
-    {% if invoice.document_type == 'INVOICE' %}
+    {% if invoice.status != 'PAID' %}
     <div class="notes">
-      {% if invoice_payments %}
-      <p><strong>Paid Amount:</strong> ZMW {{invoice_payments.amount|currency}}</p>
-      <p><strong>Remaining Balance:</strong> ZMW {{ invoice_payments.remaining_balance|currency }}</p>
-      <p><strong>Payment Method:</strong> {{ invoice_payments.payment_method }}</p>
-      <p><strong>Paid Date:</strong> {{ invoice_payments.payment_date|date:"d-m-Y H:i:s" }}</p>
-      <p><strong>Reference:</strong> {{ invoice_payments.reference_number }}</p>
-      {% else %}
-      <p><strong>No payments made yet.</strong></p>
-      {% endif %}
+        {% if invoice_payments %}
+            {% for payment in invoice_payments %}
+                <p><strong>Paid Amount:</strong> ZMW {{payment.subtotal|currency}}</p>
+                <p><strong>Remaining Balance:</strong> ZMW {{ invoice_balance|currency }}</p>
+                <p><strong>Payment Method:</strong> {{ payment.payment_method }}</p>
+                <p><strong>Paid Date:</strong> {{ payment.payment_date|date:"d-m-Y H:i:s" }}</p>
+                <p><strong>Reference:</strong> {{ payment.reference_number }}</p>
+                <hr style="border: 1px solid #ccc; margin: 10px 0;">
+            {% endfor %}
+        {% else %}
+            <p><strong>No payments made yet.</strong></p>
+        {% endif %}
     </div>
     {% endif %}
     {% if invoice.status != 'PAID' %}
-    {% if terms %}
-    <div class="terms">
-      <p><strong>Terms:</strong></p>
-      <ul>
-        {% for item in terms %}
-        <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
-
-    {% if notes %}
-    <div class="notes">
-      <p><strong>Notes:</strong></p>
-      <ul>
-        {% for item in notes %}
-        <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
+      {% if terms %}
+      <div class="terms">
+        <p><strong>Terms:</strong></p>
+        <ul>
+          {% for item in terms %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if notes %}
+      <div class="notes">
+        <p><strong>Notes:</strong></p>
+        <ul>
+          {% for item in notes %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
     {% endif %}
     
     <div class="footer-1">

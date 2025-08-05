@@ -1,5 +1,3 @@
-from pydoc import Doc
-from django.contrib.auth.models import User
 from decimal import Decimal
 import requests
 from django.http import JsonResponse, HttpResponse, Http404, FileResponse
@@ -402,12 +400,17 @@ def document_detail(request, id):
     # get payments if exists
     if document.document_type == 'INVOICE':
         try:
-            payment = InvoicePayment.objects.get(invoice=document)
-            invoice_balance = payment.remaining_balance
+            payments = InvoicePayment.objects.filter(invoice=document)
+            invoice_balance = sum(p.remaining_balance for p in payments)
         except InvoicePayment.DoesNotExist:
-            payment = None
-    # Get download count
-    download_count = DocumentDownload.objects.filter(document=document).count()
+            payments = None
+    # Get download count   
+    content_type = ContentType.objects.get_for_model(document)
+    invoice_download_count = DocumentDownload.objects.filter(
+        content_type=content_type,
+        object_id=document.id
+    ).count()
+
     context = {
         "document": document,
         "share_link": share_link,
@@ -418,9 +421,9 @@ def document_detail(request, id):
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
         'payment_methods': payment_methods,
-        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_payments': payments if document.document_type == 'INVOICE' else None,
         'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
-        'download_count': download_count,
+        'download_count': invoice_download_count,
     }
     return render(request, "sales/document/document_detail.html", context)
 
@@ -495,7 +498,7 @@ def invoice_payment(request, identifier):
             invoice_payment = InvoicePayment.objects.create(
                 invoice=invoice,
                 payment_method=payment_method,
-                amount=amount_paid,
+                subtotal=amount_paid,
                 payment_date=tz_payment_date,
             )
         except Exception as e:
@@ -510,20 +513,6 @@ def invoice_payment(request, identifier):
         messages.success(request, "Invoice payment successful.")
         return redirect("sales:document_detail", invoice.id)
 
-
-
-@custom_login_required
-def generate_receipt(request, pk):
-    """
-    Generates a request
-    """
-    business = get_user_business(request.user)
-    transaction = get_object_or_404(PosTransaction, id=pk)
-    pdf = generate_pdf_receipt(business, transaction)
-    response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
-
-    return response
 
 @csrf_exempt
 def share_document(request, identifier):
@@ -581,10 +570,10 @@ def share_document(request, identifier):
         response = calculate_vat(total_price=document.total_amount, vat_rate=document.tax, mode='reverse')
     if document.document_type == 'INVOICE':
         try:
-            payment = InvoicePayment.objects.get(invoice=document)
-            invoice_balance = payment.remaining_balance
+            payments = InvoicePayment.objects.filter(invoice=document)
+            invoice_balance = sum(p.remaining_balance for p in payments)
         except InvoicePayment.DoesNotExist:
-            payment = None
+            payments = None
     context = {
         'invoice': document,
         'document_type': document_t,
@@ -594,11 +583,11 @@ def share_document(request, identifier):
         'tax_amount': response['vat_amount'],
         'net_amount': response['net_amount'],
         'total_price': response['total_price'],
-        'invoice_payments': payment if document.document_type == 'INVOICE' else None,
+        'invoice_payments': payments if document.document_type == 'INVOICE' else None,
         'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
         'report_generated_time': now,
         }
-    return render(request, "sales/document/invoice_payment.html", context)
+    return render(request, "sales/document/shared_invoice.html", context)
 
 @custom_login_required
 def product_add(request):
@@ -1324,17 +1313,22 @@ def sales_dashboard_view(request):
     total_collected_today = Transaction.get_monthly_revenue_for_period(
         request.user, start_time, end_time
     )
-    # Sum all invoice pending amounts total
+    # Sum all invoice pending amounts total with status READY or PARTIALLY_PAID
     active_invoices = Document.objects.filter(
-        created_by=request.user, status="READY", document_type="INVOICE"
+        Q(status="READY") | Q(status="PARTIALLY_PAID"),
+        created_by=request.user,
+        document_type="INVOICE",
     ).order_by("-created_on")
     active_quotes = Document.objects.filter(
         created_by=request.user, status="READY", document_type="QUOTE"
     ).order_by("-created_on")
 
-    pending_invoices_amount = 0
-    for invoice in active_invoices:
-        pending_invoices_amount += invoice.total_amount
+    # Calculate invoice balance
+    if active_invoices:
+        # Calculate the total payments for each invoice
+        for invoice in active_invoices:
+            total_payments = sum(payment.amount for payment in invoice.payments.all())
+            invoice_balance = invoice.total_amount - total_payments
 
     # Payment URL
     payment_url = request.build_absolute_uri(
@@ -1385,8 +1379,8 @@ def sales_dashboard_view(request):
         "business_category": business.category,
         "payment_link": payment_url,
         "discount_value": discount_value,
-        "pending_invoices_amount": pending_invoices_amount,
-        "pending_invoices_count": len(active_invoices),
+        "invoice_balance": invoice_balance if 'invoice_balance' in locals() else 0,
+        "pending_invoices_count": len(active_invoices) if 'active_invoices' in locals() else 0,
         "active_quotes_count": len(active_quotes),
         "new_customer_count": get_business_new_customers(business),
         "customer_discount": customer_discount,
@@ -1508,19 +1502,19 @@ def transaction_report_view(request):
         return response
 
 
-# @custom_login_required
+@custom_login_required
 def generate_receipt(request, pk):
-    document = get_object_or_404(Document, id=pk)
+    document = get_object_or_404(InvoicePayment, id=pk)
     business = get_user_business(request.user)
     # Generate the PDF
-    pdf = generate_pdf_document(business, document, document_type="RECEIPT")
+    pdf = generate_pdf_receipt(business, document)
     # Create a document download count
     DocumentDownload.objects.create(
-        document=document,
+        content_object=document,
         user=request.user,
     )
     response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="receipt_{pk}.pdf"'
+    response["Content-Disposition"] = f'attachment; filename="{document.reference_number}.pdf"'
 
     return response
 
@@ -1536,7 +1530,7 @@ def generate_document(request, pk):
     pdf = generate_pdf_document(business, document)
     # Create a document download count
     DocumentDownload.objects.create(
-        document=document,
+        content_object=document,
         user=request.user,
     )
     # Create a PDF response
@@ -1545,6 +1539,13 @@ def generate_document(request, pk):
 
     return response
 
+
+def document_reports(request):
+    """
+    Gets the data to generate reports for a business
+    for all documents(Invoices, receipts)
+    """
+    return render(request, 'sales/document/document_reports.html')
 
 @custom_login_required
 def generate_pdf(request, unique_id):

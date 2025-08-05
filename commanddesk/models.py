@@ -1,4 +1,5 @@
 
+from dis import disco
 import random
 import uuid
 from decimal import Decimal
@@ -1023,17 +1024,26 @@ class InvoicePayment(models.Model):
     Model for managing payments made against invoices.
     """
     invoice = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     payment_date = models.DateTimeField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, blank=True, null=True)
     reference_number = models.CharField(max_length=100, blank=True, null=True)
+    tax_amount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    status = models.CharField(
+        max_length=10,
+        choices=[("pending", "Pending"), ("completed", "Completed"), ("failed", "Failed")],
+        default="completed"
+    )
+    
 
     def __str__(self):
-        return f"Payment of {self.amount} for {self.invoice.document_number} on {self.payment_date}"
+        return f"Payment of {self.subtotal} for {self.invoice.document_number} on {self.payment_date}"
     
     def save(self, *args, **kwargs):
         """Override save to ensure proper calculations"""
-        if int(self.amount) <= 0:
+        if int(self.subtotal) <= 0:
             raise ValueError("Payment amount must be greater than zero")
         
         # generate a reference number if not provided
@@ -1041,12 +1051,12 @@ class InvoicePayment(models.Model):
             self.reference_number = f"PAY-{self.invoice.document_number}-{self.payment_date.strftime('%Y%m%d%H%M%S')}"
         
         # Ensure the payment does not exceed the invoice total
-        if int(self.amount) > int(self.invoice.total_amount):
+        if int(self.subtotal) > int(self.invoice.total_amount):
             raise ValueError("Payment amount cannot exceed invoice total amount")
 
         # Ensure additional payments on same invoice does not exceed the invoive total
-        total_payments = sum(payment.amount for payment in self.invoice.payments.all())
-        if int(total_payments) + int(self.amount) > int(self.invoice.total_amount):
+        total_payments = sum(payment.subtotal for payment in self.invoice.payments.all())
+        if int(total_payments) + int(self.subtotal) > int(self.invoice.total_amount):
             raise ValueError("Total payments cannot exceed invoice total amount")
         
         super().save(*args, **kwargs)
@@ -1055,17 +1065,17 @@ class InvoicePayment(models.Model):
     @property
     def is_partial_payment(self):
         """Check if this payment is a partial payment"""
-        return self.invoice.total_amount > self.amount
+        return self.invoice.total_amount > self.subtotal
         
     @property
     def is_full_payment(self):
         """Check if this payment covers the full invoice amount"""
-        return self.invoice.total_amount <= self.amount
+        return self.invoice.total_amount <= self.subtotal
     
     @property
     def remaining_balance(self):
         """Calculate the remaining balance on the invoice after this payment"""
-        total_payments = sum(payment.amount for payment in self.invoice.payments.all())
+        total_payments = sum(payment.subtotal for payment in self.invoice.payments.all())
         return self.invoice.total_amount - total_payments
 
     class Meta:
@@ -1077,13 +1087,15 @@ class DocumentDownload(models.Model):
     """
     Model for tracking document downloads.
     """
-    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='downloads')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey('content_type', 'object_id')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='document_downloads')
     download_date = models.DateTimeField(auto_now_add=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True, verbose_name="IP Address")
     
     def __str__(self):
-        return f"{self.document.document_number} downloaded by {self.user.username} on {self.download_date}"
+        return f"{self.content_object} downloaded by {self.user.username} on {self.download_date}"
 
     class Meta:
         ordering = ['-download_date']

@@ -22,6 +22,9 @@ urlpatterns = [
     path('documents/delete/<str:id>/', views.document_delete, name='document_delete'),
     path('documents/<str:document_type>/', views.document_list, name='document_list'),
     path('billing/details/<str:identifier>/', views.share_document, name='share_document'),
+    path('documents/download/receipt/<int:pk>/',
+         views.generate_receipt, name='generate_receipt'),
+     path('report/generation/', views.document_reports, name='document_reports'),
     # Discounts urls
     path('discounts/', views.discounts_view, name='discounts'),
     # Payment URLS
@@ -52,8 +55,6 @@ urlpatterns = [
     # Transaction history URLS
     path('transactions/generate/invoice/<int:pk>/', views.generate_document,
          name='generate_document'),
-    path('transactions/generate/receipt/<int:pk>/',
-         views.generate_receipt, name='generate_receipt'),
     path('transactions/receipt/<int:pk>/', views.download_receipt,
          name='download_receipt'),
     path('transactions/report/<int:reference>/', views.transaction_details_view,

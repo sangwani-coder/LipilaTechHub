@@ -1,3 +1,4 @@
+import os
 from django.utils.timezone import now
 from django.db.models import Sum, F
 from django.http import Http404
@@ -11,7 +12,8 @@ from weasyprint import HTML, CSS
 from decimal import Decimal
 
 from commanddesk.utils import calculate_vat
-from commanddesk.models import Document, Transaction, Businesse, Customer, DocumentDownload
+from commanddesk.models import (
+    Document, Transaction, Businesse, Customer, DocumentDownload, InvoicePayment)
 from .models import PayLaterTransaction, LipilaPromotionDiscount
 
 
@@ -20,11 +22,15 @@ def get_total_costs(business):
     Retrieves the total costs of all transactions dynamically.
     """
     transactions = Transaction.objects.filter(business=business)
-    
-    total_collection_fees = sum(tx.calculate_collection_fee() for tx in transactions)
-    total_disbursement_fees = sum(tx.calculate_disbursement_fee() for tx in transactions)
-    total_platform_fees = sum(tx.calculate_platform_fee() for tx in transactions)
-    total_transfer_fees = sum(tx.calculate_transfer_fee() for tx in transactions)
+
+    total_collection_fees = sum(tx.calculate_collection_fee()
+                                for tx in transactions)
+    total_disbursement_fees = sum(
+        tx.calculate_disbursement_fee() for tx in transactions)
+    total_platform_fees = sum(tx.calculate_platform_fee()
+                              for tx in transactions)
+    total_transfer_fees = sum(tx.calculate_transfer_fee()
+                              for tx in transactions)
 
     return {
         "total_collection_fees": total_collection_fees,
@@ -41,7 +47,7 @@ def get_bill_to_object(bill_to_id):
     """
     # Define the potential models that can be a bill_to
     bill_to_models = [Customer, Businesse]
-    
+
     for model in bill_to_models:
         try:
             return get_object_or_404(model, id=bill_to_id)
@@ -72,7 +78,7 @@ def total_payments(user):
     try:
         return user.payouts.aggregate(total=Sum('amount'))['total'] or 0
     except User.payouts.RelatedObjectDoesNotExist:
-        return  0 
+        return 0
 
 
 def can_business_offer_credit(business, amount):
@@ -116,11 +122,11 @@ def repay_credit(user, amount):
 def apply_discount(customer, total_payment):
     """
     Applies a discount to a customer's total payment if eligible.
-    
+
     Parameters:
         customer (Business): The business for which the discount is being applied.
         total_payment (Decimal): The original total payment amount.
-    
+
     Returns:
         tuple: (updated_total_payment, discount_value, discount_applied_flag)
     """
@@ -135,7 +141,8 @@ def apply_discount(customer, total_payment):
                 discount_value = Decimal(0)
 
                 if discount.discount_type == 'percentage':
-                    discount_value = (total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
+                    discount_value = (
+                        total_payment * discount.value / Decimal(100)).quantize(Decimal('0.01'))
                 elif discount.discount_type == 'fixed':
                     discount_value = discount.value
 
@@ -178,15 +185,16 @@ def get_user_business(user):
             continue
     return None
 
+
 def get_business_new_customers(business, start_date=None, end_date=None):
     """
     Get new customers for a business within a specified date range.
-    
+
     Args:
         business (Businesse): The business entity.
         start_date (datetime, optional): The start date of the range. Defaults to None.
         end_date (datetime, optional): The end date of the range. Defaults to None.
-    
+
     Returns:
         QuerySet: Customers who registered within the specified date range.
     """
@@ -198,33 +206,46 @@ def get_business_new_customers(business, start_date=None, end_date=None):
 
     return Customer.objects.filter(**filters).order_by('created_on')
 
-def generate_pdf_receipt(business, transaction, receipt_type='Original'):
+
+def generate_pdf_receipt(business, document):
     """
     Generate a PDF receipt for a transaction.
     Args:
     business (Businesse): The business entity for which the receipt is generated.
-    transaction (Transaction): The transaction details to be included in the receipt.
-    receipt_type (str, optional): The type of receipt to generate (e.g., 'Original', 'Copy'). Defaults to 'Original'.
+    document (InvoicePayment): The document details to be included in the receipt.
 
     Returns:
         PDF file.
     """
-    
+    content_type = ContentType.objects.get_for_model(document)
+    download_count = DocumentDownload.objects.filter(
+        content_type=content_type,
+        object_id=document.id
+    ).count()
+    # Convert media URLs to absolute filesystem paths
+    if business.logo:
+        logo_path = os.path.join(settings.MEDIA_ROOT, business.logo.name)
+        business.logo_pdf_path = f"file://{logo_path}"
+    else:
+        business.logo_pdf_path = os.path.join(
+            settings.STATIC_ROOT, 'images/default.jpg')
+   
     report_generated_time = now
+    # calculate total amount including tax_amount and discount
+    total_amount  = document.subtotal + document.tax_amount - document.discount
     context = {
-        "receipt_type": receipt_type,
-        "receipt_number": transaction.reference,
         "business": business,
-        "transaction": transaction,
+        "document": document,
         "report_generated_time": report_generated_time,
+        'receipt_type': 'Original' if download_count == 0 else 'Copy',
+        'download_count': download_count,
+        'total_amount': total_amount,  # Use subtotal for receipt total
+        'status': 'PAID'
     }
     html = render_to_string("receipt.html", context)
     pdf = HTML(string=html).write_pdf()
     return pdf
 
-
-import os
-from django.conf import settings
 
 def generate_pdf_document(business, invoice, document_type='INVOICE'):
     """
@@ -238,28 +259,38 @@ def generate_pdf_document(business, invoice, document_type='INVOICE'):
     """
     # calculate VAT
     if invoice.tax_calc_type == 'forward':
-        response = calculate_vat(net_amount=invoice.total_amount, vat_rate=invoice.tax)
+        response = calculate_vat(
+            net_amount=invoice.total_amount, vat_rate=invoice.tax)
     if invoice.tax_calc_type == 'reverse':
-        response = calculate_vat(total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
+        response = calculate_vat(
+            total_price=invoice.total_amount, vat_rate=invoice.tax, mode='reverse')
     discount = 0
-    
+
     # Convert media URLs to absolute filesystem paths
     if business.logo:
         logo_path = os.path.join(settings.MEDIA_ROOT, business.logo.name)
         business.logo_pdf_path = f"file://{logo_path}"
     else:
-        business.logo_pdf_path = os.path.join(settings.STATIC_ROOT, 'images/default.jpg')
+        business.logo_pdf_path = os.path.join(
+            settings.STATIC_ROOT, 'images/default.jpg')
 
     terms = invoice.terms
     notes = invoice.notes
     term_sentences = [s.strip() + '.' for s in terms.split('.') if s.strip()]
     note_sentences = [s.strip() + '.' for s in notes.split('.') if s.strip()]
     # check download count
-    download_count = DocumentDownload.objects.filter(document=invoice).count()
-    if download_count == 0:
-        download_status = 'Original'
-    else:
-        download_status = 'Duplicate'
+    content_type = ContentType.objects.get_for_model(invoice)
+    download_count = DocumentDownload.objects.filter(
+        content_type=content_type,
+        object_id=invoice.id
+    ).count()
+    
+    if invoice.document_type == 'INVOICE':
+        try:
+            payments = InvoicePayment.objects.filter(invoice=invoice)
+            invoice_balance = sum(p.remaining_balance for p in payments)
+        except InvoicePayment.DoesNotExist:
+            payments = None
     context = {
         "business": business,
         "invoice": invoice,
@@ -270,16 +301,16 @@ def generate_pdf_document(business, invoice, document_type='INVOICE'):
         'total_price': response['total_price'],
         'terms': term_sentences,
         'notes': note_sentences,
-        'invoice_payments': invoice.payments.first() if invoice.payments.exists() else None,
-        'invoice_balance': invoice.payments.first().remaining_balance,
+        'invoice_payments': payments if invoice.document_type == 'INVOICE' else None,
+        'invoice_balance': invoice_balance if invoice.document_type == 'INVOICE' else None,
         'report_generated_time': now(),
-        'download_status': download_status,
+        'download_status': 'Original' if download_count == 0 else 'Copy',
     }
     if document_type == 'RECEIPT':
         html = render_to_string("receipt_download.html", context)
     else:
         html = render_to_string("doc_download.html", context)
-    
+
     # generate a pdf document that fits A4 page
     pdf = HTML(
         string=html,
@@ -318,12 +349,12 @@ def generate_transactions_statement_pdf(business, transactions, period=[]):
     report_generated_time = now()
     context = {
         "period": period,
-        "report_generated_time": report_generated_time, 
+        "report_generated_time": report_generated_time,
         "business": business,
         "transactions": transactions,
     }
     html = render_to_string("transactions_statement_template.html", context)
-    
+
     # Configure PDF options
     pdf = HTML(string=html).write_pdf(
         stylesheets=[],  # Add custom CSS files if needed
