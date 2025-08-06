@@ -17,7 +17,7 @@ from .forms import (
     StockMovementForm, ProfitCalculationForm, InvestorUpdateForm,
     ChangeUserForm
 )
-from lipila.forms import UserRegistrationForm
+from accounts_manager.forms import UserRegistrationForm
 from lipila.utils import get_user_business
 
 

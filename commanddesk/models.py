@@ -12,7 +12,8 @@ from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelatio
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
-from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
+from .globals import MOBILE_MONEY_PROVIDERS
+from zambia_geo.utils import get_province_choices, get_city_choices
 
 User = get_user_model()
 
@@ -41,11 +42,19 @@ class BusinessEntity(models.Model):
         max_length=6, unique=True, editable=False, blank=True
     )  # 6-digit unique ID
     name = models.CharField(max_length=255)
-    district = models.CharField(
-        max_length=100, choices=DISTRICTS, blank=True, null=True
-    )
+    # Province field
     province = models.CharField(
-        max_length=100, choices=PROVINCES, blank=True, null=True
+        max_length=50,
+        choices=get_province_choices(),
+        blank=True,
+        null=True
+    )
+    
+    # City field that depends on province
+    district = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
     )
     address = models.TextField()
     phone = models.CharField(max_length=15)

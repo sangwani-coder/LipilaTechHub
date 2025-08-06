@@ -21,11 +21,20 @@ from django.contrib.auth.views import (
 )
 from commanddesk.models import Businesse
 from commanddesk.decorators import custom_login_required
-from lipila.forms import (UserRegistrationForm, BusinessSignupForm,
+from .forms import (UserRegistrationForm, BusinessSignupForm,
                           UserEditForm, KYCEditForm, BusinesseForm)
 from lipila.models import UserPayLaterAccount, KYCData
 from lipila.tokens import business_activation_token
 from lipila.utils import get_user_business
+from django.http import JsonResponse
+from zambia_geo.utils import get_city_choices
+
+def load_cities(request):
+    province = request.GET.get('province')
+    if province:
+        cities = get_city_choices(province)
+        return JsonResponse({'cities': cities})
+    return JsonResponse({'cities': []})
 
 @custom_login_required
 def profile_preview(request):
@@ -151,6 +160,10 @@ def register_account_admin(request):
             messages.success(request, "Account created successfully. Add Business Details")
             login(request, user)
             return redirect("accounts:register_business")
+        else:
+            messages.error(request, form.errors)
+            form = UserRegistrationForm()
+            return render(request, "accounts/register_account_admin.html", {"form": form})
     else:
         form = UserRegistrationForm()
     return render(request, "accounts/register_account_admin.html", {"form": form})

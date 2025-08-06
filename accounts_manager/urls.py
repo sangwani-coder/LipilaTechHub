@@ -5,6 +5,7 @@ from . import views
 
 
 urlpatterns = [
+    path('load-cities/', views.load_cities, name='load_cities'),
     # profile management url
     path('profile/preview/', views.profile_preview, name='profile'),
     path('profile/business/preview/<str:unique_id>/', views.business_profile_preview,
