@@ -1,4 +1,3 @@
-from django.http import JsonResponse
 from commanddesk.decorators import custom_login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
@@ -10,7 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 from commanddesk.utils import total_costs_for_business, recent_activities
 from commanddesk.decorators import custom_login_required
-from commanddesk.models import Transaction, Document, Businesse
+from commanddesk.models import Transaction, Document
 from lipila.utils import total_payments, get_user_business
 
 now = timezone.localtime(timezone.now())
@@ -167,11 +166,6 @@ def consumer_dashboard_view(request, user):
     }
     return render(request, "lipila/regular/dashboard.html", context)
 
-@custom_login_required
-def help_view(request):
-    return render(request, "lipila/info/help.html")
-
-
 def terms_view(request):
     return render(request, "lipila/info/terms.html")
 
@@ -181,9 +175,3 @@ def privacy_policy_view(request):
 
 def cookie_policy_view(request):
     return render(request, "lipila/info/cookies.html")
-
-
-def about_services_view(request):
-    return render(request, "lipila/info/services.html")
-
-
