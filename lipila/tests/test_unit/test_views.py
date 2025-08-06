@@ -2,13 +2,12 @@ from datetime import timedelta
 from django.utils.timezone import now
 from django.test import TestCase, Client
 from django.urls import reverse
-from django.contrib.auth.models import User
 from django.conf import settings
 from unittest.mock import patch
-import json
 from lipila.models import LipilaPromotionDiscount as Discount
 from commanddesk.models import Businesse, Transaction
-
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class BillCollectionViewGetTests(TestCase):
     def setUp(self):

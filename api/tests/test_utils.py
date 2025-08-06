@@ -1,7 +1,6 @@
 from django.test import TestCase
 from unittest.mock import patch, Mock, MagicMock
 from requests.exceptions import HTTPError
-from django.contrib.auth.models import User
 from uuid import UUID
 import base64
 from unittest import skip
@@ -13,7 +12,8 @@ from api.utils import _validate_details
 from api.utils import is_payment_details_valid
 from api.utils import is_deposit_details_valid
 from api.more_utils import initialize_mtn_sandbox_and_tokens
-
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class TestInitializeMtnSandboxAndTokens(TestCase):
     @patch("LipilaHub.settings.MTN_COLLECTIONS_KEY", "test_collections_key")

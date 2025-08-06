@@ -1,5 +1,4 @@
 from django.db.models import Sum
-from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils.timezone import now
@@ -8,7 +7,8 @@ from django.db.models import Q
 from decimal import Decimal
 from .models import Transaction, Customer, Businesse, Promotion
 from api.utils import generate_reference
-# Get today's date
+from django.contrib.auth import get_user_model
+User = get_user_model()
 today = now().date()
 
 
@@ -85,8 +85,7 @@ def calculate_vat(net_amount=None, total_price=None, vat_rate=0.16, mode="forwar
         "total_price": round(total_price, 2),  # Round to 2 decimal places
     }
 
-def request_withdrawal(
-    user: User, amount: str, payee_msisdn: str, wallet_type: str
+def request_withdrawal(user, amount: str, payee_msisdn: str, wallet_type: str
 ) -> Transaction:
     """
     Request a withdrawal for a given user.
@@ -203,7 +202,7 @@ def update_transaction_status(reference: str, status_update: str):
         return False, message
         
         
-def total_collected_for_user(user: User) -> int:
+def total_collected_for_user(user) -> int:
     """
     Calculates the total collection transactions for a given user.
 
@@ -221,7 +220,7 @@ def total_collected_for_user(user: User) -> int:
     return total or 0
 
 
-def total_amount_collected_for_user(user: User, period: str) -> int:
+def total_amount_collected_for_user(user,  period: str) -> int:
     """
     Calculates the total amount of collection transactions for a given user.
 
@@ -246,7 +245,7 @@ def total_amount_collected_for_user(user: User, period: str) -> int:
     return total_amount or 0
 
 
-def total_withdrawn_for_user(user: User, period: str) -> int:
+def total_withdrawn_for_user(user, period: str) -> int:
     """
     Calculates the total amount withdrawn for a given user.
 

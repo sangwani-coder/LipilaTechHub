@@ -140,7 +140,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 
-
+AUTH_USER_MODEL = 'accounts_manager.User'
 # Database configuration
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 

@@ -3,7 +3,6 @@ from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.urls import reverse
 from django.db.models import Q
 from django.utils import timezone
@@ -11,7 +10,8 @@ from commanddesk.utils import total_costs_for_business, recent_activities
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Transaction, Document
 from lipila.utils import total_payments, get_user_business
-
+from django.contrib.auth import get_user_model
+User = get_user_model()
 now = timezone.localtime(timezone.now())
 
 # Define your API endpoints

@@ -1,9 +1,10 @@
 from django import forms
-from django.contrib.auth.models import User
 from decimal import Decimal
 from commanddesk.models import Employee, Department, PayrollRecord, PayrollPeriod
 from lipila.utils import get_user_business
 from .models import Expense
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class AddPayrollRecordForm(forms.ModelForm):
     """Form to manage payroll record creation and updating

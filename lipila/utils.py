@@ -2,12 +2,12 @@ from django.db.models import Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.contrib.contenttypes.models import ContentType
-from django.contrib.auth.models import User
 from decimal import Decimal
 from commanddesk.models import (
     Document, Transaction, Businesse, Customer)
 from .models import PayLaterTransaction, LipilaPromotionDiscount
-
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 def get_total_costs(business):
     """

@@ -1,3 +1,198 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
-# Create your models here.
+class SchoolProfile(models.Model):
+    SCHOOL_TYPE_CHOICES = (
+        ('daycare', 'Day Care'),
+        ('preschool', 'Pre-School'),
+        ('primary', 'Primary School'),
+        ('secondary', 'Secondary School'),
+        ('high', 'High School'),
+        ('tertiary', 'Tertiary Institution'),
+        ('vocational', 'Vocational School'),
+        ('special', 'Special Education'),
+        ('international', 'International School'),
+    )
+    
+    name = models.CharField(max_length=200)
+    type = models.CharField(max_length=20, choices=SCHOOL_TYPE_CHOICES)
+    motto = models.CharField(max_length=200, blank=True, null=True)
+    logo = models.ImageField(upload_to='school_logos/', blank=True, null=True)
+    address = models.TextField()
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    country = models.CharField(max_length=100, default='Nigeria')
+    postal_code = models.CharField(max_length=20, blank=True, null=True)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField()
+    website = models.URLField(blank=True, null=True)
+    established_date = models.DateField(blank=True, null=True)
+    about = models.TextField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    
+    def __str__(self):
+        return f"{self.name} ({self.get_type_display()})"
+
+class AcademicSession(models.Model):
+    name = models.CharField(max_length=100)  # e.g., 2023/2024
+    school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    is_current = models.BooleanField(default=False)
+    
+    def __str__(self):
+        return self.name
+
+class Term(models.Model):
+    TERM_CHOICES = (
+        ('first', 'First Term'),
+        ('second', 'Second Term'),
+        ('third', 'Third Term'),
+    )
+    
+    name = models.CharField(max_length=10, choices=TERM_CHOICES)
+    session = models.ForeignKey(AcademicSession, on_delete=models.CASCADE)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    is_current = models.BooleanField(default=False)
+    
+    def __str__(self):
+        return f"{self.get_name_display()} - {self.session.name}"
+
+class ClassLevel(models.Model):
+    name = models.CharField(max_length=100)  # e.g., Primary 1, JSS1, etc.
+    school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    description = models.TextField(blank=True, null=True)
+    class_teacher = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'user_type': 'teacher'})
+    
+    def __str__(self):
+        return f"{self.name} - {self.school.name}"
+
+class Subject(models.Model):
+    name = models.CharField(max_length=100)
+    school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    code = models.CharField(max_length=20, blank=True, null=True)
+    description = models.TextField(blank=True, null=True)
+    class_levels = models.ManyToManyField(ClassLevel, related_name='subjects')
+    
+    def __str__(self):
+        return f"{self.name} ({self.school.name})"
+
+class Student(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'student'})
+    admission_number = models.CharField(max_length=50, unique=True)
+    class_level = models.ForeignKey(ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
+    date_of_admission = models.DateField()
+    guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='wards', limit_choices_to={'user_type': 'parent'})
+    
+    def __str__(self):
+        return f"{self.user.get_full_name()} - {self.admission_number}"
+
+class Teacher(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'teacher'})
+    staff_id = models.CharField(max_length=50, unique=True)
+    qualification = models.CharField(max_length=100, blank=True, null=True)
+    specialization = models.CharField(max_length=100, blank=True, null=True)
+    date_of_employment = models.DateField()
+    subjects = models.ManyToManyField(Subject, related_name='teachers')
+    
+    def __str__(self):
+        return f"{self.user.get_full_name()} - {self.staff_id}"
+
+class Attendance(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    date = models.DateField()
+    status = models.CharField(max_length=10, choices=(
+        ('present', 'Present'),
+        ('absent', 'Absent'),
+        ('late', 'Late'),
+        ('excused', 'Excused'),
+    ))
+    remark = models.CharField(max_length=100, blank=True, null=True)
+    recorded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    
+    class Meta:
+        unique_together = ('student', 'date')
+    
+    def __str__(self):
+        return f"{self.student} - {self.date} - {self.status}"
+
+class Result(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    term = models.ForeignKey(Term, on_delete=models.CASCADE)
+    test_score = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    exam_score = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    total_score = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    grade = models.CharField(max_length=2, blank=True, null=True)
+    remark = models.CharField(max_length=100, blank=True, null=True)
+    date_created = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ('student', 'subject', 'term')
+    
+    def __str__(self):
+        return f"{self.student} - {self.subject} - {self.total_score}"
+
+class Payment(models.Model):
+    PAYMENT_TYPE_CHOICES = (
+        ('tuition', 'Tuition Fee'),
+        ('uniform', 'Uniform Fee'),
+        ('book', 'Book Fee'),
+        ('other', 'Other Fee'),
+    )
+    
+    PAYMENT_STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('paid', 'Paid'),
+        ('partially_paid', 'Partially Paid'),
+        ('cancelled', 'Cancelled'),
+    )
+    
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    payment_type = models.CharField(max_length=20, choices=PAYMENT_TYPE_CHOICES)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
+    due_date = models.DateField()
+    date_paid = models.DateField(blank=True, null=True)
+    receipt_number = models.CharField(max_length=50, blank=True, null=True)
+    description = models.TextField(blank=True, null=True)
+    
+    def __str__(self):
+        return f"{self.student} - {self.get_payment_type_display()} - {self.amount}"
+
+class Event(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+    location = models.CharField(max_length=200, blank=True, null=True)
+    school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    attendees = models.ManyToManyField(User, blank=True)
+    is_active = models.BooleanField(default=True)
+    
+    def __str__(self):
+        return f"{self.title} - {self.start_date.strftime('%Y-%m-%d')}"
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    date_posted = models.DateTimeField(auto_now_add=True)
+    target_audience = models.CharField(max_length=20, choices=(
+        ('all', 'All'),
+        ('teachers', 'Teachers Only'),
+        ('students', 'Students Only'),
+        ('parents', 'Parents Only'),
+        ('staff', 'Staff Only'),
+    ))
+    is_active = models.BooleanField(default=True)
+    
+    def __str__(self):
+        return f"{self.title} - {self.author}"

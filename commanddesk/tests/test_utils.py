@@ -1,5 +1,5 @@
 from django.test import TestCase
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.utils.timezone import now
 from decimal import Decimal
 from commanddesk.models import Transaction
@@ -14,6 +14,7 @@ from commanddesk.utils import (
     total_withdrawn_for_user,
     total_costs_for_business,
 )
+User = get_user_model()
 
 class UtilityFunctionsTest(TestCase):
     def setUp(self):

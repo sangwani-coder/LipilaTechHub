@@ -9,7 +9,6 @@ from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
-from django.contrib.auth.models import User
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.shortcuts import render, redirect
@@ -28,6 +27,9 @@ from lipila.tokens import business_activation_token
 from lipila.utils import get_user_business
 from django.http import JsonResponse
 from zambia_geo.utils import get_city_choices
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
 
 def load_cities(request):
     province = request.GET.get('province')

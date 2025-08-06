@@ -1,15 +1,14 @@
 from decimal import Decimal
 from datetime import timedelta
 from django.test import TestCase
-from django.contrib.auth.models import User
 from django.utils.timezone import now
 from unittest.mock import patch
-from unittest import skip
 
-from lipila.utils import get_user_business, apply_discount, update_discount_usage_count
+from lipila.utils import get_user_business, apply_discount
 from lipila.models import LipilaPromotionDiscount as Discount
 from commanddesk.models import Businesse
-
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class TestApplyDiscount(TestCase):
     def setUp(self):

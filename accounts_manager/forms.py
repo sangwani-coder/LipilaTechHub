@@ -1,8 +1,9 @@
 from django import forms
-from django.contrib.auth.models import User
 from commanddesk.models import Businesse
 from lipila.models import KYCData
 from zambia_geo.utils import get_province_choices, get_city_choices
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class KYCEditForm(forms.ModelForm):
     class Meta:
@@ -127,8 +128,20 @@ class BusinessSignupForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['province'].choices = [('', 'Select Province')] + get_province_choices()
-        self.fields['district'].choices = [('', 'Select City')]
         
         if self.instance and self.instance.province:
-            self.fields['district'].choices = [('', 'Select City')] + get_city_choices(self.instance.province)
+            self.fields['district'].choices = get_city_choices(self.instance.province)
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        province = cleaned_data.get('province')
+        city = cleaned_data.get('district')
+        
+        if province and city:
+            valid_cities = [c[0] for c in get_city_choices(province)]
+            if city not in valid_cities:
+                raise forms.ValidationError({
+                    'district': 'Select a valid city for the chosen province'
+                })
+        
+        return cleaned_data

@@ -11,10 +11,9 @@ from django.utils.timezone import now
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.contrib.auth import get_user_model
 from .globals import MOBILE_MONEY_PROVIDERS
 from zambia_geo.utils import get_province_choices, get_city_choices
-
+from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
@@ -53,6 +52,7 @@ class BusinessEntity(models.Model):
     # City field that depends on province
     district = models.CharField(
         max_length=50,
+        choices=get_city_choices(),
         blank=True,
         null=True
     )

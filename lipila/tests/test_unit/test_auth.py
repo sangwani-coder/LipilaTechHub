@@ -1,22 +1,13 @@
 from django.test import TestCase, Client
-from django.contrib.auth.models import User
-from django.contrib.messages import get_messages
 from django.urls import reverse
 from django.core import mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
-# Import your views and models
-from lipila.view.auth import (
-    register_consumer,
-    register_account_admin,
-    register_business,
-    activate_business,
-    login_view,
-)
 from lipila.models import UserPayLaterAccount
 from commanddesk.models import Businesse
-from lipila.forms import UserRegistrationForm, BusinessSignupForm
 from lipila.tokens import business_activation_token
 
 
