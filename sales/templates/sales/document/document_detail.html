@@ -5,25 +5,28 @@
 {% block extra_css %}
 <style>
     .description {
-      margin-bottom: 15px;
-      font-size: 12px;
-      color: #666;
+        margin-bottom: 15px;
+        font-size: 12px;
+        color: #666;
     }
 
     .notes {
-      margin-bottom: 15px;
-      font-size: 12px;
-      color: #666;
+        margin-bottom: 15px;
+        font-size: 12px;
+        color: #666;
     }
+
     .dropdown-menu {
-      max-height: 400px;
-      overflow-y: auto;
+        max-height: 400px;
+        overflow-y: auto;
     }
+
     .dropdown-item {
-      white-space: nowrap;
+        white-space: nowrap;
     }
+
     .dropdown-item:hover {
-      background-color: #739ac2;
+        background-color: #739ac2;
     }
 </style>
 {% endblock %}
@@ -66,16 +69,14 @@
                     <i class="fas fa-copy"></i> Copy Link
                 </button>
             </div>
+
         </div>
         {% else %}
-        <!-- preview -->
-        <a class="btn btn-outline-secondary" href="{{ share_link }}" target="_blank">Preview</a>
-        <!-- send document to be set to paid if Invoice -->
         <form id="status-update" method="post" action="{% url 'sales:document_status' document.id %}">
             {% csrf_token %}
             <input type="hidden" value="{{document.id}}" name="document-id">
-            <input type="hidden" name="status" value="ready">
-            <button type="button" class="btn btn-outline-success" id="set-paid">Mark Ready</button>
+            <input type="hidden" name="status" value="READY">
+            <button type="button" class="btn btn-outline-primary" id="set-paid">Mark Ready</button>
         </form>
         {% endif %}
         <!-- Create dropdown to download receipts related to invoice -->
@@ -98,10 +99,47 @@
         </div>
         {% endif %}
         {% if document_type == 'INVOICE' and document.status != 'PAID' %}
-        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">
+                Actions
+            </button>
+            <div class="dropdown-menu">
+                <!-- preview -->
+                <a class="dropdown-item" href="{{ share_link }}" target="_blank">Preview</a>
+                <a class="dropdown-item" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+                <!-- send document to be set to paid if Invoice -->
+            </div>
+        </div>
         {% endif %}
-        {% if document_type == 'QUOTE' and document.status != 'ACCEPTED' %}
-        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        {% if document_type == 'QUOTE' and document.status != 'CONVERTED' %}
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">
+                Actions
+            </button>
+            <!-- add forms -->
+            <div class="dropdown-menu">
+                {% if document.status != 'ACCEPTED' %}
+                <a class="dropdown-item btn btn-outline-primary"
+                    href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+                <form id="accepted-form" method="post" action="{% url 'sales:document_status' document.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="ACCEPTED">
+                    <input type="hidden" name="document-id" value="{{ document.id }}">
+                    <button type="submit" id="accepted-btn" class="dropdown-item">Mark Accepted</button>
+                </form>
+                {% elif document.status == 'ACCEPTED' %}
+                <form id="convert-form" method="post" action="{% url 'sales:convert_quote_to_invoice' document.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="document-id" value="{{ document.id }}">
+                    <button type="submit" id="convert-btn" class="dropdown-item">Convert to Invoice</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
         {% endif %}
         {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
         <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
@@ -124,7 +162,8 @@
         {% endif %}
         <h2 class="company">{{ business.name }}</h2>
         <h3 class="tag-line">{{business.tag_line|default:""}}</h3>
-        <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country|default:"Zambia" }}.</p>
+        <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country|default:"Zambia"
+            }}.</p>
         <p>{{ business.phone|default:"" }} | {{ business.email|default:"" }}</p>
     </div>
 
@@ -132,9 +171,9 @@
     <div class="details">
         <div class="document-heading header">
             {% if document_type == 'INVOICE' %}
-                <p><strong>SALES INVOICE</strong></p>
-                <h6 style="color: green;">{{invoice.status}}</h6>
-                <p><strong>Due Date:</strong> {{ document.due_date }}</p>
+            <p><strong>SALES INVOICE</strong></p>
+            <h6 style="color: green;">{{invoice.status}}</h6>
+            <p><strong>Due Date:</strong> {{ document.due_date }}</p>
             {% else %}
             <p><strong>#</strong> {{ document.document_number }}</p>
             <p><strong>Created on:</strong> {{ document.created_on|date:"d-m-Y H:i:s" }}</p>
@@ -159,13 +198,13 @@
     </div>
     <!-- Add decription -->
     <!-- Items Table -->
-     <div class="description">
-    {% if document.description %}
-    <h4>Description</h4>
-    <p>{{ document.description }}</p>
-    {% endif %}
+    <div class="description">
+        {% if document.description %}
+        <h4>Description</h4>
+        <p>{{ document.description }}</p>
+        {% endif %}
     </div>
-    
+
     <!-- Items Table -->
     <table class="table table-striped">
         <thead>
@@ -205,16 +244,16 @@
     {% if invoice.status != 'PAID' %}
     <div class="notes">
         {% if invoice_payments %}
-            {% for payment in invoice_payments %}
-                <p><strong>Paid Amount:</strong> ZMW {{payment.subtotal|currency}}</p>
-                <p><strong>Remaining Balance:</strong> ZMW {{ invoice_balance|currency }}</p>
-                <p><strong>Payment Method:</strong> {{ payment.payment_method }}</p>
-                <p><strong>Paid Date:</strong> {{ payment.payment_date|date:"d-m-Y H:i:s" }}</p>
-                <p><strong>Reference:</strong> {{ payment.reference_number }}</p>
-                <hr style="border: 1px solid #ccc; margin: 10px 0;">
-            {% endfor %}
+        {% for payment in invoice_payments %}
+        <p><strong>Paid Amount:</strong> ZMW {{payment.subtotal|currency}}</p>
+        <p><strong>Remaining Balance:</strong> ZMW {{ invoice_balance|currency }}</p>
+        <p><strong>Payment Method:</strong> {{ payment.payment_method }}</p>
+        <p><strong>Paid Date:</strong> {{ payment.payment_date|date:"d-m-Y H:i:s" }}</p>
+        <p><strong>Reference:</strong> {{ payment.reference_number }}</p>
+        <hr style="border: 1px solid #ccc; margin: 10px 0;">
+        {% endfor %}
         {% else %}
-            <p><strong>No payments made yet.</strong></p>
+        <p><strong>No payments made yet.</strong></p>
         {% endif %}
     </div>
     {% endif %}
@@ -234,7 +273,7 @@
 </div>
 {% if document_type == 'INVOICE' and document.status != 'PAID' %}
 <!-- button to open paidModal -->
- <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paidModal">
+<button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paidModal">
     Add Payment
 </button>
 
@@ -286,6 +325,27 @@
 </div>
 {% endblock %}
 {% block extra_js %}
+<script>
+    document.getElementById("convert-btn").addEventListener("click", function (event) {
+        event.preventDefault();
+        // Display confirmation dialog
+        if (confirm("Are you sure you want to convert this quote to an invoice?")) {
+            document.getElementById("convert-form").submit();
+        } else {
+            return false; // User cancelled, do not submit the form
+        }
+    });
+
+    document.getElementById("accepted-btn").addEventListener("click", function (event) {
+        event.preventDefault();
+        // Display confirmation dialog
+        if (confirm("Are you sure you want to mark this quote as accepted?")) {
+            document.getElementById("accepted-form").submit();
+        } else {
+            return false; // User cancelled, do not submit the form
+        }
+    });
+</script>
 <script>
     const text = document.getElementById("text-to-list").textContent;
     const noteText = document.getElementById("note-to-list").textContent;

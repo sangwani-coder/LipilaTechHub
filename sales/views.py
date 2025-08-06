@@ -35,9 +35,10 @@ from commanddesk.utils import (
     recent_activities, calculate_vat, create_transaction,
 )
 from commanddesk.forms import DocumentItemForm, CustomerForm
-from lipila.utils import (get_user_business, generate_pdf_receipt, get_bill_to_object,
-                            get_business_new_customers, generate_pdf_document, 
-                          generate_transactions_statement_pdf,)
+from lipila.utils import get_user_business, get_bill_to_object
+                            
+from sales.utils import (generate_pdf_receipt, generate_pdf_document, get_business_new_customers,
+                          generate_transactions_statement_pdf)
 from lipila.utils import apply_discount, update_discount_usage_count
 from lipila.models import (
     PayLaterFee, PayLaterTransaction, Product, PosTransaction, Discount,
@@ -46,7 +47,7 @@ from lipila.models import (
 DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1)
 
 # Global variables
-now = timezone.localtime(timezone.now())
+NOW = timezone.localtime(timezone.now())
 LIPILA_MTN_ENDPOINT = settings.LIPILA_MTN_ENDPOINT
 LIPILA_AIRTEL_ENDPOINT = settings.LIPILA_AIRTEL_ENDPOINT
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
@@ -89,7 +90,7 @@ def customer_edit(request, pk):
         if form.is_valid():
             customer = form.save(commit=False)
             customer.updated_by = request.user
-            customer.updated_on = timezone.now()
+            customer.updated_on = NOW
             customer.save()
             messages.success(request,
                              f"Success: {customer.first_name} {customer.last_name} Updated.")
@@ -143,6 +144,47 @@ def create_sales_doc(request):
 
 
 # Invoice Views
+@custom_login_required
+def convert_quote_to_invoice(request, id):
+    """ Converts a quote to an invoice.
+    Args:
+        id (int): The ID of the quote to convert.
+    """
+    if request.method == 'POST':
+        quote = get_object_or_404(Document, id=id, document_type='QUOTE')
+        if quote.status != Document.QuoteStatus.CONVERTED:
+            # Create a new invoice from the quote
+            invoice = Document.objects.create(
+                created_by=request.user,
+                customer=quote.customer,
+                document_type='INVOICE',
+                due_date=quote.due_date,
+                tax=quote.tax,
+                tax_calc_type=quote.tax_calc_type,
+                terms=quote.terms,
+                notes=quote.notes,
+                description=quote.description,
+                prepared_by=quote.prepared_by,
+            )
+            # Copy items from quote to invoice
+            for item in quote.items.all():
+                DocumentItem.objects.create(
+                    content_type=ContentType.objects.get_for_model(Document),
+                    object_id=invoice.id,
+                    name=item.name,
+                    description=item.description,
+                    quantity=item.quantity,
+                    unit_price=item.unit_price,
+                )
+            # Mark the quote as converted
+            quote.status = Document.QuoteStatus.CONVERTED
+            quote.save()
+            messages.success(request, f"Quote {quote.document_number} converted to Invoice {invoice.document_number}.")
+            return redirect("sales:document_detail", invoice.id)
+        else:
+            messages.error(request, "This quote has already been converted to an invoice.")
+    return redirect("sales:document_detail", id)
+
 @custom_login_required
 def document_create(request, bill_to_id):
     """
@@ -454,22 +496,51 @@ def update_doc_status(request, id):
     if request.method == 'POST':
         document = get_object_or_404(Document, id=id)
         status = request.POST.get('status')
-        if status == 'sent':
-            document.status = Document.QuoteStatus.SENT
-            messages.success(request, f"{document.document_number} Marked as sent.")
-        elif status == 'ready':
-            if document.document_type == 'QUOTE':
-                document.status = Document.QuoteStatus.READY
-            elif document.document_type == 'INVOICE':
-                document.status = Document.InvoiceStatus.READY
-            messages.success(request, f"{document.document_number} marked as ready to share.")
-        elif status == 'paid':
-            document.status = Document.InvoiceStatus.PAID
-            messages.success(request, f"Invoice {document.document_number} marked as paid.")
+        if document.document_type == 'INVOICE':
+            if status == 'DRAFT':
+                document.status = Document.InvoiceStatus.DRAFT
+                document.save()
+                messages.success(request, f"Invoice {document.document_number} marked as Draft.")
+            elif status == 'READY':
+                document.status =Document.InvoiceStatus.READY
+                document.save()
+                messages.success(request, f"Invoice {document.document_number} marked as Ready.")
+            elif status == 'PAID':
+                document.status = Document.InvoiceStatus.PAID
+                document.save()
+                messages.success(request, f"Invoice {document.document_number} marked as paid.")
+            elif status == 'PARTIALLY_PAID':
+                document.status = Document.InvoiceStatus.PARTIALLY_PAID
+                document.save()
+                messages.success(request, f"Invoice {document.document_number} marked as partially paid.")
+            else:
+                messages.error(request, "Invalid status for invoice.")
+        elif document.document_type == 'QUOTE':
+            if status == 'SENT':
+                document.status = Document.QuoteStatus.SENT
+                document.save()
+                messages.success(request, f"Quote {document.document_number} sent successfully.")
+            elif status == 'READY':
+                document.satus = Document.QuoteStatus.READY
+                document.save()
+                messages.success(request, f"Quote {document.document_number} marked as Ready.")
+            # accepted
+            elif status == 'ACCEPTED':
+                document.status = Document.QuoteStatus.ACCEPTED
+                document.save()
+                messages.success(request, f"Quote {document.document_number} accepted successfully.")
+            elif status == 'REJECTED':
+                document.status = Document.QuoteStatus.REJECTED
+                document.save()
+                messages.success(request, f"Quote {document.document_number} rejected successfully.")
+            else:
+                messages.error(request, "Invalid status for quote.")
         else:
-            messages.info(request, "Unknown status provided.")
-        document.save()
+            messages.error(request, "Unsupported document type for status update.")
         return redirect("sales:document_detail", document.id)
+
+    messages.error(request, "Invalid request method. Use POST to update document status.")
+    return redirect("sales:document_detail", id)
 
 @custom_login_required
 def invoice_payment(request, identifier):
@@ -487,7 +558,7 @@ def invoice_payment(request, identifier):
             messages.error(request, "Invalid payment method selected.")
             return redirect("sales:document_detail", invoice.id)
         amount_paid = request.POST.get('paid_amount', 0)
-        payment_date = request.POST.get('paid_date', timezone.now())
+        payment_date = request.POST.get('paid_date', NOW)
         # convert date string to timezone aware datetime object
         if isinstance(payment_date, str):
             try:
@@ -585,7 +656,7 @@ def share_document(request, identifier):
         'total_price': response['total_price'],
         'invoice_payments': payments if document.document_type == 'INVOICE' else None,
         'invoice_balance': invoice_balance if document.document_type == 'INVOICE' else None,
-        'report_generated_time': now,
+        'report_generated_time': NOW,
         }
     return render(request, "sales/document/shared_invoice.html", context)
 
@@ -646,7 +717,7 @@ def product_edit(request, pk):
     Edit the details of a product.
     """
     product = get_object_or_404(Product, pk=pk)
-    start_time = now
+    start_time = NOW
     discount, created = Discount.objects.get_or_create(
         product=product,
         defaults={"value": 0, "discount_type": "percentage", "start_time": start_time},
@@ -661,7 +732,7 @@ def product_edit(request, pk):
         discount.discount_type = request.POST.get("discount-type")
         discount.start_date = request.POST.get("start_date")
         product.updated_by = request.user
-        product.updated_on = now()
+        product.updated_on = NOW
         product.save()
         discount.save()
         messages.success(request, f"Product {product.name} updated successfully")
@@ -687,7 +758,7 @@ def add_discount(request, pk):
     Adds discount to product.
     """
     product = get_object_or_404(Product, id=pk)
-    discounts = product.discounts.filter(start_time__lte=now())
+    discounts = product.discounts.filter(start_time__lte=NOW)
     applicable_discounts = [d for d in discounts if d.is_active()]
     discounted_price = product.price
 
@@ -1270,7 +1341,7 @@ class AirtelDisbursementView(APIView):
 @custom_login_required
 @business_account_required
 def sales_dashboard_view(request):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
+    request.session["last_login"] = NOW.strftime("%Y-%m-%d %H:%M:%S")
     # if request.user.is_staff:
     #     return redirect(reverse("admin_dashboard"))
 
@@ -1290,29 +1361,9 @@ def sales_dashboard_view(request):
         return redirect(
             reverse("lbs:consumer_dashboard", kwargs={"user": request.user})
         )
-
-    # Get transactions (Collections, Withdrawals)
-    transactions_list = Transaction.objects.filter(
-        Q(owner=request.user)
-        & Q(status__in=["successful", "pending"])
-        & ~Q(transaction_type="disbursement")
-    ).order_by("-created_on")
-    pending_withdrawals = Transaction.objects.filter(
-        Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
-    ).order_by("-created_on")
-    paginator = Paginator(transactions_list, 10)
-    page_number = request.GET.get("page")
-    transactions = paginator.get_page(page_number)
-
+    
     # Calculate balance dynamically
-    monthly_revenue = Transaction.get_monthly_revenue(request.user)
     available_balance = Transaction.get_available_balance(request.user)
-    # get time from 01 to 23 hrs
-    start_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    total_collected_today = Transaction.get_monthly_revenue_for_period(
-        request.user, start_time, end_time
-    )
     # Sum all invoice pending amounts total with status READY or PARTIALLY_PAID
     active_invoices = Document.objects.filter(
         Q(status="READY") | Q(status="PARTIALLY_PAID"),
@@ -1320,73 +1371,50 @@ def sales_dashboard_view(request):
         document_type="INVOICE",
     ).order_by("-created_on")
     active_quotes = Document.objects.filter(
-        created_by=request.user, status="READY", document_type="QUOTE"
+        created_by=request.user, status="ACCEPTED", document_type="QUOTE"
     ).order_by("-created_on")
 
     # Calculate invoice balance
     if active_invoices:
         # Calculate the total payments for each invoice
         for invoice in active_invoices:
-            total_payments = sum(payment.amount for payment in invoice.payments.all())
+            total_payments = sum(payment.subtotal for payment in invoice.payments.all())
             invoice_balance = invoice.total_amount - total_payments
-
-    # Payment URL
-    payment_url = request.build_absolute_uri(
-        f"https://lbs.lipila.tech/lbs/payments/{business.unique_id}/?send-to={business.name}"
+    # Calculate paid invoices
+    paid_invoices = Document.objects.filter(
+        created_by=request.user,
+        document_type='INVOICE',
+        status='PAID',
+    ).order_by("-created_on")
+    if paid_invoices:
+        for invoice in paid_invoices:
+            revenue = sum(p.subtotal for p in invoice.payments.all())
+      
+    # Get start_date and end_date for last 30 days
+    end_date =  NOW
+    start_date = end_date - timezone.timedelta(days=30)
+    # Get new customers in the last 30 days 
+    new_customer_count = get_business_new_customers(business, start_date, end_date)
+    # Calculate monthly_percentage_change
+    from sales.utils import monthly_revenue_percentage_change
+    monthly_percentage_change = monthly_revenue_percentage_change(
+        request.user, start_date, end_date
     )
-
-    # Get recent activities
-    recent_activity = recent_activities(request.user)
-    # Convert total costs from Decimal to float for readability
-    costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
-    # aggregate costs
-    # add early withdraw cost k7 if withdraw_balance <=500 else K12
-    early_withdraw_cost = 5 if available_balance <= 500 else 12
-
-    costs.append(float(early_withdraw_cost))   # add early withdraw cost to costs
-    total_costs = sum(costs)  # sum all costs
-    withdraw_balance = float(available_balance) - total_costs,
-
-    customer_discount = 0
-    min_purchase_amount = 0
-    max_purchase_amount = 0
-    discount_value = 0
-    if business.discounts.is_active():
-        # Set Discounts (if active)
-        discount_value = business.discounts.value
-        if business.discounts.discount_type == "percentage":
-            customer_discount = business.discounts.value / 100
-        else:
-            customer_discount = (
-                business.discounts.value / business.discounts.max_purchases
-            )
-        min_purchase_amount = business.discounts.min_purchase_amount
-        max_purchase_amount = business.discounts.max_purchase_amount
-
+    # Calculate quotes conversion rate
+    from sales.utils import calculate_quotes_conversion_rate
+    quotes_conversion_rate = calculate_quotes_conversion_rate(
+        request.user, start_date, end_date
+    )
     context = {
-        "transactions": transactions,
         "tpin": business.tax_id_number,
-        "monthly_revenue": monthly_revenue,
-        "total_collected_today": total_collected_today,
-        "recent_activity": recent_activity,
+        "revenue": revenue if 'revenue' in locals() else 0,
         "available_balance": float(available_balance),
-        "withdraw_balance": withdraw_balance[0],
-        "early_withdraw_cost": early_withdraw_cost,
-        "pending_withdrawals": pending_withdrawals,
-        "costs": costs,
-        "total_costs": total_costs,
-        "unique_id": business.unique_id,
-        "business_category": business.category,
-        "payment_link": payment_url,
-        "discount_value": discount_value,
         "invoice_balance": invoice_balance if 'invoice_balance' in locals() else 0,
         "pending_invoices_count": len(active_invoices) if 'active_invoices' in locals() else 0,
         "active_quotes_count": len(active_quotes),
-        "new_customer_count": get_business_new_customers(business),
-        "customer_discount": customer_discount,
-        "min_purchase_amount": min_purchase_amount,
-        "max_purchase_amount": max_purchase_amount,
-        "discount_type": business.discounts.discount_type,
+        "new_customer_count": new_customer_count if new_customer_count else 0,
+        "monthly_percentage_change": monthly_percentage_change if monthly_percentage_change else 0,
+        "quotes_conversion_rate": quotes_conversion_rate if quotes_conversion_rate else 0,
     }
 
     return render(request, "sales/dashboard.html", context)
@@ -1397,7 +1425,7 @@ def download_receipt(request, pk):
     business = get_user_business(transaction.owner)
     receipt_type = 'Original'
     receipt_date = transaction.created_on
-    report_generated_time = now
+    report_generated_time = NOW
     if report_generated_time > receipt_date:
         receipt_type = 'Copy'
     context = {
@@ -1622,9 +1650,9 @@ def generate_pdf(request, unique_id):
 def billing_view(request):
     unique_id = request.session.get("unique_id")
     business = Businesse.objects.get(unique_id=unique_id)
-    from_date = now
+    from_date = NOW
     # define a date a  month from now
-    to_date = now + timezone.timedelta(days=30)
+    to_date = NOW + timezone.timedelta(days=30)
     invoice, created = Bill.objects.get_or_create(
         bill_to=business,
         defaults = {

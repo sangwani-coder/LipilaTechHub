@@ -293,7 +293,7 @@ if (setPaidButton) {
 		if (confirm('Confirm Document Status update?')) {
 			document.getElementById('status-update').submit(); // Submit the form
 		} else {
-			console.log('User cancelled deletion');
+			return false; // User cancelled, do not submit the form
 		}
 	});
 }

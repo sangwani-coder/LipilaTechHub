@@ -25,6 +25,7 @@ urlpatterns = [
     path('documents/download/receipt/<int:pk>/',
          views.generate_receipt, name='generate_receipt'),
      path('report/generation/', views.document_reports, name='document_reports'),
+     path('documents/convert/quote/<int:id>/', views.convert_quote_to_invoice, name='convert_quote_to_invoice'),
     # Discounts urls
     path('discounts/', views.discounts_view, name='discounts'),
     # Payment URLS

@@ -896,6 +896,7 @@ class Document(models.Model):
         READY = "READY", _("Ready")
         EXPIRED = "EXPIRED", _("Expired")
         CANCELLED = "CANCELLED", _("Cancelled")
+        CONVERTED = "CONVERTED", _("Converted to Invoice")
 
     class PurchaseOrderStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
@@ -1077,6 +1078,39 @@ class InvoicePayment(models.Model):
         """Calculate the remaining balance on the invoice after this payment"""
         total_payments = sum(payment.subtotal for payment in self.invoice.payments.all())
         return self.invoice.total_amount - total_payments
+
+    @staticmethod
+    def get_monthly_revenue_for_period(user, start_date, end_date):
+        """Calculate total revenue from invoice payments within a specific period.
+        Args:
+            user (User): The user whose payments to consider.
+            start_date (datetime): Start date of the period.
+            end_date (datetime): End date of the period.
+        Returns:
+            Decimal: Total revenue for the specified period.
+        """
+        return InvoicePayment.objects.filter(
+            payment_date__range=(start_date, end_date),
+            invoice__created_by=user
+        ).aggregate(total_revenue=models.Sum('subtotal'))['total_revenue'] or 0
+        
+    @staticmethod
+    def get_yearly_revenue_for_period(user, start_date, end_date):
+        """Calculate total revenue from invoice payments within a specific period."""
+        return InvoicePayment.objects.filter(
+            payment_date__range=(start_date, end_date),
+            invoice__created_by=user
+        ).aggregate(total_revenue=models.Sum('subtotal'))['total_revenue'] or 0
+
+    @staticmethod
+    def get_total_payments_for_invoice(invoice):
+        """Get total payments made for a specific invoice."""
+        return InvoicePayment.objects.filter(invoice=invoice).aggregate(total_payments=models.Sum('subtotal'))['total_payments'] or 0
+
+    @staticmethod
+    def get_payments_by_method(method):
+        """Get all payments made using a specific method."""
+        return InvoicePayment.objects.filter(payment_method=method).order_by('-payment_date')
 
     class Meta:
         ordering = ['-payment_date']

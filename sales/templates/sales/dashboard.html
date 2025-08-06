@@ -42,8 +42,8 @@
     <div class="col-md-6 col-lg-4">
         <div class="card bg-primary text-white">
             <div class="card-body">
-                <h3 class="card-title">Monthly Revenue</h3>
-                <h2 class="card-subtitle">K{{ monthly_revenue|default:0.0|currency }}</h2>
+                <h3 class="card-title">Revenue</h3>
+                <h2 class="card-subtitle">K{{ revenue|default:0.0|currency }}</h2>
                 <p class="card-text">{{ monthly_percentage_change }}% from last month</p>
             </div>
         </div>
@@ -52,7 +52,7 @@
         <div class="card bg-success text-white shadow">
             <div class="card-body">
                 <h3 class="card-title">New Customers</h3>
-                <h2 class="card-subtitle" >{{ new_customers_count }}</h2>
+                <h2 class="card-subtitle" >{{ new_customer_count }}</h2>
                 <p class="card-text">Added this month</p>
             </div>
         </div>
