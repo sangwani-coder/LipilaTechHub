@@ -125,7 +125,7 @@ def business_profile_edit(request):
     return render(request, 'profile/profile_edit_business.html', context)
 
 
-def register_consumer(request):
+def register_guest(request):
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -139,10 +139,10 @@ def register_consumer(request):
         else:
             messages.error(request, "Invalid form data. Please try again.")
             form = UserRegistrationForm()
-            return render(request, "accounts/register.html", {"form": form})
+            return render(request, "accounts/register_guest.html", {"form": form})
     else:
         form = UserRegistrationForm()
-    return render(request, "accounts/register.html", {"form": form})
+    return render(request, "accounts/register_guest.html", {"form": form})
  
 
 def register_account_admin(request):
@@ -158,6 +158,7 @@ def register_account_admin(request):
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
+            user.role = 'admin'
             user.save()
             messages.success(request, "Account created successfully. Add Business Details")
             login(request, user)

@@ -7,7 +7,7 @@ from . import views
 
 
 urlpatterns = [    
-    path('dashboard/', views.sm_dashboard_view, name='sm_dashboard'),
+    path('dashboard/', views.admin_dashboard, name='sm_dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

@@ -21,7 +21,7 @@
         <div class="form-check flex items-center">
             <input type="checkbox" class="form-check-input h-4 w-4 text-yellow-500 border-gray-300 rounded focus:ring-yellow-500" id="terms" required>
             <label class="form-check-label ml-2 text-sm text-gray-700" for="terms">
-                <a href="{% url 'lbs:terms' %}" class="text-yellow-500 hover:underline">I Accept Terms of Service</a>
+                <a href="{% url 'lbs:terms' %}" class="text-purple-500 hover:underline">I Accept Terms of Service</a>
             </label>
         </div>
         <button type="submit" id="login-btn"
@@ -30,15 +30,13 @@
             <span class="loader" style="display: none;"></span>
         </button>
         <div class="form-group text-center">
-            <a href="{% url 'accounts:password_reset' %}" class="text-sm text-yellow-500 hover:underline">Forgot Password?</a>
+            <a href="{% url 'accounts:password_reset' %}" class="text-sm text-red-500 hover:underline">Forgot Password?</a>
         </div>
     </form>
     <p class="text-center text-sm text-gray-600 mt-4">
-        Don't have an account? <a href="{% url 'accounts:register_consumer' %}" class="text-yellow-500 hover:underline">Sign up</a>.
+        Don't have an account? <a href="{% url 'accounts:register_guest' %}" class="text-green-700 hover:underline">Sign up</a>.
     </p>
-    <p class="text-center text-sm text-gray-600 mt-2">
-        <a href="{% url 'accounts:register_account_admin' %}" class="text-yellow-500 hover:underline">Business Register here</a>.
-    </p>
+    <p class="text-blue-900 hover:underline"><a href="{% url 'accounts:register_account_admin' %}">Register A Business</a>.</p>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

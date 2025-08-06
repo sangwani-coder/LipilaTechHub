@@ -13,7 +13,7 @@ class UserRegistrationTests(FunctionalTest):
 
     def test_consumer_registration(self):
         """Test that a user can register as a consumer successfully."""
-        self.BROWSER.get(f"{self.live_server_url}{reverse('accounts:register_consumer')}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('accounts:register_guest')}")
 
         # Fill out the form
         self.BROWSER.find_element(By.NAME, "username").send_keys("testuser")

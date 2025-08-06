@@ -1,7 +1,8 @@
 from django import forms
 from commanddesk.models import Businesse
 from lipila.models import KYCData
-from zambia_geo.utils import get_province_choices, get_city_choices
+from zambia_geo.utils import get_city_choices
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -42,8 +43,23 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["username", "email", "password"]
+        fields = ["username", "email", "password", 'user_type']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        
+        # Limit user_type choices to only teacher and staff
+        self.fields['user_type'].choices = [
+            ('creator', _('Creator')),
+            ('patron', _('Patron')),
+            ('guest', _('Guest')),
+        ]
+        
+        # Customize field labels
+        self.fields['user_type'].label = _('Account Type')
+        self.fields['username'].label = _('Username')
+        self.fields['email'].label = _('Email Address')
+        
     def clean(self):
         cleaned_data = super().clean()
         password = cleaned_data.get("password")

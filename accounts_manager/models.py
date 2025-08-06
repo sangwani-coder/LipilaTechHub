@@ -8,6 +8,10 @@ class User(AbstractUser):
         ('student', 'Student'),
         ('parent', 'Parent'),
         ('staff', 'Staff'),
+        ('client', 'Client'),
+        ('creator', 'Creator'),
+        ('patron', 'Patron'),
+        ('guest', 'Guest'),
     )
     
     user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES)
