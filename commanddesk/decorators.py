@@ -6,6 +6,10 @@ from django.urls import reverse
 from .models import Businesse
 
 
+def school_account_required(view_func):
+    """Decorator to check that businesses in education category can access view."""
+    pass
+
 def business_account_required(view_func):
     """Decorator to check that users with business account can access the view."""
     def wrapper(request, *args, **kwargs):

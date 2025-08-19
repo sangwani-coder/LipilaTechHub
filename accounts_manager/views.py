@@ -125,7 +125,7 @@ def business_profile_edit(request):
     return render(request, 'profile/profile_edit_business.html', context)
 
 
-def register_guest(request):
+def register_patron(request):
     if request.method == "POST":
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
@@ -135,14 +135,14 @@ def register_guest(request):
             UserPayLaterAccount.objects.create(user=user, credit_limit=0)
             login(request, user)
             messages.success(request, "Account created successfully.")
-            return redirect("lbs:consumer_dashboard", user=request.user)
+            return redirect("patron:dashboard", user=request.user)
         else:
             messages.error(request, "Invalid form data. Please try again.")
-            form = UserRegistrationForm()
-            return render(request, "accounts/register_guest.html", {"form": form})
+            form = UserRegistrationForm(user_type='patron')
+            return render(request, "accounts/register_patron.html", {"form": form})
     else:
-        form = UserRegistrationForm()
-    return render(request, "accounts/register_guest.html", {"form": form})
+        form = UserRegistrationForm(user_type='patron')
+    return render(request, "accounts/register_patron.html", {"form": form})
  
 
 def register_account_admin(request):
@@ -165,10 +165,10 @@ def register_account_admin(request):
             return redirect("accounts:register_business")
         else:
             messages.error(request, form.errors)
-            form = UserRegistrationForm()
+            form = UserRegistrationForm(user_type='admin')
             return render(request, "accounts/register_account_admin.html", {"form": form})
     else:
-        form = UserRegistrationForm()
+        form = UserRegistrationForm(user_type='admin')
     return render(request, "accounts/register_account_admin.html", {"form": form})
 
 @custom_login_required
@@ -252,7 +252,7 @@ def login_view(request):
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(
-                    reverse("lbs:consumer_dashboard", kwargs={"user": user.username})
+                    reverse("patron:dashboard", kwargs={"user": user.username})
                 )
 
             # If request is AJAX, return JSON

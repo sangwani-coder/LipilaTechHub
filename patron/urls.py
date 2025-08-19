@@ -8,6 +8,9 @@ from . import views
 
 urlpatterns = [    
     path('', views.index, name='index'),
+    # Dashboards
+    path('dashboard/<str:user>/', views.dashboard,
+         name='dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

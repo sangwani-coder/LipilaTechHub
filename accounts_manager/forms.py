@@ -48,15 +48,16 @@ class UserRegistrationForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         
-        # Limit user_type choices to only teacher and staff
-        self.fields['user_type'].choices = [
-            ('creator', _('Creator')),
-            ('patron', _('Patron')),
-            ('guest', _('Guest')),
-        ]
+        if kwargs['user_type']=='patron':
+            # Limit user_type choices to only patron and creator
+            self.fields['user_type'].choices = [
+                ('creator', _('Creator')),
+                ('patron', _('Patron')),
+                ('guest', _('Guest')),
+            ]
         
         # Customize field labels
-        self.fields['user_type'].label = _('Account Type')
+        self.fields['user_type'].label = _('User Role')
         self.fields['username'].label = _('Username')
         self.fields['email'].label = _('Email Address')
         

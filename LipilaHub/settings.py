@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
 BASE_URL = env('BASE_URL')
-ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116']
+ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116', '127.0.0.1']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'accounts_manager',
     'school_manager',
     'patron',
+    'kwacha',
     'hr_hub',
     'sales',
     'investment',

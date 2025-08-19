@@ -9,7 +9,7 @@ from django.utils import timezone
 from commanddesk.utils import total_costs_for_business, recent_activities
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Transaction, Document
-from lipila.utils import total_payments, get_user_business
+from lipila.utils import get_user_business
 from django.contrib.auth import get_user_model
 User = get_user_model()
 now = timezone.localtime(timezone.now())
@@ -35,9 +35,11 @@ def main_dashboard_view(request):
         request.session['is_active'] = business.is_active
         request.session['is_verified'] = business.is_verified
         request.session['is_premium'] = business.is_premium
+        if business.category == 'education':
+            return redirect(reverse('school:dashboard'))
     else:
         return redirect(
-            reverse("lbs:consumer_dashboard", kwargs={"user": request.user})
+            reverse("patron:dashboard", kwargs={"user": request.user})
         )
 
     # Get transactions (Collections, Withdrawals)
@@ -130,41 +132,6 @@ def main_dashboard_view(request):
 
     return render(request, "lipila/admin/dashboard.html", context)
 
-
-def consumer_dashboard_view(request, user):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    user = User.objects.get(username=user)
-    try:
-        if user.investor_profile:
-            return redirect(reverse("investment:investor_dashboard"))
-    except Exception:
-        pass
-    business = get_user_business(request.user)
-
-    if business:
-        return redirect(reverse("lbs:dashboard"))
-    payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
-    paginator = Paginator(payments_list, 10)  # 10 transactions per page
-    page_number = request.GET.get("page")
-    payments = paginator.get_page(page_number)
-    try:
-        credit_limit = user.pay_later_account.credit_limit
-        available_credit = user.pay_later_account.available_credit
-        outstanding_balance = user.pay_later_account.outstanding_balance
-
-    except User.pay_later_account.RelatedObjectDoesNotExist:
-        credit_limit = 0
-        available_credit = 0
-        outstanding_balance = 0
-        
-    context = {
-        "payments": payments,
-        "pay_later_limit": credit_limit,
-        "available_credit": available_credit,
-        "outstanding_balance": outstanding_balance,
-        "total_payments": total_payments(user),
-    }
-    return render(request, "lipila/regular/dashboard.html", context)
 
 def terms_view(request):
     return render(request, "lipila/info/terms.html")

@@ -45,7 +45,7 @@ def contact_us_view(request):
     """
     
     context = {
-        "show_feature": True
+        "show_feature": False
 
     }
     if request.method == "POST":

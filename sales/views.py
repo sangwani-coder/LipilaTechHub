@@ -1362,7 +1362,7 @@ def sales_dashboard_view(request):
         request.session['is_premium'] = business.is_premium
     else:
         return redirect(
-            reverse("lbs:consumer_dashboard", kwargs={"user": request.user})
+            reverse("patron:dashboard", kwargs={"user": request.user})
         )
     
     # Calculate balance dynamically

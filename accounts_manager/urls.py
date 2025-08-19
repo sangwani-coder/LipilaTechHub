@@ -16,7 +16,7 @@ urlpatterns = [
     # Account creation and login management URLS
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('register/', views.register_guest, name='register_guest'),
+    path('register/', views.register_patron, name='register_patron'),
     path('register/admin/', views.register_account_admin,
          name='register_account_admin'),
     path('register/business/', views.register_business, name='register_business'),

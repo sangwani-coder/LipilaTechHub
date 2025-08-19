@@ -11,6 +11,7 @@ class User(AbstractUser):
         ('client', 'Client'),
         ('creator', 'Creator'),
         ('patron', 'Patron'),
+        ('supplier', 'Supplier'),
         ('guest', 'Guest'),
     )
     

@@ -13,7 +13,7 @@ class UserRegistrationTests(FunctionalTest):
 
     def test_consumer_registration(self):
         """Test that a user can register as a consumer successfully."""
-        self.BROWSER.get(f"{self.live_server_url}{reverse('accounts:register_guest')}")
+        self.BROWSER.get(f"{self.live_server_url}{reverse('accounts:register_patron')}")
 
         # Fill out the form
         self.BROWSER.find_element(By.NAME, "username").send_keys("testuser")
@@ -28,7 +28,7 @@ class UserRegistrationTests(FunctionalTest):
         time.sleep(2)
 
         # Check if redirected to consumer dashboard
-        expected_url = f"{self.live_server_url}{reverse('lbs:consumer_dashboard', kwargs={'user': 'testuser'})}"
+        expected_url = f"{self.live_server_url}{reverse('patron:dashboard', kwargs={'user': 'testuser'})}"
         self.assertEqual(self.BROWSER.current_url, expected_url)
 
         # Check success message
