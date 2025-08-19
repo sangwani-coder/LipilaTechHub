@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from commanddesk.decorators import custom_login_required
 from django.db.models import Q, Sum
@@ -20,6 +19,10 @@ from accounts_manager.forms import UserRegistrationForm
 from lipila.utils import get_user_business
 from django.contrib.auth import get_user_model
 User = get_user_model()
+
+def index(request):
+    return render(request, 'investment/index.html')
+
 
 class InvestmentConsoleView(LoginRequiredMixin, DetailView):
     model = Investor

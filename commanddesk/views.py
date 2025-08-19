@@ -4,7 +4,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.utils import timezone
-
+from django.urls import reverse
 from commanddesk.decorators import custom_login_required
 from .models import Transaction, Testimonial
 from .forms import TestimonialForm
@@ -32,15 +32,22 @@ def get_started(request):
 def index(request):
     """Renders the index page
     """
+        
     testimonials = Testimonial.objects.filter(is_approved=True)
     context = {
         "testimonials": testimonials,
+        "show_feature": True
     }
     return render(request, "index.html", context)
 
 def contact_us_view(request):
     """Manages the customer conatc form.
     """
+    
+    context = {
+        "show_feature": True
+
+    }
     if request.method == "POST":
         email = request.POST.get("email")
         subject = request.POST.get("subject")
@@ -65,18 +72,25 @@ def contact_us_view(request):
             request, "Thank you for reaching out. We will respond to your inquiry soon.")
         return redirect("contact_us")
 
-    return render(request, "commanddesk/contact_us.html")
+    return render(request, "commanddesk/contact_us.html", context)
 
 
 def features(request):
     """Renders the features page
     """
-    return render(request, "commanddesk/features.html")
+    context = {'show_feature':True}
+
+    return render(request, "commanddesk/features.html", context)
 
 def pricing(reqeust):
     """Renders the pricing page
     """
-    return render(reqeust, "commanddesk/pricing.html")
+   
+    context = {
+        "show_feature": True
+
+    }
+    return render(reqeust, "commanddesk/pricing.html", context)
 
 # Accounts views
 def accounts_reports_view(request):

@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = True
 BASE_URL = env('BASE_URL')
-ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65"]
+ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'widget_tweaks',
     'accounts_manager',
     'school_manager',
+    'patron',
     'hr_hub',
     'sales',
     'investment',
@@ -133,6 +134,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'commanddesk.context_processors.features_list'
             ],
         },
     },

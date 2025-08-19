@@ -1,3 +1,4 @@
+from multiprocessing import context
 from django.shortcuts import (
     render, redirect, get_object_or_404,
     get_list_or_404
@@ -9,6 +10,14 @@ from commanddesk.models import Department, Employee
 from lipila.utils import get_user_business
 from lipila.forms import (
     EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm)
+
+
+def index(request):
+    context = {
+        "service_name": "HR"
+        }
+
+    return render(request, 'hr/index.html', context)
 
 @business_account_required
 @custom_login_required

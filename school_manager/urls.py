@@ -7,6 +7,7 @@ from . import views
 
 
 urlpatterns = [    
+    path('', views.index, name='index'),
     path('dashboard/', views.admin_dashboard, name='sm_dashboard'),
 ]
 if settings.DEBUG:

@@ -1,10 +1,9 @@
 
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.http import urlencode
 from django.urls import reverse
-from commanddesk.models import Businesse
+from .models import Businesse
 
 
 def business_account_required(view_func):

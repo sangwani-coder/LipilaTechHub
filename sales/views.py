@@ -53,6 +53,9 @@ LIPILA_AIRTEL_ENDPOINT = settings.LIPILA_AIRTEL_ENDPOINT
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
+def index(request):
+    return render(request, 'sales/index.html')
+
 # Customer views
 @premium_account_required
 @custom_login_required
