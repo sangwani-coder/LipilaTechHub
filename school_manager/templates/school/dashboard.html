@@ -26,7 +26,7 @@
         <div class="card stat-card">
             <div class="card-body">
                 <h6 class="text-muted">Classes</h6>
-                <div class="stat-number">{{classes|default:0}}</div>
+                <div class="stat-number">{{total_classes|default:0}}</div>
                 <small class="text-muted">{{class_sections|default:0}} sections per grade</small>
             </div>
         </div>
@@ -55,8 +55,9 @@
             </div>
             <div class="card-body">
                 <canvas id="enrollmentChart" height="250">
-                    
+                    <p class="text-center text-muted">Loading chart...</p>
                 </canvas>
+
             </div>
         </div>
     </div>
@@ -119,7 +120,7 @@
             <div class="card-body">
                 <div class="row text-center">
                     <div class="col-4 mb-3">
-                        <a href="#" class="btn btn-light rounded-circle p-3 mb-2">
+                        <a href="{#}" class="btn btn-light rounded-circle p-3 mb-2">
                             <i class="fas fa-user-plus fa-2x text-primary"></i>
                         </a>
                         <div>Add Student</div>

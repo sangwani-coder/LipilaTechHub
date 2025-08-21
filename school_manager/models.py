@@ -1,3 +1,4 @@
+from locale import currency
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
@@ -5,6 +6,10 @@ from commanddesk.models import Businesse
 User = get_user_model()
 
 class SchoolProfile(models.Model):
+    CURRENCY_CHOICES = (
+        ('ZMW', 'Zambian Kwacha'),
+        ('USD', 'US Dollar'),
+    )
     SCHOOL_TYPE_CHOICES = (
         ('combined', 'Combined School'),
         ('daycare', 'Day Care'),
@@ -46,9 +51,11 @@ class SchoolProfile(models.Model):
     established_date = models.DateField(blank=True, null=True)
     about = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    currency = models.CharField(max_length=10, choices=CURRENCY_CHOICES, default='ZMW')
+
     
     def __str__(self):
-        return f"{self.name} ({self.get_type_display()})"
+        return f"{self.name}"
 
 class AcademicSession(models.Model):
     name = models.CharField(max_length=100)  # e.g., 2023/2024
@@ -59,6 +66,15 @@ class AcademicSession(models.Model):
     
     def __str__(self):
         return self.name
+    
+    def save(self, *args, **kwargs):
+        # Ensure only one session is current per school
+        if self.is_current:
+            AcademicSession.objects.filter(
+                school=self.school, is_current=True
+            ).exclude(pk=self.pk).update(is_current=False)
+        super().save(*args, **kwargs)
+
 
 class Term(models.Model):
     TERM_CHOICES = (
@@ -75,15 +91,37 @@ class Term(models.Model):
     
     def __str__(self):
         return f"{self.get_name_display()} - {self.session.name}"
+    
+    def save(self, *args, **kwargs):
+        # Ensure only one term is current per session
+        if self.is_current:
+            Term.objects.filter(
+                session=self.session, is_current=True
+            ).exclude(pk=self.pk).update(is_current=False)
+        super().save(*args, **kwargs)
 
 class ClassLevel(models.Model):
     name = models.CharField(max_length=100)  # e.g., Primary 1, JSS1, etc.
     school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
     description = models.TextField(blank=True, null=True)
     class_teacher = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'user_type': 'teacher'})
-    
+        
     def __str__(self):
         return f"{self.name} - {self.school.name}"
+
+class Fee(models.Model):
+    name = models.CharField(max_length=100)  # e.g., Tuition Fee, Exam Fee
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    class_levels = models.ManyToManyField(ClassLevel, related_name='fees')
+    term = models.ForeignKey(Term, on_delete=models.CASCADE, related_name='fees')
+    description = models.TextField(blank=True, null=True)
+        
+    def __str__(self):
+        return f"{self.name} - {self.amount}"
+    
+    class Meta:
+        unique_together = ('name', 'term')
+
 
 class Subject(models.Model):
     name = models.CharField(max_length=100)
@@ -94,6 +132,19 @@ class Subject(models.Model):
     
     def __str__(self):
         return f"{self.name} ({self.school.name})"
+
+    # Override save method to ensure unique subject names per school
+    # and code names
+    def save(self, *args, **kwargs):
+        if not self.code:
+            self.code = self.name[:3].upper()
+        # Ensure unique subject names per school
+        if Subject.objects.filter(name=self.name, school=self.school).exclude(pk=self.pk).exists():
+            raise ValueError("Subject with this name already exists in this school.")  
+        if Subject.objects.filter(code=self.code, school=self.school).exclude(pk=self.pk).exists():
+            raise ValueError("Subject with this code already exists in this school.")
+        super().save(*args, **kwargs)
+
 
 class Student(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'student'})
@@ -107,6 +158,8 @@ class Student(models.Model):
 
 class Teacher(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'teacher'})
+    school = models.ForeignKey(SchoolProfile, on_delete=models.SET_NULL, null=True, blank=True)
+    department = models.CharField(max_length=100, blank=True, null=True)
     staff_id = models.CharField(max_length=50, unique=True)
     qualification = models.CharField(max_length=100, blank=True, null=True)
     specialization = models.CharField(max_length=100, blank=True, null=True)
@@ -169,6 +222,7 @@ class Payment(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     payment_type = models.CharField(max_length=20, choices=PAYMENT_TYPE_CHOICES)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
+    term = models.ForeignKey(Term, on_delete=models.CASCADE, related_name='payments')
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')

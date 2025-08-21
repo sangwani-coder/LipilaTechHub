@@ -119,13 +119,13 @@
                     <hr>
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a class="nav-link active" href="#">
+                            <a class="nav-link active" href="{% url 'school:dashboard' %}">
                                 <i class="fas fa-tachometer-alt"></i> Dashboard
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-clipboard-list"></i> Classes
+                            <a class="nav-link" href="{% url 'school:classlevel_list' %}">
+                                <i class="fas fa-clipboard-list"></i> Classes/Programs
                             </a>
                         </li>
                         <li class="nav-item">
@@ -140,8 +140,8 @@
                         </li>
     
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-book"></i> Subjects
+                            <a class="nav-link" href="{% url 'school:subject_list' %}">
+                                <i class="fas fa-book"></i> Subjects/Courses
                             </a>
                         </li>
                         <li class="nav-item">
@@ -150,7 +150,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'school:fee_list' %}">
                                 <i class="fas fa-file-invoice-dollar"></i> Fees
                             </a>
                         </li>
@@ -168,8 +168,14 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
-                                href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}">
-                                <i class="fas fa-cog"></i> Settings
+                                href="{% url 'school:session_list' %}">
+                                <i class="fas fa-cog"></i> School Session Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                                href="{% url 'school:term_list' %}">
+                                <i class="fas fa-cog"></i> School Term Settings
                             </a>
                         </li>
                     </ul>
@@ -181,7 +187,7 @@
                 <!-- Top Navigation -->
                 <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4 rounded shadow-sm">
                     <div class="container-fluid">
-                        <span class="navbar-brand">Admin Dashboard</span>
+                        <span class="navbar-brand">Admin Dashboard ({{request.session.school_term|default:'Term Not Set'}} Term: {{request.session.school_session|default:"Session Not Set"}})</span>
                         <div class="d-flex align-items-center">
                             <div class="dropdown me-3">
                                 <a href="#" class="dropdown-toggle" id="notificationsDropdown"
