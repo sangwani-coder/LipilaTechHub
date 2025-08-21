@@ -1,6 +1,6 @@
 {% extends 'lbs_base.html' %}
 
-{% block title %}Registration {% endblock %}
+{% block title %}LBS - Patron Registration {% endblock %}
 {% load static %}
 {% load widget_tweaks %}
 {% block extra_css %}
@@ -8,11 +8,12 @@
 {% endblock extra_css %}
 {% block content %}
 <div class="max-w-md mx-auto mt-12 bg-white shadow-lg rounded-lg p-6">
-    <h6 class="text-2xl font-bold text-gray-800 mb-6 text-center">Create Account</h6>
-    <form method="post" class="space-y-4">
-      {% csrf_token %}
+  <h6 class="text-2xl font-bold text-gray-800 mb-6 text-center">Create Patron Account</h6>
+  <p class="text-blue-900 hover:underline"><a href="{% url 'accounts:register_account_admin' %}">Register A Business or Organization</a>.</p>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
 
-      {% for field in form %}
+    {% for field in form %}
         <div>
           <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
             {{ field.label }}
@@ -26,18 +27,22 @@
           {% endfor %}
         </div>
       {% endfor %}
-           
-      <button type="submit" id="register-btn"
-        class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded transition duration-200">
-        Submit
-        <span class="loader ml-2 hidden"></span>
-      </button>
-      <!-- cancle -->
-        <a href="{% url 'index' %}" class="w-full text-center block bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition duration-200">
-            Cancel
-        </a>
-    </form>
-    <p class="text-green-900 hover:underline"><a href="{% url 'accounts:login' %}">Login</a>.</p>
-    <p class="text-blue-900 hover:underline"><a href="{% url 'accounts:register_account_admin' %}">Register A Business</a>.</p>
+    <button type="submit" id="submitBtn"
+      class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded transition duration-200">
+      Register
+      <span class="loader" style="display: none;"></span>
+      <span class="spinner-border spinner-border-sm hidden" role="status" aria-hidden="true"></span>
+    </button>
+    <!-- cancle -->
+    <a href="{% url 'index' %}"
+      class="w-full text-center block bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition duration-200">
+      Cancel
+    </a>
+  </form>
+  <p class="text-green-900 hover:underline"><a href="{% url 'accounts:login' %}"> Already have an account? Login</a>.
+  </p>
+  <p class="text-gray-500 text-xs mt-4">By registering, you agree to our <a href="{% url 'lbs:terms_of_service' %}"
+      class="text-blue-600 hover:underline">Terms of Service</a> and <a href="{% url 'lbs:privacy_policy' %}"
+      class="text-blue-600 hover:underline">Privacy Policy</a>.</p>
 </div>
 {% endblock content %}

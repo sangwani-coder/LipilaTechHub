@@ -1,8 +1,8 @@
 {% extends 'service_base.html' %}
 {% load static %}
-
+{% block title %} LBS-Patron {% endblock %}
 {% block content %}
-{% with service_name="LBS-HR" image1_url="../../static/images/header.jpg" image2_url="../../static/images/head.jpg" service_description="Manage your sales process seamlessly with inventory tracking, invoicing, and detailed reports." cta_primary_text="Get Started" cta_primary_url="/accounts/login/" cta_secondary_text="Learn More" cta_secondary_url="/features/#sales" %}
+{% with service_name="LBS-Patron" image1_url="../../static/images/assets/img-3.jpg" image2_url="../../static/images/assets/img-4.jpg" service_description=" Grow your content creation business with tools for managing patrons, projects, and payments." cta_primary_text="Get Started" cta_primary_url="/accounts/login/" cta_secondary_text="Learn More" cta_secondary_url="/features/#patron" %}
     {{ block.super }}
 {% endwith %}
 {% endblock %}

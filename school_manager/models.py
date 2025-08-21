@@ -1,29 +1,44 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
+from commanddesk.models import Businesse
 User = get_user_model()
 
 class SchoolProfile(models.Model):
     SCHOOL_TYPE_CHOICES = (
+        ('combined', 'Combined School'),
         ('daycare', 'Day Care'),
         ('preschool', 'Pre-School'),
         ('primary', 'Primary School'),
         ('secondary', 'Secondary School'),
         ('high', 'High School'),
         ('tertiary', 'Tertiary Institution'),
+        ('tuition', 'Tuition Center'),
+        ('academy', 'Academy'),
+        ('college', 'College'),
+        ('university', 'University'),
+        ('technical', 'Technical/Vocational School'),
         ('vocational', 'Vocational School'),
         ('special', 'Special Education'),
-        ('international', 'International School'),
     )
-    
+    SCHOOL_MANAGEMENT_CHOICES = (
+        ('private', 'Private'),
+        ('public', 'Public'),
+        ('community', 'Community'),
+        ('faith_based', 'Faith-Based'),
+        ('trust', 'Trust'),
+        ('international', 'International'),
+    )
+    owner = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='school_profiles')
     name = models.CharField(max_length=200)
     type = models.CharField(max_length=20, choices=SCHOOL_TYPE_CHOICES)
+    management_type = models.CharField(max_length=20, choices=SCHOOL_MANAGEMENT_CHOICES, default='private')
     motto = models.CharField(max_length=200, blank=True, null=True)
     logo = models.ImageField(upload_to='school_logos/', blank=True, null=True)
     address = models.TextField()
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
-    country = models.CharField(max_length=100, default='Nigeria')
+    country = models.CharField(max_length=100, default='Zambia')
     postal_code = models.CharField(max_length=20, blank=True, null=True)
     phone = models.CharField(max_length=20)
     email = models.EmailField()

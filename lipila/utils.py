@@ -163,11 +163,12 @@ def update_discount_usage_count(discount):
     discount.refresh_from_db()
 
 
-def get_user_business(user):
+def get_business_profile(user):
     """
     Fetch the business associated with a user.
     Returns:
-        BusinessEntity instance if it exists, None otherwise options[Business, School, LoanVendor.
+        BusinessEntity instance if it exists,
+        None otherwise options[Business, School, LoanVendor.
     """
     business_models = [Businesse]
     for model in business_models:

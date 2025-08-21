@@ -1,7 +1,7 @@
 from django import forms
 from decimal import Decimal
 from commanddesk.models import Employee, Department, PayrollRecord, PayrollPeriod
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from .models import Expense
 from django.contrib.auth import get_user_model
 User = get_user_model()
@@ -36,7 +36,7 @@ class AddPayrollRecordForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         self.payroll_period = kwargs.pop('payroll_period', None)
         super().__init__(*args, **kwargs)
-        company = get_user_business(self.request.user)
+        company = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             
@@ -86,7 +86,7 @@ class PayrollRecordEditForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
-        company = get_user_business(self.request.user)
+        company = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             # Get the current payroll period instance from the form instance

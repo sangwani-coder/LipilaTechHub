@@ -24,7 +24,7 @@ from .forms import (UserRegistrationForm, BusinessSignupForm,
                           UserEditForm, KYCEditForm, BusinesseForm)
 from lipila.models import UserPayLaterAccount, KYCData
 from lipila.tokens import business_activation_token
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from django.http import JsonResponse
 from zambia_geo.utils import get_city_choices
 from django.contrib.auth import get_user_model
@@ -41,7 +41,7 @@ def load_cities(request):
 @custom_login_required
 def profile_preview(request):
     profile = request.user
-    business = get_user_business(profile)
+    business = get_business_profile(profile)
     try:
         kyc_data = KYCData.objects.get(user=profile)
     except KYCData.DoesNotExist:
@@ -74,7 +74,7 @@ def profile_edit(request):
     except KYCData.DoesNotExist:
         kyc_data = KYCData.objects.create(user=user)  # Create if missing
 
-    business = get_user_business(user)
+    business = get_business_profile(user)
     
    
     if request.method == 'POST':
@@ -127,7 +127,7 @@ def business_profile_edit(request):
 
 def register_patron(request):
     if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
+        form = UserRegistrationForm(request.POST, user_type='patron')
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
@@ -137,7 +137,7 @@ def register_patron(request):
             messages.success(request, "Account created successfully.")
             return redirect("patron:dashboard", user=request.user)
         else:
-            messages.error(request, "Invalid form data. Please try again.")
+            messages.error(request, form.errors)
             form = UserRegistrationForm(user_type='patron')
             return render(request, "accounts/register_patron.html", {"form": form})
     else:
@@ -147,20 +147,27 @@ def register_patron(request):
 
 def register_account_admin(request):
     if request.user.is_authenticated:
-        user_business = get_user_business(request.user)
+        user_business = get_business_profile(request.user)
         if user_business:
             messages.error(request, "You already have a business account. Please contact support if you need assistance.")
             return redirect("lbs:dashboard")
         return redirect("accounts:register_business")
 
     if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
+        form = UserRegistrationForm(request.POST, user_type='admin')
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
             user.role = 'admin'
             user.save()
-            messages.success(request, "Account created successfully. Add Business Details")
+            messages.success(request, "Admin account created successfully. Please register your business next.")
+            # Automatically log in the user after registration
+            user.refresh_from_db()  # Refresh the user instance to get the latest data
+            user = authenticate(username=user.username, password=form.cleaned_data["password"])
+            if user is None:
+                messages.error(request, "Authentication failed. Please try again.")
+                return redirect("accounts:register_account_admin")
+            # Log the user in
             login(request, user)
             return redirect("accounts:register_business")
         else:
@@ -173,7 +180,7 @@ def register_account_admin(request):
 
 @custom_login_required
 def register_business(request):
-    user_business = get_user_business(request.user)
+    user_business = get_business_profile(request.user)
     if user_business:
         messages.error(request, "You already have a business account. Please contact support if you need assistance.")
         return redirect("lbs:dashboard")

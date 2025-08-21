@@ -111,7 +111,7 @@ def generate_pdf_receipt(business, document):
         business.logo_pdf_path = f"file://{logo_path}"
     else:
         business.logo_pdf_path = os.path.join(
-            settings.STATIC_ROOT, 'images/default.jpg')
+            settings.STATIC_ROOT, 'images/logo.jpeg')
    
     report_generated_time = now
     # calculate total amount including tax_amount and discount
@@ -155,7 +155,7 @@ def generate_pdf_document(business, invoice, document_type='INVOICE'):
         business.logo_pdf_path = f"file://{logo_path}"
     else:
         business.logo_pdf_path = os.path.join(
-            settings.STATIC_ROOT, 'images/default.jpg')
+            settings.STATIC_ROOT, 'images/logo.jpeg')
 
     terms = invoice.terms
     notes = invoice.notes

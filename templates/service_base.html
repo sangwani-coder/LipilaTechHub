@@ -1,7 +1,7 @@
 {% extends 'lbs_base.html' %}
 {% load static %}
 
-{% block title %}{{ service_name }} - Lipila Business Suite{% endblock %}
+{% block title %}{{ service_name }} {% endblock %}
 
 {% block content %}
 <main class="relative z-20 w-full max-w-7xl mx-auto px-4 py-12">
@@ -17,7 +17,7 @@
     <!-- Service Description -->
     <section class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm mb-8">
         <h1 class="text-3xl font-bold text-yellow-400 mb-4">{{ service_name }}</h1>
-        <p class="text-gray-200 leading-relaxed">{{ service_description }}</p>
+        <p class="text-gray-400 leading-relaxed">{{ service_description }}</p>
     </section>
 
     <!-- Call to Action Buttons -->
@@ -39,7 +39,7 @@
     100% { transform: translateX(0); }
 }
 .animate-slide {
-    width: 200%;
+    width: 100%;
     animation: slide 8s infinite;
 }
 </style>

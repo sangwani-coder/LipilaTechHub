@@ -35,7 +35,7 @@ from commanddesk.utils import (
     recent_activities, calculate_vat, create_transaction,
 )
 from commanddesk.forms import DocumentItemForm, CustomerForm
-from lipila.utils import get_user_business, get_bill_to_object
+from lipila.utils import get_business_profile, get_bill_to_object
                             
 from sales.utils import (generate_pdf_receipt, generate_pdf_document, get_business_new_customers,
                           generate_transactions_statement_pdf)
@@ -122,7 +122,7 @@ def create_sales_doc(request):
     """
     Creates a sales document to bill to selected customer.
     """
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     if request.method == "POST":
         document_type = request.POST.get("document_type")
         customer_id = request.POST.get("customer_id")
@@ -429,7 +429,7 @@ def document_detail(request, id):
         messages.error(request, "Invalid document ID provided.")
         return redirect("sales:document_list", 'documents')
 
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     base_url = settings.BASE_URL
     share_link = request.build_absolute_uri(
         f"{base_url}:8000/sales/billing/details/{document.document_number}/?type={document.document_type}"
@@ -1348,7 +1348,7 @@ def sales_dashboard_view(request):
     # if request.user.is_staff:
     #     return redirect(reverse("admin_dashboard"))
 
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     if business:
         if not business.is_active:
             messages.warning(request, 
@@ -1425,7 +1425,7 @@ def sales_dashboard_view(request):
 
 def download_receipt(request, pk):
     transaction = Transaction.objects.get(id=pk)
-    business = get_user_business(transaction.owner)
+    business = get_business_profile(transaction.owner)
     receipt_type = 'Original'
     receipt_date = transaction.created_on
     report_generated_time = NOW
@@ -1456,7 +1456,7 @@ def transaction_details_view(request, reference):
 
 @custom_login_required
 def transaction_history_view(request):
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     
     transactions_list = Transaction.objects.filter(
         owner=request.user).order_by("-created_on")
@@ -1479,7 +1479,7 @@ def transaction_report_view(request):
     if request.method == "POST":
         start_date = request.POST.get("start_date")
         end_date = request.POST.get("end_date")
-        business = get_user_business(request.user)
+        business = get_business_profile(request.user)
 
         # Generate a unique identifier for the report (e.g., using a UUID)
         report_id = generate_reference()
@@ -1536,7 +1536,7 @@ def transaction_report_view(request):
 @custom_login_required
 def generate_receipt(request, pk):
     document = get_object_or_404(InvoicePayment, id=pk)
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     # Generate the PDF
     pdf = generate_pdf_receipt(business, document)
     # Create a document download count
@@ -1557,7 +1557,7 @@ def generate_document(request, pk):
     document = get_object_or_404(Document, id=pk)
     doc_number = document.document_number
     creator = document.created_by
-    business = get_user_business(creator)
+    business = get_business_profile(creator)
     pdf = generate_pdf_document(business, document)
     # Create a document download count
     DocumentDownload.objects.create(
@@ -1690,7 +1690,7 @@ def billing_view(request):
 
 @custom_login_required
 def discounts_view(request):
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     discounts = LipilaPromotionDiscount.objects.filter(business=business)
     context = {
         "discounts": discounts,

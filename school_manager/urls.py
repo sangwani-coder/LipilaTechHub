@@ -6,7 +6,8 @@ from django.conf.urls.static import static
 from . import views
 
 
-urlpatterns = [    
+urlpatterns = [
+    path('school/<int:pk>/edit/', views.school_profile_update, name="school_profile_update"),
     path('', views.index, name='index'),
     path('dashboard/', views.dashboard, name='dashboard'),
 ]

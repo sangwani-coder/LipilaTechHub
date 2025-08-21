@@ -8,8 +8,8 @@
         <div class="card stat-card">
             <div class="card-body">
                 <h6 class="text-muted">Total Students</h6>
-                <div class="stat-number">1,245</div>
-                <small class="text-success"><i class="fas fa-arrow-up"></i> 5.2% from last month</small>
+                <div class="stat-number">{{total_students | default:0}}</div>
+                <small class="text-success"><i class="fas fa-arrow-up"></i> {{student_growth | default:0 }}% from last month</small>
             </div>
         </div>
     </div>
@@ -17,8 +17,8 @@
         <div class="card stat-card">
             <div class="card-body">
                 <h6 class="text-muted">Total Teachers</h6>
-                <div class="stat-number">48</div>
-                <small class="text-success"><i class="fas fa-arrow-up"></i> 2 new this month</small>
+                <div class="stat-number">{{total_teachers|default:0}}</div>
+                <small class="text-success"><i class="fas fa-arrow-up"></i> {{new_teachers|default:0}} new this month</small>
             </div>
         </div>
     </div>
@@ -26,8 +26,8 @@
         <div class="card stat-card">
             <div class="card-body">
                 <h6 class="text-muted">Classes</h6>
-                <div class="stat-number">24</div>
-                <small class="text-muted">6 sections per grade</small>
+                <div class="stat-number">{{classes|default:0}}</div>
+                <small class="text-muted">{{class_sections|default:0}} sections per grade</small>
             </div>
         </div>
     </div>
@@ -35,8 +35,8 @@
         <div class="card stat-card">
             <div class="card-body">
                 <h6 class="text-muted">Today's Attendance</h6>
-                <div class="stat-number">92%</div>
-                <small class="text-danger"><i class="fas fa-arrow-down"></i> 3% below average</small>
+                <div class="stat-number">{{attendance|default:0}}%</div>
+                <small class="text-danger"><i class="fas fa-arrow-down"></i> {{attendance_avg|default:0}}% {{attendance_note}}</small>
             </div>
         </div>
     </div>
@@ -54,7 +54,9 @@
                 </select>
             </div>
             <div class="card-body">
-                <canvas id="enrollmentChart" height="250"></canvas>
+                <canvas id="enrollmentChart" height="250">
+                    
+                </canvas>
             </div>
         </div>
     </div>
@@ -65,34 +67,19 @@
             </div>
             <div class="card-body p-0">
                 <div class="list-group list-group-flush">
+                    {% for notification in notifications %}
                     <a href="#" class="list-group-item list-group-item-action">
                         <div class="d-flex justify-content-between">
-                            <span>New student registration</span>
-                            <small class="text-muted">2h ago</small>
+                            <span>{{notification.title}}</span>
+                            <small class="text-muted">{{notification.created_at}}</small>
                         </div>
-                        <small class="text-muted">John Doe - Grade 5</small>
+                        <small class="text-muted">{{notification.message}}</small>
                     </a>
-                    <a href="#" class="list-group-item list-group-item-action">
-                        <div class="d-flex justify-content-between">
-                            <span>Fee payment received</span>
-                            <small class="text-muted">5h ago</small>
-                        </div>
-                        <small class="text-muted">Jane Smith - $150</small>
-                    </a>
-                    <a href="#" class="list-group-item list-group-item-action">
-                        <div class="d-flex justify-content-between">
-                            <span>Staff meeting scheduled</span>
-                            <small class="text-muted">1d ago</small>
-                        </div>
-                        <small class="text-muted">Tomorrow at 10:00 AM</small>
-                    </a>
-                    <a href="#" class="list-group-item list-group-item-action">
-                        <div class="d-flex justify-content-between">
-                            <span>New teacher joined</span>
-                            <small class="text-muted">2d ago</small>
-                        </div>
-                        <small class="text-muted">Mr. Johnson - Mathematics</small>
-                    </a>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted">
+                        No recent notifications.
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -106,33 +93,21 @@
                 Upcoming Events
             </div>
             <div class="card-body">
+                {% for event in upcoming_events %}
                 <div class="alert alert-light alert-notification d-flex align-items-center mb-3">
                     <div class="flex-shrink-0 me-3">
                         <i class="fas fa-calendar-day text-danger"></i>
                     </div>
                     <div>
-                        <strong>Sports Day</strong>
-                        <div class="text-muted">Friday, June 10, 2023</div>
+                        <strong>{{event.title}}</strong>
+                        <div class="text-muted">{{event.start_date}}</div>
                     </div>
                 </div>
-                <div class="alert alert-light alert-notification d-flex align-items-center mb-3">
-                    <div class="flex-shrink-0 me-3">
-                        <i class="fas fa-microscope text-primary"></i>
-                    </div>
-                    <div>
-                        <strong>Science Fair</strong>
-                        <div class="text-muted">Monday, June 20, 2023</div>
-                    </div>
+                {% empty %}
+                <div class="alert alert-light text-center">
+                    <strong>No upcoming events.</strong>
                 </div>
-                <div class="alert alert-light alert-notification d-flex align-items-center">
-                    <div class="flex-shrink-0 me-3">
-                        <i class="fas fa-graduation-cap text-success"></i>
-                    </div>
-                    <div>
-                        <strong>Graduation Ceremony</strong>
-                        <div class="text-muted">Friday, July 15, 2023</div>
-                    </div>
-                </div>
+                {% endfor %}
             </div>
         </div>
     </div>
@@ -174,7 +149,7 @@
                         <div>View Reports</div>
                     </div>
                     <div class="col-4 mb-3">
-                        <a href="#" class="btn btn-light rounded-circle p-3 mb-2">
+                        <a href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}" class="btn btn-light rounded-circle p-3 mb-2">
                             <i class="fas fa-cog fa-2x text-secondary"></i>
                         </a>
                         <div>Settings</div>

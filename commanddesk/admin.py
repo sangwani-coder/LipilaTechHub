@@ -14,6 +14,17 @@ from .models import (
     Transaction, Document, DocumentItem, Businesse, Bill,
     Testimonial, Promotion, Employee, Department,
     )
+from accounts_manager.models import User
+
+
+@admin.register(User)
+class UserAdmin(admin.ModelAdmin):
+    """
+    Admin class for User model.
+    """
+    list_display = ('username', 'email', 'first_name', 'user_type', 'last_name', 'is_active', 'is_staff')
+    search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type')
+    list_filter = ('is_active', 'is_staff')
 
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):

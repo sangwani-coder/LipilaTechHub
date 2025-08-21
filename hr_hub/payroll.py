@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.utils.timezone import now
 from commanddesk.models import PayrollPeriod, PayrollRecord
 from commanddesk.decorators import custom_login_required
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from lipila.forms import AddPayrollRecordForm, PayrollPeriodForm, PayrollRecordEditForm
 
 
@@ -38,7 +38,7 @@ def create_payroll_period(request):
         form = PayrollPeriodForm(request.POST)
         if form.is_valid():
             payroll_record = form.save(commit=False)
-            payroll_record.company = get_user_business(request.user)
+            payroll_record.company = get_business_profile(request.user)
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Created")
@@ -130,7 +130,7 @@ class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
         return (
             super()
             .get_queryset()
-            .filter(company=get_user_business(self.request.user))
+            .filter(company=get_business_profile(self.request.user))
         )
 
     def get_context_data(self, **kwargs):
@@ -153,7 +153,7 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         """Only show payroll periods belonging to the user's company"""
-        return super().get_queryset().filter(company=get_user_business(self.request.user))
+        return super().get_queryset().filter(company=get_business_profile(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

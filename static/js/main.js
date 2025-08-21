@@ -1,3 +1,31 @@
+document.querySelectorAll(".messages li").forEach(function (msg) {
+	// Auto-hide after 5 seconds
+	setTimeout(() => {
+		msg.style.opacity = "0"; // fade out
+		setTimeout(() => msg.remove(), 500); // remove after fade
+	}, 5000);
+
+	// Manual close
+	msg.querySelector(".close-message").addEventListener("click", function () {
+		msg.style.opacity = "0";
+		setTimeout(() => msg.remove(), 500);
+	});
+});
+
+document.querySelector("form").addEventListener("submit", function (e) {
+	var btn = document.getElementById('submitBtn');
+	var loader = btn.querySelector('.loader');
+	var spinner = btn.querySelector('.spinner-border');
+
+	// Hide "Next" text only, not the entire content
+	btn.firstChild.textContent = "Processing... ";
+
+	loader.style.display = 'inline-block';
+	spinner.classList.remove('hidden');
+
+	btn.classList.add('opacity-50', 'cursor-not-allowed');
+	btn.disabled = true;
+});
 /**
  * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
  */
@@ -288,7 +316,7 @@ if (setPaidButton) {
 	setPaidButton.addEventListener('click', function (event) {
 		// Prevent the default form submission
 		event.preventDefault();
-	
+
 		// Show the confirmation dialog
 		if (confirm('Confirm Document Status update?')) {
 			document.getElementById('status-update').submit(); // Submit the form

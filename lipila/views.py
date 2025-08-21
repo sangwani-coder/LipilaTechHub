@@ -9,7 +9,7 @@ from django.utils import timezone
 from commanddesk.utils import total_costs_for_business, recent_activities
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Transaction, Document
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from django.contrib.auth import get_user_model
 User = get_user_model()
 now = timezone.localtime(timezone.now())
@@ -23,7 +23,7 @@ def main_dashboard_view(request):
     # manage staff users, redirect to admin dashboard
     if request.user.is_staff:
         return redirect(reverse("admin_dashboard"))
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
     if business:
         if not business.is_active:
             messages.warning(request, 

@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.core.paginator import Paginator
 from commanddesk.models import Transaction, Document
-from lipila.utils import total_payments, get_user_business
+from lipila.utils import total_payments, get_business_profile
 now = timezone.localtime(timezone.now())
 
 User = get_user_model()
@@ -20,7 +20,7 @@ def dashboard(request, user):
             return redirect(reverse("investment:investor_dashboard"))
     except Exception:
         pass
-    business = get_user_business(request.user)
+    business = get_business_profile(request.user)
 
     if business:
         return redirect(reverse("lbs:dashboard"))

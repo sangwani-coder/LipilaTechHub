@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.utils.timezone import now
 from unittest.mock import patch
 
-from lipila.utils import get_user_business, apply_discount
+from lipila.utils import get_business_profile, apply_discount
 from lipila.models import LipilaPromotionDiscount as Discount
 from commanddesk.models import Businesse
 from django.contrib.auth import get_user_model
@@ -166,12 +166,12 @@ class GetUserBusinessTests(TestCase):
         )
 
 
-    def test_get_user_business(self):
-        business = get_user_business(self.user)
+    def test_get_business_profile(self):
+        business = get_business_profile(self.user)
         self.assertIsNotNone(business)
         self.assertEqual(business, self.business)
 
-    def test_get_user_business_none(self):
+    def test_get_business_profile_none(self):
         user = User.objects.create_user(username='user1', password='password')
-        business = get_user_business(user)
+        business = get_business_profile(user)
         self.assertIsNone(business)

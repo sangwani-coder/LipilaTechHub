@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 {% load static %}
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/ui/main.css' %}">
     <style>
         :root {
             --primary-color: #3498db;
@@ -72,11 +74,41 @@
         .alert-notification {
             border-left: 4px solid var(--accent-color);
         }
+        .logo-thumbnail {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
     </style>
 </head>
 
 <body>
     <div class="container-fluid">
+        <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }} flex items-center justify-between p-2 rounded-md mb-2">
+                    <span>
+                        {% if message.tags == "success" %}
+                        <i class="bi bi-check-circle text-green-600"></i>
+                        {% elif message.tags == "error" %}
+                        <i class="bi bi-exclamation-circle text-red-600"></i>
+                        {% elif message.tags == "warning" %}
+                        <i class="bi bi-exclamation-triangle text-yellow-600"></i>
+                        {% elif message.tags == "info" %}
+                        <i class="bi bi-info-circle text-blue-600"></i>
+                        {% endif %}
+                        {{ message }}
+                    </span>
+                    <!-- cancel/close icon -->
+                    <i class="bi bi-x-circle cursor-pointer text-gray-500 hover:text-red-600 ml-3 close-message"></i>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
         <div class="row">
             <!-- Sidebar -->
             <div class="col-md-2 sidebar p-0">
@@ -93,6 +125,11 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#">
+                                <i class="fas fa-clipboard-list"></i> Classes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
                                 <i class="fas fa-users"></i> Students
                             </a>
                         </li>
@@ -101,11 +138,7 @@
                                 <i class="fas fa-chalkboard-teacher"></i> Teachers
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-clipboard-list"></i> Classes
-                            </a>
-                        </li>
+    
                         <li class="nav-item">
                             <a class="nav-link" href="#">
                                 <i class="fas fa-book"></i> Subjects
@@ -121,8 +154,21 @@
                                 <i class="fas fa-file-invoice-dollar"></i> Fees
                             </a>
                         </li>
+                        <!-- events link -->
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-calendar-check"></i> Events
+                            </a>
+                        </li>
+                        <!-- Announcement -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-bullhorn"></i> Announcements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                                href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}">
                                 <i class="fas fa-cog"></i> Settings
                             </a>
                         </li>
@@ -155,22 +201,26 @@
                             <div class="dropdown">
                                 <a href="#" class="dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
                                     {% if user.logo %}
-                                    <img src="https://via.placeholder.com/40" class="rounded-circle me-2" alt="User">
+                                    <img src="{{user.logo.url}}" class="logo-thumbnail" alt="User">
                                     {% else %}
-                                    <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="Logo">
+                                    <img src="{% static 'images/logo.jpeg' %}" class="logo-thumbnail" alt="Logo">
 
                                     {% endif %}
-                                    <span>{{request.user.username}}</span>
+                                    <span>{{ request.session.business_name|default:request.user.username}}</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-2"></i> Profile</a>
+                                    <li><a class="dropdown-item" href="{% url 'school:school_profile_update' request.session.school_profile_id %}"><i
+                                                class="fas fa-user me-2"></i> School Profile</a>
                                     </li>
-                                    <li><a class="dropdown-item" href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}"><i class="fas fa-cog me-2"></i> Settings</a>
+                                    <li><a class="dropdown-item"
+                                            href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}"><i
+                                                class="fas fa-cog me-2"></i> Settings</a>
                                     </li>
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                    <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>
+                                    <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i
+                                                class="fas fa-sign-out-alt me-2"></i>
                                             Logout</a></li>
                                 </ul>
                             </div>
@@ -188,6 +238,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
     {% block scripts %}{% endblock %}
 </body>
 

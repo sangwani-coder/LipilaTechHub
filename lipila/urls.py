@@ -12,7 +12,7 @@ urlpatterns = [
     # Information URLS - services, terms and privacy
     path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     path('info/cookie-policy/', views.cookie_policy_view, name='cookie_policy'),
-    path('info/terms/', views.terms_view, name='terms'),
+    path('info/terms/', views.terms_view, name='terms_of_service'),
     
     # Template Views urls
     path('success/', TemplateView.as_view(template_name='success.html'), name='success'),

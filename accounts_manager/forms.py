@@ -43,18 +43,30 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["username", "email", "password", 'user_type']
+        fields = ["username", "email", 'user_type', "password", "confirm_password"]
 
     def __init__(self, *args, **kwargs):
+        self.user_type = kwargs.pop('user_type')
         super().__init__(*args, **kwargs)
         
-        if kwargs['user_type']=='patron':
+        if self.user_type =='patron':
             # Limit user_type choices to only patron and creator
             self.fields['user_type'].choices = [
                 ('creator', _('Creator')),
                 ('patron', _('Patron')),
                 ('guest', _('Guest')),
             ]
+        elif self.user_type == 'admin':
+            # Limit user_type choices to only admin
+            self.fields['user_type'].choices = [
+                ('admin', _('Admin')),
+            ]
+        else:
+            # Default to all user types
+            self.fields['user_type'].choices = User.USER_TYPE_CHOICES
+        
+        # Set initial value for user_type
+        self.fields['user_type'].initial = self.user_type
         
         # Customize field labels
         self.fields['user_type'].label = _('User Role')

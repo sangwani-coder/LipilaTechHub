@@ -16,7 +16,7 @@ from .forms import (
     ChangeUserForm
 )
 from accounts_manager.forms import UserRegistrationForm
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -30,7 +30,7 @@ class InvestmentConsoleView(LoginRequiredMixin, DetailView):
     context_object_name = 'investor'
     
     def get_object(self):
-        return get_user_business(self.request.user)
+        return get_business_profile(self.request.user)
     
     def get_context_data(self, **kwargs):
         context =  super().get_context_data(**kwargs)
@@ -67,7 +67,7 @@ def register_investor(request):
                 # Then save investor with user reference
                 investor = investor_form.save(commit=False)
                 investor.user = user
-                investor.business = get_user_business(request.user)
+                investor.business = get_business_profile(request.user)
                 investor.save()
                 
                 messages.success(request, 'Investor account created successfully.')
@@ -114,7 +114,7 @@ class InvestorListView(LoginRequiredMixin, ListView):
         if hasattr(self.request.user, 'investor_profile'):
             queryset = Investor.objects.filter(business=self.request.user.investor_profile.business)
         elif hasattr(self.request.user, 'businesse_entities'):
-            queryset = Investor.objects.filter(business=get_user_business(self.request.user))
+            queryset = Investor.objects.filter(business=get_business_profile(self.request.user))
         
         # Exclude the current logged-in user's investor profile
         return queryset.exclude(user=self.request.user)
@@ -130,7 +130,7 @@ class InvestorDetailView(LoginRequiredMixin, DetailView):
         try:
             return Investor.objects.filter(business=self.request.user.investor_profile.business)
         except User.investor_profile.RelatedObjectDoesNotExist:
-            return Investor.objects.filter(business=get_user_business(self.request.user))
+            return Investor.objects.filter(business=get_business_profile(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -151,7 +151,7 @@ class InvestorUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
 
     def get_queryset(self):
         # Restrict to investors in the same business
-        return Investor.objects.filter(business=get_user_business(self.request.user))
+        return Investor.objects.filter(business=get_business_profile(self.request.user))
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -264,7 +264,7 @@ class InvestmentListView(LoginRequiredMixin, ListView):
             # Apply all filtering at the queryset level before pagination
             return queryset.filter(investor=self.request.user.investor_profile).select_related('stock')
         elif hasattr(self.request.user, 'businesse_entities'):
-            return queryset.filter(investor__business=get_user_business(self.request.user)).select_related('stock')
+            return queryset.filter(investor__business=get_business_profile(self.request.user)).select_related('stock')
         return queryset.none()
     
     def get_context_data(self, **kwargs):
@@ -319,7 +319,7 @@ class InvestmentDetailView(LoginRequiredMixin, DetailView):
         if hasattr(self.request.user, 'investor_profile'):
             return Investment.objects.filter(investor=self.request.user.investor_profile)
         elif hasattr(self.request.user, 'businesse_entities'):
-            return Investment.objects.filter(investor__business=get_user_business(self.request.user))
+            return Investment.objects.filter(investor__business=get_business_profile(self.request.user))
         return Investment.objects.none()
         
 
@@ -373,7 +373,7 @@ class PayoutListView(LoginRequiredMixin, ListView):
             ).select_related('investment__stock')
         elif hasattr(self.request.user, 'businesse_entities'):
             return Payout.objects.filter(
-                investment__investor__business=get_user_business(self.request.user)
+                investment__investor__business=get_business_profile(self.request.user)
             ).select_related('investment__stock')
         return Payout.objects.none()
 
