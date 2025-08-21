@@ -125,7 +125,12 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'school:classlevel_list' %}">
-                                <i class="fas fa-clipboard-list"></i> Classes/Programs
+                                <i class="fas fa-clipboard-list"></i> Classes / Programs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:subject_list' %}">
+                                <i class="fas fa-book"></i> Subjects / Courses
                             </a>
                         </li>
                         <li class="nav-item">
@@ -139,19 +144,10 @@
                             </a>
                         </li>
     
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'school:subject_list' %}">
-                                <i class="fas fa-book"></i> Subjects/Courses
-                            </a>
-                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="#">
                                 <i class="fas fa-calendar-alt"></i> Attendance
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'school:fee_list' %}">
-                                <i class="fas fa-file-invoice-dollar"></i> Fees
                             </a>
                         </li>
                         <!-- events link -->
@@ -166,16 +162,24 @@
                                 <i class="fas fa-bullhorn"></i> Announcements
                             </a>
                         </li>
+                        <!-- Add Settings section Title -->
+                         <hr>
+                         <h6 class="text-center text-white mt-2">Settings</h6>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:fee_list' %}">
+                                <i class="fas fa-file-invoice-dollar"></i> School Fees
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link"
                                 href="{% url 'school:session_list' %}">
-                                <i class="fas fa-cog"></i> School Session Settings
+                                <i class="fas fa-cog"></i> School Session
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link"
                                 href="{% url 'school:term_list' %}">
-                                <i class="fas fa-cog"></i> School Term Settings
+                                <i class="fas fa-cog"></i> School Term
                             </a>
                         </li>
                     </ul>
