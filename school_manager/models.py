@@ -17,7 +17,6 @@ class SchoolProfile(models.Model):
         ('primary', 'Primary School'),
         ('secondary', 'Secondary School'),
         ('high', 'High School'),
-        ('tertiary', 'Tertiary Institution'),
         ('tuition', 'Tuition Center'),
         ('academy', 'Academy'),
         ('college', 'College'),
@@ -51,11 +50,13 @@ class SchoolProfile(models.Model):
     established_date = models.DateField(blank=True, null=True)
     about = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    is_tertiary = models.BooleanField(default=False, help_text="Check if this is a tertiary institution.")
     currency = models.CharField(max_length=10, choices=CURRENCY_CHOICES, default='ZMW')
 
     
     def __str__(self):
         return f"{self.name}"
+
 
 class AcademicSession(models.Model):
     name = models.CharField(max_length=100)  # e.g., 2023/2024
@@ -100,6 +101,7 @@ class Term(models.Model):
             ).exclude(pk=self.pk).update(is_current=False)
         super().save(*args, **kwargs)
 
+
 class ClassLevel(models.Model):
     name = models.CharField(max_length=100)  # e.g., Primary 1, JSS1, etc.
     school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
@@ -108,6 +110,7 @@ class ClassLevel(models.Model):
         
     def __str__(self):
         return f"{self.name} - {self.school.name}"
+
 
 class Fee(models.Model):
     name = models.CharField(max_length=100)  # e.g., Tuition Fee, Exam Fee
@@ -147,15 +150,41 @@ class Subject(models.Model):
 
 
 class Student(models.Model):
+    """
+    Model representing a student in the tertially education school.
+    can login into the portal.
+    """
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'student'})
     admission_number = models.CharField(max_length=50, unique=True)
     class_level = models.ForeignKey(ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField()
-    guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='wards', limit_choices_to={'user_type': 'parent'})
+    sponsor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='beneficiaries', limit_choices_to={'user_type': 'sponsor'})
     
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.admission_number}"
 
+class Pupil(models.Model):
+    """
+    Model representing a pupil in the primary school.
+    Needs no login into the portal.
+    """
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    admission_number = models.CharField(max_length=50, unique=True)
+    class_level = models.ForeignKey(ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
+    date_of_admission = models.DateField()
+    guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='wards', limit_choices_to={'user_type': 'guardian'})
+    address = models.TextField(blank=True, null=True)
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
+    date_of_birth = models.DateField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    class Meta:
+        verbose_name = "Pupil"
+        verbose_name_plural = "Pupils"
+
+    def __str__(self):
+        return f"Pupil: {self.first_name} {self.last_name} - {self.admission_number}"
+    
 class Teacher(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'teacher'})
     school = models.ForeignKey(SchoolProfile, on_delete=models.SET_NULL, null=True, blank=True)
@@ -187,6 +216,7 @@ class Attendance(models.Model):
     def __str__(self):
         return f"{self.student} - {self.date} - {self.status}"
 
+
 class Result(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
@@ -203,6 +233,7 @@ class Result(models.Model):
     
     def __str__(self):
         return f"{self.student} - {self.subject} - {self.total_score}"
+
 
 class Payment(models.Model):
     PAYMENT_TYPE_CHOICES = (
@@ -246,6 +277,7 @@ class Event(models.Model):
     
     def __str__(self):
         return f"{self.title} - {self.start_date.strftime('%Y-%m-%d')}"
+
 
 class Announcement(models.Model):
     title = models.CharField(max_length=200)

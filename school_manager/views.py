@@ -1,22 +1,160 @@
+from django import template
 from django.shortcuts import render
 from commanddesk.decorators import custom_login_required, business_account_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from lipila.utils import get_business_profile
 import datetime
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 from .models import (
     SchoolProfile,
     AcademicSession,
-    Term, ClassLevel,
-    Student, Teacher,
+    Term, ClassLevel, Pupil,
+    Student, Teacher, SchoolProfile,
     Attendance, Fee, Subject)
 from .forms import (SchoolProfileForm, AcademicSessionForm,
-                    TermForm, ClassLevelForm, FeeForm, SubjectForm)
+                    TermForm, ClassLevelForm, FeeForm, PupilForm,
+                    SubjectForm, StudentForm)
+from .forms import UserForm
+from .utils import get_user_school, set_school_session
+
+
+def user_list(request):
+    company = get_business_profile(request.user)
+    # Check if the user has a company profile
+    if not company:
+        messages.error(request, "You do not have permission to access this page.")
+        return redirect('lbs:dashboard')
+    users = User.objects.filter(user_type__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], company=company)
+    return render(request, "users/user_list.html", {"users": users})
+
+def user_detail(request, pk):
+    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    return render(request, "users/user_detail.html", {"user": user})
+
+def user_create(request):
+    if request.method == "POST":
+        form = UserForm(request.POST, request.FILES, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "User created successfully.")
+            return redirect("school:user_list")
+    else:
+        form = UserForm(business_profile=get_business_profile(request.user))
+    return render(request, "users/user_form.html", {"form": form})
+
+def user_update(request, pk):
+    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    if request.method == "POST":
+        form = UserForm(request.POST, request.FILES, instance=user, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "User updated successfully.")
+            return redirect("school:user_list")
+    else:
+        form = UserForm(instance=user, business_profile=get_business_profile(request.user))
+    return render(request, "users/user_form.html", {"form": form})
+
+def user_delete(request, pk):
+    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    if request.method == "POST":
+        user.delete()
+        messages.success(request, "User deleted successfully.")
+        return redirect("school:user_list")
+    return render(request, "users/user_confirm_delete.html", {"user": user})
+
+def student_list(request):
+    school = get_user_school(request.user)
+    try:
+        is_tertiary = request.session['is_tertiary']
+    except KeyError:
+        set_school_session(request, school)
+        is_tertiary = request.session['is_tertiary']
+    if is_tertiary:
+        students = Student.objects.filter(class_level__school=school).select_related("user", "class_level", "sponsor")
+        template = "students/student_list.html"
+    else:
+        students = Pupil.objects.filter(class_level__school=school).select_related("class_level", "guardian")
+        template = "pupils/pupil_list.html"
+    return render(request, template, {"students": students})
+
+@custom_login_required
+def student_detail(request, pk):
+    if request.session.get('is_tertiary'):
+        student = get_object_or_404(Student, pk=pk)
+        template = "students/student_detail.html"
+    else:
+        student = get_object_or_404(Pupil, pk=pk)
+        template = "pupils/pupil_detail.html"
+    return render(request, template, {"student": student})
+
+@custom_login_required
+def student_create(request):
+    if request.method == "POST":
+        if request.session.get('is_tertiary'):
+            form = StudentForm(request.POST, business_profile=get_business_profile(request.user))
+        else:
+            form = PupilForm(request.POST, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Student added successfully.")
+            return redirect("school:student_list")
+    else:
+        if request.session.get('is_tertiary'):
+            form = StudentForm(business_profile=get_business_profile(request.user))
+            template = "students/student_form.html"
+        else:
+            form = PupilForm(business_profile=get_business_profile(request.user))
+            template = "pupils/pupil_form.html"
+    return render(request, template, {"form": form})
+
+@custom_login_required
+def student_update(request, pk):
+    is_tertiary = request.session.get('is_tertiary', None)
+    if is_tertiary:
+        student = get_object_or_404(Student, pk=pk)
+        template = "students/student_form.html"
+    elif is_tertiary is False:
+        student = get_object_or_404(Pupil, pk=pk)
+        template = "pupils/pupil_form.html"
+    if request.method == "POST":
+        if is_tertiary:
+            form = StudentForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
+        else:
+            form = PupilForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Student updated successfully.")
+            return redirect("school:student_list")
+    else:
+        if is_tertiary:
+            form = StudentForm(instance=student, business_profile=get_business_profile(request.user))
+        else:
+            form = PupilForm(instance=student, business_profile=get_business_profile(request.user))
+    return render(request, template, {"form": form})
+
+@custom_login_required
+def student_delete(request, pk):
+    is_tertiary = request.session.get('is_tertiary', None)
+    if is_tertiary:
+        student = get_object_or_404(Student, pk=pk)
+        template = "students/student_confirm_delete.html"
+    elif is_tertiary is False:
+        student = get_object_or_404(Pupil, pk=pk)
+        template = "pupils/pupil_confirm_delete.html"
+    if request.method == "POST":
+        student.delete()
+        messages.success(request, "Student deleted successfully.")
+        return redirect("school:student_list")
+    return render(request, template, {"student": student})
 
 
 # --- Fee Views ---
 def subject_list(request):
-    subjects = Subject.objects.select_related("school").prefetch_related("class_levels").all()
+    school = get_user_school(request.user)
+    subjects = Subject.objects.filter(school=school).select_related("school").prefetch_related("class_levels").all()
     return render(request, "academics/subject_list.html", {"subjects": subjects})
 
 
@@ -53,7 +191,8 @@ def subject_update(request, pk):
 
 # --- Fee Views ---
 def fee_list(request):
-    fees = Fee.objects.select_related("term").prefetch_related("class_levels").all()
+    school = get_user_school(request.user)
+    fees = Fee.objects.filter(term__session__school=school).select_related("term").prefetch_related("class_levels").all()
     return render(request, "fees/fee_list.html", {"fees": fees})
 
 
@@ -91,7 +230,9 @@ def fee_update(request, pk):
 # --- Academic Session Views ---
 @custom_login_required
 def session_list(request):
-    sessions = AcademicSession.objects.select_related('school').all()
+    school = get_user_school(request.user)
+    set_school_session(request, school)
+    sessions = AcademicSession.objects.filter(school=school).select_related('school').all()
     return render(request, "academics/session_list.html", {"sessions": sessions})
 
 
@@ -127,11 +268,14 @@ def session_update(request, pk):
 
 
 # --- Term Views ---
+@custom_login_required
 def term_list(request):
-    terms = Term.objects.select_related('session').all()
+    school = get_user_school(request.user)
+    set_school_session(request, school)
+    terms = Term.objects.filter(session__school=school).select_related('session').all()
     return render(request, "academics/term_list.html", {"terms": terms})
 
-
+@custom_login_required
 def term_create(request):
     if request.method == "POST":
         form = TermForm(
@@ -162,9 +306,11 @@ def term_update(request, pk):
 
 
 # --- Class Level Views ---
+@custom_login_required
 def classlevel_list(request):
-    classes = ClassLevel.objects.select_related(
-        'school', 'class_teacher').all()
+    # Select classes that belong to a school
+    school = get_user_school(request.user)
+    classes = ClassLevel.objects.filter(school=school).select_related('school').all()
     return render(request, "academics/classlevel_list.html", {"classes": classes})
 
 
@@ -246,6 +392,11 @@ def dashboard(request):
 
     # Fetch the school profile for the logged-in user
     business_profile = get_business_profile(request.user)
+    if not business_profile:
+        business_profile = request.user.company
+        if not business_profile:
+            messages.error(request, "You do not Permission to access this page.")
+            return redirect('lbs:dashboard')
     school_profile = SchoolProfile.objects.filter(
         owner=business_profile).first()
 
@@ -262,19 +413,7 @@ def dashboard(request):
 
     request.session['school_profile_id'] = school_profile.id
     # set school term and session if its current
-    current_session = AcademicSession.objects.filter(
-        school=school_profile, is_current=True).first()
-    if current_session:
-        request.session['school_session'] = current_session.name
-        current_term = Term.objects.filter(
-            session=current_session, is_current=True).first()
-        if current_term:
-            request.session['school_term'] = current_term.name.upper()
-        else:
-            request.session['school_term'] = None
-    else:
-        request.session['school_session'] = None
-        request.session['school_term'] = None
+    set_school_session(request, school_profile)
 
     # Get todays attendance with status present and late
     today = datetime.date.today()

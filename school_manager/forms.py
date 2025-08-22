@@ -1,12 +1,83 @@
 from django import forms
+from commanddesk.models import Businesse
 from .models import (
     SchoolProfile,
     AcademicSession,
-    Term, ClassLevel,
-    Teacher, Fee, Subject)
+    Term, ClassLevel, Student,
+    Teacher, Fee, Subject, Pupil)
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
+class UserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "user_type",
+            "phone",
+            "address",
+            "company",
+            "profile_picture",
+            "date_of_birth",
+            "is_active",
+        ]
+        widgets = {
+            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+        }
+        labels = {
+            "user_type": "Role",
+            "company": "School/Business",
+        }
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+        # Restrict roles to allowed
+        allowed_roles = ["admin", "teacher", "guardian", "sponsor", "staff", "student"]
+        self.fields["user_type"].choices = [
+            (k, v) for k, v in User.USER_TYPE_CHOICES if k in allowed_roles
+        ]
+        if business_profile:
+            # Filter users by business profile
+            self.fields['company'].queryset = Businesse.objects.filter(owner=business_profile.owner)
+        
+        
+class StudentForm(forms.ModelForm):
+    class Meta:
+        model = Student
+        fields = ["user", "admission_number", "class_level", "date_of_admission", "sponsor"]
+        widgets = {
+            "date_of_admission": forms.DateInput(attrs={"type": "date"}),
+        }
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+        if business_profile:
+            self.fields['user'].queryset = User.objects.filter(user_type='student', company=business_profile)
+            self.fields['class_level'].queryset = ClassLevel.objects.filter(school__owner=business_profile)
+            self.fields['sponsor'].queryset = User.objects.filter(user_type='sponsor', company=business_profile)
+
+
+class PupilForm(forms.ModelForm):
+    class Meta:
+        model = Pupil
+        fields = ["first_name", 'last_name', "admission_number", "class_level", "date_of_admission", "guardian",
+                  'address', 'profile_picture', 'date_of_birth', 'is_active']
+        widgets = {
+            "date_of_admission": forms.DateInput(attrs={"type": "date"}),
+            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+        }
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+        if business_profile:
+            self.fields['class_level'].queryset = ClassLevel.objects.filter(school__owner=business_profile)
+            self.fields['guardian'].queryset = User.objects.filter(user_type='guardian', company=business_profile)
+
 
 class SubjectForm(forms.ModelForm):
     class Meta:
@@ -31,6 +102,7 @@ class SubjectForm(forms.ModelForm):
             self.fields['class_levels'].queryset = ClassLevel.objects.filter(school__owner=business_profile)
             self.fields['school'].queryset = SchoolProfile.objects.filter(owner=business_profile)
 
+
 class FeeForm(forms.ModelForm):
     class Meta:
         model = Fee
@@ -53,6 +125,7 @@ class FeeForm(forms.ModelForm):
         if business_profile:
             self.fields['class_levels'].queryset = ClassLevel.objects.filter(school__owner=business_profile)
             self.fields['term'].queryset = Term.objects.filter(session__school__owner=business_profile)
+
 
 class AcademicSessionForm(forms.ModelForm):
     start_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
@@ -78,6 +151,7 @@ class AcademicSessionForm(forms.ModelForm):
         business_profile = kwargs.pop('business_profile', None)
         super().__init__(*args, **kwargs)
         self.fields['school'].queryset = SchoolProfile.objects.filter(owner=business_profile)
+
 
 class TermForm(forms.ModelForm):
     start_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
@@ -125,16 +199,23 @@ class ClassLevelForm(forms.ModelForm):
         'class_teacher': forms.Select(attrs={'class': 'form-control'}),
     }
 
+
 class SchoolProfileForm(forms.ModelForm):
     established_date = forms.DateField(
         required=False,
         widget=forms.DateInput(attrs={'type': 'date'})
     )
+    is_tertiary = forms.ChoiceField(
+        choices=[(True, "Yes"), (False, "No")],
+        widget=forms.RadioSelect,
+        label="Is Tertiary Institution?",
+        initial=False
+    )
 
     class Meta:
         model = SchoolProfile
         fields = [
-            'name', 'type', 'management_type', 'motto', 'logo', 'address', 'city', 'state',
+            'is_tertiary', 'name', 'type', 'management_type', 'motto', 'logo', 'address', 'city', 'state',
             'country', 'postal_code', 'phone', 'email', 'website',
             'established_date', 'about', 'currency'
         ]
@@ -144,6 +225,7 @@ class SchoolProfileForm(forms.ModelForm):
         }
         
         labels = {
+            'is_tertiary': 'Is Tertiary Institution?',
             'name': 'School Name',
             'type': 'School Type',
             'motto': 'Motto',

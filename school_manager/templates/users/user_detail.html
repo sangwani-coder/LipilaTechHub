@@ -1,0 +1,23 @@
+{% extends "sm_base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>User Details</h2>
+  <ul class="list-group">
+    <li class="list-group-item"><strong>Username:</strong> {{ user.username }}</li>
+    <li class="list-group-item"><strong>Name:</strong> {{ user.get_full_name }}</li>
+    <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+    <li class="list-group-item"><strong>Role:</strong> {{ user.get_user_type_display }}</li>
+    <li class="list-group-item"><strong>Phone:</strong> {{ user.phone|default:"-" }}</li>
+    <li class="list-group-item"><strong>Address:</strong> {{ user.address|default:"-" }}</li>
+    <li class="list-group-item"><strong>Date of Birth:</strong> {{ user.date_of_birth|default:"-" }}</li>
+    <li class="list-group-item"><strong>Active:</strong> {{ user.is_active|yesno:"Yes,No" }}</li>
+    {% if user.profile_picture %}
+    <li class="list-group-item">
+      <img src="{{ user.profile_picture.url }}" alt="Profile Picture" class="img-thumbnail" style="max-width: 150px;">
+    </li>
+    {% endif %}
+  </ul>
+  <a href="{% url 'school:user_update' user.pk %}" class="btn btn-warning mt-3">Edit</a>
+  <a href="{% url 'school:user_list' %}" class="btn btn-secondary mt-3">Back</a>
+</div>
+{% endblock %}

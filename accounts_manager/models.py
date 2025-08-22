@@ -6,7 +6,8 @@ class User(AbstractUser):
         ('admin', 'Administrator'),
         ('teacher', 'Teacher'),
         ('student', 'Student'),
-        ('parent', 'Parent'),
+        ('guardian', 'Guardian'),
+        ('sponsor', 'Sponsor'),
         ('staff', 'Staff'),
         ('client', 'Client'),
         ('creator', 'Creator'),
@@ -21,6 +22,13 @@ class User(AbstractUser):
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    company = models.ForeignKey(
+        'commanddesk.Businesse', 
+        on_delete=models.CASCADE, 
+        null=True, 
+        blank=True,
+        related_name='company_users'
+    )
 
     def __str__(self):
         return f"{self.get_full_name()} ({self.user_type})"

@@ -123,24 +123,50 @@
                                 <i class="fas fa-tachometer-alt"></i> Dashboard
                             </a>
                         </li>
+                        <!-- Add users link -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:user_list' %}">
+                                <i class="fas fa-user-plus"></i> Users
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'school:classlevel_list' %}">
-                                <i class="fas fa-clipboard-list"></i> Classes / Programs
+                                <i class="fas fa-clipboard-list"></i> 
+                                {% if request.session.is_tertiary %}
+                                Programs / Departments
+                                {% else %}
+                                Classes / Levels
+                                {% endif %}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'school:subject_list' %}">
-                                <i class="fas fa-book"></i> Subjects / Courses
+                                <i class="fas fa-book"></i>
+                                 {% if request.session.is_tertiary %}
+                                Courses / Subjects
+                                {% else %}
+                                Subjects
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:student_list' %}">
+                                <i class="fas fa-users"></i>
+                                 {% if request.session.is_tertiary %}
+                                Students
+                                {% else %}
+                                Pupils
+                                {% endif %}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#">
-                                <i class="fas fa-users"></i> Students
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">
-                                <i class="fas fa-chalkboard-teacher"></i> Teachers
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                 {% if request.session.is_tertiary %}
+                                Tutors / Lecturers
+                                {% else %}
+                                Teachers
+                                {% endif %}
                             </a>
                         </li>
     

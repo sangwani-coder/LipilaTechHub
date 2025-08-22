@@ -22,8 +22,8 @@ class UserAdmin(admin.ModelAdmin):
     """
     Admin class for User model.
     """
-    list_display = ('username', 'email', 'first_name', 'user_type', 'last_name', 'is_active', 'is_staff')
-    search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type')
+    list_display = ('username', 'email', 'first_name', 'user_type', 'last_name', 'is_active', 'is_staff', 'company')
+    search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type', 'company')
     list_filter = ('is_active', 'is_staff')
 
 @admin.register(Employee)

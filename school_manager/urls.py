@@ -7,7 +7,19 @@ from . import views
 
 
 urlpatterns = [
-    # 
+    # Users
+    path("users/", views.user_list, name="user_list"),
+    path("users/add/", views.user_create, name="user_create"),
+    path("users/<int:pk>/", views.user_detail, name="user_detail"),
+    path("users/<int:pk>/edit/", views.user_update, name="user_update"),
+    path("users/<int:pk>/delete/", views.user_delete, name="user_delete"),
+    # Students
+    path("students/", views.student_list, name="student_list"),
+    path("students/add/", views.student_create, name="student_create"),
+    path("students/<int:pk>/", views.student_detail, name="student_detail"),
+    path("students/<int:pk>/edit/", views.student_update, name="student_update"),
+    path("students/<int:pk>/delete/", views.student_delete, name="student_delete"),
+    # Subjects
     path("subjects/", views.subject_list, name="subject_list"),
     path("subjects/create/", views.subject_create, name="subject_create"),
     path("subjects/<int:pk>/edit/", views.subject_update, name="subject_update"),

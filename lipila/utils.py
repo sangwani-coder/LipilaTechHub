@@ -6,6 +6,7 @@ from decimal import Decimal
 from commanddesk.models import (
     Document, Transaction, Businesse, Customer)
 from .models import PayLaterTransaction, LipilaPromotionDiscount
+from school_manager.models import SchoolProfile
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -177,4 +178,3 @@ def get_business_profile(user):
         except model.DoesNotExist:
             continue
     return None
-
