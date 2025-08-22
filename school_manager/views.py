@@ -17,8 +17,72 @@ from .models import (
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
                     SubjectForm, StudentForm)
-from .forms import UserForm
+from .forms import UserForm, TeacherForm
 from .utils import get_user_school, set_school_session
+
+
+@custom_login_required
+def teacher_list(request):
+    school = get_user_school(request.user)
+    teachers = Teacher.objects.filter(school=school).select_related('user')
+    return render(request, "teachers/teacher_list.html", {"teachers": teachers})
+
+@custom_login_required
+def teacher_create(request):
+    if request.method == "POST":
+        form = TeacherForm(request.POST, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            teacher = form.save(commit=False)
+            teacher.school = get_user_school(request.user)
+            teacher.save()
+            form.save_m2m()  # save subjects
+            messages.success(request, "Teacher added successfully!")
+            return redirect("school:teacher_list")
+    else:
+        form = TeacherForm(business_profile=get_business_profile(request.user))
+    return render(request, "teachers/teacher_form.html", {"form": form})
+
+@custom_login_required
+def teacher_update(request, pk):
+    school = get_user_school(request.user)
+    teacher = get_object_or_404(Teacher, pk=pk, school=school)
+    if request.method == "POST":
+        form = TeacherForm(request.POST, instance=teacher, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Teacher updated successfully!")
+            return redirect("school:teacher_list")
+    else:
+        form = TeacherForm(instance=teacher, business_profile=get_business_profile(request.user))
+    return render(request, "teachers/teacher_form.html", {"form": form})
+
+def teacher_detail(request, pk):
+    teacher = get_object_or_404(Teacher, pk=pk)
+    tr_user_profile = User.objects.filter(pk=teacher.user.pk).first()
+    # classes where this teacher is the class teacher
+    classes = ClassLevel.objects.filter(class_teacher=tr_user_profile)
+
+    # subjects directly linked to teacher
+    subjects = teacher.subjects.all()
+    
+    subject_classes = ClassLevel.objects.filter(subject_teachers=tr_user_profile).distinct()
+    
+    return render(request, "teachers/teacher_detail.html", {
+        "teacher": teacher,
+        "classes": classes,
+        "subjects": subjects,
+        "subject_classes": subject_classes
+    })
+
+@custom_login_required
+def teacher_delete(request, pk):
+    school = get_user_school(request.user)
+    teacher = get_object_or_404(Teacher, pk=pk, school=school)
+    if request.method == "POST":
+        teacher.delete()
+        messages.success(request, "Teacher deleted successfully!")
+        return redirect("school:teacher_list")
+    return render(request, "teachers/teacher_confirm_delete.html", {"teacher": teacher})
 
 
 def user_list(request):
@@ -186,7 +250,7 @@ def subject_update(request, pk):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm(instance=subject)
-    return render(request, "academics/subject_form.html", {"form": form, "title": "Edit Fee"})
+    return render(request, "academics/subject_form.html", {"form": form, "title": "Edit Subject"})
 
 
 # --- Fee Views ---

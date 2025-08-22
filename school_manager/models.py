@@ -107,6 +107,7 @@ class ClassLevel(models.Model):
     school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
     description = models.TextField(blank=True, null=True)
     class_teacher = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'user_type': 'teacher'})
+    subject_teachers = models.ManyToManyField(User, blank=True, related_name='class_levels', limit_choices_to={'user_type': 'teacher'})
         
     def __str__(self):
         return f"{self.name} - {self.school.name}"
@@ -186,11 +187,18 @@ class Pupil(models.Model):
         return f"Pupil: {self.first_name} {self.last_name} - {self.admission_number}"
     
 class Teacher(models.Model):
+    TEACHER_QUALIFICATION_CHOICES = (
+        ('diploma', 'Diploma'),
+        ('bachelor', 'Bachelor\'s Degree'),
+        ('master', 'Master\'s Degree'),
+        ('phd', 'PhD/Doctorate'),
+        ('other', 'Other'),
+    )
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'teacher'})
     school = models.ForeignKey(SchoolProfile, on_delete=models.SET_NULL, null=True, blank=True)
     department = models.CharField(max_length=100, blank=True, null=True)
     staff_id = models.CharField(max_length=50, unique=True)
-    qualification = models.CharField(max_length=100, blank=True, null=True)
+    qualification = models.CharField(max_length=20, choices=TEACHER_QUALIFICATION_CHOICES, blank=True, null=True)
     specialization = models.CharField(max_length=100, blank=True, null=True)
     date_of_employment = models.DateField()
     subjects = models.ManyToManyField(Subject, related_name='teachers')

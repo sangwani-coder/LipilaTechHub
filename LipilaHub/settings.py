@@ -59,6 +59,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
+    'crispy_forms',
+    'crispy_bootstrap5',
     
     'django.contrib.sites',
     'django.contrib.flatpages',
@@ -84,6 +86,8 @@ MIDDLEWARE = [
     # 'csp.middleware.CSPMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 ]
+
+CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

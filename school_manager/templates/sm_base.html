@@ -160,7 +160,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'school:teacher_list' %}">
                                 <i class="fas fa-chalkboard-teacher"></i>
                                  {% if request.session.is_tertiary %}
                                 Tutors / Lecturers
@@ -219,6 +219,9 @@
                     <div class="container-fluid">
                         <span class="navbar-brand">Admin Dashboard ({{request.session.school_term|default:'Term Not Set'}} Term: {{request.session.school_session|default:"Session Not Set"}})</span>
                         <div class="d-flex align-items-center">
+                            <!-- Display logged in user -->
+                            <span class="me-3"><i class="fas fa-user"></i> {{ request.user.username }}</span>
+                            {% if notifications %}
                             <div class="dropdown me-3">
                                 <a href="#" class="dropdown-toggle" id="notificationsDropdown"
                                     data-bs-toggle="dropdown">
@@ -234,6 +237,7 @@
                                     <li><a class="dropdown-item" href="#">Staff meeting tomorrow</a></li>
                                 </ul>
                             </div>
+                            {% endif %}
                             <div class="dropdown">
                                 <a href="#" class="dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
                                     {% if user.logo %}

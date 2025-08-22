@@ -9,6 +9,28 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+
+class TeacherForm(forms.ModelForm):
+    class Meta:
+        model = Teacher
+        fields = [
+            'user', 'school', 'department', 'staff_id',
+            'qualification', 'specialization',
+            'date_of_employment', 'subjects'
+        ]
+        widgets = {
+            'date_of_employment': forms.DateInput(attrs={'type': 'date'}),
+            'subjects': forms.CheckboxSelectMultiple(),  # multi-subject selection
+        }
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+        if business_profile:
+            self.fields['user'].queryset = User.objects.filter(user_type='teacher', company=business_profile)
+            self.fields['school'].queryset = SchoolProfile.objects.filter(owner=business_profile)
+            self.fields['subjects'].queryset = Subject.objects.filter(school__owner=business_profile)
+
 class UserForm(forms.ModelForm):
     class Meta:
         model = User
@@ -183,21 +205,30 @@ class TermForm(forms.ModelForm):
 class ClassLevelForm(forms.ModelForm):
     class Meta:
         model = ClassLevel
-        fields = ['name', 'school', 'description', 'class_teacher']
+        fields = ['name', 'school', 'description', 'class_teacher', 'subject_teachers']
+
+        # Add placeholders for better UX
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'e.g., Grade 1'}),
+            'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Brief description of the class level'}),
+            'class_teacher': forms.Select(attrs={'class': 'form-control'}),
+            'subject_teachers': forms.CheckboxSelectMultiple(),  # multiple teachers selection
+        }
 
     # Override init method to only select schools belonging to the business profile
     def __init__(self, *args, **kwargs):
         business_profile = kwargs.pop('business_profile', None)
         super().__init__(*args, **kwargs)
-        self.fields['school'].queryset = SchoolProfile.objects.filter(owner=business_profile)
-        self.fields['class_teacher'].queryset = Teacher.objects.filter(school__owner=business_profile)
 
-    # Add placeholders for better UX
-    widgets = {
-        'name': forms.TextInput(attrs={'placeholder': 'e.g., Grade 1'}),
-        'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Brief description of the class level'}),
-        'class_teacher': forms.Select(attrs={'class': 'form-control'}),
-    }
+        self.fields['school'].queryset = SchoolProfile.objects.filter(owner=business_profile)
+        self.fields['class_teacher'].queryset = User.objects.filter(
+                user_type="teacher",
+                teacher__school__owner=business_profile
+            )
+        self.fields['subject_teachers'].queryset = User.objects.filter(
+                user_type="teacher",
+                teacher__school__owner=business_profile
+            )
 
 
 class SchoolProfileForm(forms.ModelForm):

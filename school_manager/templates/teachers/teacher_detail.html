@@ -1,0 +1,51 @@
+{% extends "sm_base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow rounded-3 p-4">
+    <h2 class="mb-3">{{ teacher.user.get_full_name }}</h2>
+    <p><strong>Staff ID:</strong> {{ teacher.staff_id }}</p>
+    <p><strong>Department:</strong> {{ teacher.department }}</p>
+    <p><strong>Qualification:</strong> {{ teacher.get_qualification_display }}</p>
+    <p><strong>Specialization:</strong> {{ teacher.specialization }}</p>
+    <p><strong>Date of Employment:</strong> {{ teacher.date_of_employment }}</p>
+    <p><strong>School:</strong> {{ teacher.school.name }}</p>
+
+    <hr>
+
+    <h4>Subjects</h4>
+    {% if subjects %}
+      <ul>
+        {% for subject in subjects %}
+          <li>{{ subject.name }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No subjects assigned.</p>
+    {% endif %}
+
+    <h4>Class Teacher for:</h4>
+    {% if classes %}
+      <ul>
+        {% for class_level in classes %}
+          <li>{{ class_level.name }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No classes assigned.</p>
+    {% endif %}
+
+    <h4>Subject Teacher for:</h4>
+    {% if subject_classes %}
+      <ul>
+        {% for sub_class in subject_classes %}
+          <li>{{ sub_class.name }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No classes assigned.</p>
+    {% endif %}
+
+    <a href="{% url 'school:teacher_list' %}" class="btn btn-secondary mt-3">Back to Teachers</a>
+  </div>
+</div>
+{% endblock %}
