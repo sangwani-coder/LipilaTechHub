@@ -29,75 +29,75 @@ document.querySelector("form").addEventListener("submit", function (e) {
 /**
  * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
  */
-$(document).ready(function () {
-	// Calculate discounted amount
-	function calculateDiscount() {
-		const amount = parseFloat($('#ussdbillAmount').val());
-		const discountType = $('#ussddiscount_type').val();
-		const discountValue = parseFloat($('#discount-value').text());
+// $(document).ready(function () {
+// 	// Calculate discounted amount
+// 	function calculateDiscount() {
+// 		const amount = parseFloat($('#ussdbillAmount').val());
+// 		const discountType = $('#ussddiscount_type').val();
+// 		const discountValue = parseFloat($('#discount-value').text());
 
-		let discountedAmount = amount;
-		if (discountType === 'percentage') {
-			discountedAmount = amount - (amount * (discountValue / 100));
-		} else {
-			discountedAmount = amount - discountValue;
-		}
+// 		let discountedAmount = amount;
+// 		if (discountType === 'percentage') {
+// 			discountedAmount = amount - (amount * (discountValue / 100));
+// 		} else {
+// 			discountedAmount = amount - discountValue;
+// 		}
 
-		$('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
-		$('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
-	}
+// 		$('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
+// 		$('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
+// 	}
 
-	// Generate a random reference number
-	function generateReference() {
-		const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-		let result = 'LIP';
-		for (let i = 0; i < 5; i++) {
-			result += chars.charAt(Math.floor(Math.random() * chars.length));
-		}
-		return result;
-	}
+// 	// Generate a random reference number
+// 	function generateReference() {
+// 		const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+// 		let result = 'LIP';
+// 		for (let i = 0; i < 5; i++) {
+// 			result += chars.charAt(Math.floor(Math.random() * chars.length));
+// 		}
+// 		return result;
+// 	}
 
-	// Initialize payment
-	$('#initiate-payment').click(function () {
-		// Validate inputs
-		const mobileNumber = $('#ussdmobile_number').val();
-		const amount = $('#ussdbillAmount').val();
+// 	// Initialize payment
+// 	$('#initiate-payment').click(function () {
+// 		// Validate inputs
+// 		const mobileNumber = $('#ussdmobile_number').val();
+// 		const amount = $('#ussdbillAmount').val();
 
-		if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
-			alert('Please enter a valid mobile number starting with 09 or 07');
-			return;
-		}
+// 		if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
+// 			alert('Please enter a valid mobile number starting with 09 or 07');
+// 			return;
+// 		}
 
-		if (!amount || parseFloat(amount) <= 0) {
-			alert('Please enter a valid amount');
-			return;
-		}
+// 		if (!amount || parseFloat(amount) <= 0) {
+// 			alert('Please enter a valid amount');
+// 			return;
+// 		}
 
-		// Generate transaction details
-		const transactionId = 'TXN' + Date.now();
-		const referenceNumber = generateReference();
+// 		// Generate transaction details
+// 		const transactionId = 'TXN' + Date.now();
+// 		const referenceNumber = generateReference();
 
-		// Display transaction details
-		$('#transaction-id-display').text(transactionId);
-		$('#reference-number-display').text(referenceNumber);
-		$('#ussd-reference').text(referenceNumber);
+// 		// Display transaction details
+// 		$('#transaction-id-display').text(transactionId);
+// 		$('#reference-number-display').text(referenceNumber);
+// 		$('#ussd-reference').text(referenceNumber);
 
-		// Set hidden fields
-		$('#transaction_id').val(transactionId);
-		$('#reference_number').val(referenceNumber);
+// 		// Set hidden fields
+// 		$('#transaction_id').val(transactionId);
+// 		$('#reference_number').val(referenceNumber);
 
-		// Show transaction details and confirm button
-		$('#transaction-details').show();
-		$('#initiate-payment').hide();
-		$('#confirm-payment').show();
+// 		// Show transaction details and confirm button
+// 		$('#transaction-details').show();
+// 		$('#initiate-payment').hide();
+// 		$('#confirm-payment').show();
 
-		// Calculate and display discounted amount
-		calculateDiscount();
-	});
+// 		// Calculate and display discounted amount
+// 		calculateDiscount();
+// 	});
 
-	// Recalculate when amount changes
-	$('#ussdbillAmount').on('input', calculateDiscount);
-});
+// 	// Recalculate when amount changes
+// 	$('#ussdbillAmount').on('input', calculateDiscount);
+// });
 
 function addDiscount() {
 	const BillAmount = document.getElementById("billAmount");

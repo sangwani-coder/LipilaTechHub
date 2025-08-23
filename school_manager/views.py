@@ -16,8 +16,8 @@ from .models import (
     Attendance, Fee, Subject)
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
-                    SubjectForm, StudentForm)
-from .forms import UserForm, TeacherForm
+                    SubjectForm)
+from .forms import UserForm, TeacherCreateForm, TeacherUpdateForm, StudentCreateForm, StudentUpdateForm
 from .utils import get_user_school, set_school_session
 
 
@@ -30,7 +30,7 @@ def teacher_list(request):
 @custom_login_required
 def teacher_create(request):
     if request.method == "POST":
-        form = TeacherForm(request.POST, business_profile=get_business_profile(request.user))
+        form = TeacherCreateForm(request.POST, business_profile=get_business_profile(request.user))
         if form.is_valid():
             teacher = form.save(commit=False)
             teacher.school = get_user_school(request.user)
@@ -39,7 +39,7 @@ def teacher_create(request):
             messages.success(request, "Teacher added successfully!")
             return redirect("school:teacher_list")
     else:
-        form = TeacherForm(business_profile=get_business_profile(request.user))
+        form = TeacherCreateForm(business_profile=get_business_profile(request.user))
     return render(request, "teachers/teacher_form.html", {"form": form})
 
 @custom_login_required
@@ -47,13 +47,13 @@ def teacher_update(request, pk):
     school = get_user_school(request.user)
     teacher = get_object_or_404(Teacher, pk=pk, school=school)
     if request.method == "POST":
-        form = TeacherForm(request.POST, instance=teacher, business_profile=get_business_profile(request.user))
+        form = TeacherUpdateForm(request.POST, instance=teacher, business_profile=get_business_profile(request.user))
         if form.is_valid():
             form.save()
             messages.success(request, "Teacher updated successfully!")
             return redirect("school:teacher_list")
     else:
-        form = TeacherForm(instance=teacher, business_profile=get_business_profile(request.user))
+        form = TeacherUpdateForm(instance=teacher, business_profile=get_business_profile(request.user))
     return render(request, "teachers/teacher_form.html", {"form": form})
 
 def teacher_detail(request, pk):
@@ -95,7 +95,8 @@ def user_list(request):
     return render(request, "users/user_list.html", {"users": users})
 
 def user_detail(request, pk):
-    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    company = get_business_profile(request.user)
+    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"], company=company)
     return render(request, "users/user_detail.html", {"user": user})
 
 def user_create(request):
@@ -110,7 +111,7 @@ def user_create(request):
     return render(request, "users/user_form.html", {"form": form})
 
 def user_update(request, pk):
-    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"])
     if request.method == "POST":
         form = UserForm(request.POST, request.FILES, instance=user, business_profile=get_business_profile(request.user))
         if form.is_valid():
@@ -158,7 +159,7 @@ def student_detail(request, pk):
 def student_create(request):
     if request.method == "POST":
         if request.session.get('is_tertiary'):
-            form = StudentForm(request.POST, business_profile=get_business_profile(request.user))
+            form = StudentCreateForm(request.POST, business_profile=get_business_profile(request.user))
         else:
             form = PupilForm(request.POST, business_profile=get_business_profile(request.user))
         if form.is_valid():
@@ -167,7 +168,7 @@ def student_create(request):
             return redirect("school:student_list")
     else:
         if request.session.get('is_tertiary'):
-            form = StudentForm(business_profile=get_business_profile(request.user))
+            form = StudentCreateForm(business_profile=get_business_profile(request.user))
             template = "students/student_form.html"
         else:
             form = PupilForm(business_profile=get_business_profile(request.user))
@@ -185,7 +186,7 @@ def student_update(request, pk):
         template = "pupils/pupil_form.html"
     if request.method == "POST":
         if is_tertiary:
-            form = StudentForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
+            form = StudentUpdateForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
         else:
             form = PupilForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
         if form.is_valid():
@@ -194,7 +195,7 @@ def student_update(request, pk):
             return redirect("school:student_list")
     else:
         if is_tertiary:
-            form = StudentForm(instance=student, business_profile=get_business_profile(request.user))
+            form = StudentUpdateForm(instance=student, business_profile=get_business_profile(request.user))
         else:
             form = PupilForm(instance=student, business_profile=get_business_profile(request.user))
     return render(request, template, {"form": form})
@@ -241,7 +242,7 @@ def subject_create(request):
 def subject_update(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
     if request.method == "POST":
-        form = SubjectForm(request.POST, instance=subject)
+        form = SubjectForm(request.POST, instance=subject, business_profile=get_business_profile(request.user))
         if form.is_valid():
             form.save()
             messages.success(request, "Subject updated successfully.")
@@ -249,7 +250,7 @@ def subject_update(request, pk):
         else:
             messages.error(request, "Please fix the errors below.")
     else:
-        form = SubjectForm(instance=subject)
+        form = SubjectForm(instance=subject, business_profile=get_business_profile(request.user))
     return render(request, "academics/subject_form.html", {"form": form, "title": "Edit Subject"})
 
 

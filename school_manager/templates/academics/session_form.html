@@ -26,7 +26,9 @@
         {{ form.is_current }}
     </div>
 
-    <button type="submit" class="btn btn-success">Save</button>
+    <button type="submit" class="btn btn-success" id="submitBtn">Save
+        
+    </button>
     <a href="{% url 'school:session_list' %}" class="btn btn-secondary">Cancel</a>
 </form>
 {% endblock %}
