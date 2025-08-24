@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
     <link rel="stylesheet" href="{% static 'css/ui/main.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body class="relative min-h-screen w-full bg-black text-white overflow-x-hidden flex flex-col">
@@ -70,11 +71,11 @@
         document.addEventListener("DOMContentLoaded", function () {
             new Typed("#animated-text", {
                 strings: [
-                    "Manage Sales with LBS-Sales",
-                    "Streamline HR with LBS-HR",
-                    "Grow with LBS-Investment",
-                    "Run Your School with LBS-School Manager",
-                    "Handle Donations via LBS-Patron"
+                    "Manage Your Sales Process with QuickSale",
+                    // "Streamline HR with LBS-HR",
+                    // "Grow with LBS-Investment",
+                    "Run Your School with SkoolBit",
+                    // "Handle Donations via Chafwa"
                 ],
                 typeSpeed: 50,
                 backSpeed: 30,

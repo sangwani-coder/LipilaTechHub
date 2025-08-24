@@ -447,7 +447,10 @@ def school_profile_update(request, pk):
 
 
 def index(request):
-    return render(request, 'school/index.html')
+    context = {
+        "show_feature":True,"year":2025
+    }
+    return render(request, 'school/index.html', context)
 
 
 @custom_login_required

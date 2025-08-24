@@ -21,12 +21,16 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f8f9fa;
+            overflow-x: hidden;
+            /* Prevent horizontal scrolling */
         }
 
         .sidebar {
             min-height: 100vh;
             background-color: var(--secondary-color);
             color: white;
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
         }
 
         .sidebar .nav-link {
@@ -47,6 +51,7 @@
 
         .main-content {
             padding: 20px;
+            transition: all 0.3s;
         }
 
         .card {
@@ -54,6 +59,7 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
             border: none;
+            transition: all 0.3s;
         }
 
         .card-header {
@@ -81,6 +87,124 @@
             border-radius: 50%;
             object-fit: cover;
         }
+
+        /* Toggle button for sidebar */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1100;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+        }
+
+        /* Overlay for when sidebar is open on mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .sidebar {
+                position: fixed;
+                transform: translateX(-100%);
+                width: 250px;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                width: 100% !important;
+                margin-left: 0 !important;
+                padding: 20px;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .card {
+                margin-bottom: 15px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .navbar-brand {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .main-content {
+                padding: 20px;
+            }
+
+            .card {
+                margin-bottom: 10px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.25rem;
+            }
+
+            .container-fluid {
+                padding-left: 5px;
+                padding-right: 5px;
+            }
+            .navbar-brand {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .main-content {
+                padding: 20px;
+            }
+
+            .card-body {
+                padding: 10px;
+            }
+
+            .card-header {
+                padding: 10px 15px;
+            }
+
+            .navbar .dropdown-menu {
+                position: absolute;
+                right: 0;
+                left: auto;
+            }
+            .navbar-brand {
+                font-size: 0.8rem;
+            }
+        }
     </style>
 </head>
 
@@ -91,6 +215,14 @@
 
 <body>
     <div class="container-fluid">
+        <!-- Sidebar toggle button -->
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
         <div class="message-container">
             {% if messages %}
             <ul class="messages">
@@ -117,10 +249,10 @@
         </div>
         <div class="row">
             <!-- Sidebar -->
-            <div class="col-md-2 sidebar p-0">
+            <div class="col-md-2 sidebar p-0" id="sidebar">
                 <div class="p-3">
                     <h4 class="text-center mb-4">
-                        <i class="fas fa-graduation-cap"></i> {{request.session.business_name}}
+                        <i class="fas fa-graduation-cap"></i> SkoolBit
                     </h4>
                     <hr>
                     <ul class="nav flex-column">
@@ -217,7 +349,7 @@
             </div>
 
             <!-- Main Content -->
-            <div class="col-md-10 main-content">
+            <div class="col-md-10 main-content" id="mainContent">
                 <!-- Top Navigation -->
                 <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4 rounded shadow-sm">
                     <div class="container-fluid">
@@ -293,8 +425,45 @@
             loader.style.opacity = "0";
             setTimeout(() => loader.style.display = "none", 500); // allow fade-out
         });
+
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                sidebarOverlay.style.display = sidebar.classList.contains('show') ? 'block' : 'none';
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+
+            // Adjust card sizes on smaller screens
+            function adjustCards() {
+                const cards = document.querySelectorAll('.card');
+                if (window.innerWidth < 768) {
+                    cards.forEach(card => {
+                        card.classList.add('small-card');
+                    });
+                } else {
+                    cards.forEach(card => {
+                        card.classList.remove('small-card');
+                    });
+                }
+            }
+
+            // Initial adjustment
+            adjustCards();
+
+            // Adjust on window resize
+            window.addEventListener('resize', adjustCards);
+        });
     </script>
-    {% block scripts %}{% endblock %}
+    {% block extra_scripts %}{% endblock %}
 </body>
 
 </html>

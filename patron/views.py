@@ -10,7 +10,10 @@ now = timezone.localtime(timezone.now())
 User = get_user_model()
 
 def index(request):
-    return render(request, 'patron/index.html')
+    context = {
+        "show_feature":True,"year":2025
+    }
+    return render(request, 'patron/index.html', context)
 
 def dashboard(request, user):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")

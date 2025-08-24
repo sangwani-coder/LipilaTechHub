@@ -1,3 +1,13 @@
+   /* Reduce action btns on small screens btn-sm */
+    @media (max-width: 576px) {
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.70rem;
+            line-height: 1.5;
+            border-radius: 0.2rem;
+            margin-bottom: 3px;
+        }
+    }
    /* Fullscreen overlay */
     #page-loader {
       position: fixed;

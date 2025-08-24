@@ -14,8 +14,8 @@ from lipila.forms import (
 
 def index(request):
     context = {
-        "service_name": "HR"
-        }
+        "show_feature":True,"year":2025
+    }
 
     return render(request, 'hr/index.html', context)
 

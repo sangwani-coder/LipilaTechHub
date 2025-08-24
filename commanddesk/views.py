@@ -27,16 +27,54 @@ def staff_dashboard_view(request):
     return render(request, "commanddesk/dashboard.html", context)
 
 def get_started(request):
-    return render(request, 'commanddesk/get_started.html')
+    context={
+        "year": 2025,
+    }
+    return render(request, 'commanddesk/get_started.html', context)
 
 def index(request):
     """Renders the index page
     """
         
     testimonials = Testimonial.objects.filter(is_approved=True)
+    # dictionary of ads
+    ads = [
+        # {
+        #     "ad_header": "Chafwa",
+        #     "ad_title": "Manage Donations Seamlessly",
+        #     "ad_text": "Simplify donation management with Chafwa. Track, acknowledge, and report donations effortlessly.",
+        #     "ad_link": reverse("features") + "#patron"
+        # },
+        # {
+        #     "ad_header": "LBS-Investment",
+        #     "ad_title": "Grow Your Wealth with LBS-Investment",
+        #     "ad_text": "Manage your investments with ease using LBS-Investment. Track portfolios, analyze performance, and make informed decisions.",
+        #     "ad_link": reverse("features") + "#investment"
+        # },
+        # {
+        #     "ad_header": "LBS-HR",
+        #     "ad_title": "Streamline HR Processes with LBS-HR",
+        #     "ad_text": "Simplify employee management with LBS-HR. From recruitment to payroll, handle all HR tasks in one place.",
+        #     "ad_link": reverse("features") + "#hr"
+        # },
+        {
+            "ad_header": "QuickSale",
+            "ad_title": "Boost Your Sales with QuickSale",
+            "ad_text": "Create Smart Quotes and Invoices, Manage leads, track performance, and close deals faster.",
+            "ad_link": reverse("features") + "#sales"
+        },
+        {
+            "ad_header": "SkoolBit",
+            "ad_title": "Run Your School with SkoolBit",
+            "ad_text": "Manage school operations efficiently with SkoolBit. From admissions to grading, streamline all processes in one platform.",
+            "ad_link": reverse("features") + "#SkoolBit"
+        }
+    ]
     context = {
         "testimonials": testimonials,
-        "show_feature": True
+        "show_feature": True,
+        "ads": ads,
+        "year": 2025,
     }
     return render(request, "index.html", context)
 
@@ -45,8 +83,8 @@ def contact_us_view(request):
     """
     
     context = {
-        "show_feature": False
-
+        "show_feature": False,
+        "year": 2025,
     }
     if request.method == "POST":
         email = request.POST.get("email")
@@ -78,7 +116,7 @@ def contact_us_view(request):
 def features(request):
     """Renders the features page
     """
-    context = {'show_feature':True}
+    context = {'show_feature':True,"year": 2025,}
 
     return render(request, "commanddesk/features.html", context)
 
@@ -87,7 +125,7 @@ def pricing(reqeust):
     """
    
     context = {
-        "show_feature": True
+        "show_feature": True,"year": 2025,
 
     }
     return render(reqeust, "commanddesk/pricing.html", context)

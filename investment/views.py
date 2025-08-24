@@ -21,7 +21,10 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 def index(request):
-    return render(request, 'investment/index.html')
+    context = {
+        "show_feature":True,"year":2025
+    }
+    return render(request, 'investment/index.html', context)
 
 
 class InvestmentConsoleView(LoginRequiredMixin, DetailView):

@@ -54,7 +54,10 @@ STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
 
 def index(request):
-    return render(request, 'sales/index.html')
+    context = {
+        "show_feature":True,"year":2025
+    }
+    return render(request, 'sales/index.html', context)
 
 # Customer views
 @premium_account_required

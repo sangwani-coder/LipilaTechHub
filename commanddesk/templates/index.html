@@ -2,10 +2,91 @@
 {% load static %}
 {% load i18n %}
 
-{% block title %}LBS {% endblock %}
+{% block title %}LBS-Home {% endblock %}
+{% block extra_css %}
+<style>
+    .container {
+        display: flex;
+    }
+
+    .card {
+        position: absolute;
+        right: 10px;
+        justify-content: flex-end;
+        background-color: rgba(128, 128, 128, 0.3); /* semi-transparent gray */
+        color: rgb(243, 239, 239);
+        padding: 10px;
+        border-radius: 4px;
+        max-width: 250px;
+        max-height: 300px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        /* add borders */
+        border-bottom: 2px solid gray;
+        border-top: 2px solid gray;
+        padding-bottom: 5px;
+        color: #c6e4f5;
+    }
+
+    .card-body {
+        font-size: 1rem;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .card-text {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+
+    /* Make card responsive */
+    @media (max-width: 768px) {
+        .sm-screen {
+            display: block;
+        }
+
+        .lg-screen {
+            display: none;
+        }
+
+        .card {
+            position: static;
+            max-width: 100%;
+            margin-top: 20px;
+        }
+    }
+
+    /* make animated-text response */
+    @media (max-width: 768px) {
+        #animated-text {
+            font-size: 1.2rem;
+        }
+    }
+
+    /* hide the sm-screen card on large screens */
+    @media (min-width: 769px) {
+        .sm-screen {
+            display: none;
+        }
+
+        .lg-screen {
+            display: block;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="relative z-20 flex flex-col items-center justify-center text-center px-4">
+<div class="container relative z-20 flex flex-col items-center justify-center text-center px-4">
     <!-- Animated Features -->
     <h1 class="text-4xl md:text-5xl font-bold mb-6">
         <span id="animated-text" class="text-yellow-400"></span>
@@ -13,8 +94,48 @@
 
     <!-- CTA Buttons -->
     <div class="flex flex-col space-y-4 md:flex-row md:space-y-0 md:space-x-4">
-        <a href="{% url 'get_started' %}" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Lets Get
-            Started</a>
+        <a href="{% url 'get_started' %}"
+            class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Discover More</a>
     </div>
+    {% if ads %}
+    <div class="card lg-screen" id="ads-container">
+        {% for ad in ads %}
+        <div class="ad-slide" style="{% if not forloop.first %}display:none;{% endif %}">
+            <div class="card-header">{{ad.ad_header}}</div>
+            <div class="card-body">
+                <div class="card-title">{{ad.ad_title}}</div>
+                <p class="card-text">{{ad.ad_text}}</p>
+                <a href="{{ad.ad_link}}"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-lg font-semibold transition">Learn
+                    More</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% for ad in ads %}
+    <div class="card sm-screen">
+        <div class="card-header">{{ad.ad_header}}</div>
+        <div class="card-body">
+            <div class="card-title">{{ad.ad_title}}</div>
+            <p class="card-text">{{ad.ad_text}}</p>
+            <a href="{{ad.ad_link}}"
+                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-lg font-semibold transition">Learn
+                More</a>
+        </div>
+    </div>
+    {% endfor %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const slides = document.querySelectorAll('#ads-container .ad-slide');
+            let current = 0;
+            setInterval(() => {
+                slides[current].style.display = 'none';
+                current = (current + 1) % slides.length;
+                slides[current].style.display = '';
+            }, 60000); // Change every 60 seconds
+        });
+    </script>
+    {% endif %}
 </div>
 {% endblock %}
