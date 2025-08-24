@@ -164,6 +164,7 @@ class Student(models.Model):
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.admission_number}"
 
+
 class Pupil(models.Model):
     """
     Model representing a pupil in the primary school.
@@ -186,6 +187,7 @@ class Pupil(models.Model):
     def __str__(self):
         return f"Pupil: {self.first_name} {self.last_name} - {self.admission_number}"
     
+
 class Teacher(models.Model):
     TEACHER_QUALIFICATION_CHOICES = (
         ('diploma', 'Diploma'),
@@ -205,6 +207,7 @@ class Teacher(models.Model):
     
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.staff_id}"
+
 
 class Attendance(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
@@ -272,6 +275,7 @@ class Payment(models.Model):
     
     def __str__(self):
         return f"{self.student} - {self.get_payment_type_display()} - {self.amount}"
+
 
 class Event(models.Model):
     title = models.CharField(max_length=200)

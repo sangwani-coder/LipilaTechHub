@@ -3,11 +3,39 @@ from commanddesk.models import Businesse
 from .models import (
     SchoolProfile,
     AcademicSession,
-    Term, ClassLevel, Student,
+    Term, ClassLevel, Student, Event,
     Teacher, Fee, Subject, Pupil)
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
+
+from django import forms
+from .models import Event, User
+
+class EventForm(forms.ModelForm):
+    class Meta:
+        model = Event
+        fields = [
+            "title", "description", "start_date", "end_date",
+            "location", "school", "attendees", "is_active"
+        ]
+        widgets = {
+            "start_date": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            "end_date": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            "attendees": forms.CheckboxSelectMultiple(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop("business_profile", None)
+        super().__init__(*args, **kwargs)
+
+        if business_profile:
+            self.fields["school"].queryset = self.fields["school"].queryset.filter(owner=business_profile)
+            self.fields["attendees"].queryset = User.objects.filter(
+                company=business_profile, is_active=True
+            )
+
 
 class TeacherCreateForm(forms.ModelForm):
     class Meta:

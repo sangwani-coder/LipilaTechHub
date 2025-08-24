@@ -11,14 +11,69 @@ User = get_user_model()
 from .models import (
     SchoolProfile,
     AcademicSession,
-    Term, ClassLevel, Pupil,
+    Term, ClassLevel, Pupil, Event,
     Student, Teacher, SchoolProfile,
     Attendance, Fee, Subject)
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
                     SubjectForm)
-from .forms import UserForm, TeacherCreateForm, TeacherUpdateForm, StudentCreateForm, StudentUpdateForm
+from .forms import (
+    UserForm, TeacherCreateForm,
+    TeacherUpdateForm, StudentCreateForm,
+    StudentUpdateForm, EventForm)
 from .utils import get_user_school, set_school_session
+
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from .models import Event, SchoolProfile
+from .forms import EventForm
+
+@custom_login_required
+def event_list(request):
+    school = get_user_school(request.user)
+    events = Event.objects.filter(school=school)
+    return render(request, "events/event_list.html", {"school": school, "events": events})
+
+@custom_login_required
+def event_create(request):
+    school = get_user_school(request.user)
+    if request.method == "POST":
+        form = EventForm(request.POST, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            event = form.save(commit=False)
+            event.school = school
+            event.save()
+            form.save_m2m()
+            messages.success(request, "Event created successfully.")
+            return redirect("school:event_list")
+    else:
+        form = EventForm(business_profile=get_business_profile(request.user))
+    return render(request, "events/event_form.html", {"form": form, "school": school})
+
+@custom_login_required
+def event_update(request, pk):
+    event = get_object_or_404(Event, pk=pk, school__owner=get_business_profile(request.user))
+    if request.method == "POST":
+        form = EventForm(request.POST, instance=event, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Event updated successfully.")
+            return redirect("school:event_list")
+    else:
+        form = EventForm(instance=event, business_profile=get_business_profile(request.user))
+    return render(request, "events/event_form.html", {"form": form, "event": event})
+
+@custom_login_required
+def event_delete(request, pk):
+    event = get_object_or_404(Event, pk=pk, school__owner=request.user)
+    school_id = event.school.id
+    if request.method == "POST":
+        event.delete()
+        messages.success(request, "Event deleted successfully.")
+        return redirect("school:event_list")
+    return render(request, "events/event_confirm_delete.html", {"event": event})
 
 
 @custom_login_required
@@ -479,7 +534,8 @@ def dashboard(request):
         school_profile = SchoolProfile.objects.create(
             owner=business_profile, name=business_profile.name)
 
-    request.session['school_profile_id'] = school_profile.id
+    upcoming_events = Event.objects.filter(
+        school=school_profile, end_date__gte=datetime.date.today()).order_by('end_date')[:5]
     # set school term and session if its current
     set_school_session(request, school_profile)
 
@@ -499,6 +555,8 @@ def dashboard(request):
         'total_classes': total_classes,
         'total_students': total_students,
         'total_teachers': total_teachers,
+        'upcoming_events': upcoming_events,
+        'school_profile': school_profile,
     }
     # Render the dashboard template with the school profile
     return render(request, 'school/dashboard.html', context)

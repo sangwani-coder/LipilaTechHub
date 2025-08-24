@@ -7,6 +7,11 @@ from . import views
 
 
 urlpatterns = [
+    # Events
+    path("events/", views.event_list, name="event_list"),
+    path("events/create/", views.event_create, name="event_create"),
+    path("events/<int:pk>/edit/", views.event_update, name="event_update"),
+    path("events/<int:pk>/delete/", views.event_delete, name="event_delete"),
     # Teachers
     path("teachers/", views.teacher_list, name="teacher_list"),
     path("teachers/add/", views.teacher_create, name="teacher_create"),
