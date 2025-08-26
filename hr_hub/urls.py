@@ -6,6 +6,7 @@ from django.conf.urls.static import static
 from . import views, payroll
 
 urlpatterns = [    
+    path('', views.index, name='index'),
     # Employee management URLS
     path('dashboard/', views.dashboard_view, name='dashboard'),
     path('employees/', views.employees_view, name='employee_list'),

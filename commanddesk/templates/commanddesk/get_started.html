@@ -1,5 +1,12 @@
 {% extends 'lbs_base.html' %}
-{% block title %}Get Started - Lipila Business Suite{% endblock %}
+{% block title %}Get Started {% endblock %}
+{% block extra_css %}
+<style>
+  .learn{
+    margin-top: 5px;
+  }
+</style>
+{% endblock %}
 {% block content %}
 
 <div class="min-h-screen bg-gray-900 text-white py-16 px-6">
@@ -9,34 +16,54 @@
   </div>
 
   <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-    
+
     <!-- Business -->
     <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
       <h2 class="text-2xl font-semibold mb-4">Business</h2>
-      <p class="text-gray-300 mb-6 text-sm">For small to medium enterprises that want to manage sales, HR, investments, and more.</p>
-      <a href="{% url 'accounts:register_account_admin' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
-        Register as Business
+      <p class="text-gray-300 mb-6 text-sm">For small to medium enterprises that want to manage sales, HR, investments,
+        and more.</p>
+      <a href="{% url 'accounts:register_account_admin' %}"
+        class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register
+      </a>
+       <a href="{% url 'sales:index' %}"
+        class="learn inline-block bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded-full transition">
+        Learn More
       </a>
     </div>
 
     <!-- Content Creator -->
-    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+    <!-- <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
       <h2 class="text-2xl font-semibold mb-4">Creator / Patron</h2>
       <p class="text-gray-300 mb-6 text-sm">For artists, musicians, and influencers who want to monetize support using LBS:Patron.</p>
-      <a href="{% url 'accounts:register_consumer' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+      <a href="{% url 'accounts:register_patron' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
         Register as Creator or Patron
+      </a>
+    </div> -->
+
+    <!-- Organization -->
+    <!-- <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+      <h2 class="text-2xl font-semibold mb-4">Organization</h2>
+      <p class="text-gray-300 mb-6 text-sm">For churches, schools, or community groups managing donations or payments online.</p>
+      <a href="{% url 'accounts:register_account_admin' %}" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register as Organization
+      </a>
+    </div> -->
+    <!-- School -->
+    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
+      <h2 class="text-2xl font-semibold mb-4">School</h2>
+      <p class="text-gray-300 mb-6 text-sm">For Day Care, Primary, Secondary or College who want to streamline school
+        management and fee collection.</p>
+      <a href="{% url 'accounts:register_account_admin' %}"
+        class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+        Register
+      </a>
+      <a href="{% url 'school:index' %}"
+        class="learn inline-block bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded-full transition">
+        Learn More
       </a>
     </div>
 
-    <!-- Organization -->
-    <div class="bg-gray-800 rounded-xl p-8 shadow-lg text-center">
-      <h2 class="text-2xl font-semibold mb-4">Organization</h2>
-      <p class="text-gray-300 mb-6 text-sm">For churches, schools, or community groups managing donations or payments online.</p>
-      <a href="#" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
-        Register as Organization
-      </a>
-    </div>
-    
   </div>
 </div>
 

@@ -13,8 +13,6 @@
         width: 200px;
         border-radius: 5px;
     }
-
-    {% comment %} smaller screens {% endcomment %}
     @media (max-width: 768px) {
         .profile-img {
             height: 80px;
@@ -39,7 +37,7 @@
             {% if kyc_data.digital_photo %}
              <img src="{{ kyc_data.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
-            <img src="{% static 'images/default.jpg' %}" class="img-thumbnail" alt="No Profile Picture">
+            <img src="{% static 'images/logo.jpeg' %}" class="img-thumbnail" alt="No Profile Picture">
             {% endif %}
         </div>
         <!-- edit link if viwer is owner of profile -->

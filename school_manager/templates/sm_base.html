@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School Admin Portal{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/ui/main.css' %}">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+            /* Prevent horizontal scrolling */
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background-color: var(--secondary-color);
+            color: white;
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+        }
+
+        .stat-card {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .alert-notification {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .logo-thumbnail {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Toggle button for sidebar */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1100;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+        }
+
+        /* Overlay for when sidebar is open on mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .sidebar {
+                position: fixed;
+                transform: translateX(-100%);
+                width: 250px;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                width: 100% !important;
+                margin-left: 0 !important;
+                padding: 20px;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .card {
+                margin-bottom: 15px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .navbar-brand {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .main-content {
+                padding: 20px;
+            }
+
+            .card {
+                margin-bottom: 10px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.25rem;
+            }
+
+            .container-fluid {
+                padding-left: 5px;
+                padding-right: 5px;
+            }
+            .navbar-brand {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body{
+                font-size: 14px;
+                padding-top: 40px; /* Space for fixed navbar */
+            }
+            .main-content {
+                padding: 20px;
+            }
+
+            .card-body {
+                padding: 10px;
+            }
+
+            .card-header {
+                padding: 10px 15px;
+            }
+
+            .navbar .dropdown-menu {
+                position: absolute;
+                right: 0;
+                left: auto;
+            }
+            .navbar-brand {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<!-- Loader -->
+<div id="page-loader">
+    <div class="spinner"></div>
+</div>
+
+<body>
+    <div class="container-fluid">
+        <!-- Sidebar toggle button -->
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Sidebar overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <div class="message-container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }} flex items-center justify-between p-2 rounded-md mb-2">
+                    <span>
+                        {% if message.tags == "success" %}
+                        <i class="bi bi-check-circle text-green-600"></i>
+                        {% elif message.tags == "error" %}
+                        <i class="bi bi-exclamation-circle text-red-600"></i>
+                        {% elif message.tags == "warning" %}
+                        <i class="bi bi-exclamation-triangle text-yellow-600"></i>
+                        {% elif message.tags == "info" %}
+                        <i class="bi bi-info-circle text-blue-600"></i>
+                        {% endif %}
+                        {{ message }}
+                    </span>
+                    <!-- cancel/close icon -->
+                    <i class="bi bi-x-circle cursor-pointer text-gray-500 hover:text-red-600 ml-3 close-message"></i>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-0" id="sidebar">
+                <div class="p-3">
+                    <h4 class="text-center mb-4">
+                        <i class="fas fa-graduation-cap"></i> SkoolBit
+                    </h4>
+                    <hr>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'school:dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <!-- Add users link -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:user_list' %}">
+                                <i class="fas fa-user-plus"></i> Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:classlevel_list' %}">
+                                <i class="fas fa-clipboard-list"></i>
+                                {% if request.session.is_tertiary %}
+                                Programs / Departments
+                                {% else %}
+                                Classes / Levels
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:subject_list' %}">
+                                <i class="fas fa-book"></i>
+                                {% if request.session.is_tertiary %}
+                                Courses / Subjects
+                                {% else %}
+                                Subjects
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:student_list' %}">
+                                <i class="fas fa-users"></i>
+                                {% if request.session.is_tertiary %}
+                                Students
+                                {% else %}
+                                Pupils
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:teacher_list' %}">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                {% if request.session.is_tertiary %}
+                                Tutors / Lecturers
+                                {% else %}
+                                Teachers
+                                {% endif %}
+                            </a>
+                        </li>
+
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-calendar-alt"></i> Attendance
+                            </a>
+                        </li>
+                        <!-- events link -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:event_list' %}">
+                                <i class="fas fa-calendar-check"></i> Events
+                            </a>
+                        </li>
+                        <!-- Announcement -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-bullhorn"></i> Announcements
+                            </a>
+                        </li>
+                        <!-- Add Settings section Title -->
+                        <hr>
+                        <h6 class="text-center text-white mt-2">Settings</h6>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:fee_list' %}">
+                                <i class="fas fa-file-invoice-dollar"></i> School Fees
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:session_list' %}">
+                                <i class="fas fa-cog"></i> School Session
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'school:term_list' %}">
+                                <i class="fas fa-cog"></i> School Term
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content" id="mainContent">
+                <!-- Top Navigation -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4 rounded shadow-sm">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">Admin Dashboard
+                            ({{request.session.school_term|default:'Term Not Set'}} Term:
+                            {{request.session.school_session|default:"Session Not Set"}})</span>
+                        <div class="d-flex align-items-center">
+                            <!-- Display logged in user -->
+                            <span class="me-3"><i class="fas fa-user"></i> {{ request.user.username }}</span>
+                            {% if notifications %}
+                            <div class="dropdown me-3">
+                                <a href="#" class="dropdown-toggle" id="notificationsDropdown"
+                                    data-bs-toggle="dropdown">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="badge bg-danger rounded-pill">3</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <h6 class="dropdown-header">Notifications</h6>
+                                    </li>
+                                    <li><a class="dropdown-item" href="#">New student registration</a></li>
+                                    <li><a class="dropdown-item" href="#">Fee payment received</a></li>
+                                    <li><a class="dropdown-item" href="#">Staff meeting tomorrow</a></li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                            <div class="dropdown">
+                                <a href="#" class="dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
+                                    {% if user.logo %}
+                                    <img src="{{user.logo.url}}" class="logo-thumbnail" alt="User">
+                                    {% else %}
+                                    <img src="{% static 'images/logo.jpeg' %}" class="logo-thumbnail" alt="Logo">
+
+                                    {% endif %}
+                                    <span>{{ request.session.business_name|default:request.user.username}}</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item"
+                                            href="{% url 'school:school_profile_update' request.session.school_profile_id %}"><i
+                                                class="fas fa-user me-2"></i> School Profile</a>
+                                    </li>
+                                    <li><a class="dropdown-item"
+                                            href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}"><i
+                                                class="fas fa-cog me-2"></i> Settings</a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i
+                                                class="fas fa-sign-out-alt me-2"></i>
+                                            Logout</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Main Content Area -->
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Hide loader once page fully loads
+        window.addEventListener("load", function () {
+            const loader = document.getElementById("page-loader");
+            loader.style.opacity = "0";
+            setTimeout(() => loader.style.display = "none", 500); // allow fade-out
+        });
+
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                sidebarOverlay.style.display = sidebar.classList.contains('show') ? 'block' : 'none';
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+
+            // Adjust card sizes on smaller screens
+            function adjustCards() {
+                const cards = document.querySelectorAll('.card');
+                if (window.innerWidth < 768) {
+                    cards.forEach(card => {
+                        card.classList.add('small-card');
+                    });
+                } else {
+                    cards.forEach(card => {
+                        card.classList.remove('small-card');
+                    });
+                }
+            }
+
+            // Initial adjustment
+            adjustCards();
+
+            // Adjust on window resize
+            window.addEventListener('resize', adjustCards);
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

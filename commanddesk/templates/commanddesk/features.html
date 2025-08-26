@@ -1,7 +1,22 @@
 {% extends 'lbs_base.html' %}
 {% load static %}
 {% load i18n %}
-{% block title %}Features - Lipila Business Suite{% endblock %}
+{% block title %}Features {% endblock %}
+{% block extra_css %}
+<style>
+  /* style the feature anchor tags, raise the div on hover */
+  .features a{
+    text-decoration: none;
+  }
+  .features a:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  .feature {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }  
+</style>
+{% endblock%}
 {% block content %}
 <!-- Content -->
 <main class="relative z-20 max-w-7xl mx-auto px-4 py-20 text-center">
@@ -11,31 +26,25 @@
   </h1>
 
   <!-- Feature Grid -->
-  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 text-left">
+  <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 text-left features" >
+    <a href="{% url 'sales:index' %}" class="feature">
     <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-      <h2 class="text-xl font-bold text-yellow-300">LBS-Sales</h2>
+      <h2 class="text-xl font-bold text-yellow-300">QuickSale</h2>
       <p class="mt-2">Manage the sales process easily with inventory, invoices, and reporting all in one place.</p>
     </div>
-
+    </a>
+    <a href="{% url 'school_manager:index' %}" class="feature">
     <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-      <h2 class="text-xl font-bold text-yellow-300">LBS-HR</h2>
-      <p class="mt-2">Efficiently manage employee data, attendance, payroll and recruitment tasks.</p>
-    </div>
-
-    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-      <h2 class="text-xl font-bold text-yellow-300">LBS-Investment</h2>
-      <p class="mt-2">Track and analyze your business investments and growth strategies with visual insights.</p>
-    </div>
-
-    <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-      <h2 class="text-xl font-bold text-yellow-300">LBS-School Manager</h2>
+      <h2 class="text-xl font-bold text-yellow-300">SkoolBit</h2>
       <p class="mt-2">Run your school operations from enrollment to fees management under one dashboard.</p>
     </div>
-
+    </a>
+    <!-- <a href="{% url 'patron:index' %}" class="feature">
     <div class="bg-white bg-opacity-10 p-6 rounded-lg shadow-md backdrop-blur-sm">
-      <h2 class="text-xl font-bold text-yellow-300">LBS-Patron</h2>
+      <h2 class="text-xl font-bold text-yellow-300">Chafwa</h2>
       <p class="mt-2">Accept and manage donations, track contributors, and keep your supporters informed.</p>
     </div>
+    </a> -->
   </div>
 
   <!-- CTA Buttons -->
@@ -43,28 +52,6 @@
     <a href="{% url 'accounts:register_account_admin' %}"
       class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Get
       Started</a>
-    <a href="{% url 'sales:start_payment' %}"
-      class="bg-white hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-full text-lg font-semibold transition">Make
-      Payment</a>
   </div>
 </main>
-
-{% block extra_css %}
-
-<!-- <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    new Typed("#animated-heading", {
-      strings: [
-        "Explore Our Business Solutions",
-        "Powerful Tools for Your Growth",
-        "All-in-One Suite for African Businesses"
-      ],
-      typeSpeed: 50,
-      backSpeed: 30,
-      backDelay: 2000,
-      loop: true
-    });
-  });
-</script> -->
-{% endblock %}
 {% endblock %}

@@ -38,11 +38,7 @@ class DocumentForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 3}),
             'tax_calc_type': forms.Select(choices=Document.TAX_CALCULATION_CHOICES)
         }
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Customize the discount field queryset if needed
-        self.fields["discount"].queryset = Discount.objects.all()
-        
+           
 
 
 class CustomerForm(forms.ModelForm):

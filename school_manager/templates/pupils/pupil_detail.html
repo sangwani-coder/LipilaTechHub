@@ -1,0 +1,16 @@
+{% extends "sm_base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Student Details</h2>
+  <ul class="list-group">
+    <li class="list-group-item"><strong>Name:</strong> {{ student.first_name }} {{student.last_name}}</li>
+    <li class="list-group-item"><strong>Admission #:</strong> {{ student.admission_number }}</li>
+    <li class="list-group-item"><strong>Class Level:</strong> {{ student.class_level.name|default:"-" }}</li>
+    <li class="list-group-item"><strong>Guardian:</strong> {{ student.guardian.get_full_name|default:"-" }}</li>
+    <li class="list-group-item"><strong>Date of Admission:</strong> {{ student.date_of_admission }}</li>
+    <li class="list-group-item"><strong>Date of Birth:</strong> {{ student.date_of_birth }}</li>
+  </ul>
+  <a href="{% url 'school:student_update' student.pk %}" class="btn btn-warning mt-3">Edit</a>
+  <a href="{% url 'school:student_list' %}" class="btn btn-secondary mt-3">Back</a>
+</div>
+{% endblock %}

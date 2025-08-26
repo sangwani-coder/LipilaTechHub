@@ -1,12 +1,11 @@
-from django.contrib.auth.models import User
 from django.urls import reverse
-from django.test import TestCase
-from unittest.mock import patch, MagicMock
-from rest_framework.test import force_authenticate, APITestCase
+from unittest.mock import patch
+from rest_framework.test import APITestCase
 from rest_framework import status
 from api.views import AirtelTransactionViewSet
-from api.models import PaymentRequest, DisbursementRequest
-
+from api.models import PaymentRequest
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class TestAirtelCollectionRequestViewSet(APITestCase):
     def setUp(self):

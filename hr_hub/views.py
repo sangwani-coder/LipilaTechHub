@@ -1,3 +1,4 @@
+from multiprocessing import context
 from django.shortcuts import (
     render, redirect, get_object_or_404,
     get_list_or_404
@@ -6,9 +7,17 @@ from django.contrib import messages
 
 from commanddesk.decorators import custom_login_required, business_account_required
 from commanddesk.models import Department, Employee
-from lipila.utils import get_user_business
+from lipila.utils import get_business_profile
 from lipila.forms import (
     EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm)
+
+
+def index(request):
+    context = {
+        "show_feature":True,"year":2025
+    }
+
+    return render(request, 'hr/index.html', context)
 
 @business_account_required
 @custom_login_required
@@ -16,7 +25,7 @@ def dashboard_view(request):
     """
     Renders the HR dashboard.
     """
-    employees = get_user_business(request.user).employees.all()
+    employees = get_business_profile(request.user).employees.all()
     context = {
         "employee_count": len(employees),
         "employees": employees,
@@ -29,7 +38,7 @@ def employees_view(request):
     """
     Renders a page listing all employees.
     """
-    employees = get_user_business(request.user).employees.all()
+    employees = get_business_profile(request.user).employees.all()
     context = {
         "employees": employees,
     }
@@ -40,7 +49,7 @@ def employee_add_view(request):
     """
     Add and employee
     """
-    company = get_user_business(request.user)
+    company = get_business_profile(request.user)
     if request.method == 'POST':
         form = EmployeeQuickCreateForm(request.POST)
         if form.is_valid():
@@ -98,7 +107,7 @@ def create_department(request):
         form = DepartmentCreateForm(request.POST)
         if form.is_valid():
             department = form.save(commit=False)
-            department.business = get_user_business(request.user)
+            department.business = get_business_profile(request.user)
             department.save()
             messages.success(request, 'Success: Department added.')
             return redirect('hr_hub:departments')
@@ -113,7 +122,7 @@ def create_department_from_modal(request):
         name = request.POST.get('department_name')
         department = Department.objects.create(
             name=name,
-            business=get_user_business(request.user)
+            business=get_business_profile(request.user)
         )
         department.save()
         form = EmployeeForm()
@@ -133,7 +142,7 @@ def departments_view(request):
     """
     Render the departments page.
     """
-    departments = get_list_or_404(Department, business=get_user_business(request.user))
+    departments = get_list_or_404(Department, business=get_business_profile(request.user))
     return render(request, 'hr/departments.html', {'departments': departments})
 
 def edit_department(request, pk):

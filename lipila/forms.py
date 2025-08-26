@@ -1,12 +1,10 @@
 from django import forms
-from django.contrib.auth.models import User
 from decimal import Decimal
-from commanddesk.models import (
-    Businesse, Employee, Department, PayrollRecord, PayrollPeriod
-    )
-from lipila.utils import get_user_business
-from .models import KYCData, Expense
-
+from commanddesk.models import Employee, Department, PayrollRecord, PayrollPeriod
+from lipila.utils import get_business_profile
+from .models import Expense
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 class AddPayrollRecordForm(forms.ModelForm):
     """Form to manage payroll record creation and updating
@@ -38,7 +36,7 @@ class AddPayrollRecordForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         self.payroll_period = kwargs.pop('payroll_period', None)
         super().__init__(*args, **kwargs)
-        company = get_user_business(self.request.user)
+        company = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             
@@ -88,7 +86,7 @@ class PayrollRecordEditForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
-        company = get_user_business(self.request.user)
+        company = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'businesse_entities'):
             # Get the current payroll period instance from the form instance
@@ -268,126 +266,4 @@ class ExpenseForm(forms.ModelForm):
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
-        }
-
-
-class KYCEditForm(forms.ModelForm):
-    class Meta:
-        model = KYCData
-        fields = [
-            "id_document",
-            'id_number',
-            "id_type",
-            "address",
-            "district",
-            "province",
-            "primary_mobile",
-            "secondary_mobile",
-            "digital_photo",
-            'mobile_money_account_name',
-            'mobile_money_number',
-        ]
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 1}),
-        }
-
-
-class UserEditForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ["first_name", "last_name", "email"]
-        # make email readonly
-        widgets = {
-            'email': forms.TextInput(attrs={'readonly': 'readonly'}),
-        }
-
-
-class UserRegistrationForm(forms.ModelForm):
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
-
-    class Meta:
-        model = User
-        fields = ["username", "email", "password"]
-
-    def clean(self):
-        cleaned_data = super().clean()
-        password = cleaned_data.get("password")
-        confirm_password = cleaned_data.get("confirm_password")
-
-        if password != confirm_password:
-            raise forms.ValidationError("Passwords do not match")
-
-
-class BusinesseForm(forms.ModelForm):
-    class Meta:
-        model = Businesse
-        fields = [
-            "category",
-            "name",
-            'nickname',
-            'tag_line',
-            "address",
-            "phone",
-            "province",
-            "district",
-            "email",
-            'website',
-            'logo',
-            'tax_id_number',
-            'pacra_registration_number',
-            'bank_name',
-            'bank_branch',
-            'bank_account_name',
-            'bank_account_number',
-            'mobile_money_provider',
-            'mobile_money_account_name',
-            'mobile_money_number',
-        ]
-
-        # helper text for tag_line
-        help_texts = {
-            'tag_line': 'A short description of your business, e.g. "We provide quality products at affordable prices."',
-            'bank_name': 'Name of your bank, e.g. "Zambia National Commercial Bank"',
-            'bank_branch': 'Branch of your bank, e.g. "Lusaka Main Branch"',
-            'bank_account_name': 'Name on the bank account, e.g. "Lipila Enterprises Ltd"',
-            'bank_account_number': 'Your bank account number, e.g. "1234567890"',
-            'mobile_money_provider': 'e.g. "MTN Mobile Money", "Airtel Money", etc.',
-        }
-        # make address a textarea
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 1}),
-        }
-        labels = {
-            'category': 'Select Business Category',
-            'name': 'Legal Business Name',
-            'address': 'Business Address',
-            'phone': 'Phone Number',
-            'website': 'Website',
-            'logo': 'Logo',
-            'tax_id_number': 'Tax ID Number',
-            'pacra_registration_number': 'PACRA Registration Number',
-            'nickname': 'Nickname',
-        }
-
-# create basic Business Form for signup
-class BusinessSignupForm(forms.ModelForm):
-    class Meta:
-        model = Businesse
-        fields = [
-            "category",
-            "name",
-            "address",
-            "province",
-            "district",
-        ]
-
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 2}),
-        }
-        labels = {
-            'name': 'Legal Business Name',
-            'address': 'Business Address',
-            'phone': 'Business Phone Number',
-            'category': 'Select Business Category',
         }

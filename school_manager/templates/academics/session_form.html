@@ -1,0 +1,34 @@
+{% extends "sm_base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="mb-3">
+        {{ form.name.label_tag }} {{ form.name }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.school.label_tag }} {{ form.school }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.start_date.label_tag }} {{ form.start_date }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.end_date.label_tag }} {{ form.end_date }}
+    </div>
+
+    <div class="mb-3">
+        <label>{{ form.is_current.label }}</label>
+        {{ form.is_current }}
+    </div>
+
+    <button type="submit" class="btn btn-success" id="submitBtn">Save
+        
+    </button>
+    <a href="{% url 'school:session_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

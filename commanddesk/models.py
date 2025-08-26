@@ -1,4 +1,5 @@
 
+from dis import disco
 import random
 import uuid
 from decimal import Decimal
@@ -10,9 +11,9 @@ from django.utils.timezone import now
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator, MaxValueValidator
+from .globals import MOBILE_MONEY_PROVIDERS
+from zambia_geo.utils import get_province_choices, get_city_choices
 from django.contrib.auth import get_user_model
-from .globals import PROVINCES, DISTRICTS, MOBILE_MONEY_PROVIDERS
-
 User = get_user_model()
 
 
@@ -40,11 +41,20 @@ class BusinessEntity(models.Model):
         max_length=6, unique=True, editable=False, blank=True
     )  # 6-digit unique ID
     name = models.CharField(max_length=255)
-    district = models.CharField(
-        max_length=100, choices=DISTRICTS, blank=True, null=True
-    )
+    # Province field
     province = models.CharField(
-        max_length=100, choices=PROVINCES, blank=True, null=True
+        max_length=50,
+        choices=get_province_choices(),
+        blank=True,
+        null=True
+    )
+    
+    # City field that depends on province
+    district = models.CharField(
+        max_length=50,
+        choices=get_city_choices(),
+        blank=True,
+        null=True
     )
     address = models.TextField()
     phone = models.CharField(max_length=15)
@@ -895,6 +905,7 @@ class Document(models.Model):
         READY = "READY", _("Ready")
         EXPIRED = "EXPIRED", _("Expired")
         CANCELLED = "CANCELLED", _("Cancelled")
+        CONVERTED = "CONVERTED", _("Converted to Invoice")
 
     class PurchaseOrderStatus(models.TextChoices):
         DRAFT = "DRAFT", _("Draft")
@@ -1023,17 +1034,26 @@ class InvoicePayment(models.Model):
     Model for managing payments made against invoices.
     """
     invoice = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     payment_date = models.DateTimeField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, blank=True, null=True)
     reference_number = models.CharField(max_length=100, blank=True, null=True)
+    tax_amount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    status = models.CharField(
+        max_length=10,
+        choices=[("pending", "Pending"), ("completed", "Completed"), ("failed", "Failed")],
+        default="completed"
+    )
+    
 
     def __str__(self):
-        return f"Payment of {self.amount} for {self.invoice.document_number} on {self.payment_date}"
+        return f"Payment of {self.subtotal} for {self.invoice.document_number} on {self.payment_date}"
     
     def save(self, *args, **kwargs):
         """Override save to ensure proper calculations"""
-        if int(self.amount) <= 0:
+        if int(self.subtotal) <= 0:
             raise ValueError("Payment amount must be greater than zero")
         
         # generate a reference number if not provided
@@ -1041,12 +1061,12 @@ class InvoicePayment(models.Model):
             self.reference_number = f"PAY-{self.invoice.document_number}-{self.payment_date.strftime('%Y%m%d%H%M%S')}"
         
         # Ensure the payment does not exceed the invoice total
-        if int(self.amount) > int(self.invoice.total_amount):
+        if int(self.subtotal) > int(self.invoice.total_amount):
             raise ValueError("Payment amount cannot exceed invoice total amount")
 
         # Ensure additional payments on same invoice does not exceed the invoive total
-        total_payments = sum(payment.amount for payment in self.invoice.payments.all())
-        if int(total_payments) + int(self.amount) > int(self.invoice.total_amount):
+        total_payments = sum(payment.subtotal for payment in self.invoice.payments.all())
+        if int(total_payments) + int(self.subtotal) > int(self.invoice.total_amount):
             raise ValueError("Total payments cannot exceed invoice total amount")
         
         super().save(*args, **kwargs)
@@ -1055,18 +1075,51 @@ class InvoicePayment(models.Model):
     @property
     def is_partial_payment(self):
         """Check if this payment is a partial payment"""
-        return self.invoice.total_amount > self.amount
+        return self.invoice.total_amount > self.subtotal
         
     @property
     def is_full_payment(self):
         """Check if this payment covers the full invoice amount"""
-        return self.invoice.total_amount <= self.amount
+        return self.invoice.total_amount <= self.subtotal
     
     @property
     def remaining_balance(self):
         """Calculate the remaining balance on the invoice after this payment"""
-        total_payments = sum(payment.amount for payment in self.invoice.payments.all())
+        total_payments = sum(payment.subtotal for payment in self.invoice.payments.all())
         return self.invoice.total_amount - total_payments
+
+    @staticmethod
+    def get_monthly_revenue_for_period(user, start_date, end_date):
+        """Calculate total revenue from invoice payments within a specific period.
+        Args:
+            user (User): The user whose payments to consider.
+            start_date (datetime): Start date of the period.
+            end_date (datetime): End date of the period.
+        Returns:
+            Decimal: Total revenue for the specified period.
+        """
+        return InvoicePayment.objects.filter(
+            payment_date__range=(start_date, end_date),
+            invoice__created_by=user
+        ).aggregate(total_revenue=models.Sum('subtotal'))['total_revenue'] or 0
+        
+    @staticmethod
+    def get_yearly_revenue_for_period(user, start_date, end_date):
+        """Calculate total revenue from invoice payments within a specific period."""
+        return InvoicePayment.objects.filter(
+            payment_date__range=(start_date, end_date),
+            invoice__created_by=user
+        ).aggregate(total_revenue=models.Sum('subtotal'))['total_revenue'] or 0
+
+    @staticmethod
+    def get_total_payments_for_invoice(invoice):
+        """Get total payments made for a specific invoice."""
+        return InvoicePayment.objects.filter(invoice=invoice).aggregate(total_payments=models.Sum('subtotal'))['total_payments'] or 0
+
+    @staticmethod
+    def get_payments_by_method(method):
+        """Get all payments made using a specific method."""
+        return InvoicePayment.objects.filter(payment_method=method).order_by('-payment_date')
 
     class Meta:
         ordering = ['-payment_date']
@@ -1077,13 +1130,15 @@ class DocumentDownload(models.Model):
     """
     Model for tracking document downloads.
     """
-    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='downloads')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey('content_type', 'object_id')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='document_downloads')
     download_date = models.DateTimeField(auto_now_add=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True, verbose_name="IP Address")
     
     def __str__(self):
-        return f"{self.document.document_number} downloaded by {self.user.username} on {self.download_date}"
+        return f"{self.content_object} downloaded by {self.user.username} on {self.download_date}"
 
     class Meta:
         ordering = ['-download_date']

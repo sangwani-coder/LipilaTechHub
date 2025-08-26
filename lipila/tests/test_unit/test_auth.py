@@ -1,22 +1,13 @@
 from django.test import TestCase, Client
-from django.contrib.auth.models import User
-from django.contrib.messages import get_messages
 from django.urls import reverse
 from django.core import mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
-# Import your views and models
-from lipila.view.auth import (
-    register_consumer,
-    register_account_admin,
-    register_business,
-    activate_business,
-    login_view,
-)
 from lipila.models import UserPayLaterAccount
 from commanddesk.models import Businesse
-from lipila.forms import UserRegistrationForm, BusinessSignupForm
 from lipila.tokens import business_activation_token
 
 
@@ -28,7 +19,7 @@ class AuthManagementViewsTests(TestCase):
         )
         self.client = Client()
 
-    def test_register_consumer(self):
+    def test_register_patron(self):
         """Test the consumer registration view."""
         # Simulate a POST request with valid data
         data = {
@@ -38,11 +29,11 @@ class AuthManagementViewsTests(TestCase):
             "confirm_password": "testpass123",
         }
         # Call the view
-        response = self.client.post(reverse("accounts:register_consumer"), data)
+        response = self.client.post(reverse("accounts:register_patron"), data)
 
         # Assert that the user was created and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lbs:consumer_dashboard", args=["newuser"]))
+        self.assertEqual(response.url, reverse("patron:dashboard", args=["newuser"]))
 
         # Verify the user and associated account were created
         new_user = User.objects.get(username="newuser")

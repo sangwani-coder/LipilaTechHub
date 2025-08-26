@@ -1,0 +1,22 @@
+{% extends "sm_base.html" %}
+{% block content %}
+<h2>Academic Sessions</h2>
+<a href="{% url 'school:session_create' %}" class="btn btn-primary">+ New Session</a>
+<table class="table mt-3">
+    <tr>
+        <th>Name</th><th>School</th><th>Start</th><th>End</th><th>Current?</th><th>Actions</th>
+    </tr>
+    {% for session in sessions %}
+    <tr>
+        <td>{{ session.name }}</td>
+        <td>{{ session.school.name }}</td>
+        <td>{{ session.start_date }}</td>
+        <td>{{ session.end_date }}</td>
+        <td>{{ session.is_current|yesno:"✔,✘" }}</td>
+        <td><a href="{% url 'school:session_update' session.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No sessions yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

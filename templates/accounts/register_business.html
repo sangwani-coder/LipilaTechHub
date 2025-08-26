@@ -27,17 +27,49 @@
           {% endfor %}
         </div>
       {% endfor %}
-
+           
       <button type="submit" id="register-btn"
         class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded transition duration-200">
         Submit
         <span class="loader ml-2 hidden"></span>
       </button>
       <!-- cancle -->
-        <a href="{% url 'lbs:dashboard' %}" class="w-full text-center block bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition duration-200">
+        <a href="{% url 'index' %}" class="w-full text-center block bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition duration-200">
             Cancel
         </a>
     </form>
   </div>
 </div>
 {% endblock content %}
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // When province changes
+    $('#id_province').change(function() {
+        var provinceId = $(this).val();
+        var url = "{% url 'accounts:load_cities' %}";
+        
+        // Clear and disable city dropdown
+        $('#id_district').html('<option value="">Select City</option>');
+        
+        if (provinceId) {
+            // Fetch cities for selected province
+            $.ajax({
+                url: url,
+                data: {
+                    'province': provinceId
+                },
+                success: function(data) {
+                    // Populate city dropdown
+                    var options = '<option value="">Select City</option>';
+                    $.each(data.cities, function(index, city) {
+                        options += '<option value="' + city[0] + '">' + city[1] + '</option>';
+                    });
+                    $('#id_district').html(options);
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

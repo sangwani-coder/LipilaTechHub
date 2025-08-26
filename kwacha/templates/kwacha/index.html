@@ -1,0 +1,8 @@
+{% extends 'service_base.html' %}
+{% load static %}
+
+{% block content %}
+{% with service_name="LBS-Kwacha" image1_url="../../static/images/header.jpg" image2_url="../../static/images/head.jpg" service_description="Manage your sales process seamlessly with inventory tracking, invoicing, and detailed reports." cta_primary_text="Get Started" cta_primary_url="/accounts/login/" cta_secondary_text="Learn More" cta_secondary_url="/features/#sales" %}
+    {{ block.super }}
+{% endwith %}
+{% endblock %}
