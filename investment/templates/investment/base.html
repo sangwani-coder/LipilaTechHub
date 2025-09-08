@@ -27,7 +27,7 @@
             {% if request.user.investor_profile %}
             <a class="navbar-brand" href="{% url 'investment:investor_dashboard' %}">Dashboard</a>
             {% else %}
-            <a class="navbar-brand" href="{% url 'lbs:dashboard' %}">HUB Console</a>
+            <a class="navbar-brand" href="{% url 'console' %}">HUB Console</a>
             {% endif %}
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto">

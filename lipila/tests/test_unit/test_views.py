@@ -40,7 +40,7 @@ class BillCollectionViewPostTests(TestCase):
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT
-        self.payment_url = reverse('sales:complete_payment')
+        self.payment_url = reverse('quickquote:complete_payment')
         self.client.force_login(self.user)
         
     @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
@@ -152,7 +152,7 @@ class DiscountPaymentTest(TestCase):
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT
-        self.payment_url = reverse('sales:complete_payment')
+        self.payment_url = reverse('quickquote:complete_payment')
 
     @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')

@@ -4,24 +4,22 @@
 {% block extra_css %}
 {% endblock extra_css %}
 {% block content %}
-<div class="container card">
-    <div
-        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <div class="btn-toolbar mb-2 mb-md-0">
-            <div class="btn-group me-2">
-                <a href="{% url 'sales:customer_create' %}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Add Customer
-                </a>
-                <a href="#" class="btn btn-secondary">
-                    <i class="fas fa-file-import"></i> Import Customers
-                </a>
-                <a href="#" class="btn btn-success">
-                    <i class="fas fa-file-export"></i> Export Customers
-                </a>
-                <a href="#" class="btn btn-primary">
-                    <i class="fas fa-file-alt"></i> Customer Report
-                </a>
-            </div>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Customers</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'quickquote:customer_create' %}" class="btn btn-primary" title="Add Customer">
+                <i class="fas fa-plus"></i>
+            </a>
+            <a href="#" class="btn btn-secondary" title="Import Customers">
+                <i class="fas fa-file-import"></i>
+            </a>
+            <a href="#" class="btn btn-success" title="Export Customers">
+                <i class="fas fa-file-export"></i>
+            </a>
+            <a href="#" class="btn btn-primary" title="Customers Report">
+                <i class="fas fa-file-alt"></i>
+            </a>
         </div>
     </div>
 </div>
@@ -47,15 +45,16 @@
                 <td>{% if customer.address %} {{ customer.address }} {% else %} N/A {% endif %}</td>
                 <td>{{ customer.phone }}</td>
                 <td>
-                    <a href="{% url 'sales:customer_detail' customer.id %}" class="btn btn-outline-info" title="View">
+                    <a href="{% url 'quickquote:customer_detail' customer.id %}" class="btn btn-outline-info"
+                        title="View">
                         <i class="bi bi-eye"></i>
                     </a>
-                    <a href="{% url 'sales:document_create' customer.id %}?type=quote" class="btn-outline-success"
+                    <a href="{% url 'quickquote:document_create' customer.id %}?type=quote" class="btn-outline-success"
                         title="Quote">
                         <i class="bi bi-plus-lg"></i>
                     </a>
-                    <a href="{% url 'sales:document_create' customer.id %}?type=invoice" class="btn-outline-primary"
-                        title="Invoice">
+                    <a href="{% url 'quickquote:document_create' customer.id %}?type=invoice"
+                        class="btn-outline-primary" title="Invoice">
                         <i class="bi bi-plus-lg"></i>
                     </a>
                 </td>

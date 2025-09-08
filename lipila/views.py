@@ -17,119 +17,141 @@ now = timezone.localtime(timezone.now())
 # Define your API endpoints
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
 
-@custom_login_required
-def main_dashboard_view(request):
-    request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    # manage staff users, redirect to admin dashboard
-    if request.user.is_staff:
-        return redirect(reverse("admin_dashboard"))
-    business = get_business_profile(request.user)
-    if business:
-        if not business.is_active:
-            messages.warning(request, 
-                f"Your business account {business.name} is \
-                currently unverified. Please check your Email or Contact us to verify.")
-        request.session["business_name"] = business.name
-        request.session["unique_id"] = business.unique_id
-        request.session["business_category"] = business.category
-        request.session['is_active'] = business.is_active
-        request.session['is_verified'] = business.is_verified
-        request.session['is_premium'] = business.is_premium
-        if business.category == 'education':
-            return redirect(reverse('school:dashboard'))
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from .models import ZpayUser, Collection
+from .forms import ZpayUserForm, ZpayUserLoginForm, CollectionForm
+
+
+# ---- ZpayUser CRUD ----
+def user_list(request):
+    users = ZpayUser.objects.all()
+    return render(request, "zpay/user_list.html", {"users": users})
+
+
+def user_add(request):
+    if request.method == "POST":
+        form = ZpayUserForm(request.POST, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "User added successfully!")
+            return redirect("lbs:user_list")
     else:
-        return redirect(
-            reverse("patron:dashboard", kwargs={"user": request.user})
-        )
+        form = ZpayUserForm(business_profile=get_business_profile(request.user))
+    return render(request, "zpay/user_form.html", {"form": form})
 
-    # Get transactions (Collections, Withdrawals)
-    transactions_list = Transaction.objects.filter(
-        Q(owner=request.user)
-        & Q(status__in=["successful", "pending"])
-        & ~Q(transaction_type="disbursement")
-    ).order_by("-created_on")
-    pending_withdrawals = Transaction.objects.filter(
-        Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
-    ).order_by("-created_on")
-    paginator = Paginator(transactions_list, 10)
-    page_number = request.GET.get("page")
-    transactions = paginator.get_page(page_number)
 
-    # Calculate balance dynamically
-    monthly_revenue = Transaction.get_monthly_revenue(request.user)
-    available_balance = Transaction.get_available_balance(request.user)
-    # get time from 01 to 23 hrs
-    start_time = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    total_collected_today = Transaction.get_monthly_revenue_for_period(
-        request.user, start_time, end_time
-    )
-    # Sum all invoice pending amounts total
-    invoices = Document.objects.filter(
-        created_by=request.user, status="PENDING"
-    ).order_by("-created_on")
+def user_edit(request, pk):
+    user = get_object_or_404(ZpayUser, pk=pk)
+    if request.method == "POST":
+        form = ZpayUserForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "User updated successfully!")
+            return redirect("lbs:user_list")
+    else:
+        form = ZpayUserForm(instance=user)
+    return render(request, "zpay/user_form.html", {"form": form})
 
-    pending_collections = 0
-    for invoice in invoices:
-        pending_collections += invoice.total_amount
 
-    # Payment URL
-    payment_url = request.build_absolute_uri(
-        f"https://lbs.lipila.tech/lbs/payments/{business.unique_id}/?send-to={business.name}"
-    )
+def user_delete(request, pk):
+    user = get_object_or_404(ZpayUser, pk=pk)
+    if request.method == "POST":
+        user.delete()
+        messages.success(request, "User deleted successfully!")
+        return redirect("lbs:user_list")
+    return render(request, "zpay/user_confirm_delete.html", {"user": user})
 
-    # Get recent activities
-    recent_activity = recent_activities(request.user)
-    # Convert total costs from Decimal to float for readability
-    costs = [round(float(cost), 2) for cost in total_costs_for_business(request.user)]
-    # aggregate costs
-    # add early withdraw cost k7 if withdraw_balance <=500 else K12
-    early_withdraw_cost = 5 if available_balance <= 500 else 12
 
-    costs.append(float(early_withdraw_cost))   # add early withdraw cost to costs
-    total_costs = sum(costs)  # sum all costs
-    withdraw_balance = float(available_balance) - total_costs,
+# ---- ZpayUser Login for Collection ----
+def zpay_login(request):
+    if request.method == "POST":
+        form = ZpayUserLoginForm(request.POST)
+        if form.is_valid():
+            login_id = form.cleaned_data["login_id"]
+            password = form.cleaned_data["password"]
+            try:
+                zpay_user = ZpayUser.objects.get(login_id=login_id, password=password)
+                request.session["zpay_user_id"] = zpay_user.pk
+                request.session["shift_start"] = timezone.now().isoformat()
+                messages.success(request, f"Welcome {zpay_user.employee.get_full_name}!")
+                return redirect("lbs:collection_pos")
+            except ZpayUser.DoesNotExist:
+                messages.error(request, "Invalid login ID or password")
+    else:
+        form = ZpayUserLoginForm()
+    return render(request, "zpay/zpay_login.html", {"form": form})
 
-    customer_discount = 0
-    min_purchase_amount = 0
-    max_purchase_amount = 0
-    discount_value = 0
-    if business.discounts.is_active():
-        # Set Discounts (if active)
-        discount_value = business.discounts.value
-        if business.discounts.discount_type == "percentage":
-            customer_discount = business.discounts.value / 100
-        else:
-            customer_discount = (
-                business.discounts.value / business.discounts.max_purchases
-            )
-        min_purchase_amount = business.discounts.min_purchase_amount
-        max_purchase_amount = business.discounts.max_purchase_amount
+def end_shift(request):
+    request.session.pop("zpay_user_id", None)
+    request.session.pop("shift_start", None)
+    messages.info(request, "Shift ended. You have been logged out.")
+    return redirect("lbs:zpay_login")
 
+# ---- Collection POS ----
+def collection_pos(request):
+    zpay_user_id = request.session.get("zpay_user_id")
+    if not zpay_user_id:
+        return redirect("lbs:zpay_login")
+
+    zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
+    from django.utils.dateparse import parse_datetime
+
+    shift_start = request.session.get("shift_start")
+    if shift_start:
+        shift_start = parse_datetime(shift_start)
+
+    if request.method == "POST":
+        form = CollectionForm(request.POST)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.user = zpay_user
+            collection.transaction_id = f"TXN{zpay_user.pk}{Collection.objects.count()+1}"  # Simple txn id
+            collection.save()
+            messages.success(request, "Payment request created successfully!")
+            return redirect("lbs:collection_pos")
+    else:
+        form = CollectionForm()
+        
+    collections = zpay_user.collections.order_by("-created_on")
+    return render(request, "zpay/collection_pos.html", {
+        "form": form,
+        "collections": collections,
+        "zpay_user": zpay_user,
+        "shift_start": shift_start,
+        })
+
+def user_collections(request):
+    zpay_user_id = request.session.get("zpay_user_id")
+    if not zpay_user_id:
+        return redirect("lbs:zpay_login")
+
+    zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
+    collections = zpay_user.collections.order_by("-created_on")
+    return render(request, "zpay/collections.html", {"collections": collections, "zpay_user": zpay_user})
+
+@custom_login_required
+def dashboard_view(request):
+    # Calculate total collections for today
+    today = timezone.localtime(timezone.now()).date()
+    total_collections = Collection.objects.filter(
+        created_on__date=today, status='successful',
+    ).count()
+    # Aggregate total amount collected today
+    from django.db import models
+    total_amount = Collection.objects.filter(
+        created_on__date=today, status='successful',
+    ).aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
+    # Aggregate total amount collected all time
+    total_amount_all_time = Collection.objects.filter(status='successful').aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
+    collections = Collection.objects.order_by("-created_on")[:5]
     context = {
-        "transactions": transactions,
-        "tpin": business.tax_id_number,
-        "total_collected": monthly_revenue,
-        "total_collected_today": total_collected_today,
-        "recent_activity": recent_activity,
-        "available_balance": float(available_balance),
-        "withdraw_balance": withdraw_balance[0],
-        "early_withdraw_cost": early_withdraw_cost,
-        "pending_withdrawals": pending_withdrawals,
-        "costs": costs,
-        "total_costs": total_costs,
-        "unique_id": business.unique_id,
-        "business_category": business.category,
-        "payment_link": payment_url,
-        "discount_value": discount_value,
-        "pending_collections": pending_collections,
-        "customer_discount": customer_discount,
-        "min_purchase_amount": min_purchase_amount,
-        "max_purchase_amount": max_purchase_amount,
-        "discount_type": business.discounts.discount_type,
-        "business": business,
+        "total_collections": total_collections,
+        "total_amount": total_amount,
+        "total_amount_all_time": total_amount_all_time,
+        "collections": collections,
     }
-
+    
     return render(request, "lipila/admin/dashboard.html", context)
 
 

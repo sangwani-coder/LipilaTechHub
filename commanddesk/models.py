@@ -657,6 +657,7 @@ class Employee(models.Model):
         end_date = self.termination_date if self.termination_date else timezone.now().date()
         return (end_date - self.hire_date).days // 365
     
+    @property
     def get_full_name(self):
         """Returns employee fullname"""
         return f"{self.first_name} {self.last_name}"

@@ -6,9 +6,22 @@
 
 {% endblock extra_css %}
 {% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Documents</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'quickquote:create_sales_doc' %}" class="btn btn-outline-primary" title="Create Sales Document">
+                <i class="bi bi-file"></i>
+            </a>
+            <a href="{% url 'quickquote:customer_create' %}" class="btn btn-outline-secondary" title="Add New Customer">
+                <i class="bi bi-person-plus"></i>
+            </a>
+        </div>
+    </div>
+</div>
 <div class="container">
    <!-- Filter Form -->
-    <form method="get" action="{% url 'sales:document_list' document_type %}" class="filter-form">
+    <form method="get" action="{% url 'quickquote:document_list' document_type %}" class="filter-form">
         <label for="document_type">Document Type:</label>
         <select name="document_type" id="document_type">
             <option value="all" {% if request.GET.document_type == "all" or not request.GET.document_type %}selected{% endif %}>All</option>
@@ -49,13 +62,13 @@
             <tbody>
                 {% for document in documents %}
                 <tr>
-                    <td><a href="{% url 'sales:document_detail' document.id %}">{{ document.document_number }}</a></td>
+                    <td><a href="{% url 'quickquote:document_detail' document.id %}">{{ document.document_number }}</a></td>
                     <td>{{ document.customer }}</td>
                     <td>{{ document.total_amount | currency }}</td>
                     <td>{{ document.due_date }}</td>
                     <td>{{ document.status }}</td>
                     <td>
-                        <a href="{% url 'sales:document_detail' document.id %}" class="btn btn-outline-primary" title="View">
+                        <a href="{% url 'quickquote:document_detail' document.id %}" class="btn btn-outline-primary" title="View">
                          <i class="bi bi-eye"></i>
                         </a>
                     </td>

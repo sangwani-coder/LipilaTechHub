@@ -149,7 +149,8 @@
       {% endif %}
       <h2 class="company-title">{{ business.name }}</h2>
       <div class="tag-line">{{ business.tag_line|default:"" }}</div>
-      <p>{{ business.address|default:"" }}, {{ business.province|default:"" }}, {{ business.country|default:"Zambia" }}
+      <p>
+        {{ business.address|default:"" }}, {{ business.province|default:"" }}, {{ business.country|default:"Zambia"}}
       </p>
 
       <p>{% if business.tax_id_number %}

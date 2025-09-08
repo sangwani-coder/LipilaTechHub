@@ -1,10 +1,50 @@
+from django.contrib.auth import get_user_model
 from django import forms
 from decimal import Decimal
 from commanddesk.models import Employee, Department, PayrollRecord, PayrollPeriod
 from lipila.utils import get_business_profile
 from .models import Expense
-from django.contrib.auth import get_user_model
+from .models import ZpayUser, Collection
+
 User = get_user_model()
+
+class ZpayUserForm(forms.ModelForm):
+    class Meta:
+        model = ZpayUser
+        fields = ['employee', 'login_id', 'password']
+        widgets = {
+            'password': forms.PasswordInput(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+
+        if business_profile:
+            # exclude users already linked to a Zpay
+            existing_users = ZpayUser.objects.values_list(
+                'employee_id', flat=True)
+            self.fields['employee'].queryset = (
+                Employee.objects.filter(company=business_profile)
+                .exclude(id__in=existing_users)
+            )
+            
+class ZpayUserLoginForm(forms.Form):
+    login_id = forms.CharField(max_length=100, label="Login ID")
+    password = forms.CharField(widget=forms.PasswordInput)
+
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['wallet_type', 'payer', 'amount', 'reference']
+        widgets = {
+            'wallet_type': forms.Select(attrs={'class': 'form-select'}),
+            'payer': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0967223344'}),
+            'amount': forms.NumberInput(attrs={'class': 'form-control'}),
+            'reference': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
 
 class AddPayrollRecordForm(forms.ModelForm):
     """Form to manage payroll record creation and updating
@@ -178,6 +218,7 @@ class EmployeeForm(forms.ModelForm):
         ]
         widgets = {
             'hire_date': forms.DateInput(attrs={'type': 'date'}),
+            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
             'termination_date': forms.DateInput(attrs={'type': 'date'}),
             'phone': forms.TextInput(attrs={'placeholder': 'e.g. +260 123 456 789'}),
             'email': forms.EmailInput(attrs={'placeholder': 'e.g. name@example.com'}),
@@ -239,6 +280,7 @@ class EmployeeQuickCreateForm(forms.ModelForm):
 
         widgets = {
             'hire_date': forms.DateInput(attrs={'type': 'date'}),
+            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
             'department': forms.Select(attrs={'class': 'form-control'}),
             'employment_type': forms.Select(attrs={'class': 'form-control'}),
         }

@@ -78,7 +78,7 @@
                     {% if invoice.status == 'PAID' %}
                     <td>Already Paid</td>
                     {% else %}
-                    <td><a href="{% url 'sales:customer_detail' invoice.document_number %}">Pay</td>
+                    <td><a href="{% url 'quickquote:customer_detail' invoice.document_number %}">Pay</td>
                     {% endif %}
                 </tr>
                 {% empty %}

@@ -8,7 +8,7 @@
 {% block content %}
 <div class="container">
     <!--Quick actions -->
-    <form action="{% url 'sales:product_add' %}" method="post">
+    <form action="{% url 'quickquote:product_add' %}" method="post">
 
         <h3>Add A Product</h3>
         {% csrf_token %}

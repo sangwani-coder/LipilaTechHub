@@ -33,7 +33,7 @@
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div class="card-header">
-        <a href="{% url 'sales:document_list' 'all' %}" class="btn btn-primary">
+        <a href="{% url 'quickquote:document_list' 'all' %}" class="btn btn-primary">
             <i class="fas fa-arrow-left"></i> Back to Documents
         </a>
     </div>
@@ -52,7 +52,7 @@
             </button>
             <div class="dropdown-menu">
                 <a class="dropdown-item">
-                    <a class="download" href="{% url 'sales:generate_document' document.id %}"
+                    <a class="download" href="{% url 'quickquote:generate_document' document.id %}"
                         target="_blank">Download</a>
                 </a>
                 <a class="dropdown-item"
@@ -72,7 +72,7 @@
 
         </div>
         {% else %}
-        <form id="status-update" method="post" action="{% url 'sales:document_status' document.id %}">
+        <form id="status-update" method="post" action="{% url 'quickquote:document_status' document.id %}">
             {% csrf_token %}
             <input type="hidden" value="{{document.id}}" name="document-id">
             <input type="hidden" name="status" value="READY">
@@ -88,7 +88,7 @@
             </button>
             <div class="dropdown-menu">
                 {% for payment in invoice_payments %}
-                <a class="dropdown-item" href="{% url 'sales:generate_receipt' payment.id %}" target="_blank">
+                <a class="dropdown-item" href="{% url 'quickquote:generate_receipt' payment.id %}" target="_blank">
                     Receipt for {{ payment.payment_date|date:"d-m-Y" }} - ZMW {{ payment.subtotal|currency }}
                 </a>
                 <hr style="border: 1px solid #ccc; margin: 10px 0;">
@@ -107,7 +107,7 @@
             <div class="dropdown-menu">
                 <!-- preview -->
                 <a class="dropdown-item" href="{{ share_link }}" target="_blank">Preview</a>
-                <a class="dropdown-item" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+                <a class="dropdown-item" href="{% url 'quickquote:document_edit' document.document_number %}">Edit</a>
                 <!-- send document to be set to paid if Invoice -->
             </div>
         </div>
@@ -122,15 +122,15 @@
             <div class="dropdown-menu">
                 {% if document.status != 'ACCEPTED' %}
                 <a class="dropdown-item btn btn-outline-primary"
-                    href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
-                <form id="accepted-form" method="post" action="{% url 'sales:document_status' document.id %}">
+                    href="{% url 'quickquote:document_edit' document.document_number %}">Edit</a>
+                <form id="accepted-form" method="post" action="{% url 'quickquote:document_status' document.id %}">
                     {% csrf_token %}
                     <input type="hidden" name="status" value="ACCEPTED">
                     <input type="hidden" name="document-id" value="{{ document.id }}">
                     <button type="submit" id="accepted-btn" class="dropdown-item">Mark Accepted</button>
                 </form>
                 {% elif document.status == 'ACCEPTED' %}
-                <form id="convert-form" method="post" action="{% url 'sales:convert_quote_to_invoice' document.id %}">
+                <form id="convert-form" method="post" action="{% url 'quickquote:convert_quote_to_invoice' document.id %}">
                     {% csrf_token %}
                     <input type="hidden" name="document-id" value="{{ document.id }}">
                     <button type="submit" id="convert-btn" class="dropdown-item">Convert to Invoice</button>
@@ -142,10 +142,10 @@
         {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
         {% endif %}
         {% if document_type == 'PURCHASE_ORDER' and document.status != 'ACCEPTED' %}
-        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'quickquote:document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% if document_type == 'SALES_ORDER' and document.status != 'ACCEPTED' %}
-        <a class="btn btn-outline-secondary" href="{% url 'sales:document_edit' document.document_number %}">Edit</a>
+        <a class="btn btn-outline-secondary" href="{% url 'quickquote:document_edit' document.document_number %}">Edit</a>
         {% endif %}
         {% endif %}
     </div>
@@ -162,8 +162,10 @@
         {% endif %}
         <h2 class="company">{{ business.name }}</h2>
         <h3 class="tag-line">{{business.tag_line|default:""}}</h3>
-        <p>{{ business.address |default:"" }}, {{ business.province |default:"" }}, {{ business.country|default:"Zambia"
-            }}.</p>
+        <p>
+            {{ business.address |default:"" }}, {{ business.province |default:"" }},
+            {{ business.country|default:"Zambia"}}.
+        </p>
         <p>{{ business.phone|default:"" }} | {{ business.email|default:"" }}</p>
     </div>
 
@@ -286,7 +288,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="paid-form" action="{% url 'sales:invoice_payment' document.id %}" method="post">
+                <form id="paid-form" action="{% url 'quickquote:invoice_payment' document.id %}" method="post">
                     {% csrf_token %}
                     <input type="hidden" name="status" value="paid">
                     <!-- add date picker fied -->
@@ -316,7 +318,7 @@
 {% endif %}
 <!-- Danger/delete section -->
 <div class="delete">
-    <form id="delete-form" action="{% url 'sales:document_delete' document.id %}" method="post">
+    <form id="delete-form" action="{% url 'quickquote:document_delete' document.id %}" method="post">
         {% csrf_token %}
         <input type="hidden" value="{{document.id}}" name="document-id">
         <button type="button" class="btn btn-danger" id="delete-doc" disabled>Delete</button>

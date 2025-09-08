@@ -9,22 +9,22 @@
         </div>
         <ul class="sales-nav">
             <li class="nav-item {% if 'dashboard' in request.path %}active{% endif %}">
-                <a href="{% url 'sales:dashboard' %}">
+                <a href="{% url 'quickquote:dashboard' %}">
                     <i class="fas fa-tachometer-alt"></i> Dashboard
                 </a>
             </li>
             <li class="nav-item {% if 'customers' in request.path %}active{% endif %}">
-                <a href="{% url 'sales:customer_list' %}">
+                <a href="{% url 'quickquote:customer_list' %}">
                     <i class="fas fa-users"></i> Customers
                 </a>
             </li>
             <li class="nav-item {% if 'invoices' in request.path %}active{% endif %}">
-                <a href="{% url 'sales:document_list' 'all' %}">
+                <a href="{% url 'quickquote:document_list' 'all' %}">
                     <i class="fas fa-file-invoice-dollar"></i> Documents
                 </a>
             </li>
             <li class="nav-item {% if 'products' in request.path %}active{% endif %}">
-                <a href="{% url 'sales:products_list' %}">
+                <a href="{% url 'quickquote:products_list' %}">
                     <i class="fas fa-boxes"></i> Products
                 </a>
             </li>
@@ -50,7 +50,7 @@
             </div>
             <div class="topbar-right">
                 <div class="quick-actions">
-                    <a href="{% url 'sales:create_sales_doc' %}" class="btn btn-primary">
+                    <a href="{% url 'quickquote:create_sales_doc' %}" class="btn btn-primary">
                         <i class="fas fa-plus"></i> New Document
                     </a>
                 </div>

@@ -1,0 +1,19 @@
+{% extends "pos_layout.html" %}
+{% block title %}system users {% endblock %}
+{% block content %}
+<h2>Zpay Users</h2>
+<a href="{% url 'lbs:user_add' %}" class="btn btn-primary mb-3">Add User</a>
+<table class="table table-striped">
+  <tr><th>User</th><th>Login ID</th><th>Actions</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.employee.get_full_name }}</td>
+    <td>{{ u.login_id }}</td>
+    <td>
+      <a href="{% url 'lbs:user_edit' u.pk %}" class="btn btn-sm btn-warning">Edit</a>
+      <a href="{% url 'lbs:user_delete' u.pk %}" class="btn btn-sm btn-danger">Delete</a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "pos_layout.html" %}
+{% block title %}Edit System {% endblock %}
+{% block content %}
+<h2>User Form</h2>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-success">Save</button>
+</form>
+{% endblock %}
