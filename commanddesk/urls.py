@@ -8,6 +8,7 @@ handler400 = 'commanddesk.views.handle_value_error'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('lbs/management-console/', views.console, name='console'),
     # dashboard
     path('lbs/dashboard/admin/', views.staff_dashboard_view, name='admin_dashboard'),
     

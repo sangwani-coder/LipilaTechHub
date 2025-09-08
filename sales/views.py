@@ -60,7 +60,6 @@ def index(request):
     return render(request, 'sales/index.html', context)
 
 # Customer views
-@premium_account_required
 @custom_login_required
 def customer_create(request):
     """Creates a new customer
@@ -73,7 +72,7 @@ def customer_create(request):
             customer.created_by = request.user
             customer.save()
             messages.success(request, "Customer created successfully.")
-            return redirect("sales:customer_list")
+            return redirect("quickquote:customer_list")
     else:
         form = CustomerForm()
     return render(request, "sales/customer/customer_add.html", {"form": form})
@@ -100,7 +99,7 @@ def customer_edit(request, pk):
             customer.save()
             messages.success(request,
                              f"Success: {customer.first_name} {customer.last_name} Updated.")
-            return redirect("sales:customer_list")
+            return redirect("quickquote:customer_list")
         else:
             messages.error(request, 'Plese correct the errors below!')
             form = CustomerForm(instance=customer)
@@ -137,7 +136,7 @@ def create_sales_doc(request):
                 customer=customer,
                 document_type=document_type.upper(),
             )
-            return redirect("sales:document_edit", id=document.document_number)
+            return redirect("quickquote:document_edit", id=document.document_number)
         except ValueError as e:
             if 'Unsupported Document type specified' in str(e):
                 return render(request, '400.html', {
@@ -186,10 +185,10 @@ def convert_quote_to_invoice(request, id):
             quote.status = Document.QuoteStatus.CONVERTED
             quote.save()
             messages.success(request, f"Quote {quote.document_number} converted to Invoice {invoice.document_number}.")
-            return redirect("sales:document_detail", invoice.id)
+            return redirect("quickquote:document_detail", invoice.id)
         else:
             messages.error(request, "This quote has already been converted to an invoice.")
-    return redirect("sales:document_detail", id)
+    return redirect("quickquote:document_detail", id)
 
 @custom_login_required
 def document_create(request, bill_to_id):
@@ -203,7 +202,7 @@ def document_create(request, bill_to_id):
         customer = get_bill_to_object(bill_to_id)
     except Http404:
         messages.error(request, "Invalid Customer ID provided.")
-        return redirect("sales:document_list", 'documents')
+        return redirect("quickquote:document_list", 'documents')
 
     document_type = request.GET.get("type", 'INVOICE')  # Default to Invoice
     doc_types = ['INVOICE', 'QUOTE']
@@ -244,7 +243,7 @@ def document_create(request, bill_to_id):
                     )
 
             messages.success(request, f"{document.get_document_type_display()} created successfully.")
-            return redirect("sales:document_detail", document.id)
+            return redirect("quickquote:document_detail", document.id)
         else:
             messages.error(request, f"Please correct the errors below. {formset.errors}")
             formset = DocumentItemFormSet(prefix='form')
@@ -269,7 +268,7 @@ def document_edit(request, id):
     document = get_object_or_404(Document, document_number=id)
     if document.status == Document.InvoiceStatus.PAID:
         messages.error(request, "This document has already been paid.")
-        return redirect("sales:document_detail", document.id)
+        return redirect("quickquote:document_detail", document.id)
     
     content_type = ContentType.objects.get_for_model(Document)
     DocumentItemFormSet = formset_factory(DocumentItemForm, extra=1, can_delete=True)
@@ -343,7 +342,7 @@ def document_edit(request, id):
                     DocumentItem.objects.filter(id__in=items_to_delete).delete()
 
                 messages.success(request, f"{document.get_document_type_display()} updated successfully.")
-                return redirect("sales:document_detail", document.id)
+                return redirect("quickquote:document_detail", document.id)
             else:
                 messages.error(request, "Please correct the errors below.")
                 
@@ -430,7 +429,7 @@ def document_detail(request, id):
         document = get_object_or_404(Document, id=id)
     except Http404:
         messages.error(request, "Invalid document ID provided.")
-        return redirect("sales:document_list", 'documents')
+        return redirect("quickquote:document_list", 'documents')
 
     business = get_business_profile(request.user)
     base_url = settings.BASE_URL
@@ -488,7 +487,7 @@ def document_delete(request, id):
         document = get_object_or_404(Document, id=id)
         document.delete()
         messages.success(request, f"Document number {document.document_number} deleted successfully.")
-        return redirect("sales:document_list", 'documents')
+        return redirect("quickquote:document_list", 'documents')
 
 
 @custom_login_required
@@ -543,10 +542,10 @@ def update_doc_status(request, id):
                 messages.error(request, "Invalid status for quote.")
         else:
             messages.error(request, "Unsupported document type for status update.")
-        return redirect("sales:document_detail", document.id)
+        return redirect("quickquote:document_detail", document.id)
 
     messages.error(request, "Invalid request method. Use POST to update document status.")
-    return redirect("sales:document_detail", id)
+    return redirect("quickquote:document_detail", id)
 
 @custom_login_required
 def invoice_payment(request, identifier):
@@ -558,11 +557,11 @@ def invoice_payment(request, identifier):
             messages.error(request, "Invalid invoice ID provided.")
         if invoice.status == Document.InvoiceStatus.PAID:
             messages.error(request, "This invoice has already been paid.")
-            return redirect("sales:document_detail", invoice.id)
+            return redirect("quickquote:document_detail", invoice.id)
         payment_method = request.POST.get('payment_method', 'cash')
         if payment_method not in ['cash', 'mtn', 'airtel', 'bank_transfer']:
             messages.error(request, "Invalid payment method selected.")
-            return redirect("sales:document_detail", invoice.id)
+            return redirect("quickquote:document_detail", invoice.id)
         amount_paid = request.POST.get('paid_amount', 0)
         payment_date = request.POST.get('paid_date', NOW)
         # convert date string to timezone aware datetime object
@@ -580,7 +579,7 @@ def invoice_payment(request, identifier):
             )
         except Exception as e:
             messages.error(request, f"Error processing payment: {str(e)}")
-            return redirect("sales:document_detail", invoice.id)
+            return redirect("quickquote:document_detail", invoice.id)
         # Chectk if the invoice is fully paid
         if invoice_payment.remaining_balance <= 0:
             invoice.status = Document.InvoiceStatus.PAID
@@ -588,7 +587,7 @@ def invoice_payment(request, identifier):
             invoice.status = Document.InvoiceStatus.PARTIALLY_PAID
         invoice.save()
         messages.success(request, "Invoice payment successful.")
-        return redirect("sales:document_detail", invoice.id)
+        return redirect("quickquote:document_detail", invoice.id)
 
 
 @csrf_exempt
@@ -692,7 +691,7 @@ def product_add(request):
         if request.POST.get("save_and_another"):
             return render(request, "sales/product/product_add")
         # redirect to products_list view if save is clicked
-        return redirect("sales:products_list")
+        return redirect("quickquote:products_list")
     return render(request, "sales/product/product_add.html")
 
 @custom_login_required
@@ -742,7 +741,7 @@ def product_edit(request, pk):
         product.save()
         discount.save()
         messages.success(request, f"Product {product.name} updated successfully")
-        return redirect("sales:products_list")
+        return redirect("quickquote:products_list")
     context = {
         "product": product,
         "discount": discount if discount else created,
@@ -756,7 +755,7 @@ def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     product.delete()
     messages.success(request, "Product deleted successfully")
-    return redirect("sales:products_list")
+    return redirect("quickquote:products_list")
 
 
 def add_discount(request, pk):
@@ -795,9 +794,9 @@ def initiate_payment_view(request):
     if request.method == "POST":
         payment_code = request.POST.get("payment_code")
         success_url = request.build_absolute_uri(
-            reverse("sales:process_payment", kwargs={"unique_id": payment_code})
+            reverse("quickquote:process_payment", kwargs={"unique_id": payment_code})
         )
-        fail_url = request.build_absolute_uri(reverse("sales:start_payment"))
+        fail_url = request.build_absolute_uri(reverse("quickquote:start_payment"))
         data = {
             "success": True,
             "success_url": success_url,
@@ -833,7 +832,7 @@ def process_payment_view(request, unique_id):
             messages.error(
                 request, "Invalid Pay Code!. Please check the code and try again."
             )
-            return redirect(reverse('sales:start_payment'))
+            return redirect(reverse('quickquote:start_payment'))
         context = {
             "customer_discount": customer_discount,
             "min_purchase_amount": min_purchase_amount,
@@ -843,7 +842,7 @@ def process_payment_view(request, unique_id):
             "unique_id": unique_id,
         }
         return render(request, "sales/payment/payment_complete.html", context)
-    return redirect(reverse('sales:start_payment'))
+    return redirect(reverse('quickquote:start_payment'))
 
 
 def complete_payment_view(request):
@@ -967,7 +966,7 @@ def pay_later_view(request, unique_id):
         business = get_object_or_404(Businesse, unique_id=unique_id)
     except Businesse.DoesNotExist:
         messages.error(request, "Invalid Code!. Please check the code and try again.")
-        return redirect(reverse('sales:start_payment'))
+        return redirect(reverse('quickquote:start_payment'))
     user_account = request.user.pay_later_account
     user_balance = user_account.available_credit
     business_available_credit = business.pay_later_settings.available_credit
@@ -1169,7 +1168,7 @@ def approve_withdrawal(request, pk):
         is_valid, message = process_withdrawal(withdraw)
         if not is_valid:
             messages.info(request, message)
-            return redirect("sales:pending_withdrawals")
+            return redirect("quickquote:pending_withdrawals")
 
         transaction = create_transaction(
             withdraw.owner,
@@ -1218,12 +1217,12 @@ def approve_withdrawal(request, pk):
             update_transaction_status(transaction.reference, status_update)
             # update the withdraw transaction status
             update_transaction_status(withdraw.reference, status_update)
-            return redirect("sales:pending_withdrawals")
+            return redirect("quickquote:pending_withdrawals")
         else:
             messages.error(request, "Payment failed! Try again later.")
             transaction.status = "failed"
             transaction.save()
-            return redirect("sales:pending_withdrawals")
+            return redirect("quickquote:pending_withdrawals")
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
@@ -1445,7 +1444,7 @@ def download_receipt(request, pk):
 @custom_login_required
 def transaction_details_view(request, reference):
     transaction = get_object_or_404(Transaction, id=reference)
-    url = reverse("sales:download_receipt", args=[transaction.id])
+    url = reverse("quickquote:download_receipt", args=[transaction.id])
     receipt_url = request.build_absolute_uri(
         f"http://localhost:8000{url}"
     )
@@ -1496,7 +1495,7 @@ def transaction_report_view(request):
         }
 
         # Return the URL to download the report
-        success_url = reverse("sales:download_report")
+        success_url = reverse("quickquote:download_report")
         return JsonResponse({"success": True, "success_url": success_url})
 
     elif request.method == "GET":

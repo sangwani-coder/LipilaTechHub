@@ -20,7 +20,7 @@
     <!-- Top Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand" href="{% url 'sales:dashboard' %}">
+            <a class="navbar-brand" href="{% url 'quickquote:dashboard' %}">
                 <i class="fas fa-dollar me-2"></i>QuickSale
             </a>
 
@@ -32,7 +32,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'lbs:dashboard' %}">LBS HUB</a>
+                        <a class="nav-link" href="{% url 'console' %}">LBS HUB</a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="employeesDropdown" role="button"
@@ -40,8 +40,9 @@
                             Documents
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{% url 'sales:document_list' 'all' %}">All Documents</a>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:document_list' 'all' %}">All Documents</a>
                             </li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:create_sales_doc' %}">Create</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown">
@@ -50,8 +51,8 @@
                             Customers
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{% url 'sales:customer_list' %}">All Customers</a></li>
-                            <li><a class="dropdown-item" href="{% url 'sales:customer_create' %}">Add Customer</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:customer_list' %}">All Customers</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:customer_create' %}">Add Customer</a></li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
@@ -67,8 +68,8 @@
                             Products
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{% url 'sales:products_list' %}">All Products</a></li>
-                            <li><a class="dropdown-item" href="{% url 'sales:product_add' %}">Add Product</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:products_list' %}">All Products</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:product_add' %}">Add Product</a></li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
@@ -84,7 +85,7 @@
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="#">Customer Report</a></li>
                             <li><a class="dropdown-item" href="#">Product Report</a></li>
-                            <li><a class="dropdown-item" href="{% url 'sales:document_reports' %}">Document Report</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quickquote:document_reports' %}">Document Report</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -129,25 +130,25 @@
                     <ul class="nav flex-column">
 
                         <li class="nav-item">
-                            <a href="{% url 'sales:dashboard' %}" class="nav-link active">
+                            <a href="{% url 'quickquote:dashboard' %}" class="nav-link active">
                                 <i class="fas fa-tachometer-alt"></i>
                                 Dashboard
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'sales:customer_list' %}">
+                            <a href="{% url 'quickquote:customer_list' %}">
                                 <i class="fas fa-users"></i>
                                 Customers
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'sales:document_list' 'all' %}">
+                            <a href="{% url 'quickquote:document_list' 'all' %}">
                                 <i class="fas fa-file-invoice-dollar"></i>
                                 Documents
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'sales:products_list' %}">
+                            <a href="{% url 'quickquote:products_list' %}">
                                 <i class="fas fa-boxes"></i>
                                 Products
                             </a>

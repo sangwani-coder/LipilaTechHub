@@ -1,110 +1,156 @@
 {% extends 'layout.html' %}
-
-{% block title %} Dashboard{% endblock %}
 {% load static %}
 {% load custom_filters %}
+{% block title %}ZPay Dashboard{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/lbs_dashboard.css' %}" />
 {% endblock extra_css %}
+
 {% block content %}
-{% include 'lipila/_modal.html' %}
-<div class="container">
-    {% if request.session.is_verified %}
-    <h3 class="db-header">Quick Actions</h3>
-    <!--Quick actions -->
+<div class="lipila-dashboard container">
+    <!-- Quick actions -->
     <div class="dashboard-actions-btns">
-        <!-- Collect Payment button-->
-        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#paymentModal"
-        title="Initiate mobile money Payment">
-        Momo Collector
+        <a href="{% url 'lbs:collection_pos' %}" class="btn btn-primary">
+            Collections POS
+        </a>
+        <!-- <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#paymentModal">
+            Collect Payment
+        </button> -->
+        {% if pending_withdrawals %}
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#withdrawDetailModal"
+            disabled>
+            Pending PayOut: K{{ pending_withdrawals.0.amount | currency }}
         </button>
-        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#airtelpaymentModal"
-        title="Instruct User to initiate Airtel USSD Payment">
-            Airtel USSD Payment
-         </button>
-         <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#airtelpaymentModal"
-         title="Instruct User to initiate MTN USSD Payment">
-            MTN USSD Payment
-         </button>
-    
+        {% else %}
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#withdrawModal">
+            Quick Withdraw
+        </button>
+        {% endif %}
+
         <!-- Share Payment Link Dropdown -->
         <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true"
-                aria-expanded="false">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
                 Share Payment Link
             </button>
+            {% if unique_id %}
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="{% url 'sales:generate_pdf' unique_id %}">
-                    <i class="Fab fa-file" ></i>Download PDF</a>
-                <a class="dropdown-item"
-                    href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
-                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
-                </a>
-                <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">
-                    <i class="fas fa-copy"></i> Copy Link
-                </button>
+                <a class="dropdown-item" href="{% url 'quickquote:generate_pdf' unique_id %}">Download PDF</a>
+                <a class="dropdown-item" href="https://wa.me/?text=Payment%20link:%20{{ payment_link }}"
+                    target="_blank">WhatsApp</a>
+                <button class="dropdown-item" onclick="copyToClipboard('{{ payment_link }}')">Copy Link</button>
+            </div>
+            {% endif %}
+        </div>
+
+        <a class="btn btn-primary" href="#">Generate QR Code</a>
+    </div>
+
+    <!-- User Info -->
+    <div class="row mt-4">
+        <div class="col-sm-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Logged in User</h5>
+                    <p><strong>Role:</strong> {{ request.user.role|default:"User" }}</p>
+                    <p><strong>Name:</strong> {{ request.user.get_full_name|default:request.user.username }}</p>
+                </div>
             </div>
         </div>
-    </div>
-    {% endif %}
-    <hr>
-    <div class="row">
-        <div class="col-sm-6 mb-3 mb-sm-0">
-            <a href="{% url 'accounts:business_profile_preview' request.session.unique_id %}" >
+
+        <div class="col-sm-6 mb-3">
+            <a href="{% url 'lbs:user_list' %}">
                 <div class="card">
                     <div class="card-body">
-                    <div class="card-logo-icon">
-                            {% if business.logo %}
-                            <img src="{{ business.logo.url }}" class="img-thumbnail" alt="Profile Picture">
-                            {% else %}
-                            <img src="{% static 'images/logo.jpeg' %}" class="img-thumbnail" alt="Logo">
-                            {% endif %}
-                    </div>
-                    <h5 class="card-title">Logged in User</h5>
-                    <p><strong>Role:</strong> Administrator</p>
-                        <p><strong>Name:</strong> {{ request.user.get_full_name | default:request.user.username}}</p>
-                        <p><strong>Email:</strong> {{ request.user.email }}</p>
+                        <h5 class="card-title">Manage Staff Users</h5>
+                        <p>Add, edit, or remove your team members.</p>
                     </div>
                 </div>
             </a>
         </div>
-        <hr>
-
-        <div class="col-sm-6">
-            <a href="{% url 'sales:billing' %}">
-                <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Pending Bills</h5>
-                    <p> K{{pending_bills|default:0.0|currency}}</p>
-                </div>
-                </div>
-            </a>
-          </div>
-          
-          <div class="col-sm-6">
-            <a class="db-link" href="#">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Notifications</h5>
-                        <p> {{notifications|default:0}}</p>
-                    </div>
-                </div>
-            </a>
-          </div>
     </div>
-    
-{% endblock content %}
-{% block extra_js %}
-<!-- JavaScript for USSD Payment Logic -->
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('momo-checkout');
-        const mobileNumber = document.getElementById('mobile_number');
-        const billAmount = document.getElementById('billAmount');
 
-        billAmount.addEventListener('input', addDiscount);
-        mobileNumber.addEventListener('input', updateProvider);
-        form.addEventListener('submit', handleSubmit);
-    });
+    <!-- Summary -->
+    <h3 class="summary-header">Summary</h3>
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <i class="fas fa-wallet card-icon"></i>
+            <h3>{{ total_collections }}</h3>
+            <p>Total Collections Today</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-calendar-day card-icon"></i>
+            <h3>K{{ total_amount|currency }}</h3>
+            <p>Total Amount</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-wallet card-icon"></i>
+            <h3>K{{ total_amount_all_time|currency }}</h3>
+            <p>Total Amount all Time</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-file-invoice card-icon"></i>
+            <h3>
+                K{{walltet_balance|default:"0.00"|currency}}
+            </h3>
+            <p>Wallet Balance</p>
+        </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="table-responsive">
+        <h3>Recent Collections</h3>
+
+        <table class="table table-striped table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Payer</th>
+                    <th>Amount</th>
+                    <th>Wallet</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in collections %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ c.created_on|date:"M d, Y H:i" }}</td>
+                    <td>{{ c.payer }}</td>
+                    <td>ZMW {{ c.amount }}</td>
+                    <td>{{ c.wallet_type }}</td>
+                    <td>
+                        <span class="badge 
+              {% if c.status == 'successful' %} bg-success
+              {% elif c.status == 'pending' %} bg-warning text-dark
+              {% elif c.status == 'failed' %} bg-danger
+              {% else %} bg-secondary {% endif %}">
+                            {{ c.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No transactions yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="dashboard-footer">
+        <p>Last login: <strong>{{ request.session.last_login }}</strong></p>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        alert("Payment link copied!");
+    }
 </script>
 {% endblock extra_js %}

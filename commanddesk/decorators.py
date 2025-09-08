@@ -43,7 +43,7 @@ def premium_account_required(view_func):
                 return view_func(request, *args, **kwargs)
             else:
                 messages.error(request, "This feature is only available to premium users.")
-                return redirect("lbs:dashboard")
+                return redirect("console")
         else:
             messages.error(request, "You must have a business account to access this feature.")
             return redirect("accounts:register_business")

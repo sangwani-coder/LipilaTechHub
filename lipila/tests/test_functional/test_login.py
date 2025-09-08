@@ -37,7 +37,7 @@ class LoginTest(FunctionalTest):
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("console"), self.BROWSER.current_url)
 
     def test_email_login_with_valid_credentials(self):
         """Test Email login using valid credentials"""
@@ -62,7 +62,7 @@ class LoginTest(FunctionalTest):
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("console"), self.BROWSER.current_url)
 
     def test_login_with_invalid_credentials(self):
         """Test login with invalid credentials"""
@@ -107,4 +107,4 @@ class LoginTest(FunctionalTest):
         )
 
         # Check if redirected URL is the expected dashboard
-        self.assertIn(reverse("lbs:dashboard"), self.BROWSER.current_url)
+        self.assertIn(reverse("console"), self.BROWSER.current_url)

@@ -1,0 +1,294 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Management Console{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Layout */
+  .console-wrapper { min-height: 70vh; }
+  .sidebar {
+    background: #0d1b2a; /* dark navy */
+    color: #e0e1dd;
+    min-height: 100%;
+  }
+  .sidebar .brand {
+    font-weight: 600;
+    letter-spacing: .4px;
+  }
+  .sidebar a,
+  .sidebar button {
+    color: #e0e1dd;
+    text-decoration: none;
+  }
+  .sidebar a:hover, .sidebar button:hover {
+    color: #fff;
+  }
+  .menu-heading {
+    font-size: .85rem;
+    text-transform: uppercase;
+    opacity: .7;
+    padding: .75rem 1rem .25rem 1rem;
+  }
+  .menu-item {
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    padding: .75rem 1rem;
+  }
+  .menu-item .bi { margin-right: .5rem; }
+  .submenu a {
+    display: block;
+    padding: .5rem 2.25rem;
+    font-size: .95rem;
+    opacity: .9;
+  }
+  .submenu a.active { opacity: 1; font-weight: 600; }
+  /* On small screens, sidebar becomes offcanvas */
+  @media (max-width: 991.98px) {
+    .sidebar-offcanvas {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      width: 82%;
+      max-width: 320px;
+      z-index: 1050;
+      transform: translateX(-100%);
+      transition: transform .25s ease;
+    }
+    .sidebar-offcanvas.show {
+      transform: translateX(0);
+    }
+    .backdrop {
+      content: "";
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.35);
+      z-index: 1049;
+      display: none;
+    }
+    .backdrop.show { display: block; }
+  }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="container-fluid console-wrapper py-3">
+  <!-- Top bar -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h4 mb-0">Management Console</h1>
+      <small class="text-muted">Gateway to services: QuickQuote • LBS-HR • LBS-Investments • Zpay</small>
+    </div>
+    <button class="btn btn-outline-primary d-lg-none" id="toggleSidebar">
+      <i class="bi bi-list"></i> Menu
+    </button>
+  </div>
+
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-3 col-xl-2">
+      <div id="sidebarBackdrop" class="backdrop"></div>
+      <aside id="sidebar" class="sidebar sidebar-offcanvas rounded-3 p-2 p-lg-0 show">
+        <div class="p-3 d-none d-lg-block">
+          <div class="brand d-flex align-items-center">
+            <i class="bi bi-grid me-2"></i> LBS
+          </div>
+        </div>
+
+        <div class="menu-heading">Services</div>
+
+        <!-- QuickQuote -->
+        <div class="px-2">
+          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#qqMenu" aria-expanded="true">
+            <i class="bi bi-lightning-charge"></i> QuickQuote
+            <i class="bi bi-chevron-down float-end"></i>
+          </button>
+          <div id="qqMenu" class="collapse show submenu">
+            <a href="{% url 'quickquote:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="{% url 'quickquote:create_sales_doc' %}"><i class="bi bi-plus-circle"></i> Create Document</a>
+            <a href="{% url 'quickquote:document_list' 'all' %}"><i class="bi bi-file-earmark-text"></i> Documents</a>
+            <a href="{% url 'quickquote:products_list' %}"><i class="bi bi-box-seam"></i> Products & Pricing</a>
+            <a href="{% url 'quickquote:customer_list' %}"><i class="bi bi-people"></i> Customers</a>
+            <a href="{% url 'quickquote:document_reports' %}"><i class="bi bi-graph-up"></i> Reports</a>
+            <a href="{% url 'quickquote:dashboard' %}"><i class="bi bi-gear"></i> Settings</a>
+          </div>
+        </div>
+        <!-- Zpay -->
+        <div class="menu-heading">Payments</div>
+        <div class="px-2 mb-3">
+          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#zpayMenu" aria-expanded="false">
+            <i class="bi bi-credit-card"></i> Zpay
+            <i class="bi bi-chevron-down float-end"></i>
+          </button>
+          <div id="zpayMenu" class="collapse submenu">
+            <a href="{% url 'lbs:dashboard' %}"><i class="bi bi-speedometer2"></i> Console</a>
+            <a href="{% url 'lbs:collection_pos' %}"><i class="bi bi-arrow-up-right-circle"></i> Collections</a>
+            <a href="{#}"><i class="bi bi-arrow-down-right-circle"></i> Disbursements</a>
+            <a href="{% url 'lbs:user_list' %}"><i class="bi bi-key"></i> Users</a>
+            <a href="{#}"><i class="bi bi-journal-check"></i> Reconciliation</a>
+            <a href="{#}"><i class="bi bi-gear"></i> Settings</a>
+          </div>
+        </div>
+
+        <!-- LBS-HR -->
+        <div class="menu-heading">Operations</div>
+        <div class="px-2">
+          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#hrMenu" aria-expanded="false">
+            <i class="bi bi-people-fill"></i> LBS-HR
+            <i class="bi bi-chevron-down float-end"></i>
+          </button>
+          <div id="hrMenu" class="collapse submenu">
+            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="{% url 'hr:employee_list' %}"><i class="bi bi-person-badge"></i> Employees</a>
+            <a href="{% url 'hr:performance_reviews' %}"><i class="bi bi-clock-history"></i> Attendance</a>
+            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-calendar2-check"></i> Leave</a>
+            <a href="{% url 'hr:payroll_period_summary' %}"><i class="bi bi-cash-coin"></i> Payroll</a>
+            <a href="{% url 'hr:recruitment' %}"><i class="bi bi-briefcase"></i> Recruitment</a>
+            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-gear"></i> Settings</a>
+          </div>
+        </div>
+
+        <!-- LBS-Investments -->
+        <div class="px-2">
+          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#invMenu" aria-expanded="false">
+            <i class="bi bi-pie-chart"></i> LBS-Investments
+            <i class="bi bi-chevron-down float-end"></i>
+          </button>
+          <div id="invMenu" class="collapse submenu">
+            <a href="{% url 'investment:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="{#}"><i class="bi bi-person-lines-fill"></i> Investors</a>
+            <a href="{#}"><i class="bi bi-stack"></i> Portfolios</a>
+            <a href="{#}"><i class="bi bi-handbag"></i> Commitments</a>
+            <a href="{#}"><i class="bi bi-arrow-down-circle"></i> Disbursements</a>
+            <a href="{#}"><i class="bi bi-file-bar-graph"></i> Reports</a>
+            <a href="{#}"><i class="bi bi-gear"></i> Settings</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main content -->
+    <div class="col-lg-9 col-xl-10 mt-3 mt-lg-0">
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">QuickQuote</h5>
+                <i class="bi bi-lightning-charge"></i>
+              </div>
+              <p class="mt-2 mb-3 text-muted">Create instant quotes, manage products & customers, and track conversions.</p>
+              <a href="{% url 'quickquote:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">LBS-HR</h5>
+                <i class="bi bi-people-fill"></i>
+              </div>
+              <p class="mt-2 mb-3 text-muted">Employees, attendance, leave & payroll—centralized and compliant.</p>
+              <a href="{% url 'hr:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">LBS-Investments</h5>
+                <i class="bi bi-pie-chart"></i>
+              </div>
+              <p class="mt-2 mb-3 text-muted">Manage investors, portfolios, commitments, and disbursements.</p>
+              <a href="{% url 'investment:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Zpay</h5>
+                <i class="bi bi-credit-card"></i>
+              </div>
+              <p class="mt-2 mb-3 text-muted">Online Payment Collections, disbursements, & reconciliation.</p>
+              <a href="{% url 'console' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card mt-4">
+        <div class="card-body">
+          <h5 class="card-title">Quick Actions</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'quickquote:create_sales_doc' %}">
+              <i class="bi bi-plus-circle"></i> New Document
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'quickquote:customer_create' %}">
+              <i class="bi bi-person-plus"></i> Add Customer
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'hr:employee_add' %}">
+              <i class="bi bi-person-plus"></i> Add Employee
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{#}">
+              <i class="bi bi-handbag"></i> New Commitment
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{#}">
+              <i class="bi bi-key"></i> Manage Zpay Users
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  // Off-canvas sidebar for mobile
+  (function () {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('toggleSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    function openSidebar() {
+      sidebar.classList.add('show');
+      backdrop.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('show');
+      backdrop.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    if (toggle) toggle.addEventListener('click', openSidebar);
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // Close on ESC
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSidebar();
+    });
+
+    // Arrow toggle rotation
+    document.querySelectorAll('.menu-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.querySelector('.bi-chevron-down');
+        setTimeout(() => {
+          const target = document.querySelector(btn.getAttribute('data-bs-target'));
+          const expanded = target.classList.contains('show');
+          icon.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
+          icon.style.transition = 'transform .2s';
+        }, 200);
+      });
+    });
+  })();
+</script>
+{% endblock extra_js %}

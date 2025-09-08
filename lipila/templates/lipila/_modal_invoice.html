@@ -11,7 +11,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'sales:complete_payment' %}">
+                <form id="momo-checkout" method="post" action="{% url 'quickquote:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Enter Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"

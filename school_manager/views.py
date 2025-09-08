@@ -68,7 +68,6 @@ def event_update(request, pk):
 @custom_login_required
 def event_delete(request, pk):
     event = get_object_or_404(Event, pk=pk, school__owner=request.user)
-    school_id = event.school.id
     if request.method == "POST":
         event.delete()
         messages.success(request, "Event deleted successfully.")
@@ -145,7 +144,7 @@ def user_list(request):
     # Check if the user has a company profile
     if not company:
         messages.error(request, "You do not have permission to access this page.")
-        return redirect('lbs:dashboard')
+        return redirect('console')
     users = User.objects.filter(user_type__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], company=company)
     return render(request, "users/user_list.html", {"users": users})
 
@@ -519,7 +518,7 @@ def dashboard(request):
         business_profile = request.user.company
         if not business_profile:
             messages.error(request, "You do not Permission to access this page.")
-            return redirect('lbs:dashboard')
+            return redirect('console')
     school_profile = SchoolProfile.objects.filter(
         owner=business_profile).first()
 
@@ -527,7 +526,7 @@ def dashboard(request):
     if business_profile.category != 'education':
         messages.error(
             request, "Your business profile is not categorized as an educational institution.")
-        return redirect('lbs:dashboard')
+        return redirect('console')
 
     if not school_profile:
         # If no profile exists, create a new one

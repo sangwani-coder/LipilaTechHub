@@ -10,7 +10,7 @@
           <a href="{% url 'pricing' %}" class="text-white hover:text-yellow-400 transition">Pricing</a>
           <a href="{% url 'contact_us' %}" class="text-white hover:text-yellow-400 transition">Contact</a>
           {% if user.is_authenticated %}
-          <a href="{% url 'lbs:dashboard' %}" class="text-white hover:text-yellow-400 transition">Account</a>
+          <a href="{% url 'console' %}" class="text-white hover:text-yellow-400 transition">Account</a>
           <a href="{% url 'accounts:logout' %}" class="text-white hover:text-yellow-400 transition">Logout</a>
           {% else %}
           <a href="{% url 'accounts:login' %}" class="text-white hover:text-yellow-400 transition">Login</a>
@@ -28,7 +28,7 @@
         <a href="{% url 'pricing' %}" class="text-white hover:text-yellow-400 transition">Pricing</a>
         <a href="{% url 'contact_us' %}" class="text-white hover:text-yellow-400 transition">Contact</a>
         {% if user.is_authenticated %}
-        <a href="{% url 'lbs:dashboard' %}" class="text-white hover:text-yellow-400 transition">Account</a>
+        <a href="{% url 'console' %}" class="text-white hover:text-yellow-400 transition">Account</a>
         <a href="{% url 'accounts:logout' %}" class="text-white hover:text-yellow-400 transition">Logout</a>
         {% else %}
         <a href="{% url 'accounts:login' %}" class="text-white hover:text-yellow-400 transition">Login</a>

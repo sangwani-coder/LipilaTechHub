@@ -60,11 +60,11 @@
         </div>
         {% if document_type == 'INVOICE' and document.status == 'PAID' %}
         <!-- DOWNLOAD Receipt link -->
-        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+        <a class="btn btn-outline-secondary" href="{% url 'quickquote:generate_receipt' document.id %}"
             target="_blank">Download Receipt</a>
         {% endif %}
         {% if document_type == 'INVOICE' and document.status == 'PARTIALLY_PAID' %}
-        <a class="btn btn-outline-secondary" href="{% url 'sales:generate_receipt' document.id %}"
+        <a class="btn btn-outline-secondary" href="{% url 'quickquote:generate_receipt' document.id %}"
             target="_blank">Download Receipt</a>
         {% endif %}
 
@@ -191,7 +191,7 @@
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#invoicePaymentModal">Pay
         Now</button>
     {% endif %}
-    <a class="download" href="{% url 'sales:generate_document' invoice.id %}" target="_blank">Download</a>
+    <a class="download" href="{% url 'quickquote:generate_document' invoice.id %}" target="_blank">Download</a>
 </div>
 {% endblock %}
 {% block extra_js %}

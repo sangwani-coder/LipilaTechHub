@@ -20,7 +20,7 @@
                 <span class="costs">Total Costs: K{{ total_costs | currency }}</span><br>
             </div>
             <div class="modal-body">
-                <form method="post" action="{% url 'sales:withdraw' %}">
+                <form method="post" action="{% url 'quickquote:withdraw' %}">
                     {% csrf_token %}
                     <div class="form-group">
                         <label for="withdraw-amount">Max Withdraw (K{{withdraw_balance}}):</label>
@@ -51,7 +51,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="report" action="{% url 'sales:download_report' %}" method="post">
+                <form id="report" action="{% url 'quickquote:download_report' %}" method="post">
                     {% csrf_token %}
                     <label for="start_date">Start Date:</label>
                     <input type="date" name="start_date" required>
@@ -78,7 +78,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="ussd-checkout" method="post" action="{% url 'sales:complete_payment' %}">
+                <form id="ussd-checkout" method="post" action="{% url 'quickquote:complete_payment' %}">
                     {% csrf_token %}
                     <!-- Customer Details -->
                     <div class="form-group">
@@ -166,7 +166,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form id="momo-checkout" method="post" action="{% url 'sales:complete_payment' %}">
+                <form id="momo-checkout" method="post" action="{% url 'quickquote:complete_payment' %}">
                     {% csrf_token %}
                     <label for="mobile_number">Customer Mobile Number:</label>
                     <input type="text" id="mobile_number" name="mobile_number" maxlength="10" required placeholder="0967223344"
@@ -186,6 +186,8 @@
                         (ZMW):
                         {% endif %}
                         <span  id="discount-value"> {{ customer_discount}}</span></p>
+                    <label for="amount">Reference:</label>
+                    <input type="text" name="reference">
                     <input type="hidden" name="min_purchase_amount"  id="min_purchase_amount" value="{{ min_purchase_amount }}">
                     <input type="hidden" name="max_purchase_amount"  id="max_purchase_amount" value="{{ max_purchase_amount }}">
                     <input type="hidden" name="discount_type"  id="discount_type" value="{{ discount_type }}">

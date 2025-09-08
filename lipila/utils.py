@@ -1,14 +1,23 @@
 from django.db.models import Sum
-from django.http import Http404
-from django.shortcuts import get_object_or_404
-from django.contrib.contenttypes.models import ContentType
 from decimal import Decimal
-from commanddesk.models import (
-    Document, Transaction, Businesse, Customer)
-from .models import PayLaterTransaction, LipilaPromotionDiscount
-from school_manager.models import SchoolProfile
+from commanddesk.models import Transaction, Businesse, Customer, Document
+from django.shortcuts import get_object_or_404
+from django.http import Http404
+from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from lipila.models import LipilaPromotionDiscount, PayLaterTransaction
+from .models import Withdrawal, Collection
 from django.contrib.auth import get_user_model
 User = get_user_model()
+
+def get_wallet_balance(business):
+    """
+    Retrieves the wallet balance for a given business.
+    """
+    collections = Collection.objects.filter(company__user__employee=business)
+    total_collections = collections.aggregate(total=Sum('amount'))['total'] or 0
+    total_withdrawals = Withdrawal.objects.filter(business=business).aggregate(total=Sum('amount'))['total'] or 0
+    return total_collections - total_withdrawals
 
 def get_total_costs(business):
     """

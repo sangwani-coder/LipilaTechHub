@@ -23,7 +23,7 @@
         </button>
         {% else %}
         <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#withdrawModal">
-            Disburse Funds
+            Quick Withdraw
         </button>
         {% endif %}
         <!-- Share Payment Link Dropdown -->
@@ -34,7 +34,7 @@
             </button>
             {% if unique_id %}
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="{% url 'sales:generate_pdf' unique_id %}">
+                <a class="dropdown-item" href="{% url 'quickquote:generate_pdf' unique_id %}">
                     <i class="Fab fa-file" ></i>Download PDF</a>
                 <a class="dropdown-item"
                     href="https://wa.me/?text=Here%20is%20your%20payment%20link:%20{{ payment_link }}" target="_blank">
@@ -96,7 +96,7 @@
     <div class="table-container">
         <h5>Recent Transactions</h5>
         <a>
-            <li><a href="{% url 'sales:transaction_history' %}">Details</a></li>
+            <li><a href="{% url 'quickquote:transaction_history' %}">Details</a></li>
         </a>
         <table class="items">
             <thead>

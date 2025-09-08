@@ -81,7 +81,7 @@ class UserRegistrationTests(FunctionalTest):
         time.sleep(2)
 
         # Check if redirected to dashboard
-        expected_url = f"{self.live_server_url}{reverse('lbs:dashboard')}"
+        expected_url = f"{self.live_server_url}{reverse('console')}"
         self.assertEqual(self.BROWSER.current_url, expected_url)
 
     def test_invalid_business_activation(self):

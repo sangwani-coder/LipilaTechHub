@@ -150,7 +150,7 @@ def register_account_admin(request):
         user_business = get_business_profile(request.user)
         if user_business:
             messages.error(request, "You already have a business account. Please contact support if you need assistance.")
-            return redirect("lbs:dashboard")
+            return redirect("console")
         return redirect("accounts:register_business")
 
     if request.method == "POST":
@@ -183,7 +183,7 @@ def register_business(request):
     user_business = get_business_profile(request.user)
     if user_business:
         messages.error(request, "You already have a business account. Please contact support if you need assistance.")
-        return redirect("lbs:dashboard")
+        return redirect("console")
     if request.method == "POST":
         form = BusinessSignupForm(request.POST)
         if form.is_valid():
@@ -205,7 +205,7 @@ def register_business(request):
             send_mail(subject, message, "noreply@lbs.lipila.tech", [business.owner.email])
 
             messages.success(request, "Business account created. Please check your email to activate it.")
-            return redirect("lbs:dashboard")
+            return redirect("console")
     else:
         form = BusinessSignupForm()
     return render(request, "accounts/register_business.html", {"form": form})
@@ -225,16 +225,16 @@ def activate_business(request, uidb64, token):
     else:
         messages.error(request, "Invalid activation link.")
 
-    return redirect("lbs:dashboard")
+    return redirect("console")
 
 
 def login_view(request):
     if request.user.is_authenticated:
         # If the user is already authenticated, redirect to the dashboard
-        return redirect("lbs:dashboard")
+        return redirect("console")
     
     # If the user is not authenticated, proceed with the login process
-    next_url = request.GET.get("next", reverse("lbs:dashboard"))
+    next_url = request.GET.get("next", reverse("console"))
 
     if request.method == "POST":
         username_or_email = request.POST.get("username_or_email")
@@ -255,7 +255,7 @@ def login_view(request):
             # Determine redirection based on user type
             try:
                 Businesse.objects.get(owner=user)
-                success_url = request.build_absolute_uri(reverse("lbs:dashboard"))
+                success_url = request.build_absolute_uri(reverse("console"))
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(
@@ -298,7 +298,7 @@ def change_password(request):
             # Keep the user logged in after password change
             update_session_auth_hash(request, user)
             messages.success(request, 'Your password was successfully updated!')
-            return redirect('lbs:dashboard')  # Or wherever you want to redirect
+            return redirect('console')  # Or wherever you want to redirect
         else:
             messages.error(request, 'Please correct the error below.')
     else:

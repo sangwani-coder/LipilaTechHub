@@ -1,0 +1,76 @@
+{% extends 'pos_layout.html' %}
+{% block title %}Collections{% endblock %}
+
+{% block extra_css %}
+<style>
+  .collections-container {
+    max-width: 900px;
+    margin: 1rem auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+    .collections-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .collections-table th, .collections-table td {
+        border: 1px solid #ddd;
+        padding: 0.75rem;
+        text-align: left;
+    }
+    .collections-table th {
+        background-color: #f8f9fa;
+    }
+    .collections-table tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+    .collections-table tr:hover {
+        background-color: #e9ecef;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="collections-container">
+  <h2 class="mb-4 text-center">All Collections</h2>
+  <table class="collections-table">
+    <thead>
+      <tr>      
+        <th>Date</th>
+        <th>Customer</th>
+        <th>Amount</th>
+        <th>Wallet Type</th>
+        <th>Collected By</th>
+        <th>Reference</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for collection in collections %}
+      <tr>
+        <td>{{ collection.created_on|date:"M d, Y H:i" }}</td>
+        <td>{{ collection.payer }}</td>
+        <td>{{ collection.amount }}</td>
+        <td>{{ collection.wallet_type }}</td>
+        <td>{{ collection.user.employee.get_full_name }}</td>
+        <td>{{ collection.reference }}</td>
+        <td>
+            <span class="badge 
+              {% if c.status == 'successful' %} bg-success
+              {% elif c.status == 'pending' %} bg-warning text-dark
+              {% elif c.status == 'failed' %} bg-danger
+              {% else %} bg-secondary {% endif %}">
+              {{ collection.status }}
+            </span>
+          </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center">No collections found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

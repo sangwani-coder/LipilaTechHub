@@ -130,7 +130,7 @@ class DocumentViewsTest(TestCase):
     def test_document_edit_get(self):
         """Test the document edit form is displayed correctly."""
         self.client.login(username="testuser", password="testpass")
-        response = self.client.get(reverse("sales:document_edit", args=[self.document.document_number]))
+        response = self.client.get(reverse("quickquote:document_edit", args=[self.document.document_number]))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "commanddesk/document_edit.html")
         self.assertIn("formset", response.context)
@@ -153,7 +153,7 @@ class DocumentViewsTest(TestCase):
             "form-0-quantity": "3",
             "form-0-unit_price": "75.00",
         }
-        response = self.client.post(reverse("sales:document_edit", args=[self.document.document_number]), data)
+        response = self.client.post(reverse("quickquote:document_edit", args=[self.document.document_number]), data)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse("document_detail", args=[self.document.id]))
 

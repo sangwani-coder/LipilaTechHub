@@ -11,7 +11,7 @@
         <h1 class="text-2xl font-bold text-gray-800">{{ business_name }}</h1>
         <p class="text-gray-600">Payment Code: <span class="font-semibold">{{ unique_id }}</span></p>
     </div>
-    <form id="checkout" method="post" action="{% url 'sales:complete_payment' %}" class="space-y-6">
+    <form id="checkout" method="post" action="{% url 'quickquote:complete_payment' %}" class="space-y-6">
         <input id="unique_id" type="hidden" name="unique_id" value="{{ unique_id }}" readonly>
         {% csrf_token %}
         <div class="form-group">

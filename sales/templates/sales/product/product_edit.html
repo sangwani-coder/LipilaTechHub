@@ -6,7 +6,7 @@
 {% endblock extra_css %}
 {% block content %}
 <div class="lipila-dashboard container employee-edit-container">
-    <form action="{% url 'sales:product_edit' product.id %}" method="post">
+    <form action="{% url 'quickquote:product_edit' product.id %}" method="post">
         <h3>Edit Product</h3>
         {% csrf_token %}
         <div class="edit-section">
@@ -51,7 +51,7 @@
                 </div>
             </div>
             <div class="">
-                <a href="{% url 'sales:product_detail' product.id %}" class="btn btn-secondary">Cancel</a>
+                <a href="{% url 'quickquote:product_detail' product.id %}" class="btn btn-secondary">Cancel</a>
                 <button type="submit" class="btn btn-sm btn-primary">
                     
                     Save Changes</button>

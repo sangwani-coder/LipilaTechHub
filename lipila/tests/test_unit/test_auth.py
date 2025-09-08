@@ -80,7 +80,7 @@ class AuthManagementViewsTests(TestCase):
 
         # Assert that the business was created and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lbs:dashboard"))
+        self.assertEqual(response.url, reverse("console"))
 
         # Verify the business was created
         business = Businesse.objects.get(name="Test Business")
@@ -111,7 +111,7 @@ class AuthManagementViewsTests(TestCase):
 
         # Assert that the business was activated and redirected
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("lbs:dashboard"))
+        self.assertEqual(response.url, reverse("console"))
 
         # Verify the business is now active
         business.refresh_from_db()
@@ -147,7 +147,7 @@ class AuthManagementViewsTests(TestCase):
         # Assert that the response is a JSON success
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["success"])
-        self.assertIn(reverse("lbs:dashboard"), response.json()["success_url"])
+        self.assertIn(reverse("console"), response.json()["success_url"])
 
     def test_login_view_failure(self):
         """Test the login view with invalid credentials."""

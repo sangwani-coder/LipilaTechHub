@@ -26,7 +26,7 @@ def dashboard(request, user):
     business = get_business_profile(request.user)
 
     if business:
-        return redirect(reverse("lbs:dashboard"))
+        return redirect(reverse("console"))
     payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
     paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
