@@ -35,7 +35,7 @@ def user_add(request):
         if form.is_valid():
             form.save()
             messages.success(request, "User added successfully!")
-            return redirect("lbs:user_list")
+            return redirect("zpay:user_list")
     else:
         form = ZpayUserForm(business_profile=get_business_profile(request.user))
     return render(request, "zpay/user_form.html", {"form": form})
@@ -48,7 +48,7 @@ def user_edit(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "User updated successfully!")
-            return redirect("lbs:user_list")
+            return redirect("zpay:user_list")
     else:
         form = ZpayUserForm(instance=user)
     return render(request, "zpay/user_form.html", {"form": form})
@@ -59,7 +59,7 @@ def user_delete(request, pk):
     if request.method == "POST":
         user.delete()
         messages.success(request, "User deleted successfully!")
-        return redirect("lbs:user_list")
+        return redirect("zpay:user_list")
     return render(request, "zpay/user_confirm_delete.html", {"user": user})
 
 
@@ -75,7 +75,7 @@ def zpay_login(request):
                 request.session["zpay_user_id"] = zpay_user.pk
                 request.session["shift_start"] = timezone.now().isoformat()
                 messages.success(request, f"Welcome {zpay_user.employee.get_full_name}!")
-                return redirect("lbs:collection_pos")
+                return redirect("zpay:collection_pos")
             except ZpayUser.DoesNotExist:
                 messages.error(request, "Invalid login ID or password")
     else:
@@ -86,13 +86,13 @@ def end_shift(request):
     request.session.pop("zpay_user_id", None)
     request.session.pop("shift_start", None)
     messages.info(request, "Shift ended. You have been logged out.")
-    return redirect("lbs:zpay_login")
+    return redirect("zpay:zpay_login")
 
 # ---- Collection POS ----
 def collection_pos(request):
     zpay_user_id = request.session.get("zpay_user_id")
     if not zpay_user_id:
-        return redirect("lbs:zpay_login")
+        return redirect("zpay:zpay_login")
 
     zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
     from django.utils.dateparse import parse_datetime
@@ -109,7 +109,7 @@ def collection_pos(request):
             collection.transaction_id = f"TXN{zpay_user.pk}{Collection.objects.count()+1}"  # Simple txn id
             collection.save()
             messages.success(request, "Payment request created successfully!")
-            return redirect("lbs:collection_pos")
+            return redirect("zpay:collection_pos")
     else:
         form = CollectionForm()
         
@@ -124,7 +124,7 @@ def collection_pos(request):
 def user_collections(request):
     zpay_user_id = request.session.get("zpay_user_id")
     if not zpay_user_id:
-        return redirect("lbs:zpay_login")
+        return redirect("zpay:zpay_login")
 
     zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
     collections = zpay_user.collections.order_by("-created_on")

@@ -87,8 +87,8 @@
   <!-- Top Navbar -->
   <nav class="navbar navbar-dark bg-dark">
     <div class="container-fluid">
-      <a class="navbar-brand" href="{% url 'lbs:dashboard' %}">ZPay Concole</a>
-      <form method="post" action="{% url 'lbs:end_shift' %}">
+      <a class="navbar-brand" href="{% url 'zpay:dashboard' %}">ZPay Concole</a>
+      <form method="post" action="{% url 'zpay:end_shift' %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
       </form>
@@ -98,10 +98,10 @@
   <div class="pos-wrapper">
     <!-- Sidebar -->
     <aside class="sidebar">
-      <a href="{% url 'lbs:collection_pos' %}" class="active">Collections POS</a>
-      <a href="{% url 'lbs:user_collections' %}">Collections</a>
+      <a href="{% url 'zpay:collection_pos' %}" class="active">Collections POS</a>
+      <a href="{% url 'zpay:user_collections' %}">Collections</a>
       <a href="#">Backend (Admin)</a>
-      <a href="{% url 'lbs:user_list' %}">Users</a>
+      <a href="{% url 'zpay:user_list' %}">Users</a>
       <a href="#">Reports</a>
       <a href="#">Settings</a>
     </aside>

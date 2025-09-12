@@ -592,8 +592,8 @@ def invoice_payment(request, identifier):
 
 @csrf_exempt
 def share_document(request, identifier):
-    success_url = request.build_absolute_uri(reverse("lbs:success"))
-    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
+    success_url = request.build_absolute_uri(reverse("zpay:success"))
+    fail_url = request.build_absolute_uri(reverse("zpay:fail"))
     document_t = request.GET.get('type', None)
      # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
@@ -860,8 +860,8 @@ def complete_payment_view(request):
 
         # Get the owner of the store
 
-        success_url = request.build_absolute_uri(reverse("lbs:success"))
-        failure_url = request.build_absolute_uri(reverse("lbs:fail"))
+        success_url = request.build_absolute_uri(reverse("zpay:success"))
+        failure_url = request.build_absolute_uri(reverse("zpay:fail"))
         try:
             related_entity = Businesse.objects.get(unique_id=unique_id)
         except Businesse.DoesNotExist:
@@ -949,7 +949,7 @@ def confirm_ussd_payment(request, pk):
         transaction.status = "success"
         transaction.save()
         messages.success(request, "Payment Received Successfully.")
-        return redirect("lbs:success")
+        return redirect("zpay:success")
     messages.error(request, "Method not allowed")
     return render(request, "failed.html")
 
@@ -958,8 +958,8 @@ def pay_later_view(request, unique_id):
     """
     Process the payment and return the status of the payment
     """
-    success_url = request.build_absolute_uri(reverse("lbs:success"))
-    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
+    success_url = request.build_absolute_uri(reverse("zpay:success"))
+    fail_url = request.build_absolute_uri(reverse("zpay:fail"))
 
     # Fetch business and user credit details
     try:
@@ -1069,8 +1069,8 @@ def start_invoice_payment(request):
     """
     Inititates the payment of an invoice
     """
-    success_url = request.build_absolute_uri(reverse("lbs:success"))
-    fail_url = request.build_absolute_uri(reverse("lbs:fail"))
+    success_url = request.build_absolute_uri(reverse("zpay:success"))
+    fail_url = request.build_absolute_uri(reverse("zpay:fail"))
 
     if request.method == "POST":
         invoice_number = request.POST.get("invoice_number")
@@ -1293,8 +1293,8 @@ def mtn_disbursement_view(request):
             }, timeout=20
         )
 
-        success_url = reverse("lbs:success")
-        fail_url = reverse("lbs:fail")
+        success_url = reverse("zpay:success")
+        fail_url = reverse("zpay:fail")
 
         # Check if the API response was successful
         if response.status_code == 201:
