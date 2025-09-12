@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
     <h2>Teachers</h2>
-    <a href="{% url 'school:teacher_create' %}" class="btn btn-primary mb-3">Add Teacher</a>
+    <a href="{% url 'skoolbit:teacher_create' %}" class="btn btn-primary mb-3">Add Teacher</a>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -27,9 +27,9 @@
                     {% endfor %}
                 </td>
                 <td>
-                    <a href="{% url 'school:teacher_detail' teacher.pk %}" class="btn btn-sm btn-info">View</a>
-                    <a href="{% url 'school:teacher_update' teacher.pk %}" class="btn btn-sm btn-warning">Edit</a>
-                    <a href="{% url 'school:teacher_delete' teacher.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    <a href="{% url 'skoolbit:teacher_detail' teacher.pk %}" class="btn btn-sm btn-info">View</a>
+                    <a href="{% url 'skoolbit:teacher_update' teacher.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'skoolbit:teacher_delete' teacher.pk %}" class="btn btn-sm btn-danger">Delete</a>
                 </td>
             </tr>
         {% empty %}

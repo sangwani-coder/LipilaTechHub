@@ -2,7 +2,7 @@
 {% block content %}
 <h2>Events for {{ school.name }}</h2>
 
-<a href="{% url 'school:event_create' %}" class="btn btn-primary">+ Add Event</a>
+<a href="{% url 'skoolbit:event_create' %}" class="btn btn-primary">+ Add Event</a>
 
 <table class="table mt-3">
   <thead>
@@ -22,8 +22,8 @@
       <td>{{ event.location }}</td>
       <td>{{ event.is_active|yesno:"Active,Inactive" }}</td>
       <td>
-        <a href="{% url 'school:event_update' event.id %}" class="btn btn-sm btn-warning">Edit</a>
-        <a href="{% url 'school:event_delete' event.id %}" class="btn btn-sm btn-danger">Delete</a>
+        <a href="{% url 'skoolbit:event_update' event.id %}" class="btn btn-sm btn-warning">Edit</a>
+        <a href="{% url 'skoolbit:event_delete' event.id %}" class="btn btn-sm btn-danger">Delete</a>
       </td>
     </tr>
     {% empty %}

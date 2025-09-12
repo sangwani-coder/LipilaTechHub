@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
   <h2>User Management</h2>
-  <a href="{% url 'school:user_create' %}" class="btn btn-primary mb-3">+ Add User</a>
+  <a href="{% url 'skoolbit:user_create' %}" class="btn btn-primary mb-3">+ Add User</a>
 
   {% if users %}
   <table class="table table-bordered table-striped">
@@ -25,9 +25,9 @@
         <td>{{ u.get_user_type_display }}</td>
         <td>{{ u.is_active|yesno:"Yes,No" }}</td>
         <td>
-          <a href="{% url 'school:user_detail' u.pk %}" class="btn btn-sm btn-info">View</a>
-          <a href="{% url 'school:user_update' u.pk %}" class="btn btn-sm btn-warning">Edit</a>
-          <a href="{% url 'school:user_delete' u.pk %}" class="btn btn-sm btn-danger">Delete</a>
+          <a href="{% url 'skoolbit:user_detail' u.pk %}" class="btn btn-sm btn-info">View</a>
+          <a href="{% url 'skoolbit:user_update' u.pk %}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="{% url 'skoolbit:user_delete' u.pk %}" class="btn btn-sm btn-danger">Delete</a>
         </td>
       </tr>
     {% endfor %}

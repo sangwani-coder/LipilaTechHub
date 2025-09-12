@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
     <h2>Subjects</h2>
-    <a href="{% url 'school:subject_create' %}" class="btn btn-primary mb-3">+ Add subject</a>
+    <a href="{% url 'skoolbit:subject_create' %}" class="btn btn-primary mb-3">+ Add subject</a>
 
     {% if subjects %}
     <table class="table table-bordered table-striped">
@@ -29,7 +29,7 @@
                 <td>{{ subject.code }}</td>
                 <td>{{ subject.description|default:"-" }}</td>
                 <td>
-                    <a href="{% url 'school:subject_update' subject.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'skoolbit:subject_update' subject.pk %}" class="btn btn-sm btn-warning">Edit</a>
                 </td>
             </tr>
         {% endfor %}

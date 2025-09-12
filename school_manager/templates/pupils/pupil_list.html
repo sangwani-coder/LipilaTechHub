@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
   <h2>Active Pupils</h2>
-  <a href="{% url 'school:student_create' %}" class="btn btn-primary mb-3">+ Add Pupil</a>
+  <a href="{% url 'skoolbit:student_create' %}" class="btn btn-primary mb-3">+ Add Pupil</a>
 
   {% if students %}
   <table class="table table-bordered table-striped">
@@ -25,9 +25,9 @@
         <td>{{ pupil.guardian.get_full_name|default:"-" }}</td>
         <td>{{ pupil.date_of_admission }}</td>
         <td>
-          <a href="{% url 'school:student_detail' pupil.pk %}" class="btn btn-sm btn-info">View</a>
-          <a href="{% url 'school:student_update' pupil.pk %}" class="btn btn-sm btn-warning">Edit</a>
-          <a href="{% url 'school:student_delete' pupil.pk %}" class="btn btn-sm btn-danger">Delete</a>
+          <a href="{% url 'skoolbit:student_detail' pupil.pk %}" class="btn btn-sm btn-info">View</a>
+          <a href="{% url 'skoolbit:student_update' pupil.pk %}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="{% url 'skoolbit:student_delete' pupil.pk %}" class="btn btn-sm btn-danger">Delete</a>
         </td>
       </tr>
     {% endfor %}

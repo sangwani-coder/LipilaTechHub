@@ -29,7 +29,7 @@ def console(request):
         request.session['is_verified'] = business.is_verified
         request.session['is_premium'] = business.is_premium
         if business.category == 'education':
-            return redirect(reverse('school:dashboard'))
+            return redirect(reverse('skoolbit:dashboard'))
     else:
         # manage staff users, redirect to admin dashboard
         if request.user.is_staff:

@@ -1,7 +1,7 @@
 {% extends "sm_base.html" %}
 {% block content %}
 <h2>Academic Terms</h2>
-<a href="{% url 'school:term_create' %}" class="btn btn-primary">+ New term</a>
+<a href="{% url 'skoolbit:term_create' %}" class="btn btn-primary">+ New term</a>
 <table class="table mt-3">
     <tr>
         <th>Name</th><th>School</th><th>Start</th><th>End</th><th>Current?</th><th>Actions</th>
@@ -13,7 +13,7 @@
         <td>{{ term.start_date }}</td>
         <td>{{ term.end_date }}</td>
         <td>{{ term.is_current|yesno:"✔,✘" }}</td>
-        <td><a href="{% url 'school:term_update' term.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
+        <td><a href="{% url 'skoolbit:term_update' term.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
     </tr>
     {% empty %}
     <tr><td colspan="6">No terms yet.</td></tr>

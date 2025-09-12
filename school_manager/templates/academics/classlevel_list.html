@@ -1,7 +1,7 @@
 {% extends "sm_base.html" %}
 {% block content %}
 <h2>Class Levels</h2>
-<a href="{% url 'school:classlevel_create' %}" class="btn btn-primary">+ New Class</a>
+<a href="{% url 'skoolbit:classlevel_create' %}" class="btn btn-primary">+ New Class</a>
 <table class="table mt-3">
     <tr>
         <th>Name</th>
@@ -24,7 +24,7 @@
             {% endfor %}
         </td>
         <td>{{ c.description|default:"-" }}</td>
-        <td><a href="{% url 'school:classlevel_update' c.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
+        <td><a href="{% url 'skoolbit:classlevel_update' c.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
     </tr>
     {% empty %}
     <tr>

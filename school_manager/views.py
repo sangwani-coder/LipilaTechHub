@@ -47,7 +47,7 @@ def event_create(request):
             event.save()
             form.save_m2m()
             messages.success(request, "Event created successfully.")
-            return redirect("school:event_list")
+            return redirect("skoolbit:event_list")
     else:
         form = EventForm(business_profile=get_business_profile(request.user))
     return render(request, "events/event_form.html", {"form": form, "school": school})
@@ -60,7 +60,7 @@ def event_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Event updated successfully.")
-            return redirect("school:event_list")
+            return redirect("skoolbit:event_list")
     else:
         form = EventForm(instance=event, business_profile=get_business_profile(request.user))
     return render(request, "events/event_form.html", {"form": form, "event": event})
@@ -71,7 +71,7 @@ def event_delete(request, pk):
     if request.method == "POST":
         event.delete()
         messages.success(request, "Event deleted successfully.")
-        return redirect("school:event_list")
+        return redirect("skoolbit:event_list")
     return render(request, "events/event_confirm_delete.html", {"event": event})
 
 
@@ -91,7 +91,7 @@ def teacher_create(request):
             teacher.save()
             form.save_m2m()  # save subjects
             messages.success(request, "Teacher added successfully!")
-            return redirect("school:teacher_list")
+            return redirect("skoolbit:teacher_list")
     else:
         form = TeacherCreateForm(business_profile=get_business_profile(request.user))
     return render(request, "teachers/teacher_form.html", {"form": form})
@@ -105,7 +105,7 @@ def teacher_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Teacher updated successfully!")
-            return redirect("school:teacher_list")
+            return redirect("skoolbit:teacher_list")
     else:
         form = TeacherUpdateForm(instance=teacher, business_profile=get_business_profile(request.user))
     return render(request, "teachers/teacher_form.html", {"form": form})
@@ -135,7 +135,7 @@ def teacher_delete(request, pk):
     if request.method == "POST":
         teacher.delete()
         messages.success(request, "Teacher deleted successfully!")
-        return redirect("school:teacher_list")
+        return redirect("skoolbit:teacher_list")
     return render(request, "teachers/teacher_confirm_delete.html", {"teacher": teacher})
 
 
@@ -159,7 +159,7 @@ def user_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "User created successfully.")
-            return redirect("school:user_list")
+            return redirect("skoolbit:user_list")
     else:
         form = UserForm(business_profile=get_business_profile(request.user))
     return render(request, "users/user_form.html", {"form": form})
@@ -171,7 +171,7 @@ def user_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "User updated successfully.")
-            return redirect("school:user_list")
+            return redirect("skoolbit:user_list")
     else:
         form = UserForm(instance=user, business_profile=get_business_profile(request.user))
     return render(request, "users/user_form.html", {"form": form})
@@ -181,7 +181,7 @@ def user_delete(request, pk):
     if request.method == "POST":
         user.delete()
         messages.success(request, "User deleted successfully.")
-        return redirect("school:user_list")
+        return redirect("skoolbit:user_list")
     return render(request, "users/user_confirm_delete.html", {"user": user})
 
 def student_list(request):
@@ -219,7 +219,7 @@ def student_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Student added successfully.")
-            return redirect("school:student_list")
+            return redirect("skoolbit:student_list")
     else:
         if request.session.get('is_tertiary'):
             form = StudentCreateForm(business_profile=get_business_profile(request.user))
@@ -246,7 +246,7 @@ def student_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Student updated successfully.")
-            return redirect("school:student_list")
+            return redirect("skoolbit:student_list")
     else:
         if is_tertiary:
             form = StudentUpdateForm(instance=student, business_profile=get_business_profile(request.user))
@@ -266,7 +266,7 @@ def student_delete(request, pk):
     if request.method == "POST":
         student.delete()
         messages.success(request, "Student deleted successfully.")
-        return redirect("school:student_list")
+        return redirect("skoolbit:student_list")
     return render(request, template, {"student": student})
 
 
@@ -284,7 +284,7 @@ def subject_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Subject created successfully.")
-            return redirect("school:subject_list")
+            return redirect("skoolbit:subject_list")
         else:
             messages.error(request, "Please fix the errors below.")
     else:
@@ -300,7 +300,7 @@ def subject_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Subject updated successfully.")
-            return redirect("school:subject_list")
+            return redirect("skoolbit:subject_list")
         else:
             messages.error(request, "Please fix the errors below.")
     else:
@@ -322,7 +322,7 @@ def fee_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Fee created successfully.")
-            return redirect("school:fee_list")
+            return redirect("skoolbit:fee_list")
         else:
             messages.error(request, "Please fix the errors below.")
     else:
@@ -338,7 +338,7 @@ def fee_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Fee updated successfully.")
-            return redirect("school:fee_list")
+            return redirect("skoolbit:fee_list")
         else:
             messages.error(request, "Please fix the errors below.")
     else:
@@ -363,7 +363,7 @@ def session_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Academic session created successfully.")
-            return redirect("school:session_list")
+            return redirect("skoolbit:session_list")
     else:
         form = AcademicSessionForm(
             business_profile=get_business_profile(request.user))
@@ -379,7 +379,7 @@ def session_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Academic session updated successfully.")
-            return redirect("school:session_list")
+            return redirect("skoolbit:session_list")
     else:
         form = AcademicSessionForm(
             instance=session, business_profile=get_business_profile(request.user))
@@ -402,7 +402,7 @@ def term_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Term created successfully.")
-            return redirect("school:term_list")
+            return redirect("skoolbit:term_list")
     else:
         form = TermForm(business_profile=get_business_profile(request.user))
     return render(request, "academics/term_form.html", {"form": form, "title": "Create Term"})
@@ -417,7 +417,7 @@ def term_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Term updated successfully.")
-            return redirect("school:term_list")
+            return redirect("skoolbit:term_list")
     else:
         form = TermForm(
             instance=term, business_profile=get_business_profile(request.user))
@@ -440,7 +440,7 @@ def classlevel_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Class level created successfully.")
-            return redirect("school:classlevel_list")
+            return redirect("skoolbit:classlevel_list")
     else:
         form = ClassLevelForm(
             business_profile=get_business_profile(request.user))
@@ -455,7 +455,7 @@ def classlevel_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "Class level updated successfully.")
-            return redirect("school:classlevel_list")
+            return redirect("skoolbit:classlevel_list")
     else:
         form = ClassLevelForm(
             instance=classlevel, business_profile=get_business_profile(request.user))
@@ -469,7 +469,7 @@ def school_profile_update(request, pk):
     if request.user.user_type != 'admin':
         messages.error(
             request, "You do not have permission to access this page.")
-        return redirect('school:dashboard')
+        return redirect('skoolbit:dashboard')
 
     business_profile = get_business_profile(request.user)
     profile = SchoolProfile.objects.filter(pk=pk).first()
@@ -478,12 +478,12 @@ def school_profile_update(request, pk):
     if profile.owner != business_profile:
         messages.error(
             request, "You do not have permission to edit this school profile.")
-        return redirect('school:dashboard')
+        return redirect('skoolbit:dashboard')
 
     # Check if the user is trying to update their own profile
     if request.user != profile.owner.owner:
         messages.error(request, "You can only update your own school profile.")
-        return redirect('school:dashboard')
+        return redirect('skoolbit:dashboard')
 
     # Handle form submission
     if request.method == "POST":
@@ -491,7 +491,7 @@ def school_profile_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "School profile updated successfully.")
-            return redirect("school:school_profile_update", pk=profile.pk)
+            return redirect("skoolbit:school_profile_update", pk=profile.pk)
         else:
             messages.error(request, "Please correct the errors in form.")
     else:

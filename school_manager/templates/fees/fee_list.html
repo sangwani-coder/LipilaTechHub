@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
     <h2>School Fees</h2>
-    <a href="{% url 'school:fee_create' %}" class="btn btn-primary mb-3">+ Add Fee</a>
+    <a href="{% url 'skoolbit:fee_create' %}" class="btn btn-primary mb-3">+ Add Fee</a>
 
     {% if fees %}
     <table class="table table-bordered table-striped">
@@ -31,7 +31,7 @@
                 <td>{{ fee.term }}</td>
                 <td>{{ fee.description|default:"-" }}</td>
                 <td>
-                    <a href="{% url 'school:fee_update' fee.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'skoolbit:fee_update' fee.pk %}" class="btn btn-sm btn-warning">Edit</a>
                 </td>
             </tr>
         {% endfor %}
