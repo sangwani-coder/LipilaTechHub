@@ -11,7 +11,7 @@ User = get_user_model()
 class ZpayUserForm(forms.ModelForm):
     class Meta:
         model = ZpayUser
-        fields = ['employee', 'login_id', 'password']
+        fields = ['user', 'login_id', 'password']
         widgets = {
             'password': forms.PasswordInput(),
         }
@@ -23,9 +23,9 @@ class ZpayUserForm(forms.ModelForm):
         if business_profile:
             # exclude users already linked to a Zpay
             existing_users = ZpayUser.objects.values_list(
-                'employee_id', flat=True)
-            self.fields['employee'].queryset = (
-                Employee.objects.filter(company=business_profile)
+                'user_id', flat=True)
+            self.fields['user'].queryset = (
+                User.objects.filter(company=business_profile)
                 .exclude(id__in=existing_users)
             )
             

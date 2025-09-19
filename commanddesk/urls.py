@@ -11,16 +11,14 @@ urlpatterns = [
     path('lbs/management-console/', views.console, name='console'),
     # dashboard
     path('lbs/dashboard/admin/', views.staff_dashboard_view, name='admin_dashboard'),
-    
     # Information Page URLS
     path('lbs/contact-us/', views.contact_us_view, name='contact_us'),
     path('lbs/features/', views.features, name='features'),
-    path('lbs/terms/pricing/', views.pricing, name='pricing'),
+    path('lbs/pricing/', views.pricing, name='pricing'),
     path('lbs/get-started/', views.get_started, name='get_started'),
     # Costs URLs
     path('lbs/costs/estimates/', views.cost_estimates_view, name='cost_estimates'),
     path('lbs/costs/platform/', views.platform_costs_view, name='platform_costs'),
-
     # Accounts URLs
     # path('lbs/accounts/reports/', views.accounts_reports_view, name='accounts_reports'),
     path('submit-testimonial/', views.submit_testimonial, name='submit_testimonial'),

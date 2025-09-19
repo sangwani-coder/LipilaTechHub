@@ -9,13 +9,20 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from lipila.models import KYCData, Expense, Budget
+from lipila.models import KYCData, Expense, Budget, ZpayUser, Collection
 from .models import (
     Transaction, Document, DocumentItem, Businesse, Bill,
     Testimonial, Promotion, Employee, Department,
     )
 from accounts_manager.models import User
 
+@admin.register(ZpayUser)
+class ZpayUserAdmin(admin.ModelAdmin):
+    list_display=('user', 'login_id')
+
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'payer')
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):

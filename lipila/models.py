@@ -4,13 +4,13 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
 from commanddesk.globals import PROVINCES
-from commanddesk.models import Businesse, Employee
+from commanddesk.models import Businesse
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
 class ZpayUser(models.Model):
-    employee = models.OneToOneField(Employee, on_delete=models.CASCADE, primary_key=True, related_name="zpay_user")
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, related_name="zpay_user")
     login_id = models.CharField(max_length=100, unique=True)
     password = models.CharField(max_length=100)
 

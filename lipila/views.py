@@ -1,14 +1,11 @@
 from commanddesk.decorators import custom_login_required
-from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 from django.conf import settings
+from django.db import models
 from django.contrib import messages
-from django.urls import reverse
-from django.db.models import Q
 from django.utils import timezone
-from commanddesk.utils import total_costs_for_business, recent_activities
 from commanddesk.decorators import custom_login_required
-from commanddesk.models import Transaction, Document
+from django.contrib.contenttypes.models import ContentType
 from lipila.utils import get_business_profile
 from django.contrib.auth import get_user_model
 User = get_user_model()
@@ -90,11 +87,14 @@ def end_shift(request):
 
 # ---- Collection POS ----
 def collection_pos(request):
-    zpay_user_id = request.session.get("zpay_user_id")
-    if not zpay_user_id:
-        return redirect("zpay:zpay_login")
+    if request.user.user_type =='admin':
+        zpay_user = get_object_or_404(ZpayUser, pk=request.user.id)
+    else:
+        zpay_user_id = request.session.get("zpay_user_id")
+        if not zpay_user_id:
+            return redirect("zpay:zpay_login")
 
-    zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
+        zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
     from django.utils.dateparse import parse_datetime
 
     shift_start = request.session.get("shift_start")
@@ -120,7 +120,7 @@ def collection_pos(request):
         "zpay_user": zpay_user,
         "shift_start": shift_start,
         })
-
+    
 def user_collections(request):
     zpay_user_id = request.session.get("zpay_user_id")
     if not zpay_user_id:
@@ -134,17 +134,24 @@ def user_collections(request):
 def dashboard_view(request):
     # Calculate total collections for today
     today = timezone.localtime(timezone.now()).date()
-    total_collections = Collection.objects.filter(
-        created_on__date=today, status='successful',
-    ).count()
+    zpay_profile = ContentType.objects.get_for_model(request.user)
+    
+    user_collections = Collection.objects.filter(
+        created_on__date=today,
+        status='successful',
+        user=zpay_profile,
+        object_id=request.user.id,
+    )
+    total_collections = user_collections.count()
     # Aggregate total amount collected today
-    from django.db import models
-    total_amount = Collection.objects.filter(
-        created_on__date=today, status='successful',
-    ).aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
+    total_amount = user_collections.aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
     # Aggregate total amount collected all time
-    total_amount_all_time = Collection.objects.filter(status='successful').aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
-    collections = Collection.objects.order_by("-created_on")[:5]
+    all_collections = Collection.objects.filter(
+        user=zpay_profile,
+        status='successful')
+    total_amount_all_time = all_collections.aggregate(
+            total_amount=models.Sum('amount'))['total_amount'] or 0
+    collections = all_collections.order_by("-created_on")[:5]
     context = {
         "total_collections": total_collections,
         "total_amount": total_amount,
