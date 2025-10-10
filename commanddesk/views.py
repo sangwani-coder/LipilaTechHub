@@ -35,7 +35,7 @@ def console(request):
         if request.user.is_staff:
             return redirect(reverse("admin_dashboard"))
         return redirect(
-            reverse("patron:dashboard", kwargs={"user": request.user})
+            reverse("patron:dashboard")
         )
 
     # Get transactions (Collections, Withdrawals)

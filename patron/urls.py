@@ -9,7 +9,7 @@ from . import views
 urlpatterns = [    
     path('', views.index, name='index'),
     # Dashboards
-    path('dashboard/<str:user>/', views.dashboard,
+    path('dashboard/', views.dashboard,
          name='dashboard'),
 ]
 if settings.DEBUG:

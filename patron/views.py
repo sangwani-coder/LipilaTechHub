@@ -15,9 +15,9 @@ def index(request):
     }
     return render(request, 'patron/index.html', context)
 
-def dashboard(request, user):
+def dashboard(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
-    user = User.objects.get(username=user)
+    user = request.user
     try:
         if user.investor_profile:
             return redirect(reverse("investment:investor_dashboard"))

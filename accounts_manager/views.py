@@ -135,7 +135,7 @@ def register_patron(request):
             UserPayLaterAccount.objects.create(user=user, credit_limit=0)
             login(request, user)
             messages.success(request, "Account created successfully.")
-            return redirect("patron:dashboard", user=request.user)
+            return redirect("patron:dashboard")
         else:
             messages.error(request, form.errors)
             form = UserRegistrationForm(user_type='patron')
