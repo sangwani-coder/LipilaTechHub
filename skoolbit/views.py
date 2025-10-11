@@ -475,13 +475,13 @@ def school_profile_update(request, pk):
     profile = SchoolProfile.objects.filter(pk=pk).first()
 
     # Check if the user has permission to edit this school profile
-    if profile.owner != business_profile:
+    if profile.admin != business_profile:
         messages.error(
             request, "You do not have permission to edit this school profile.")
         return redirect('skoolbit:dashboard')
 
     # Check if the user is trying to update their own profile
-    if request.user != profile.owner.owner:
+    if request.user != profile.admin.admin:
         messages.error(request, "You can only update your own school profile.")
         return redirect('skoolbit:dashboard')
 

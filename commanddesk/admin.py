@@ -8,17 +8,12 @@ from lipila.models import (
     PayLaterTransaction,
     PayLaterFee,
 )
-from lipila.models import KYCData, Expense, Budget, ZpayUser, Collection
-from .models import (Business, PartnerBill,
-    Testimonial, Promotion
-    )
+from lipila.models import KYCData, Expense, Budget, Collection
+from .models import Business, PartnerBill, Testimonial, Promotion
 from hr_hub.models import Employee, Department
 from sales.models import Document, DocumentItem
 from accounts_manager.models import User
 
-@admin.register(ZpayUser)
-class ZpayUserAdmin(admin.ModelAdmin):
-    list_display=('user', 'login_id')
 
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):

@@ -27,7 +27,7 @@
     </div>  
 
    {% comment %} Display form with two buttons for received and not received {% endcomment %}
-    <form action="{% url 'zpay:confirm_ussd_payment' transaction.id %}" method="POST">
+    <form action="{% url 'lipila:confirm_ussd_payment' transaction.id %}" method="POST">
          {% csrf_token %}
          {% comment %} Get reference from customer {% endcomment %}
         <div class="form-group">

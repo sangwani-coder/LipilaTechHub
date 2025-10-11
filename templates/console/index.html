@@ -78,7 +78,7 @@
   <div class="d-flex align-items-center justify-content-between mb-3">
     <div>
       <h1 class="h4 mb-0">Management Console</h1>
-      <small class="text-muted">Gateway to services: QuickQuote • LBS-HR • LBS-Investments • Zpay</small>
+      <small class="text-muted">Gateway to services: QuickQuote • LBS-HR • LBS-Investments • Lipila</small>
     </div>
     <button class="btn btn-outline-primary d-lg-none" id="toggleSidebar">
       <i class="bi bi-list"></i> Menu
@@ -114,18 +114,18 @@
             <a href="{% url 'quickquote:dashboard' %}"><i class="bi bi-gear"></i> Settings</a>
           </div>
         </div>
-        <!-- Zpay -->
+        <!-- Lipil -->
         <div class="menu-heading">Payments</div>
         <div class="px-2 mb-3">
-          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#zpayMenu" aria-expanded="false">
-            <i class="bi bi-credit-card"></i> Zpay
+          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#lipilaMenu" aria-expanded="false">
+            <i class="bi bi-credit-card"></i> Lipila
             <i class="bi bi-chevron-down float-end"></i>
           </button>
-          <div id="zpayMenu" class="collapse submenu">
-            <a href="{% url 'zpay:dashboard' %}"><i class="bi bi-speedometer2"></i> Console</a>
-            <a href="{% url 'zpay:collection_pos' %}"><i class="bi bi-arrow-up-right-circle"></i> Collections</a>
+          <div id="lipilaMenu" class="collapse submenu">
+            <a href="{% url 'lipila:dashboard' %}"><i class="bi bi-speedometer2"></i> Console</a>
+            <a href="{% url 'lipila:collection_pos' %}"><i class="bi bi-arrow-up-right-circle"></i> Collections</a>
             <a href="{#}"><i class="bi bi-arrow-down-right-circle"></i> Disbursements</a>
-            <a href="{% url 'zpay:user_list' %}"><i class="bi bi-key"></i> Users</a>
+            <a href="{% url 'lipila:user_list' %}"><i class="bi bi-key"></i> Users</a>
             <a href="{#}"><i class="bi bi-journal-check"></i> Reconciliation</a>
             <a href="{#}"><i class="bi bi-gear"></i> Settings</a>
           </div>
@@ -211,7 +211,7 @@
           <div class="card h-100">
             <div class="card-body">
               <div class="d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">Zpay</h5>
+                <h5 class="card-title mb-0">Lipila</h5>
                 <i class="bi bi-credit-card"></i>
               </div>
               <p class="mt-2 mb-3 text-muted">Online Payment Collections, disbursements, & reconciliation.</p>
@@ -239,7 +239,7 @@
               <i class="bi bi-handbag"></i> New Commitment
             </a>
             <a class="btn btn-outline-secondary btn-sm" href="{#}">
-              <i class="bi bi-key"></i> Manage Zpay Users
+              <i class="bi bi-key"></i> Manage Lipila Users
             </a>
           </div>
         </div>

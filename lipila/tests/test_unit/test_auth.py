@@ -84,7 +84,7 @@ class AuthManagementViewsTests(TestCase):
 
         # Verify the business was created
         business = Business.objects.get(name="Test Business")
-        self.assertEqual(business.owner, self.user)
+        self.assertEqual(business.admin, self.user)
 
         # Verify the email was sent
         self.assertEqual(len(mail.outbox), 1)

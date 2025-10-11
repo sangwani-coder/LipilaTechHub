@@ -11,7 +11,7 @@
         <h3>Lipila Cloud Bill Collection </h3>
     </div>
 
-    <form id="invoice-pay-form" method="post" action="{% url 'zpay:invoice_payment' %}">
+    <form id="invoice-pay-form" method="post" action="{% url 'lipila:invoice_payment' %}">
         {% csrf_token %}
         <label for="invoice_number">Enter Invoice Number:</label>
         <input id="invoice_number" type="text" name="invoice_number" required autofocus>
@@ -19,7 +19,7 @@
             
         </button>
     </form>
-    <a href="{% url 'zpay:terms_of_service' %}">Terms and Conditions</a>
+    <a href="{% url 'lipila:terms_of_service' %}">Terms and Conditions</a>
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

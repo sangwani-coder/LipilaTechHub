@@ -1,102 +1,30 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.db import models
 from django.contrib import messages
 from django.utils import timezone
 from django.urls import reverse
-from django.contrib.contenttypes.models import ContentType
-from lipila.utils import get_business_profile
 from api.utils import generate_reference
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Business
+from .utils import get_business_profile
 User = get_user_model()
 now = timezone.localtime(timezone.now())
 
 # Define your API endpoints
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
+from .models import Collection, Disbursement
+from .forms import CollectionForm
 
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
-from .models import ZpayUser, Collection, Disbursement
-from .forms import ZpayUserForm, ZpayUserLoginForm, CollectionForm
-
-
-# ---- ZpayUser CRUD ----
-def user_list(request):
-    users = ZpayUser.objects.all()
-    return render(request, "zpay/user_list.html", {"users": users})
-
-
-def user_add(request):
-    if request.method == "POST":
-        form = ZpayUserForm(request.POST, business_profile=get_business_profile(request.user))
-        if form.is_valid():
-            form.save()
-            messages.success(request, "User added successfully!")
-            return redirect("zpay:user_list")
-    else:
-        form = ZpayUserForm(business_profile=get_business_profile(request.user))
-    return render(request, "zpay/user_form.html", {"form": form})
-
-
-def user_edit(request, pk):
-    user = get_object_or_404(ZpayUser, pk=pk)
-    if request.method == "POST":
-        form = ZpayUserForm(request.POST, instance=user)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "User updated successfully!")
-            return redirect("zpay:user_list")
-    else:
-        form = ZpayUserForm(instance=user)
-    return render(request, "zpay/user_form.html", {"form": form})
-
-
-def user_delete(request, pk):
-    user = get_object_or_404(ZpayUser, pk=pk)
-    if request.method == "POST":
-        user.delete()
-        messages.success(request, "User deleted successfully!")
-        return redirect("zpay:user_list")
-    return render(request, "zpay/user_confirm_delete.html", {"user": user})
-
-
-# ---- ZpayUser Login for Collection ----
-def zpay_login(request):
-    if request.method == "POST":
-        form = ZpayUserLoginForm(request.POST)
-        if form.is_valid():
-            login_id = form.cleaned_data["login_id"]
-            password = form.cleaned_data["password"]
-            try:
-                zpay_user = ZpayUser.objects.get(login_id=login_id, password=password)
-                request.session["zpay_user_id"] = zpay_user.pk
-                request.session["shift_start"] = timezone.now().isoformat()
-                messages.success(request, f"Welcome {zpay_user.employee.get_full_name}!")
-                return redirect("zpay:collection_pos")
-            except ZpayUser.DoesNotExist:
-                messages.error(request, "Invalid login ID or password")
-    else:
-        form = ZpayUserLoginForm()
-    return render(request, "zpay/zpay_login.html", {"form": form})
-
-def end_shift(request):
-    request.session.pop("zpay_user_id", None)
-    request.session.pop("shift_start", None)
-    messages.info(request, "Shift ended. You have been logged out.")
-    return redirect("zpay:zpay_login")
 
 # ---- Collection POS ----
 def collection_pos(request):
     if request.user.user_type =='admin':
-        zpay_user = get_object_or_404(ZpayUser, pk=request.user.id)
+        cashier = get_object_or_404(User, pk=request.user.pk)
     else:
-        zpay_user_id = request.session.get("zpay_user_id")
-        if not zpay_user_id:
-            return redirect("zpay:zpay_login")
-
-        zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
+        messages.info(request, 'Permission Denied! Contact administrator.')
+        return render(request, 'failed.html')
     from django.utils.dateparse import parse_datetime
 
     shift_start = request.session.get("shift_start")
@@ -107,41 +35,32 @@ def collection_pos(request):
         form = CollectionForm(request.POST)
         if form.is_valid():
             collection = form.save(commit=False)
-            collection.user = zpay_user
-            collection.transaction_id = f"TXN{zpay_user.pk}{Collection.objects.count()+1}"  # Simple txn id
+            collection.business = get_business_profile(request.user)
+            collection.transaction_id = f"TXN{cashier.pk}{Collection.objects.count()+1}"  # Simple txn id
             collection.save()
             messages.success(request, "Payment request created successfully!")
-            return redirect("zpay:collection_pos")
+            return redirect("lipila:collection_pos")
     else:
         form = CollectionForm()
         
-    collections = zpay_user.collections.order_by("-created_on")
-    return render(request, "zpay/collection_pos.html", {
+    collections = cashier.collections.order_by("-created_on")
+    return render(request, "lipila/collection_pos.html", {
         "form": form,
         "collections": collections,
-        "zpay_user": zpay_user,
+        "cashier": cashier,
         "shift_start": shift_start,
         })
-    
-def user_collections(request):
-    zpay_user_id = request.session.get("zpay_user_id")
-    if not zpay_user_id:
-        return redirect("zpay:zpay_login")
-
-    zpay_user = get_object_or_404(ZpayUser, pk=zpay_user_id)
-    collections = zpay_user.collections.order_by("-created_on")
-    return render(request, "zpay/collections.html", {"collections": collections, "zpay_user": zpay_user})
-
+  
 @custom_login_required
 def dashboard_view(request):
     # Calculate total collections for today
     today = timezone.localtime(timezone.now()).date()
-    zpay_profile = ContentType.objects.get_for_model(request.user)
+    cashier_profile = get_business_profile(request.user)
     
     user_collections = Collection.objects.filter(
         created_on__date=today,
         status='successful',
-        user=zpay_profile,
+        user=cashier_profile,
         object_id=request.user.id,
     )
     total_collections = user_collections.count()
@@ -149,7 +68,7 @@ def dashboard_view(request):
     total_amount = user_collections.aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
     # Aggregate total amount collected all time
     all_collections = Collection.objects.filter(
-        user=zpay_profile,
+        user=cashier_profile,
         status='successful')
     total_amount_all_time = all_collections.aggregate(
             total_amount=models.Sum('amount'))['total_amount'] or 0
@@ -161,7 +80,7 @@ def dashboard_view(request):
         "collections": collections,
     }
     
-    return render(request, "lipila/admin/dashboard.html", context)
+    return render(request, "lipila/dashboard.html", context)
 
 
 '''
@@ -191,7 +110,7 @@ def mtn_disbursement_view(request):
         # Get the payee of the store
         try:
             # get payee User instance
-            business = Business.objects.get(phone=mobile_number).owner
+            business = Business.objects.get(phone=mobile_number).admin
         except Business.DoesNotExist:
             messages.error(request, "Payee not found.")
             return render(request, "failed.html")
@@ -202,7 +121,7 @@ def mtn_disbursement_view(request):
 
         transaction_id = generate_reference()
         transaction = create_transaction(
-            business.owner,
+            business.admin,
             business,
             amount,
             mobile_number,
@@ -226,8 +145,8 @@ def mtn_disbursement_view(request):
             }, timeout=20
         )
 
-        success_url = reverse("zpay:success")
-        fail_url = reverse("zpay:fail")
+        success_url = reverse("lipila:success")
+        fail_url = reverse("lipila:fail")
 
         # Check if the API response was successful
         if response.status_code == 201:

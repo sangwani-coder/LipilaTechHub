@@ -12,7 +12,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('commanddesk.urls')),
     path('api/', include(('api.urls', 'api'), namespace='api')),
-    path('zpay/', include(('lipila.urls', 'zpay'), namespace='zpay')),
+    path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
     path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
     # LBS Apps

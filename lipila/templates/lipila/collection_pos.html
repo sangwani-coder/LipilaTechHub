@@ -1,4 +1,4 @@
-{% extends "pos_layout.html" %}
+{% extends "lipila/base.html" %}
 {% block title %}Collections {% endblock %}
 
 {% block extra_css %}
@@ -94,7 +94,7 @@
   </div>
 
   <h2 class="mb-3 text-center">Collect Mobile Money Payment</h2>
-  <p class="text-center">Logged in as <strong>{{ zpay_user.employee.get_full_name }}</strong></p>
+  <p class="text-center">Logged in as <strong>{{ cashier.employee.get_full_name }}</strong></p>
 
   <form method="post" class="pos-form mb-4">{% csrf_token %}
     {{ form.as_p }}

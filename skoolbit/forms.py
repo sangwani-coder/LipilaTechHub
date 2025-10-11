@@ -131,7 +131,7 @@ class UserForm(forms.ModelForm):
         if business_profile:
             # Filter users by business profile
             self.fields['company'].queryset = Business.objects.filter(
-                owner=business_profile.owner)
+                owner=business_profile.admin)
 
 
 class StudentCreateForm(forms.ModelForm):

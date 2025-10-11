@@ -9,15 +9,6 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
-class ZpayUser(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, related_name="zpay_user")
-    login_id = models.CharField(max_length=100, unique=True)
-    password = models.CharField(max_length=100)
-
-    def __str__(self):
-        return f"{self.user.username} - K{self.login_id}"
-
-
 class Collection(models.Model):
     TRANSACTION_STATUS = (
     ('pending', 'pending'),
@@ -30,7 +21,7 @@ class Collection(models.Model):
         ('airtel', 'Airtel'),
         ('mtn', 'MTN')
     )
-    business = models.ForeignKey(ZpayUser, on_delete=models.CASCADE, related_name='collections')
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='collections')
     wallet_type = models.CharField(
         max_length=10, choices=WALLET_TYPE) # airtel  or mtn, in future visa etc
     payer = models.CharField(max_length=15)  # payer Mobile number in MSISDN format
@@ -85,55 +76,6 @@ class Withdrawal(models.Model):
 class Disbursement(models.Model):
     # Disbursement fields go here
     pass
-
-class Expense(models.Model):
-    CATEGORY_CHOICES = [
-        ('food', 'Food'),
-        ('transport', 'Transport'),
-        ('entertainment', 'Entertainment'),
-        ('bills', 'Bills'),
-        ('health', 'Health'),
-        ('education', 'Education'),
-        ('other', 'Other'),
-    ]
-
-    user = models.ForeignKey(User, on_delete=models.CASCADE)  # Link to the user
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)  # Expense category
-    amount = models.DecimalField(max_digits=10, decimal_places=2)  # Expense amount
-    date = models.DateField()  # Date of the expense
-    description = models.TextField(blank=True, null=True)  # Optional description of the expense
-
-    def __str__(self):
-        return f"{self.user.username} - {self.category} - K{self.amount} on {self.date}"
-
-    class Meta:
-        ordering = ['-date']  # Sort by most recent expense first
-
-
-class Budget(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    month = models.DateField()  # Store the month and year
-    total_budget = models.DecimalField(max_digits=10, decimal_places=2)  # Budget amount
-
-    def __str__(self):
-        return f"{self.user.username} - {self.month.strftime('%B %Y')}: K {self.total_budget}" if self.month else f"{self.user.username} - No Month Specified: K {self.total_budget}"
-
-
-class PayLaterFee(models.Model):
-    """
-    Stores paylater data
-    """
-    fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    percentage_amount = models.DecimalField(max_digits=6, decimal_places=2, default=0)
-    created_on =  models.DateTimeField(auto_now=True)
-
-    def get_fee(self):
-        """
-        Calculate the total fee based on the fixed amount and percentage amount.
-        :param amount: The base amount to calculate the percentage fee.
-        :return: The total fee as a Decimal.
-        """
-        return self.fixed_amount
 
 
 class Product(models.Model):
@@ -203,51 +145,6 @@ class Discount(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.discount_type} ({self.value})"
-
-
-class PosTransaction(models.Model):
-    receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
-    business = models.ForeignKey(Business, on_delete=models.CASCADE)
-    created_on = models.DateTimeField(auto_now_add=True)
-    item = models.JSONField()
-    cost = models.DecimalField(max_digits=10, decimal_places=2)
-    cash = models.DecimalField(max_digits=10, decimal_places=2)
-    change = models.DecimalField(max_digits=10, decimal_places=2)
-    processing_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    status = models.CharField(
-        max_length=20,
-        choices=[('PENDING', 'Pending'), ('PAID', 'Paid'), ('CANCELLED', 'Cancelled')],
-        default='PENDING'
-    )
-    
-    def save(self, *args, **kwargs):
-        if not self.business:
-            raise ValueError("Transaction must belong to a business")
-        if not self.receipt_number:
-            self.receipt_number = self.generate_receipt_number()
-        
-        super().save(*args, **kwargs)
-    
-    def __str__(self):
-        return f"{self.business.name} - {self.cost} {self.created_on}"
-    
-    class Meta:
-        ordering = ["-created_on"]
-
-    # Generate sequential receipt number
-    @staticmethod
-    def generate_receipt_number():
-        last_transaction = PosTransaction.objects.order_by('-id').first()
-        if last_transaction and last_transaction.receipt_number.isdigit():
-            return str(int(last_transaction.receipt_number) + 1).zfill(6)  # Zero-pad to maintain uniform length
-        return "000001"  # Start with 000001 if no transactions exist
-
-
-    def clean(self):
-        if self.item:
-            for i in self.item:
-                if not all(k in i for k in ("name", "quantity", "itemTotal", "cost", "cash", "change", "price")):
-                    raise ValidationError("Each item must include 'name', 'quantity', and 'price'.")
 
 
 class LipilaPromotionDiscount(models.Model):

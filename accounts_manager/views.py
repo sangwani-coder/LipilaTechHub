@@ -188,21 +188,21 @@ def register_business(request):
         form = BusinessSignupForm(request.POST)
         if form.is_valid():
             business = form.save(commit=False)
-            business.owner = request.user
+            business.admin = request.user
             business.save()
 
             # Send confirmation email
             current_site = get_current_site(request)
             subject = "Activate Your Business Account"
             message = f"""
-                Hi {business.owner.username},
+                Hi {business.admin.username},
                 Please click or copy and open the link below to activate your business LBS business account:
                 https://lbs.lipila.tech{reverse('accounts:activate_business', args=[
                     urlsafe_base64_encode(force_bytes(business.pk)),
                     business_activation_token.make_token(business)
                 ])}
                 """
-            send_mail(subject, message, "noreply@lbs.lipila.tech", [business.owner.email])
+            send_mail(subject, message, "noreply@lbs.lipila.tech", [business.admin.email])
 
             messages.success(request, "Business account created. Please check your email to activate it.")
             return redirect("console")

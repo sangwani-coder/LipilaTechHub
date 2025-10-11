@@ -615,8 +615,8 @@ def create_transaction():
 
 @csrf_exempt
 def share_document(request, identifier):
-    success_url = request.build_absolute_uri(reverse("zpay:success"))
-    fail_url = request.build_absolute_uri(reverse("zpay:fail"))
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
     document_t = request.GET.get('type', None)
     # Check if identifier matches a UUID or short invoice number
     if len(identifier) > 12:  # UUID is longer than a typical short number
@@ -640,7 +640,7 @@ def share_document(request, identifier):
         if payment_option:
             # Create a transaction for the payment
             transaction = create_transaction(
-                business.owner,
+                business.admin,
                 business,
                 payment_amount,
                 request.user.kyc_data.mobile_money_number,
@@ -822,8 +822,8 @@ def start_invoice_payment(request):
     """
     Inititates the payment of an invoice
     """
-    success_url = request.build_absolute_uri(reverse("zpay:success"))
-    fail_url = request.build_absolute_uri(reverse("zpay:fail"))
+    success_url = request.build_absolute_uri(reverse("lipila:success"))
+    fail_url = request.build_absolute_uri(reverse("lipila:fail"))
 
     if request.method == "POST":
         invoice_number = request.POST.get("invoice_number")
@@ -929,7 +929,7 @@ def sales_dashboard_view(request):
 
 def download_receipt(request, pk):
     transaction = Collection.objects.get(id=pk)
-    business = get_business_profile(transaction.owner)
+    business = get_business_profile(transaction.admin)
     receipt_type = 'Original'
     receipt_date = transaction.created_on
     report_generated_time = NOW
