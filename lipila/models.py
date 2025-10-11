@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.conf import settings
 from commanddesk.globals import PROVINCES
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -30,7 +30,7 @@ class Collection(models.Model):
         ('airtel', 'Airtel'),
         ('mtn', 'MTN')
     )
-    user = models.ForeignKey(ZpayUser, on_delete=models.SET_NULL, related_name='collections', null=True, blank=True)
+    business = models.ForeignKey(ZpayUser, on_delete=models.CASCADE, related_name='collections')
     wallet_type = models.CharField(
         max_length=10, choices=WALLET_TYPE) # airtel  or mtn, in future visa etc
     payer = models.CharField(max_length=15)  # payer Mobile number in MSISDN format
@@ -54,7 +54,7 @@ class Withdrawal(models.Model):
         ('user', 'User'),
         ('admin', 'Admin'),
     )
-    drawer = models.ForeignKey(Businesse, on_delete=models.SET_NULL, related_name='withdrawals', null=True, blank=True)
+    drawer = models.ForeignKey(Business, on_delete=models.SET_NULL, related_name='withdrawals', null=True, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     reference = models.CharField(max_length=50, null=True, blank=True)
     transaction_id = models.CharField(max_length=100, unique=True)
@@ -81,6 +81,10 @@ class Withdrawal(models.Model):
 
     def __str__(self):
         return f"{self.user.user.username} - K{self.amount} withdrawal on {self.created_on.strftime('%Y-%m-%d %H:%M')}"
+
+class Disbursement(models.Model):
+    # Disbursement fields go here
+    pass
 
 class Expense(models.Model):
     CATEGORY_CHOICES = [
@@ -143,7 +147,7 @@ class Product(models.Model):
         ("ZAR", "ZAR"),
     )
     # Define the fields for the Product model
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
+    business = models.ForeignKey(Business, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
@@ -203,7 +207,7 @@ class Discount(models.Model):
 
 class PosTransaction(models.Model):
     receipt_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE)
+    business = models.ForeignKey(Business, on_delete=models.CASCADE)
     created_on = models.DateTimeField(auto_now_add=True)
     item = models.JSONField()
     cost = models.DecimalField(max_digits=10, decimal_places=2)
@@ -254,7 +258,7 @@ class LipilaPromotionDiscount(models.Model):
         ('percentage', 'Percentage'),
         ('fixed', 'Fixed Amount'),
     ]
-    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name='discounts')
+    business = models.OneToOneField(Business, on_delete=models.CASCADE, related_name='discounts')
     discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
     value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
     start_time = models.DateTimeField(null=True, blank=True)
@@ -301,7 +305,7 @@ class LipilaPromotionDiscount(models.Model):
 
 
 class BusinessPayLaterSetting(models.Model):
-    business = models.OneToOneField(Businesse, on_delete=models.CASCADE, related_name="pay_later_settings")
+    business = models.OneToOneField(Business, on_delete=models.CASCADE, related_name="pay_later_settings")
     max_credit_limit = models.DecimalField(max_digits=10, decimal_places=2)  # Total credit available for the business
     max_purchases = models.PositiveIntegerField(null=True, blank=True)  # Optional limit on total pay later purchases
     created_on = models.DateTimeField(auto_now_add=True)
@@ -391,7 +395,7 @@ class UserDiscount(models.Model):
 
 class PayLaterTransaction(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pay_later_transactions")
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name="pay_later_transactions")
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="pay_later_transactions")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     processing_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_on = models.DateTimeField(auto_now_add=True)

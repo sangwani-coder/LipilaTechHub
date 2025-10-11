@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
 
-from api.models import PaymentRequest, DisbursementRequest
 from lipila.models import (
     BusinessPayLaterSetting,
     UserPayLaterAccount,
@@ -10,10 +9,11 @@ from lipila.models import (
     PayLaterFee,
 )
 from lipila.models import KYCData, Expense, Budget, ZpayUser, Collection
-from .models import (
-    Transaction, Document, DocumentItem, Businesse, Bill,
-    Testimonial, Promotion, Employee, Department,
+from .models import (Business, PartnerBill,
+    Testimonial, Promotion
     )
+from hr_hub.models import Employee, Department
+from sales.models import Document, DocumentItem
 from accounts_manager.models import User
 
 @admin.register(ZpayUser)
@@ -94,10 +94,10 @@ class DocumentItemInline(GenericTabularInline):
     extra = 1
     can_delete = True
 
-@admin.register(Bill)
+@admin.register(PartnerBill)
 class BillAdmin(admin.ModelAdmin):
     """
-    Admin class for Bill model.
+    Admin class for Partner bill model.
     """
     inlines = [DocumentItemInline]
     list_display = (
@@ -236,45 +236,11 @@ class PayLaterTransactionAdmin(admin.ModelAdmin):
     ]
     search_fields = ("user__username", "business__name")
 
-@admin.register(Transaction)
-class TransactionAdmin(admin.ModelAdmin):
-    """
-    Admin class for Transaction model.
-    """
-    list_display = [
-        "owner",
-        "amount",
-        "status",
-        "created_on",
-        "related_entity",
-        "reference",
-        "payer_msisdn",
-        "payee_msisdn",
-        "description",
-        "transaction_type",
-    ]
-    search_fields = ("owner", "status",
-                     "transaction_type", "reference")
-    list_filter = ("status", "transaction_type")
-
-    def make_successful(self, _request, queryset):
-        """
-        Mark selected transactions as successful.
-        """
-        queryset.update(status="successful")
-
-    def make_failed(self, _request, queryset):
-        """
-        Mark selected transactions as failed.
-        """
-        queryset.update(status="failed")
-    actions = [make_successful, make_failed]
-
                                           
-@admin.register(Businesse)
+@admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
     """
-    Admin class for Businesse model.
+    Admin class for Business model.
     """
     list_display = (
         "name",
@@ -321,39 +287,6 @@ class BusinessAdmin(admin.ModelAdmin):
 
     actions = [make_verified, make_premium,
                make_active, deactivate_account]
-
-@admin.register(PaymentRequest)
-class PaymentRequestAdmin(admin.ModelAdmin):
-    """
-    Admin class for PaymentRequest model.
-    """
-    list_display = (
-        "api_user",
-        "payer",
-        "created_on",
-        "updated_at",
-        "amount",
-        "status",
-        "transaction_id",
-        "user_reference_id",
-    )
-    list_filter = ("status",)
-
-@admin.register(DisbursementRequest)
-class DisbursementRequestAdmin(admin.ModelAdmin):
-    """
-    Admin class for DisbursementRequest model.
-    """
-    list_display = (
-        "api_user",
-        "payee",
-        "created_on",
-        "updated_at",
-        "amount",
-        "status",
-        "transaction_id",
-        "user_reference_id",
-    )
 
 admin.site.site_header = "Lipila Business Suite"
 admin.site.site_title = "LBS"

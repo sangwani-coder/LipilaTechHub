@@ -6,7 +6,7 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.http import HttpResponse
 from unittest import skip
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from commanddesk.decorators import custom_login_required, premium_account_required
 
 
@@ -15,8 +15,8 @@ class PremiumUserRequiredTest(TestCase):
         self.factory = RequestFactory()
         self.user = User.objects.create_user(username="testuser", password="testpass")
         self.user1 = User.objects.create_user(username="testuser1", password="testpass")
-        self.premium_business = Businesse.objects.create(owner=self.user, is_premium=True)
-        self.non_premium_business = Businesse.objects.create(owner=self.user1, is_premium=False)
+        self.premium_business = Business.objects.create(owner=self.user, is_premium=True)
+        self.non_premium_business = Business.objects.create(owner=self.user1, is_premium=False)
 
     def test_premium_user_access(self):
         """Test that a user with a premium business account can access the view."""

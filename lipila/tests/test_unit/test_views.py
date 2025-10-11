@@ -5,7 +5,8 @@ from django.urls import reverse
 from django.conf import settings
 from unittest.mock import patch
 from lipila.models import LipilaPromotionDiscount as Discount
-from commanddesk.models import Businesse, Transaction
+from lipila.models import Collection
+from commanddesk.models import Business
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -13,7 +14,7 @@ class BillCollectionViewGetTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='testuser', password='testpassword')
-        self.business = Businesse.objects.create(
+        self.business = Business.objects.create(
             name='Test Business',
             unique_id='123456',
             owner=self.user,
@@ -32,7 +33,7 @@ class BillCollectionViewPostTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='test_user', password='password')
-        self.business = Businesse.objects.create(
+        self.business = Business.objects.create(
             name="Test Business",
             address="Test Address",
             phone="260971234567",
@@ -73,9 +74,9 @@ class BillCollectionViewPostTests(TestCase):
             "api_user": self.user.pk,
         })
         
-        transaction = Transaction.objects.all()
-        self.assertEqual(len(transaction), 1)
-        self.assertEqual(transaction[0].status, 'successful')
+        collection = Collection.objects.all()
+        self.assertEqual(len(collection), 1)
+        self.assertEqual(collection[0].status, 'successful')
 
     @patch('lipila.views.payment.generate_reference', return_value="mock_ref_123")
     @patch('requests.get')
@@ -144,7 +145,7 @@ class DiscountPaymentTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='test_user', password='password')
-        self.business = Businesse.objects.create(
+        self.business = Business.objects.create(
             name="Test Business",
             address="Test Address",
             phone="260971234567",
@@ -175,9 +176,9 @@ class DiscountPaymentTest(TestCase):
         self.assertTrue(parsed_response['success'])
         self.assertIn('success_url', parsed_response)
         self.assertEqual(response.status_code, 200)
-        transaction = Transaction.objects.get(reference="mock_ref_123")
-        self.assertEqual(transaction.amount, 100)
-        self.assertEqual(transaction.status, 'successful')
+        collection = Collection.objects.get(reference="mock_ref_123")
+        self.assertEqual(collection.amount, 100)
+        self.assertEqual(collection.status, 'successful')
         parsed_response = response.json()
         
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
@@ -219,9 +220,9 @@ class DiscountPaymentTest(TestCase):
         self.assertTrue(parsed_response['success'])
         self.assertIn('success_url', parsed_response)
         self.assertEqual(response.status_code, 200)
-        transaction = Transaction.objects.get(reference="mock_ref_123")
-        self.assertEqual(transaction.amount, 100)
-        self.assertEqual(transaction.status, 'successful')
+        collection = Collection.objects.get(reference="mock_ref_123")
+        self.assertEqual(collection.amount, 100)
+        self.assertEqual(collection.status, 'successful')
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
             "amount": "90",
@@ -259,9 +260,9 @@ class DiscountPaymentTest(TestCase):
         self.assertTrue(parsed_response['success'])
         self.assertIn('success_url', parsed_response)
         self.assertEqual(response.status_code, 200)
-        transaction = Transaction.objects.get(reference="mock_ref_123")
-        self.assertEqual(transaction.amount, 100)
-        self.assertEqual(transaction.status, 'successful')
+        collection = Collection.objects.get(reference="mock_ref_123")
+        self.assertEqual(collection.amount, 100)
+        self.assertEqual(collection.status, 'successful')
         mock_post.assert_called_with(self.mtn_api_url + '?transaction=payment', json={
             "payer": "0961234567",
             "amount": "80",

@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from commanddesk.models import Businesse, Customer
+from commanddesk.models import Business, Customer
 
 User = get_user_model()
 
@@ -9,7 +9,7 @@ class CustomerViewsTestCase(TestCase):
     def setUp(self):
         """Setup common test data"""
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.business = Businesse.objects.create(name="Test Business", owner=self.user)
+        self.business = Business.objects.create(name="Test Business", owner=self.user)
         self.customer = Customer.objects.create(
             business=self.business, first_name="John Doe", last_name="john@example.com"
         )

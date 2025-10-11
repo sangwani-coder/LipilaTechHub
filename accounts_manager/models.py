@@ -23,7 +23,7 @@ class User(AbstractUser):
     date_of_birth = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     company = models.ForeignKey(
-        'commanddesk.Businesse', 
+        'commanddesk.Business', 
         on_delete=models.CASCADE, 
         null=True, 
         blank=True,

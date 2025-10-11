@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 from lipila.utils import get_business_profile, apply_discount
 from lipila.models import LipilaPromotionDiscount as Discount
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
 class TestApplyDiscount(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='user', password='password')
-        self.business = Businesse.objects.create(
+        self.business = Business.objects.create(
             name='Test Business',
             unique_id='123456',
             owner=self.user,
@@ -126,7 +126,7 @@ class TestApplyDiscount(TestCase):
 
     def test_apply_discount_invalid(self):
         user = User.objects.create_user(username='user1', password='password')
-        business = Businesse.objects.create(
+        business = Business.objects.create(
             name='Business',
             unique_id='123451',
             owner=user,
@@ -158,7 +158,7 @@ class GetUserBusinessTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='user', password='password')
        
-        self.business = Businesse.objects.create(
+        self.business = Business.objects.create(
             name='Test Business',
             unique_id='111111',
             owner=self.user,

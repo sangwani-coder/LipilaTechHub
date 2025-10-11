@@ -1,5 +1,5 @@
 from django import forms
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from .models import (
     SchoolProfile,
     AcademicSession,
@@ -130,7 +130,7 @@ class UserForm(forms.ModelForm):
         ]
         if business_profile:
             # Filter users by business profile
-            self.fields['company'].queryset = Businesse.objects.filter(
+            self.fields['company'].queryset = Business.objects.filter(
                 owner=business_profile.owner)
 
 

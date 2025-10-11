@@ -18,7 +18,7 @@ from django.contrib.auth.views import (
     PasswordResetConfirmView,
     PasswordResetCompleteView
 )
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from commanddesk.decorators import custom_login_required
 from .forms import (UserRegistrationForm, BusinessSignupForm,
                           UserEditForm, KYCEditForm, BusinesseForm)
@@ -60,7 +60,7 @@ def profile_preview(request):
 
 @custom_login_required
 def business_profile_preview(request, unique_id):
-    business = Businesse.objects.get(unique_id=unique_id)
+    business = Business.objects.get(unique_id=unique_id)
     context = {
         'business_profile': business,
     }
@@ -104,7 +104,7 @@ def profile_edit(request):
 @custom_login_required
 def business_profile_edit(request):
     user = request.user
-    business = Businesse.objects.get(owner=user)
+    business = Business.objects.get(owner=user)
    
     if request.method == 'POST':
         business_form = BusinesseForm(request.POST, request.FILES, instance=business)
@@ -214,8 +214,8 @@ def register_business(request):
 def activate_business(request, uidb64, token):
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
-        business = Businesse.objects.get(pk=uid)
-    except (TypeError, ValueError, OverflowError, Businesse.DoesNotExist):
+        business = Business.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, Business.DoesNotExist):
         business = None
 
     if business is not None and business_activation_token.check_token(business, token):
@@ -254,10 +254,10 @@ def login_view(request):
             login(request, user)
             # Determine redirection based on user type
             try:
-                Businesse.objects.get(owner=user)
+                Business.objects.get(owner=user)
                 success_url = request.build_absolute_uri(reverse("console"))
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
-            except Businesse.DoesNotExist:
+            except Business.DoesNotExist:
                 success_url = request.build_absolute_uri(
                     reverse("patron:dashboard")
                 )

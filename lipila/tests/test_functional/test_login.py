@@ -7,7 +7,7 @@ from django.urls import reverse
 import time
 
 from .base import FunctionalTest
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 User = get_user_model()
 
 class LoginTest(FunctionalTest):
@@ -85,7 +85,7 @@ class LoginTest(FunctionalTest):
     def test_login_business_with_valid_credentials(self):
         """Test login using valid credentials"""
         user = User.objects.create_user(username="testbusiness", email="biz@example.com", password="testpassword")
-        Businesse.objects.create(
+        Business.objects.create(
             name='Test Business', owner=user
             )
         self.BROWSER.get(self.live_server_url + reverse("accounts:login"))

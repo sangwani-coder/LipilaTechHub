@@ -78,7 +78,7 @@ class AddPayrollRecordForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         company = get_business_profile(self.request.user)
         
-        if self.request and hasattr(self.request.user, 'businesse_entities'):
+        if self.request and hasattr(self.request.user, 'business_entities'):
             
             if self.payroll_period:
                 # Get IDs of employees already in this payroll period
@@ -128,7 +128,7 @@ class PayrollRecordEditForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         company = get_business_profile(self.request.user)
         
-        if self.request and hasattr(self.request.user, 'businesse_entities'):
+        if self.request and hasattr(self.request.user, 'business_entities'):
             # Get the current payroll period instance from the form instance
             payroll_period = self.instance.payroll_period if self.instance else None
             

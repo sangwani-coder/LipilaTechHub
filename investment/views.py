@@ -116,7 +116,7 @@ class InvestorListView(LoginRequiredMixin, ListView):
         queryset = Investor.objects.none()
         if hasattr(self.request.user, 'investor_profile'):
             queryset = Investor.objects.filter(business=self.request.user.investor_profile.business)
-        elif hasattr(self.request.user, 'businesse_entities'):
+        elif hasattr(self.request.user, 'business_entities'):
             queryset = Investor.objects.filter(business=get_business_profile(self.request.user))
         
         # Exclude the current logged-in user's investor profile
@@ -266,7 +266,7 @@ class InvestmentListView(LoginRequiredMixin, ListView):
         if hasattr(self.request.user, 'investor_profile'):
             # Apply all filtering at the queryset level before pagination
             return queryset.filter(investor=self.request.user.investor_profile).select_related('stock')
-        elif hasattr(self.request.user, 'businesse_entities'):
+        elif hasattr(self.request.user, 'business_entities'):
             return queryset.filter(investor__business=get_business_profile(self.request.user)).select_related('stock')
         return queryset.none()
     
@@ -321,7 +321,7 @@ class InvestmentDetailView(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         if hasattr(self.request.user, 'investor_profile'):
             return Investment.objects.filter(investor=self.request.user.investor_profile)
-        elif hasattr(self.request.user, 'businesse_entities'):
+        elif hasattr(self.request.user, 'business_entities'):
             return Investment.objects.filter(investor__business=get_business_profile(self.request.user))
         return Investment.objects.none()
         
@@ -374,7 +374,7 @@ class PayoutListView(LoginRequiredMixin, ListView):
             return Payout.objects.filter(
                 investment__investor=self.request.user.investor_profile
             ).select_related('investment__stock')
-        elif hasattr(self.request.user, 'businesse_entities'):
+        elif hasattr(self.request.user, 'business_entities'):
             return Payout.objects.filter(
                 investment__investor__business=get_business_profile(self.request.user)
             ).select_related('investment__stock')

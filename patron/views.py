@@ -3,7 +3,6 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.core.paginator import Paginator
-from commanddesk.models import Transaction, Document
 from lipila.utils import total_payments, get_business_profile
 now = timezone.localtime(timezone.now())
 
@@ -27,10 +26,10 @@ def dashboard(request):
 
     if business:
         return redirect(reverse("console"))
-    payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
-    paginator = Paginator(payments_list, 10)  # 10 transactions per page
+    # payments_list = Transaction.objects.filter(payer=user).order_by("-created_on")
+    # paginator = Paginator(payments_list, 10)  # 10 transactions per page
     page_number = request.GET.get("page")
-    payments = paginator.get_page(page_number)
+    # payments = paginator.get_page(page_number)
     try:
         credit_limit = user.pay_later_account.credit_limit
         available_credit = user.pay_later_account.available_credit
@@ -42,7 +41,7 @@ def dashboard(request):
         outstanding_balance = 0
         
     context = {
-        "payments": payments,
+        # "payments": payments,
         "pay_later_limit": credit_limit,
         "available_credit": available_credit,
         "outstanding_balance": outstanding_balance,

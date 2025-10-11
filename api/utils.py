@@ -10,22 +10,6 @@ import json
 import random
 import string
 
-from .models import PaymentRequest, DisbursementRequest
-
-def update_transaction_status(transaction_id, status_update):
-    """Update the status of a transaction based on the transaction ID and status update."""
-    transaction = (
-        PaymentRequest.objects.filter(transaction_id=transaction_id).first() or
-        DisbursementRequest.objects.filter(transaction_id=transaction_id).first()
-    )
-
-    if transaction:
-        transaction.status = "successful" if status_update == "successful" else "failed"
-        transaction.save()
-        return {"message": status_update}, 200
-    else:
-        return {"error": "Collection not found."}, 404
-    
 
 def generate_reference():
     """Generate a reference number with two uppercase letters and a 6-digit number."""

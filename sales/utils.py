@@ -5,7 +5,7 @@ from django.utils.timezone import now
 from weasyprint import HTML, CSS
 import os
 from commanddesk.utils import calculate_vat
-from commanddesk.models import DocumentDownload, InvoicePayment, Customer, Document
+from .models import DocumentDownload, InvoicePayment, Customer, Document
 
 
 def calculate_quotes_conversion_rate(business, start_date=None, end_date=None):
@@ -13,7 +13,7 @@ def calculate_quotes_conversion_rate(business, start_date=None, end_date=None):
     Calculate the conversion rate of quotes to invoices for a business within a specified date range.
 
     Args:
-        business (Businesse): The business entity.
+        business (Business): The business entity.
         start_date (datetime, optional): The start date of the range. Defaults to None.
         end_date (datetime, optional): The end date of the range. Defaults to None.
 
@@ -39,7 +39,7 @@ def get_business_new_customers(business, start_date=None, end_date=None):
     Get new customers for a business within a specified date range.
 
     Args:
-        business (Businesse): The business entity.
+        business (Business): The business entity.
         start_date (datetime, optional): The start date of the range. Defaults to None.
         end_date (datetime, optional): The end date of the range. Defaults to None.
 
@@ -60,7 +60,7 @@ def monthly_revenue_percentage_change(business, start_date, end_date):
     Calculate the percentage change in monthly revenue for a business between two dates.
 
     Args:
-        business (Businesse): The business entity.
+        business (Business): The business entity.
         start_date (datetime): The start date of the period.
         end_date (datetime): The end date of the period.
 
@@ -94,7 +94,7 @@ def generate_pdf_receipt(business, document):
     """
     Generate a PDF receipt for a transaction.
     Args:
-    business (Businesse): The business entity for which the receipt is generated.
+    business (Business): The business entity for which the receipt is generated.
     document (InvoicePayment): The document details to be included in the receipt.
 
     Returns:
@@ -134,7 +134,7 @@ def generate_pdf_document(business, invoice, document_type='INVOICE'):
     """
     Generate invoice
     Args:
-        business (Businesse): The business entity for which the receipt is generated.
+        business (Business): The business entity for which the receipt is generated.
         invoice (Document): The invoice details to be included in the receipt.
 
     Returns:

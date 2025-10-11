@@ -1,8 +1,7 @@
-from locale import currency
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 User = get_user_model()
 
 class SchoolProfile(models.Model):
@@ -33,7 +32,7 @@ class SchoolProfile(models.Model):
         ('trust', 'Trust'),
         ('international', 'International'),
     )
-    owner = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='school_profiles')
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='schools')
     name = models.CharField(max_length=200)
     type = models.CharField(max_length=20, choices=SCHOOL_TYPE_CHOICES)
     management_type = models.CharField(max_length=20, choices=SCHOOL_MANAGEMENT_CHOICES, default='private')

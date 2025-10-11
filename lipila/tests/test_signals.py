@@ -1,11 +1,11 @@
 from django.test import TestCase
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from lipila.models import BusinessPayLaterSetting, LipilaPromotionDiscount
 from .base import BaseTestCase
 
 class BusinessSignalsTest(BaseTestCase):
     def test_create_pay_later_settings(self):
-        """Test that creating a Businesse automatically creates BusinessPayLaterSetting."""
+        """Test that creating a Business automatically creates BusinessPayLaterSetting."""
 
         self.assertTrue(
             BusinessPayLaterSetting.objects.filter(business=self.business).exists(),
@@ -13,7 +13,7 @@ class BusinessSignalsTest(BaseTestCase):
         )
 
     def test_create_promotion_discount(self):
-        """Test that creating a Businesse automatically creates LipilaPromotionDiscount."""
+        """Test that creating a Business automatically creates LipilaPromotionDiscount."""
         self.assertTrue(
             LipilaPromotionDiscount.objects.filter(business=self.business).exists(),
             "LipilaPromotionDiscount was not created automatically"

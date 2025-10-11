@@ -3,7 +3,7 @@ from unittest.mock import patch
 from rest_framework.test import APITestCase
 from rest_framework import status
 from api.views import AirtelTransactionViewSet
-from api.models import PaymentRequest
+from lipila.models import Collection
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -74,7 +74,7 @@ class TestAirtelCollectionRequestViewSet(APITestCase):
         mock_retrieve.return_value.json.return_value = {
             'status_code':200, 'status':'successful'
         }
-        payment = PaymentRequest.objects.create(
+        payment = Collection.objects.create(
             amount=100, transaction_id='txn123', payer='0966443322')
 
         response = self.client.get(

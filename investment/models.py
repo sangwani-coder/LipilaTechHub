@@ -1,6 +1,6 @@
 from django.db import models
 from decimal import Decimal
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -51,7 +51,7 @@ class StockItem(models.Model):
 class Investor(models.Model):
     """Represents someone who invests in beer stocks"""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='investor_profile')
-    business = models.ForeignKey(Businesse, on_delete=models.CASCADE, related_name='investors')
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='investors')
     phone = models.CharField(max_length=20)
     preferred_payment_method = models.CharField(
         max_length=20,

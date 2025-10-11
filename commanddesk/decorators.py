@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.http import urlencode
 from django.urls import reverse
-from .models import Businesse
+from .models import Business
 
 
 def school_account_required(view_func):
@@ -14,9 +14,9 @@ def business_account_required(view_func):
     """Decorator to check that users with business account can access the view."""
     def wrapper(request, *args, **kwargs):
         try:
-            Businesse.objects.get(owner=request.user)
+            Business.objects.get(owner=request.user)
             return view_func(request, *args, **kwargs)
-        except Businesse.DoesNotExist:
+        except Business.DoesNotExist:
             messages.error(request, "You must have a business account to access this feature.")
             return redirect("accounts:register_business")
     return wrapper
@@ -36,9 +36,9 @@ def custom_login_required(view_func):
 def premium_account_required(view_func):
     """Decorator to check that users with premium account business can access the view."""
     def wrapper(request, *args, **kwargs):
-        if hasattr(request.user, 'businesse_entities'):
-            Businesse.objects.filter(owner=request.user)
-            business = Businesse.objects.get(owner=request.user)
+        if hasattr(request.user, 'business_entities'):
+            Business.objects.filter(owner=request.user)
+            business = Business.objects.get(owner=request.user)
             if business.is_premium:
                 return view_func(request, *args, **kwargs)
             else:

@@ -47,7 +47,7 @@ TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
 INSTALLED_APPS = [
     'widget_tweaks',
     'accounts_manager',
-    'school_manager',
+    'skoolbit',
     'patron',
     'kwacha',
     'hr_hub',

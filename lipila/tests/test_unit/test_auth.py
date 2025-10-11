@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 from lipila.models import UserPayLaterAccount
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from lipila.tokens import business_activation_token
 
 
@@ -83,7 +83,7 @@ class AuthManagementViewsTests(TestCase):
         self.assertEqual(response.url, reverse("console"))
 
         # Verify the business was created
-        business = Businesse.objects.get(name="Test Business")
+        business = Business.objects.get(name="Test Business")
         self.assertEqual(business.owner, self.user)
 
         # Verify the email was sent
@@ -93,7 +93,7 @@ class AuthManagementViewsTests(TestCase):
     def test_activate_business(self):
         """Test the business activation view."""
         # Create a business
-        business = Businesse.objects.create(
+        business = Business.objects.create(
             name="Test Business",
             address="123 Test St",
             phone="1234567890",
@@ -120,7 +120,7 @@ class AuthManagementViewsTests(TestCase):
     def test_invalid_business_activation(self):
         """Test an invalid token does not activate a business."""
         user = User.objects.create_user(username="bizowner", email="bizowner@example.com", password="password123")
-        business = Businesse.objects.create(owner=user, name="Test Biz", is_active=False)
+        business = Business.objects.create(owner=user, name="Test Biz", is_active=False)
 
         uid = urlsafe_base64_encode(force_bytes(business.pk))
         invalid_token = "invalid-token"

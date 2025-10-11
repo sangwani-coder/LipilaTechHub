@@ -1,5 +1,5 @@
 from django import forms
-from commanddesk.models import Businesse
+from commanddesk.models import Business
 from lipila.models import KYCData
 from zambia_geo.utils import get_city_choices
 from django.utils.translation import gettext_lazy as _
@@ -84,7 +84,7 @@ class UserRegistrationForm(forms.ModelForm):
 
 class BusinesseForm(forms.ModelForm):
     class Meta:
-        model = Businesse
+        model = Business
         fields = [
             "category",
             "name",
@@ -136,7 +136,7 @@ class BusinesseForm(forms.ModelForm):
 # create basic Business Form for signup
 class BusinessSignupForm(forms.ModelForm):
     class Meta:
-        model = Businesse
+        model = Business
         fields = [
             "category",
             "name",
