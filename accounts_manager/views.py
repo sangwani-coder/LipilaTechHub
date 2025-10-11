@@ -259,7 +259,7 @@ def login_view(request):
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Businesse.DoesNotExist:
                 success_url = request.build_absolute_uri(
-                    reverse("patron:dashboard", kwargs={"user": user.username})
+                    reverse("patron:dashboard")
                 )
 
             # If request is AJAX, return JSON
