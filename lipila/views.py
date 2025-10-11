@@ -164,17 +164,6 @@ def dashboard_view(request):
     return render(request, "lipila/admin/dashboard.html", context)
 
 
-def terms_view(request):
-    return render(request, "lipila/info/terms.html")
-
-
-def privacy_policy_view(request):
-    return render(request, "lipila/info/privacy.html")
-
-def cookie_policy_view(request):
-    return render(request, "lipila/info/cookies.html")
-
-
 '''
 Fix the views to match new models
 '''
@@ -184,6 +173,7 @@ def create_transaction():
     Implement in utils. Update doc string afterwards.
     """
     pass
+
 
 @custom_login_required
 def mtn_disbursement_view(request):

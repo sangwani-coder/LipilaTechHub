@@ -25,6 +25,10 @@ urlpatterns = [
     path('testimonials/', views.view_testimonials, name='view_testimonials'),
     # Promos
     path('lbs/promos/', views.lipila_promos, name='promos'),
+     # Information URLS - services, terms and privacy
+    path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
+    path('info/cookie-policy/', views.cookie_policy_view, name='cookie_policy'),
+    path('info/terms/', views.terms_view, name='terms_of_service'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -21,12 +21,7 @@ urlpatterns = [
     # Collection POS
     path("user-collections/", views.user_collections, name="user_collections"),
     path("collections/", views.collection_pos, name="collection_pos"),
-    path('dashboard/', views.dashboard_view, name='dashboard'),
-    # Information URLS - services, terms and privacy
-    path('info/privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
-    path('info/cookie-policy/', views.cookie_policy_view, name='cookie_policy'),
-    path('info/terms/', views.terms_view, name='terms_of_service'),
-    
+    path('dashboard/', views.dashboard_view, name='dashboard'),    
     # Template Views urls
     path('success/', TemplateView.as_view(template_name='success.html'), name='success'),
     path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),

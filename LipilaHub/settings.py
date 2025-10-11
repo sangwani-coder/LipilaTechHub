@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     'accounts_manager',
     'skoolbit',
     'patron',
-    'kwacha',
     'hr_hub',
     'sales',
     'investment',

@@ -290,3 +290,17 @@ def lipila_promos(request):
     """
     promos = None
     return render(request, 'promos.html', {'promos': promos})
+
+
+
+def terms_view(request):
+    return render(request, "commanddesk/info/terms.html")
+
+
+def privacy_policy_view(request):
+    return render(request, "commanddesk/info/privacy.html")
+
+
+def cookie_policy_view(request):
+    return render(request, "commanddesk/info/cookies.html")
+
