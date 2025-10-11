@@ -3,10 +3,10 @@ from django.views.generic import DetailView, ListView
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils.timezone import now
-from commanddesk.models import PayrollPeriod, PayrollRecord
 from commanddesk.decorators import custom_login_required
 from lipila.utils import get_business_profile
-from lipila.forms import AddPayrollRecordForm, PayrollPeriodForm, PayrollRecordEditForm
+from .forms import AddPayrollRecordForm, PayrollPeriodForm, PayrollRecordEditForm
+from .models import PayrollPeriod, PayrollRecord
 
 
 # Payroll Management Views

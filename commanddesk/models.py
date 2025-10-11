@@ -124,15 +124,14 @@ class Business(BusinessEntity):
     bank_account_number = models.CharField(max_length=100, blank=True, null=True)
     bank_branch = models.CharField(max_length=100, blank=True, null=True)
     bank_account_name = models.CharField(max_length=100, blank=True, null=True)
-    pay_later_enabled = models.BooleanField(default=False)
-    discount_enabled = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=False)
-    is_premium = models.BooleanField(default=False)
-    is_verified = models.BooleanField(default=False)
     mobile_money_provider = models.CharField(max_length=15, choices=MOBILE_MONEY_PROVIDERS, blank=True, null=True)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
     logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
+    is_active = models.BooleanField(default=False)
+    is_premium = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False)
+    discount_enabled = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Business'
@@ -144,6 +143,7 @@ class Business(BusinessEntity):
 
     def __str__(self):
         return f"{self.name}"
+
 
 
 class Promotion(models.Model):
@@ -242,70 +242,6 @@ class Promotion(models.Model):
         Meta class for defining model-level options.
         """
         ordering = ['-start_date']
-
-
-class PartnerBill(models.Model):
-    """
-    Model for managing bills.
-    """
-    CURRENCY = (
-        ("USD", "USD"),
-        ("ZMW", "ZMW"),
-        ("ZAR", "ZAR"),
-    )
-
-    TAX_CALCULATION_CHOICES = (
-        ('reverse', 'reverse'),
-        ('forward', 'forward'),
-    )
-
-    bill_to = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='bills')
-    bill_number = models.CharField(max_length=50, unique=False, null=True, blank=True)
-    reference = models.CharField(max_length=50, null=True, blank= True)
-    created_on = models.DateTimeField(auto_now_add=True)
-    from_date = models.DateTimeField()
-    to_date = models.DateTimeField()
-    status = models.CharField(
-        max_length=10,
-        choices=[("pending", "Pending"), ("paid", "Paid")],
-        default="pending",
-    )
-    currency = models.CharField(max_length=3, choices=CURRENCY, default="ZMW")
-    items = GenericRelation("DocumentItem", related_query_name="invoice")
-    tax_calc_type = models.CharField(max_length=10, choices=TAX_CALCULATION_CHOICES, default='forward')
-    tax = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-
-
-    @property
-    def total_amount(self):
-        """Calculate the total amount by summing up all items"""
-        return sum(item.total_amount for item in self.items.all())
-
-    def __str__(self):
-        return f"{self.bill_number} - {self.total_amount}"
-
-    def generate_unique_id(self):
-        """generates a unique id for the bill"""
-        while True:
-            unique_id = f"{random.randint(100000, 999999)}"
-            if not PartnerBill.objects.filter(bill_number=unique_id).exists():
-                return unique_id
-    def is_overdue(self):
-        return self.status == "pending" and now() > self.to_date
-    
-    def is_paid(self):
-        return self.status == "paid"
-    
-    def is_pending(self):
-        return self.status == "pending"
-
-    def is_cancelled(self):
-        return self.status == "cancelled"
-            
-    def save(self, *args, **kwargs):
-        if not self.bill_number:
-            self.bill_number = self.generate_unique_id()
-        super().save(*args, **kwargs)
 
 
 class Testimonial(models.Model):

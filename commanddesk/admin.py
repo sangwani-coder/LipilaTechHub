@@ -1,23 +1,17 @@
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
 
-from lipila.models import (
-    BusinessPayLaterSetting,
-    UserPayLaterAccount,
-    LipilaPromotionDiscount,
-    PayLaterTransaction,
-    PayLaterFee,
-)
-from lipila.models import KYCData, Expense, Budget, Collection
-from .models import Business, PartnerBill, Testimonial, Promotion
+from lipila.models import LipilaPromotionDiscount
+from lipila.models import Collection
+from .models import Business, Testimonial, Promotion
 from hr_hub.models import Employee, Department
-from sales.models import Document, DocumentItem
+from sales.models import Document, DocumentItem, PartnerBill
 from accounts_manager.models import User
 
 
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):
-    list_display = ('user', 'payer')
+    list_display = ('business', 'payer')
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
@@ -96,7 +90,7 @@ class BillAdmin(admin.ModelAdmin):
     """
     inlines = [DocumentItemInline]
     list_display = (
-        'bill_to', 'bill_number',
+        'business', 'bill_number',
         'from_date', 'to_date',
         'reference', 'status'
         )
@@ -109,61 +103,11 @@ class DocumentAdmin(admin.ModelAdmin):
     """
     inlines = [DocumentItemInline]
     list_display = ("document_number", "customer", "tax",
-                    "discount", "total_amount", "status",
+                    "total_amount", "status",
                     "created_on", "updated_at")
     readonly_fields = ("total_amount",)
     list_filter = ("document_number",)
     search_fields = ("document_number", "name")
-
-
-@admin.register(Budget)
-class BudgetAdmin(admin.ModelAdmin):
-    """
-    Admin class for Budget model.
-    """
-    list_display = ('user', 'total_budget', 'month')
-
-@admin.register(Expense)
-class ExpenseAdmin(admin.ModelAdmin):
-    """
-    Admin class for Expense model.
-    """
-    list_display = ('user', 'category', 'amount', 'date')
-    list_filter = ('category', 'date')
-    search_fields = ('user__username', 'description')
-
-
-@admin.register(KYCData)
-class KYCDataAdmin(admin.ModelAdmin):
-    """
-    Admin class for KYCData model.
-    """
-    list_display = [
-        "user",
-        "id_type",
-        "id_number",
-        "primary_mobile",
-        "district",
-        "province",
-        'is_verified',
-        'mobile_money_account_name',
-        'mobile_money_number',
-    ]
-    search_fields = ("user__username", "primary_mobile",
-                     "district", "province")
-    list_filter = ("id_type", "province")
-
-
-@admin.register(PayLaterFee)
-class PayLaterFeeAdmin(admin.ModelAdmin):
-    """
-    Admin class for PayLaterFee model.
-    """
-    list_display = [
-        "fixed_amount",
-        "percentage_amount",
-        "created_on",
-    ]
 
 
 @admin.register(LipilaPromotionDiscount)
@@ -183,54 +127,6 @@ class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
     ]
     search_fields = ("business__name",)
 
-
-@admin.register(BusinessPayLaterSetting)
-class BusinessPayLaterSettingAdmin(admin.ModelAdmin):
-    """
-    Admin class for BusinessPayLaterSetting model.
-    """
-    list_display = [
-        "business",
-        "max_credit_limit",
-        "used_credit",
-        "max_purchases",
-        "created_on",
-        "updated_at",
-    ]
-    search_fields = ("business__name",)
-
-
-@admin.register(UserPayLaterAccount)
-class UserPayLaterAccountAdmin(admin.ModelAdmin):
-    """
-    Admin class for UserPayLaterAccount model.
-    """
-    list_display = [
-        "user",
-        "credit_limit",
-        "used_credit",
-        "outstanding_balance",
-        "created_on",
-        "updated_at",
-    ]
-    search_fields = ("user__username",)
-
-
-@admin.register(PayLaterTransaction)
-class PayLaterTransactionAdmin(admin.ModelAdmin):
-    """
-    Admin class for PayLaterTransaction model.
-    """
-    list_display = [
-        "user",
-        "business",
-        "amount",
-        "processing_fee",
-        "created_on",
-        "status",
-    ]
-    search_fields = ("user__username", "business__name")
-
                                           
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
@@ -246,7 +142,7 @@ class BusinessAdmin(admin.ModelAdmin):
         "district",
         "email",
         "category",
-        "owner",
+        "admin",
         "is_verified",
         "is_active",
         "is_premium",

@@ -1,15 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from .models import BusinessPayLaterSetting, LipilaPromotionDiscount
+from .models import LipilaPromotionDiscount
 from commanddesk.models import Business
-
-@receiver(post_save, sender=Business)
-def create_pay_later_settings(sender, instance, created, **kwargs):
-    """
-    Auto Creates a Pay Later object when a Business is created.
-    """
-    if created and not hasattr(instance, 'pay_later_settings'):
-        BusinessPayLaterSetting.objects.create(business=instance, max_credit_limit=0, max_purchases=0)
 
 
 @receiver(post_save, sender=Business)

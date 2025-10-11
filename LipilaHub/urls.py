@@ -21,6 +21,5 @@ urlpatterns = [
     path('hr-hub/', include(('hr_hub.urls', 'hr_hub'), namespace='hr')),
     path('skoolbit/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),
     path('patron/', include(('patron.urls', 'patron'), namespace='patron')),
-    path('kwacha/', include(('kwacha.urls', 'kwacha'), namespace='kwacha')),
     path('favicon.ico', lambda request: redirect('static/images/favicon.ico', permanent=True)),
 ]

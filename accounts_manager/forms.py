@@ -1,30 +1,9 @@
 from django import forms
 from commanddesk.models import Business
-from lipila.models import KYCData
 from zambia_geo.utils import get_city_choices
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import get_user_model
 User = get_user_model()
-
-class KYCEditForm(forms.ModelForm):
-    class Meta:
-        model = KYCData
-        fields = [
-            "id_document",
-            'id_number',
-            "id_type",
-            "address",
-            "district",
-            "province",
-            "primary_mobile",
-            "secondary_mobile",
-            "digital_photo",
-            'mobile_money_account_name',
-            'mobile_money_number',
-        ]
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 1}),
-        }
 
 
 class UserEditForm(forms.ModelForm):

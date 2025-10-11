@@ -7,7 +7,7 @@ from django.contrib import messages
 from commanddesk.decorators import custom_login_required, business_account_required
 from .models import Department, Employee
 from lipila.utils import get_business_profile
-from lipila.forms import (
+from .forms import (
     EmployeeForm, DepartmentCreateForm, EmployeeQuickCreateForm)
 
 

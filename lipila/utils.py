@@ -1,10 +1,11 @@
 from django.db.models import Sum
 from decimal import Decimal
-from commanddesk.models import Business, Customer, Document
 from django.shortcuts import get_object_or_404
 from django.http import Http404
 from django.contrib.contenttypes.models import ContentType
-from lipila.models import LipilaPromotionDiscount, PayLaterTransaction
+from lipila.models import LipilaPromotionDiscount
+from commanddesk.models import Business
+from sales.models import Customer, Document
 from .models import Withdrawal, Collection
 from django.contrib.auth import get_user_model
 User = get_user_model()
@@ -86,34 +87,9 @@ def total_payments(user):
         return 0
 
 
-def can_business_offer_credit(business, amount):
-    settings = business.pay_later_settings
-    total_credit_used = PayLaterTransaction.objects.filter(
-        business=business,
-        status='PENDING'
-    ).aggregate(total=Sum('amount'))['total'] or 0
-    return total_credit_used + amount <= settings.max_credit_limit
-
-
 def can_user_purchase(user, amount):
     account = user.pay_later_account
     return account.available_credit >= amount
-
-
-def create_pay_later_transaction(user, business, amount):
-    if not can_user_purchase(user, amount):
-        raise ValueError("Insufficient credit limit.")
-    if not can_business_offer_credit(business, amount):
-        raise ValueError("Business credit limit exceeded.")
-
-    transaction = PayLaterTransaction.objects.create(
-        user=user,
-        business=business,
-        amount=amount
-    )
-    user.pay_later_account.outstanding_balance += amount
-    user.pay_later_account.save()
-    return transaction
 
 
 def repay_credit(user, amount):

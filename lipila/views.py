@@ -5,6 +5,19 @@ from django.db import models
 from django.contrib import messages
 from django.utils import timezone
 from django.urls import reverse
+
+# Update the views to match new logic
+from django.contrib.auth import logout
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+from rest_framework import status
+import requests
+import json
+from api.momo import MtnMomo
+
+cache = settings.REDIS_CLIENT
+
 from api.utils import generate_reference
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Business
@@ -93,6 +106,11 @@ def create_transaction():
     """
     pass
 
+def update_transaction_status():
+    """
+    Implement in utils. Update doc string afterwards.
+    """
+    pass
 
 @custom_login_required
 def mtn_disbursement_view(request):
@@ -171,21 +189,6 @@ def mtn_disbursement_view(request):
             transaction.save()
             return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
 
-
-# Update the views to match new logic
-from django.contrib.auth import logout
-from django.conf import settings
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
-from rest_framework import views, viewsets, status
-from rest_framework.response import Response
-import requests
-import json
-from api.momo import MtnMomo, AirtelMomo
-
-cache = settings.REDIS_CLIENT
-
-from .utils import update_transaction_status
 
 mtn_client = MtnMomo()
 @csrf_exempt

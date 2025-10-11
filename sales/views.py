@@ -16,13 +16,15 @@ from reportlab.lib.utils import ImageReader
 import qrcode
 import io
 from api.utils import generate_reference
-from commanddesk.models import PartnerBill, Business
+from commanddesk.models import Business
 from commanddesk.decorators import (
     custom_login_required, business_account_required)
 from commanddesk.utils import calculate_vat
 from lipila.utils import get_business_profile, get_bill_to_object
-from lipila.models import (Product, Discount, LipilaPromotionDiscount, Collection)
-from sales.models import Document, Customer, InvoicePayment, DocumentDownload, DocumentItem
+from lipila.models import LipilaPromotionDiscount, Collection
+from sales.models import (
+    Document, Customer, InvoicePayment, DocumentDownload, DocumentItem, PartnerBill,
+    Product, Discount)
 from sales.forms import DocumentItemForm, CustomerForm
 from sales.utils import (generate_pdf_receipt, generate_pdf_document, get_business_new_customers)
 

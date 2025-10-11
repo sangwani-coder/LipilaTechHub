@@ -21,8 +21,7 @@ from django.contrib.auth.views import (
 from commanddesk.models import Business
 from commanddesk.decorators import custom_login_required
 from .forms import (UserRegistrationForm, BusinessSignupForm,
-                          UserEditForm, KYCEditForm, BusinesseForm)
-from lipila.models import UserPayLaterAccount, KYCData
+                    UserEditForm, BusinesseForm)
 from lipila.tokens import business_activation_token
 from lipila.utils import get_business_profile
 from django.http import JsonResponse
@@ -43,10 +42,10 @@ def profile_preview(request):
     profile = request.user
     business = get_business_profile(profile)
     try:
-        kyc_data = KYCData.objects.get(user=profile)
-    except KYCData.DoesNotExist:
+        kyc_data = User.objects.get(user=profile)
+    except User.DoesNotExist:
         kyc_data = (
-            KYCData.objects.create(
+            User.objects.create(
             user=request.user
         ))
     if kyc_data.is_verified == False:
@@ -71,31 +70,27 @@ def profile_edit(request):
     user = request.user
     try:
         kyc_data = user.kyc_data  # Access the OneToOne relationship
-    except KYCData.DoesNotExist:
-        kyc_data = KYCData.objects.create(user=user)  # Create if missing
+    except User.DoesNotExist:
+        kyc_data = User.objects.create(user=user)  # Create if missing
 
     business = get_business_profile(user)
     
    
     if request.method == 'POST':
-        user_form = UserEditForm(request.POST, instance=user)
-        kyc_form = KYCEditForm(request.POST, request.FILES, instance=kyc_data)
+        user_form = UserEditForm(request.POST, request.FILES, instance=user)
         
-        if user_form.is_valid() and kyc_form.is_valid():
+        if user_form.is_valid():
             user_form.save()
-            kyc_form.save()
             messages.success(request, "Profile updated successfully.")
             return redirect('accounts:profile_edit')
         else:
             messages.error(request, "Please correct the errors below.")
     else:
         user_form = UserEditForm(instance=user)
-        kyc_form = KYCEditForm(instance=kyc_data)
        
     context = {
         'unique_id': business.unique_id if business else None,
         'user_form': user_form,
-        'kyc_form': kyc_form,
         'is_owner': True,
     }
     return render(request, 'profile/profile_edit.html', context)
@@ -132,7 +127,6 @@ def register_patron(request):
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
             user.save()
-            UserPayLaterAccount.objects.create(user=user, credit_limit=0)
             login(request, user)
             messages.success(request, "Account created successfully.")
             return redirect("patron:dashboard")

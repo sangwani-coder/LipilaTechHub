@@ -1,5 +1,15 @@
 from django import forms
-from .models import Document, DocumentItem, Customer
+from .models import Document, DocumentItem, Customer, PartnerBill
+
+
+class PartnerBillForm(forms.ModelForm):
+    class Meta:
+        model = PartnerBill
+        fields = ['business', 'from_date', 'to_date']  # Include 'amount' for prepopulating
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['amount'].widget.attrs['readonly'] = True  # Make 'amount' read-only
 
 
 class DocumentItemForm(forms.ModelForm):

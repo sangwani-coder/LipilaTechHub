@@ -1,12 +1,8 @@
-from django.db.models import Sum
-from django.contrib.contenttypes.models import ContentType
-from django.db import transaction
 from django.utils.timezone import now
 from django.utils import timezone
 from django.db.models import Q
 from decimal import Decimal
-from .models import Customer, Business, Promotion
-from api.utils import generate_reference
+from .models import Promotion
 from django.contrib.auth import get_user_model
 User = get_user_model()
 today = now().date()

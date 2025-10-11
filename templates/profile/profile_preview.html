@@ -38,8 +38,8 @@
     {% endif %}
     <div class="row">
         <div class="col-md-4">
-            {% if kyc_data.digital_photo %}
-             <img src="{{ kyc_data.digital_photo.url }}" class="img-thumbnail" alt="Profile Picture">
+            {% if kyc_data.logo %}
+             <img src="{{ kyc_data.logo.url }}" class="img-thumbnail" alt="Profile Picture">
             {% else %}
             <img src="{% static 'images/logo.jpeg' %}" class="img-thumbnail" alt="No Profile Picture">
             {% endif %}
