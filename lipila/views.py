@@ -128,7 +128,7 @@ def mtn_disbursement_view(request):
         # Get the payee of the store
         try:
             # get payee User instance
-            business = Business.objects.get(phone=mobile_number).admin
+            business = Business.objects.get(primary_phone=mobile_number).admin
         except Business.DoesNotExist:
             messages.error(request, "Payee not found.")
             return render(request, "failed.html")

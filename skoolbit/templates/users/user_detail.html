@@ -7,7 +7,6 @@
     <li class="list-group-item"><strong>Name:</strong> {{ user.get_full_name }}</li>
     <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
     <li class="list-group-item"><strong>Role:</strong> {{ user.get_user_type_display }}</li>
-    <li class="list-group-item"><strong>Phone:</strong> {{ user.phone|default:"-" }}</li>
     <li class="list-group-item"><strong>Address:</strong> {{ user.address|default:"-" }}</li>
     <li class="list-group-item"><strong>Date of Birth:</strong> {{ user.date_of_birth|default:"-" }}</li>
     <li class="list-group-item"><strong>Active:</strong> {{ user.is_active|yesno:"Yes,No" }}</li>

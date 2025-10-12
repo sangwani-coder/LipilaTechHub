@@ -4,8 +4,6 @@ from datetime import datetime
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-from django.utils.timezone import now
-from django.contrib.contenttypes.fields import GenericRelation
 from django.core.validators import MinValueValidator, MaxValueValidator
 from .globals import MOBILE_MONEY_PROVIDERS
 from zambia_geo.utils import get_province_choices, get_city_choices
@@ -36,7 +34,7 @@ class BusinessEntity(models.Model):
     unique_id = models.CharField(
         max_length=6, unique=True, editable=False, blank=True
     )  # 6-digit unique ID
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, verbose_name='Legal Business Name')
     # Province field
     province = models.CharField(
         max_length=50,
@@ -52,9 +50,11 @@ class BusinessEntity(models.Model):
         blank=True,
         null=True
     )
-    address = models.TextField()
-    phone = models.CharField(max_length=15)
-    email = models.EmailField()
+    address = models.TextField(verbose_name="Physical Address 1")
+    address_2 = models.TextField(null=True, blank=True, verbose_name="Physical Address 2")
+    primary_phone = models.CharField(max_length=20)
+    secondary_phone = models.CharField(max_length=20, null=True, blank=True)
+    email_address = models.EmailField()
     website = models.URLField(blank=True, null=True)
     admin = models.ForeignKey(
         User,
@@ -115,27 +115,31 @@ class Business(BusinessEntity):
     ("government", "Government"),
     ("other", "Other"),
     )
+    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
     nickname = models.CharField(max_length=100, blank=True, null=True)
     tag_line = models.CharField(max_length=100, blank=True, null=True)
     category = models.CharField(max_length=55, choices=BUSINESS_CATEGORY)
+    # Legal identification fields
     tax_id_number = models.CharField(max_length=100, blank=True, null=True)
     pacra_registration_number = models.CharField(max_length=100, blank=True, null=True)
+    # Bank information
     bank_name = models.CharField(max_length=100, blank=True, null=True)
     bank_account_number = models.CharField(max_length=100, blank=True, null=True)
     bank_branch = models.CharField(max_length=100, blank=True, null=True)
     bank_account_name = models.CharField(max_length=100, blank=True, null=True)
+    # Mobile money account
     mobile_money_provider = models.CharField(max_length=15, choices=MOBILE_MONEY_PROVIDERS, blank=True, null=True)
     mobile_money_number = models.CharField(max_length=15, blank=True, null=True)
     mobile_money_account_name = models.CharField(max_length=100, blank=True, null=True)
-    logo = models.ImageField(upload_to='business_logos/', blank=True, null=True)
+    # Account control fields
     is_active = models.BooleanField(default=False)
-    is_premium = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
-    discount_enabled = models.BooleanField(default=False)
+    is_premium = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Business'
         verbose_name_plural = 'Businesses'
+
     def save(self, *args, **kwargs):
         if not self.unique_id:
             self.unique_id = Business.objects.generate_unique_id()
@@ -143,7 +147,6 @@ class Business(BusinessEntity):
 
     def __str__(self):
         return f"{self.name}"
-
 
 
 class Promotion(models.Model):

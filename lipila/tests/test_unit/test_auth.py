@@ -97,7 +97,7 @@ class AuthManagementViewsTests(TestCase):
             name="Test Business",
             address="123 Test St",
             phone="1234567890",
-            owner=self.user,
+            admin=self.user,
             is_active=False,
         )
 
@@ -120,7 +120,7 @@ class AuthManagementViewsTests(TestCase):
     def test_invalid_business_activation(self):
         """Test an invalid token does not activate a business."""
         user = User.objects.create_user(username="bizowner", email="bizowner@example.com", password="password123")
-        business = Business.objects.create(owner=user, name="Test Biz", is_active=False)
+        business = Business.objects.create(admin=user, name="Test Biz", is_active=False)
 
         uid = urlsafe_base64_encode(force_bytes(business.pk))
         invalid_token = "invalid-token"

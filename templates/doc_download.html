@@ -159,7 +159,7 @@
         {% if business.pacra_registration_number %} | Reg No.: {{business.pacra_registration_number}}
         {% endif %}
       </p>
-      <p><strong>Phone:</strong> {{ business.phone }} | <strong>Email:</strong> {{ business.email }}</p>
+      <p><strong>Phone:</strong> {{ business.primary_phone }} | <strong>Email:</strong> {{ business.email }}</p>
     </div>
 
     <div id="doc-status">
@@ -191,8 +191,8 @@
       {% if invoice.customer.email %}
       <p>{{ invoice.customer.email }}</p>
       {% endif %}
-      {% if invoice.customer.phone %}
-      <p>{{ invoice.customer.phone }}</p>
+      {% if invoice.customer.primary_phone %}
+      <p>{{ invoice.customer.primary_phone }}</p>
       {% endif %}
     </div>
 

@@ -9,25 +9,26 @@ class User(AbstractUser):
         ('guardian', 'Guardian'),
         ('sponsor', 'Sponsor'),
         ('staff', 'Staff'),
-        ('client', 'Client'),
+        ('client', 'Client / Customer'),
         ('creator', 'Creator'),
         ('patron', 'Patron'),
         ('supplier', 'Supplier'),
-        ('guest', 'Guest'),
     )
     
     user_type = models.CharField(max_length=10, choices=USER_TYPE_CHOICES)
-    phone = models.CharField(max_length=20, blank=True, null=True)
+    primary_phone = models.CharField(max_length=20)
+    secondary_phone = models.CharField(max_length=20, null=True, blank=True)
     address = models.TextField(blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
-    company = models.ForeignKey(
+    business = models.ForeignKey(
         'commanddesk.Business', 
         on_delete=models.CASCADE, 
         null=True, 
         blank=True,
-        related_name='company_users'
+        related_name='users'
     )
 
     def __str__(self):

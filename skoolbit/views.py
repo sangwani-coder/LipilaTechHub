@@ -54,7 +54,7 @@ def event_create(request):
 
 @custom_login_required
 def event_update(request, pk):
-    event = get_object_or_404(Event, pk=pk, school__owner=get_business_profile(request.user))
+    event = get_object_or_404(Event, pk=pk, school__business=get_business_profile(request.user))
     if request.method == "POST":
         form = EventForm(request.POST, instance=event, business_profile=get_business_profile(request.user))
         if form.is_valid():
@@ -67,7 +67,7 @@ def event_update(request, pk):
 
 @custom_login_required
 def event_delete(request, pk):
-    event = get_object_or_404(Event, pk=pk, school__owner=request.user)
+    event = get_object_or_404(Event, pk=pk, school__business=get_business_profile(request.user))
     if request.method == "POST":
         event.delete()
         messages.success(request, "Event deleted successfully.")
@@ -520,7 +520,7 @@ def dashboard(request):
             messages.error(request, "You do not Permission to access this page.")
             return redirect('console')
     school_profile = SchoolProfile.objects.filter(
-        owner=business_profile).first()
+        business=business_profile).first()
 
     # Check if users business has a school profile
     if business_profile.category != 'education':
@@ -531,7 +531,7 @@ def dashboard(request):
     if not school_profile:
         # If no profile exists, create a new one
         school_profile = SchoolProfile.objects.create(
-            owner=business_profile, name=business_profile.name)
+            business=business_profile, name=business_profile.name)
 
     upcoming_events = Event.objects.filter(
         school=school_profile, end_date__gte=datetime.date.today()).order_by('end_date')[:5]

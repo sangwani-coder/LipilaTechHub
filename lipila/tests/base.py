@@ -15,7 +15,7 @@ class BaseTestCase(TestCase):
         cls.business = Business.objects.create(
             name='Test Business',
             unique_id='123456',
-            owner=cls.user,
+            admin=cls.user,
             category='retail'
         )
         

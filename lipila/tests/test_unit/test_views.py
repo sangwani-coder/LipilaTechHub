@@ -16,7 +16,7 @@ class BillCollectionViewGetTests(TestCase):
         self.business = Business.objects.create(
             name='Test Business',
             unique_id='123456',
-            owner=self.user,
+            admin=self.user,
             category='retail'
         )        
 
@@ -36,7 +36,7 @@ class BillCollectionViewPostTests(TestCase):
             name="Test Business",
             address="Test Address",
             phone="260971234567",
-            owner=self.user
+            admin=self.user
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT
@@ -148,7 +148,7 @@ class DiscountPaymentTest(TestCase):
             name="Test Business",
             address="Test Address",
             phone="260971234567",
-            owner=self.user
+            admin=self.user
         )
         self.mtn_api_url = settings.LIPILA_MTN_ENDPOINT
         self.airtel_api_url = settings.LIPILA_AIRTEL_ENDPOINT

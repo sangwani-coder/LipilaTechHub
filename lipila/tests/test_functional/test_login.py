@@ -86,7 +86,7 @@ class LoginTest(FunctionalTest):
         """Test login using valid credentials"""
         user = User.objects.create_user(username="testbusiness", email="biz@example.com", password="testpassword")
         Business.objects.create(
-            name='Test Business', owner=user
+            name='Test Business', admin=user
             )
         self.BROWSER.get(self.live_server_url + reverse("accounts:login"))
 

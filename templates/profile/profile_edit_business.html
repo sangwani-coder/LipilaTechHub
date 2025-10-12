@@ -75,10 +75,17 @@
                 {% endif %}
             </div>
             <div class="form-field">
-                {{form.phone.label_tag}}
-                {{form.phone}}
-                {% if form.phone.errors %}
-                    <div class="error">{{ form.phone.errors }}</div>
+                {{form.primary_phone.label_tag}}
+                {{form.primary_phone}}
+                {% if form.primary_phone.errors %}
+                    <div class="error">{{ form.primary_phone.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-field">
+                {{form.secondary_phone.label_tag}}
+                {{form.secondary_phone}}
+                {% if form.secondary_phone.errors %}
+                    <div class="error">{{ form.secondary_phone.errors }}</div>
                 {% endif %}
             </div>
             <div class="form-field">

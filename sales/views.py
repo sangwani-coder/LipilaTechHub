@@ -25,7 +25,7 @@ from lipila.models import Collection
 from sales.models import (
     Document, Customer, InvoicePayment, DocumentDownload, DocumentItem, PartnerBill,
     Product, Discount)
-from sales.forms import DocumentItemForm, CustomerForm
+from sales.forms import DocumentItemForm, CustomerCreateForm, CustomerUpdateForm
 from sales.utils import (generate_pdf_receipt, generate_pdf_document, get_business_new_customers)
 
 
@@ -48,16 +48,16 @@ def customer_create(request):
     """Creates a new customer
     """
     if request.method == "POST":
-        form = CustomerForm(request.POST)
+        form = CustomerCreateForm(request.POST)
         if form.is_valid():
             customer = form.save(commit=False)
-            customer.business = Business.objects.get(owner=request.user)
+            customer.business = Business.objects.get(admin=request.user)
             customer.created_by = request.user
             customer.save()
             messages.success(request, "Customer created successfully.")
             return redirect("quickquote:customer_list")
     else:
-        form = CustomerForm()
+        form = CustomerCreateForm()
     return render(request, "sales/customer/customer_add.html", {"form": form})
 
 
@@ -76,7 +76,7 @@ def customer_edit(request, pk):
     """
     customer = get_object_or_404(Customer, id=pk)
     if request.method == "POST":
-        form = CustomerForm(request.POST, instance=customer)
+        form = CustomerUpdateForm(request.POST, instance=customer)
         if form.is_valid():
             customer = form.save(commit=False)
             customer.updated_by = request.user
@@ -87,10 +87,10 @@ def customer_edit(request, pk):
             return redirect("quickquote:customer_list")
         else:
             messages.error(request, 'Plese correct the errors below!')
-            form = CustomerForm(instance=customer)
+            form = CustomerUpdateForm(instance=customer)
             return render(request, "sales/customer/customer_edit.html", {"form": form})
     else:
-        form = CustomerForm(instance=customer)
+        form = CustomerUpdateForm(instance=customer)
     return render(request, "sales/customer/customer_edit.html", {"form": form})
 
 
@@ -98,7 +98,7 @@ def customer_edit(request, pk):
 def customer_list(request):
     """Handles listing all customers of a business.
     """
-    business = get_object_or_404(Business, owner=request.user)
+    business = get_object_or_404(Business, admin=request.user)
     customers = Customer.objects.filter(
         business=business).order_by('-created_on')
     context = {
@@ -637,7 +637,7 @@ def share_document(request, identifier):
         if not payment_amount or float(payment_amount) != float(document.amount):
             messages.error(request, "Invalid payment amount.")
             return redirect('invoice_payment', identifier=str(document.uuid))
-        business = get_object_or_404(Business, owner=document.created_by)
+        business = get_object_or_404(Business, admin=document.created_by)
         transaction_id = generate_reference()
         if payment_option:
             # Create a transaction for the payment
@@ -661,7 +661,7 @@ def share_document(request, identifier):
         return JsonResponse({
             "success": True, "message": "Payment successful.", "success_url": success_url
         })
-    business = get_object_or_404(Business, owner=document.created_by)
+    business = get_object_or_404(Business, admin=document.created_by)
     items = document.items.all()
     discount = 0
     # calculate VAT
@@ -699,7 +699,7 @@ def product_add(request):
     Adds a product to the database.
     """
     if request.method == "POST":
-        business = Business.objects.get(owner=request.user)
+        business = Business.objects.get(admin=request.user)
         name = request.POST.get("product_name")
         price = request.POST.get("price")
         description = request.POST.get("description")
@@ -738,7 +738,7 @@ def products_list(request):
     """
     Displays all products in the database.
     """
-    business = Business.objects.get(owner=request.user)
+    business = Business.objects.get(admin=request.user)
     products = Product.objects.filter(
         business=business).prefetch_related("discounts")
     context = {

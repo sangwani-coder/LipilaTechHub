@@ -161,7 +161,7 @@ def get_business_profile(user):
     business_models = [Business]
     for model in business_models:
         try:
-            return model.objects.get(owner=user)
+            return model.objects.get(admin=user)
         except model.DoesNotExist:
             continue
     return None

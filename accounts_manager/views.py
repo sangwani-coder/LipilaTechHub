@@ -99,7 +99,7 @@ def profile_edit(request):
 @custom_login_required
 def business_profile_edit(request):
     user = request.user
-    business = Business.objects.get(owner=user)
+    business = Business.objects.get(admin=user)
    
     if request.method == 'POST':
         business_form = BusinesseForm(request.POST, request.FILES, instance=business)
@@ -248,7 +248,7 @@ def login_view(request):
             login(request, user)
             # Determine redirection based on user type
             try:
-                Business.objects.get(owner=user)
+                Business.objects.get(admin=user)
                 success_url = request.build_absolute_uri(reverse("console"))
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
             except Business.DoesNotExist:

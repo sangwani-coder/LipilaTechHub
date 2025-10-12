@@ -166,7 +166,7 @@
             {{ business.address |default:"" }}, {{ business.province |default:"" }},
             {{ business.country|default:"Zambia"}}.
         </p>
-        <p>{{ business.phone|default:"" }} | {{ business.email|default:"" }}</p>
+        <p>{{ business.primary_phone|default:"" }} | {{ business.email|default:"" }}</p>
     </div>
 
     <!-- Document Details -->
@@ -193,8 +193,8 @@
         {% if document.customer.email %}
         <p>{{ document.customer.email }}</p>
         {% endif %}
-        {% if document.customer.phone %}
-        <p>{{ document.customer.phone }}</p>
+        {% if document.customer.primary_phone %}
+        <p>{{ document.customer.primary_phone }}</p>
         {% endif %}
         <p><strong>Status:</strong> {{ document.status }}</p>
     </div>

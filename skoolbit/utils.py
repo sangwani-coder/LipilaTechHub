@@ -38,9 +38,9 @@ def get_user_school(user):
     try:
         if user.user_type =='admin':
             business_profile = get_business_profile(user)
-            return SchoolProfile.objects.get(owner=business_profile)
+            return SchoolProfile.objects.get(business=business_profile)
         else:
             business_profile = user.company
-            return SchoolProfile.objects.get(owner=business_profile)
+            return SchoolProfile.objects.get(business=business_profile)
     except SchoolProfile.DoesNotExist:
         return None

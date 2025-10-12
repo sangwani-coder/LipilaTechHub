@@ -16,7 +16,7 @@ class TestApplyDiscount(TestCase):
         self.business = Business.objects.create(
             name='Test Business',
             unique_id='123456',
-            owner=self.user,
+            admin=self.user,
             category='retail'
         )
 
@@ -129,7 +129,7 @@ class TestApplyDiscount(TestCase):
         business = Business.objects.create(
             name='Business',
             unique_id='123451',
-            owner=user,
+            admin=user,
             category='retail'
         )
         discount = Discount.objects.get(business=self.business)
@@ -161,7 +161,7 @@ class GetUserBusinessTests(TestCase):
         self.business = Business.objects.create(
             name='Test Business',
             unique_id='111111',
-            owner=self.user,
+            admin=self.user,
             category='retail'
         )
 

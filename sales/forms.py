@@ -1,6 +1,9 @@
 from django import forms
 from .models import Document, DocumentItem, Customer, PartnerBill
+from commanddesk.models import Business
+from django.contrib.auth import get_user_model
 
+User = get_user_model()
 
 class PartnerBillForm(forms.ModelForm):
     class Meta:
@@ -36,11 +39,39 @@ class DocumentForm(forms.ModelForm):
         }
            
 
-
-class CustomerForm(forms.ModelForm):
+class CustomerCreateForm(forms.ModelForm):
     class Meta:
         model = Customer
-        fields = ['first_name', 'last_name', 'email', 'phone', 'address']
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 3}),
-        }
+        fields = [
+            'user',
+        ]
+       
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+
+        if business_profile:
+            # exclude users already linked to a Customer profile
+            existing_clients = Customer.objects.values_list(
+                'user_id', flat=True)
+            self.fields['user'].queryset = (
+                User.objects.filter(user_type='client',
+                                    company=business_profile)
+                .exclude(id__in=existing_clients)
+            )
+
+            
+class CustomerUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = [
+            'user'
+        ]
+      
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+
+        if business_profile:
+            self.fields['user'].queryset = (
+                User.objects.filter(user_type='client', company=business_profile))

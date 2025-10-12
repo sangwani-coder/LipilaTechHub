@@ -60,7 +60,6 @@ class UserRegistrationForm(forms.ModelForm):
         if password != confirm_password:
             raise forms.ValidationError("Passwords do not match")
 
-
 class BusinesseForm(forms.ModelForm):
     class Meta:
         model = Business
@@ -70,10 +69,12 @@ class BusinesseForm(forms.ModelForm):
             'nickname',
             'tag_line',
             "address",
-            "phone",
+            "address_2",
+            "primary_phone",
+            "secondary_phone",
             "province",
             "district",
-            "email",
+            "email_address",
             'website',
             'logo',
             'tax_id_number',
@@ -103,13 +104,9 @@ class BusinesseForm(forms.ModelForm):
         labels = {
             'category': 'Select Business Category',
             'name': 'Legal Business Name',
-            'address': 'Business Address',
-            'phone': 'Phone Number',
-            'website': 'Website',
-            'logo': 'Logo',
+            'address': 'Physical Business Address',
             'tax_id_number': 'Tax ID Number',
-            'pacra_registration_number': 'PACRA Registration Number',
-            'nickname': 'Nickname',
+            'nickname': 'Business Nickname',
         }
 
 # create basic Business Form for signup
@@ -130,7 +127,7 @@ class BusinessSignupForm(forms.ModelForm):
         labels = {
             'name': 'Legal Business Name',
             'address': 'Business Address',
-            'phone': 'Business Phone Number',
+            'primary_phone': 'Business Phone Number',
             'category': 'Select Business Category',
         }
     

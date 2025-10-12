@@ -10,22 +10,26 @@ from skoolbit.models import SchoolProfile
 @admin.register(SchoolProfile)
 class SchoolProfileAdmin(admin.ModelAdmin):
     list_display = [
-            'is_tertiary', 'name', 'type', 'management_type', 'motto', 'logo', 'address', 'city', 'state',
-            'country', 'postal_code', 'phone', 'email', 'website',
+            'is_tertiary', 'name', 'type', 'management_type', 'motto',
+            'logo', 'address', 'city', 'country', 'postal_code', 'primary_phone',
+            'secondary_phone', 'email', 'website',
             'established_date', 'about', 'currency'
         ]
+
 
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):
     list_display = ('business', 'payer')
+
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     """
     Admin class for User model.
     """
-    list_display = ('username', 'email', 'first_name', 'user_type', 'last_name', 'is_active', 'is_staff', 'company')
-    search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type', 'company')
+    list_display = ('username', 'email', 'first_name', 'user_type',
+                    'last_name', 'is_active', 'is_staff', 'business')
+    search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type', 'business')
     list_filter = ('is_active', 'is_staff')
 
 
@@ -104,10 +108,11 @@ class BusinessAdmin(admin.ModelAdmin):
         "name",
         "unique_id",
         "address",
-        "phone",
+        "primary_phone",
+        "secondary_phone",
         "province",
         "district",
-        "email",
+        "email_address",
         "category",
         "admin",
         "is_verified",
@@ -117,7 +122,7 @@ class BusinessAdmin(admin.ModelAdmin):
         'mobile_money_account_name',
         'mobile_money_number',
     )
-    search_fields = ("name", "owner__username")
+    search_fields = ("name", "admin__username")
 
     def make_verified(self, _request, queryset):
         """

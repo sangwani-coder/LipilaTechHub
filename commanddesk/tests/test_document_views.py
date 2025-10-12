@@ -12,7 +12,7 @@ class DocumentViewsTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username="testuser", password="testpass")
-        self.business = Business.objects.create(owner=self.user, name="Test Business")
+        self.business = Business.objects.create(admin=self.user, name="Test Business")
         self.customer = Customer.objects.create(
             first_name="Test Customer", last_name="Last", business=self.business)
         self.document = Document.objects.create(

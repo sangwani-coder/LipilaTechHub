@@ -119,7 +119,7 @@
                 <h2>{{ business.name }}</h2>
                 <p>{{ business.address }}</p>
                 <p>Tax ID: {{ business.tax_id_number }}</p>
-                <p>{{ business.phone }} | {{ business.email }}</p>
+                <p>{{ business.primary_phone }} | {{ business.email }}</p>
                 <p><strong>{{ receipt_type }}</strong></p>
                 <p>{{ document.payment_date|date:"d-m-Y H:i:s" }}</p>
             </div>
@@ -129,7 +129,7 @@
             <div class="section-title">Customer</div>
             <div class="info-group">
                 <span><strong>Name:</strong> {{ customer.name }}</span>
-                <span><strong>Phone:</strong> {{ customer.phone }}</span>
+                <span><strong>Phone:</strong> {{ customer.primary_phone }}</span>
             </div>
             {% endif %}
 

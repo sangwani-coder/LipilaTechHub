@@ -37,7 +37,7 @@
                 <p><strong>Name:</strong> {{ invoice.bill_to.owner.get_full_name }}</p>
                 <p><strong>Company:</strong> {{ invoice.bill_to }}</p>
                 <p><strong>Address:</strong> {{ invoice.bill_to.address }}</p>
-                <p><strong>Phone:</strong> {{ invoice.bill_to.phone }}</p>
+                <p><strong>Phone:</strong> {{ invoice.bill_to.primary_phone }}</p>
                 <p><strong>Email:</strong> {{ invoice.bill_to.email }}</p>
                 <p><strong>Tax Number:</strong> {{ invoice.bill_to.tax_id_number }}</p>
             </div>

@@ -15,8 +15,8 @@ class PremiumUserRequiredTest(TestCase):
         self.factory = RequestFactory()
         self.user = User.objects.create_user(username="testuser", password="testpass")
         self.user1 = User.objects.create_user(username="testuser1", password="testpass")
-        self.premium_business = Business.objects.create(owner=self.user, is_premium=True)
-        self.non_premium_business = Business.objects.create(owner=self.user1, is_premium=False)
+        self.premium_business = Business.objects.create(admin=self.user, is_premium=True)
+        self.non_premium_business = Business.objects.create(admin=self.user1, is_premium=False)
 
     def test_premium_user_access(self):
         """Test that a user with a premium business account can access the view."""

@@ -39,12 +39,12 @@ def console(request):
 
     # # Get transactions (Collections, Withdrawals)
     # transactions_list = Transaction.objects.filter(
-    #     Q(owner=request.user)
+    #     Q(admin=request.user)
     #     & Q(status__in=["successful", "pending"])
     #     & ~Q(transaction_type="disbursement")
     # ).order_by("-created_on")
     # pending_withdrawals = Transaction.objects.filter(
-    #     Q(owner=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
+    #     Q(admin=request.user) & Q(status="pending") & Q(transaction_type="withdrawal")
     # ).order_by("-created_on")
     # paginator = Paginator(transactions_list, 10)
     # page_number = request.GET.get("page")
@@ -133,7 +133,7 @@ def staff_dashboard_view(request):
     """
     request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     # Get transactions (Collections, Withdrawals)
-    # transactions_list = Transaction.objects.filter(owner=request.user).order_by("-created_on")
+    # transactions_list = Transaction.objects.filter(admin=request.user).order_by("-created_on")
     # paginator = Paginator(transactions_list, 10)
     page_number = request.GET.get("page")
     # transactions = paginator.get_page(page_number)

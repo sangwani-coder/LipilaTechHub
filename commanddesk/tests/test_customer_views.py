@@ -9,7 +9,7 @@ class CustomerViewsTestCase(TestCase):
     def setUp(self):
         """Setup common test data"""
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.business = Business.objects.create(name="Test Business", owner=self.user)
+        self.business = Business.objects.create(name="Test Business", admin=self.user)
         self.customer = Customer.objects.create(
             business=self.business, first_name="John Doe", last_name="john@example.com"
         )

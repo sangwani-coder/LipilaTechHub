@@ -55,7 +55,6 @@ class DocumentItem(models.Model):
         super().save(*args, **kwargs)
 
 
-
 class Document(models.Model):
     """
     Stores data for Invoice, Quote or Receipt documents.
@@ -295,17 +294,12 @@ class InvoicePayment(models.Model):
         verbose_name_plural = 'Invoice Payments'
 
 
-
 class Customer(models.Model):
     """
     Model for Customer with basic information.
     """
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='customers')
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
-    phone = models.CharField(max_length=10, blank=True, null=True)
-    address = models.TextField(blank=True, null=True)
-    email = models.EmailField(blank=True, null=True)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'client'})
     created_on = models.DateTimeField(auto_now_add=True)
     updated_on = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL,
@@ -316,7 +310,6 @@ class Customer(models.Model):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
-
 
 
 class PartnerBill(models.Model):
@@ -381,7 +374,6 @@ class PartnerBill(models.Model):
         if not self.bill_number:
             self.bill_number = self.generate_unique_id()
         super().save(*args, **kwargs)
-
 
 
 class Product(models.Model):
