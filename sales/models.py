@@ -115,11 +115,12 @@ class Document(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     document_number = models.CharField(max_length=12, unique=True, editable=False)
     created_by = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="documents"
+        User, on_delete=models.SET_NULL, null=True, related_name="documents_created"
     )
-    customer = models.ForeignKey(
-        "Customer", on_delete=models.SET_NULL, null=True, related_name="documents"
-    )
+    client = models.ForeignKey(User,
+                                 on_delete=models.SET_NULL, null=True,
+                                 related_name="documents_issued",
+                                 limit_choices_to={'user_type':'client'})
     document_type = models.CharField(
         max_length=20, choices=DocumentType.choices, default=DocumentType.INVOICE
     )
@@ -309,7 +310,7 @@ class Customer(models.Model):
 
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name}"
+        return f"{self.user.get_full_name()}"
 
 
 class PartnerBill(models.Model):

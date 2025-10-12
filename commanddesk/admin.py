@@ -91,7 +91,7 @@ class DocumentAdmin(admin.ModelAdmin):
     Admin class for Document model.
     """
     inlines = [DocumentItemInline]
-    list_display = ("document_number", "customer", "tax",
+    list_display = ("document_number", "client", "tax",
                     "total_amount", "status",
                     "created_on", "updated_at")
     readonly_fields = ("total_amount",)
