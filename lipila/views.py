@@ -64,7 +64,7 @@ def collection_pos(request):
         "shift_start": shift_start,
         })
   
-@custom_login_required
+# @custom_login_required
 def dashboard_view(request):
     # Calculate total collections for today
     today = timezone.localtime(timezone.now()).date()
