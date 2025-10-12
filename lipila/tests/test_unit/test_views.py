@@ -4,9 +4,8 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.conf import settings
 from unittest.mock import patch
-from lipila.models import LipilaPromotionDiscount as Discount
 from lipila.models import Collection
-from commanddesk.models import Business
+from commanddesk.models import Business, Promotion
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -196,7 +195,7 @@ class DiscountPaymentTest(TestCase):
     @patch('requests.get')
     @patch('requests.post')
     def test_discount_payment_percentage_success(self, mock_post, mock_get, mock_ref):
-        discount = Discount.objects.get(business=self.business)
+        discount = Promotion.objects.get(business=self.business)
         discount.discount_type="percentage"
         discount.value=10
         discount.start_time=now() - timedelta(hours=1)
@@ -237,7 +236,7 @@ class DiscountPaymentTest(TestCase):
     @patch('requests.get')
     @patch('requests.post')
     def test_discount_payment_fixed_success(self, mock_post, mock_get, mock_ref):
-        discount = Discount.objects.get(business=self.business)
+        discount = Promotion.objects.get(business=self.business)
         discount.value=20
         discount.start_time=now() - timedelta(hours=1)
         discount.end_time=now() + timedelta(hours=1)

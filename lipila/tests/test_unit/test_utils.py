@@ -5,7 +5,7 @@ from django.utils.timezone import now
 from unittest.mock import patch
 
 from lipila.utils import get_business_profile, apply_discount
-from lipila.models import LipilaPromotionDiscount as Discount
+from commanddesk.models import Promotion as Discount
 from commanddesk.models import Business
 from django.contrib.auth import get_user_model
 User = get_user_model()

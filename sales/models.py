@@ -100,16 +100,7 @@ class Document(models.Model):
     class ReceiptStatus(models.TextChoices):
         PENDING = "PENDING", _("Pending")
         PAID = "PAID", _("Paid")
-        CANCELLED = "CANCELLED", _("Cancelled")
-
-    class Discount(models.Model):
-        DISCOUNT_TYPES = [
-            ('percentage', 'Percentage'),
-            ('fixed', 'Fixed Amount'),
-        ]
-        discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
-        value = models.DecimalField(max_digits=6, decimal_places=2)  # e.g., 10 for 10% or 50 for K50
-        
+        CANCELLED = "CANCELLED", _("Cancelled")       
     
     CURRENCY = (
         ("USD", "USD"),

@@ -36,6 +36,7 @@ class Collection(models.Model):
     def __str__(self):
         return f"{self.business.name} - K{self.amount} from {self.payer} on {self.created_on.strftime('%Y-%m-%d %H:%M')}"
 
+
 class Withdrawal(models.Model):
     WITHDRAWAL_TYPES = (
         ('bank', 'Bank Transfer'),
@@ -77,57 +78,3 @@ class Withdrawal(models.Model):
 class Disbursement(models.Model):
     # Disbursement fields go here
     pass
-
-
-class LipilaPromotionDiscount(models.Model):
-    """
-    Stores discount information for customers. Provided by lipila
-    """
-    DISCOUNT_TYPES = [
-        ('percentage', 'Percentage'),
-        ('fixed', 'Fixed Amount'),
-    ]
-    business = models.OneToOneField(Business, on_delete=models.CASCADE, related_name='discounts')
-    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percentage')
-    value = models.DecimalField(max_digits=6, decimal_places=2, default=0)  # e.g., 10 for 10% or 50 for K50
-    start_time = models.DateTimeField(null=True, blank=True)
-    end_time = models.DateTimeField(null=True, blank=True)
-    max_purchases = models.PositiveIntegerField(default=10)  # e.g., 10 purchases
-    min_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    max_purchase_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    active_days = models.CharField(
-        max_length=100, 
-        null=True, 
-        blank=True, 
-        help_text="Comma-separated days e.g. Monday,Tuesday"
-    )
-    usage_count = models.PositiveIntegerField(default=0)
-
-    def is_active(self):
-        """
-        Check if the discount is currently valid.
-        """
-        now = timezone.now()
-        try:
-            if self.start_time <= now and (not self.end_time or now <= self.end_time):
-                if self.active_days:
-                    days = [day.strip("()' ").lower() for day in self.active_days.split(',')]
-                    if now.strftime("%A").lower() not in days:
-                        return False
-                if self.max_purchases and self.usage_count >= self.max_purchases:
-                    return False
-                return True
-            return False
-        except TypeError:
-            return False
-        
-    def update_usage_count(self):
-        """
-        Update the usage count of the discount.
-        """
-        self.usage_count += 1
-        self.save()
-
-
-    def __str__(self):
-        return f"{self.business.name} - {self.discount_type} ({self.value})"

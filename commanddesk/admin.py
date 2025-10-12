@@ -1,13 +1,19 @@
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
-
-from lipila.models import LipilaPromotionDiscount
 from lipila.models import Collection
 from .models import Business, Testimonial, Promotion
-from hr_hub.models import Employee, Department
 from sales.models import Document, DocumentItem, PartnerBill
 from accounts_manager.models import User
+from skoolbit.models import SchoolProfile
 
+
+@admin.register(SchoolProfile)
+class SchoolProfileAdmin(admin.ModelAdmin):
+    list_display = [
+            'is_tertiary', 'name', 'type', 'management_type', 'motto', 'logo', 'address', 'city', 'state',
+            'country', 'postal_code', 'phone', 'email', 'website',
+            'established_date', 'about', 'currency'
+        ]
 
 @admin.register(Collection)
 class CollectionAdmin(admin.ModelAdmin):
@@ -22,28 +28,6 @@ class UserAdmin(admin.ModelAdmin):
     search_fields = ('username', 'email', 'first_name', 'last_name', 'user_type', 'company')
     list_filter = ('is_active', 'is_staff')
 
-@admin.register(Employee)
-class EmployeeAdmin(admin.ModelAdmin):
-    """
-    Admin class for Employee model.
-    """
-    list_display = (
-        'first_name', 'last_name', 'department',
-        'job_title', 'salary', 'hourly_rate',
-        'employment_type', 'hire_date', 'phone',
-        'email', 'employment_status'
-    )
-    list_filter = ('department', 'employment_type')
-    search_fields = ('first_name', 'last_name', 'email')
-
-@admin.register(Department)
-class DepartmentAdmin(admin.ModelAdmin):
-    """
-    Admin class for Department model.
-    """
-    list_display = ('name', 'business')
-    list_filter = ('business',)
-    search_fields = ('name',)
 
 @admin.register(Promotion)
 class PromotionAdmin(admin.ModelAdmin):
@@ -83,6 +67,7 @@ class DocumentItemInline(GenericTabularInline):
     extra = 1
     can_delete = True
 
+
 @admin.register(PartnerBill)
 class BillAdmin(admin.ModelAdmin):
     """
@@ -109,25 +94,7 @@ class DocumentAdmin(admin.ModelAdmin):
     list_filter = ("document_number",)
     search_fields = ("document_number", "name")
 
-
-@admin.register(LipilaPromotionDiscount)
-class LipilaPromotionDiscountAdmin(admin.ModelAdmin):
-    """
-    Admin class for LipilaPromotionDiscount model.
-    """
-    list_display = [
-        "business",
-        "discount_type",
-        "value",
-        "start_time",
-        "end_time",
-        "max_purchases",
-        "active_days",
-        "usage_count",
-    ]
-    search_fields = ("business__name",)
-
-                                          
+                    
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
     """
@@ -181,5 +148,5 @@ class BusinessAdmin(admin.ModelAdmin):
 
 admin.site.site_header = "Lipila Business Suite"
 admin.site.site_title = "LBS"
-admin.site.index_title = "Welcome to the Lipila Business Suite Admin"
+admin.site.index_title = "Lipila Business Suite Admin"
 admin.site.enable_nav_sidebar = False

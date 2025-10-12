@@ -16,12 +16,12 @@ from reportlab.lib.utils import ImageReader
 import qrcode
 import io
 from api.utils import generate_reference
-from commanddesk.models import Business
+from commanddesk.models import Business, Promotion
 from commanddesk.decorators import (
     custom_login_required, business_account_required)
 from commanddesk.utils import calculate_vat
 from lipila.utils import get_business_profile, get_bill_to_object
-from lipila.models import LipilaPromotionDiscount, Collection
+from lipila.models import Collection
 from sales.models import (
     Document, Customer, InvoicePayment, DocumentDownload, DocumentItem, PartnerBill,
     Product, Discount)
@@ -1106,7 +1106,7 @@ def billing_view(request):
 @custom_login_required
 def discounts_view(request):
     business = get_business_profile(request.user)
-    discounts = LipilaPromotionDiscount.objects.filter(business=business)
+    discounts = Promotion.objects.filter(business=business)
     context = {
         "discounts": discounts,
     }

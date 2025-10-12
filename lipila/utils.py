@@ -3,8 +3,7 @@ from decimal import Decimal
 from django.shortcuts import get_object_or_404
 from django.http import Http404
 from django.contrib.contenttypes.models import ContentType
-from lipila.models import LipilaPromotionDiscount
-from commanddesk.models import Business
+from commanddesk.models import Business, Promotion
 from sales.models import Customer, Document
 from .models import Withdrawal, Collection
 from django.contrib.auth import get_user_model
@@ -112,7 +111,7 @@ def apply_discount(customer, total_payment):
         tuple: (updated_total_payment, discount_value, discount_applied_flag)
     """
     try:
-        discount = LipilaPromotionDiscount.objects.get(
+        discount = Promotion.objects.get(
             business=customer
         )
 
@@ -135,7 +134,7 @@ def apply_discount(customer, total_payment):
 
                 return updated_total, discount, True
         return total_payment, Decimal(0), False
-    except LipilaPromotionDiscount.DoesNotExist:
+    except Promotion.DoesNotExist:
         return total_payment, Decimal(0), False
 
 
@@ -144,9 +143,9 @@ def update_discount_usage_count(discount):
     Update the discount usage count atomically
 
     Args:
-        discount: LipilaPromotioanDiscount object.
+        discount: Promotion object.
     """
-    discount = LipilaPromotionDiscount.objects.get(id=discount.id)
+    discount = Promotion.objects.get(id=discount.id)
     discount.usage_count += 1
     discount.save()
     discount.refresh_from_db()
