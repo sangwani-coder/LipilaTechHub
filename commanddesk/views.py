@@ -5,7 +5,6 @@ from django.conf import settings
 from django.utils import timezone
 from django.urls import reverse
 from commanddesk.decorators import custom_login_required
-from django.db.models import Q
 from lipila.utils import get_business_profile
 from .models import Testimonial
 from sales.models import Document
@@ -32,7 +31,7 @@ def console(request):
     else:
         # manage staff users, redirect to admin dashboard
         if request.user.is_staff:
-            return redirect(reverse("admin_dashboard"))
+            return redirect(reverse("dashboard"))
         return redirect(
             reverse("patron:dashboard")
         )
@@ -124,10 +123,10 @@ def console(request):
         "discount_type": business.discounts.discount_type,
         "business": business,
     }
-    return render(request, "console/index.html", context)
+    return render(request, "commanddesk/console.html", context)
 
 @custom_login_required
-def staff_dashboard_view(request):
+def dashboard_view(request):
     """
     Renders the admin dashboard
     """
@@ -146,7 +145,7 @@ def get_started(request):
     context={
         "year": 2025,
     }
-    return render(request, 'commanddesk/get_started.html', context)
+    return render(request, 'commanddesk/info/get_started.html', context)
 
 def index(request):
     """Renders the index page
@@ -221,7 +220,7 @@ def contact_us_view(request):
             request, "Thank you for reaching out. We will respond to your inquiry soon.")
         return redirect("contact_us")
 
-    return render(request, "commanddesk/contact_us.html", context)
+    return render(request, "commanddesk/info/contact_us.html", context)
 
 
 def features(request):
@@ -229,7 +228,7 @@ def features(request):
     """
     context = {'show_feature':True,"year": 2025,}
 
-    return render(request, "commanddesk/features.html", context)
+    return render(request, "commanddesk/info/features.html", context)
 
 def pricing(reqeust):
     """Renders the pricing page
@@ -239,7 +238,7 @@ def pricing(reqeust):
         "show_feature": True,"year": 2025,
 
     }
-    return render(reqeust, "commanddesk/pricing.html", context)
+    return render(reqeust, "commanddesk/info/pricing.html", context)
 
 # Accounts views
 def accounts_reports_view(request):

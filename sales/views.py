@@ -850,11 +850,8 @@ def start_invoice_payment(request):
 
 @custom_login_required
 @business_account_required
-def sales_dashboard_view(request):
+def dashboard_view(request):
     request.session["last_login"] = NOW.strftime("%Y-%m-%d %H:%M:%S")
-    # if request.user.is_staff:
-    #     return redirect(reverse("admin_dashboard"))
-
     business = get_business_profile(request.user)
     if business:
         if not business.is_active:

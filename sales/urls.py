@@ -9,7 +9,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('invoice/payment/<int:identifier>/',
          views.invoice_payment, name='invoice_payment'),
-    path('dashboard/', views.sales_dashboard_view, name='dashboard'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
     # Customer Management URLS
     path('customer/detail/<str:id>/',
          views.customer_detail, name='customer_detail'),
