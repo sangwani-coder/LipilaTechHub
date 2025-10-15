@@ -1,0 +1,8 @@
+{% extends 'base_services.html' %}
+{% load static %}
+{% block title %} School Manager {% endblock%}
+{% block content %}
+{% with service_name="SkoolBit" image1_url="../../static/images/assets/img-1.jpg" image2_url="../../static/images/assets/img-2.jpg" service_description="Manage your school operations efficiently with student management, attendance tracking, and academic reporting." cta_primary_text="Get Started" cta_primary_url="/accounts/login/" cta_secondary_text="Make Payment" cta_secondary_url="/features/#school" %} 
+    {{ block.super }}
+{% endwith %}
+{% endblock %}

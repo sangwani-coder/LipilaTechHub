@@ -1,36 +1,6 @@
-{% extends 'lipila/.html' %}
+{% extends 'lipila/base.html' %}
 {% block title %}Collections{% endblock %}
 
-{% block extra_css %}
-<style>
-  .collections-container {
-    max-width: 900px;
-    margin: 1rem auto;
-    background: #fff;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
-    .collections-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    .collections-table th, .collections-table td {
-        border: 1px solid #ddd;
-        padding: 0.75rem;
-        text-align: left;
-    }
-    .collections-table th {
-        background-color: #f8f9fa;
-    }
-    .collections-table tr:nth-child(even) {
-        background-color: #f2f2f2;
-    }
-    .collections-table tr:hover {
-        background-color: #e9ecef;
-    }
-</style>
-{% endblock %}
 {% block content %}
 <div class="collections-container">
   <h2 class="mb-4 text-center">All Collections</h2>

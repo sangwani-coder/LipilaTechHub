@@ -1,0 +1,320 @@
+{% extends "skoolbit/base.html" %}
+
+{% block title %} Dashboard {% endblock %}
+{% block extra_css %}
+<style>
+    /* Responsive adjustments for dashboard */
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .quick-action-btn {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .quick-action-btn i {
+        font-size: 1.2rem;
+    }
+
+    .quick-action-text {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    .notification-title {
+        max-width: 70%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .notification-message {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Media queries for responsive adjustments */
+    @media (max-width: 1200px) {
+       
+        .stat-number {
+            font-size: 1.6rem;
+        }
+    }
+
+    @media (max-width: 992px) {
+       
+        .stat-number {
+            font-size: 1.5rem;
+        }
+
+        .quick-action-btn {
+            width: 45px;
+            height: 45px;
+        }
+
+        .quick-action-btn i {
+            font-size: 1.1rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        
+        .stat-number {
+            font-size: 1.4rem;
+        }
+
+        .card-header {
+            padding: 0.75rem 1rem;
+        }
+
+        .quick-action-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0.5rem !important;
+        }
+
+        .quick-action-btn i {
+            font-size: 1rem;
+        }
+
+        .quick-action-text {
+            font-size: 0.7rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+       
+        .stat-number {
+            font-size: 1.3rem;
+        }
+
+        .quick-action-btn {
+            width: 35px;
+            height: 35px;
+        }
+
+        .quick-action-btn i {
+            font-size: 0.9rem;
+        }
+
+        .notification-title {
+            max-width: 60%;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Students</h6>
+                    <div class="stat-number">{{total_students | default:0}}</div>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> {{student_growth | default:0 }}% from
+                        last month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Teachers</h6>
+                    <div class="stat-number">{{total_teachers|default:0}}</div>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> {{new_teachers|default:0}} new this
+                        month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Classes</h6>
+                    <div class="stat-number">{{total_classes|default:0}}</div>
+                    <small class="text-muted">{{class_sections|default:0}} sections per grade</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Today's Attendance</h6>
+                    <div class="stat-number">{{attendance|default:0}}%</div>
+                    <small class="text-danger"><i class="fas fa-arrow-down"></i> {{attendance_avg|default:0}}%
+                        {{attendance_note}}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-7 col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Student Enrollment Trend</span>
+                    <select class="form-select form-select-sm w-auto">
+                        <option>This Year</option>
+                        <option>Last Year</option>
+                        <option>Last 5 Years</option>
+                    </select>
+                </div>
+                <div class="card-body">
+                    <canvas id="enrollmentChart" height="250">
+                        <p class="text-center text-muted">Loading chart...</p>
+                    </canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-5 col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Recent Notifications
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for notification in notifications %}
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <span class="notification-title">{{notification.title}}</span>
+                                <small class="text-muted">{{notification.created_at}}</small>
+                            </div>
+                            <small class="text-muted notification-message">{{notification.message}}</small>
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center text-muted">
+                            No recent notifications.
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-xl-6 col-lg-6 col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Upcoming Events
+                </div>
+                <div class="card-body">
+                    {% for event in upcoming_events %}
+                    <div class="alert alert-light alert-notification d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="fas fa-calendar-day text-danger"></i>
+                        </div>
+                        <div>
+                            <strong>{{event.title}}</strong>
+                            <div class="text-muted">{{event.start_date}}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="alert alert-light text-center">
+                        <strong>No upcoming events.</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Quick Actions
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="{% url 'skoolbit:student_create' %}"
+                                class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-user-plus text-primary"></i>
+                            </a>
+                            <div class="quick-action-text">Add Student</div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="#" class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-file-invoice-dollar text-success"></i>
+                            </a>
+                            <div class="quick-action-text">Record Payment</div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="#" class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-clipboard-check text-info"></i>
+                            </a>
+                            <div class="quick-action-text">Take Attendance</div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="#" class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-envelope text-warning"></i>
+                            </a>
+                            <div class="quick-action-text">Send Notice</div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="#" class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-chart-line text-danger"></i>
+                            </a>
+                            <div class="quick-action-text">View Reports</div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                            <a href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}"
+                                class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
+                                <i class="fas fa-cog text-secondary"></i>
+                            </a>
+                            <div class="quick-action-text">Settings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Enrollment Chart
+    const ctx = document.getElementById('enrollmentChart').getContext('2d');
+    const enrollmentChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Student Enrollment',
+                data: [950, 1000, 1050, 1100, 1150, 1200, 1180, 1220, 1245, 1300, 1350, 1400],
+                backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                borderColor: 'rgba(52, 152, 219, 1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: 900
+                }
+            }
+        }
+    });
+
+    // Make chart responsive on window resize
+    window.addEventListener('resize', function () {
+        enrollmentChart.resize();
+    });
+</script>
+{% endblock %}

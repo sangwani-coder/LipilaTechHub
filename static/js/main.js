@@ -1,3 +1,13 @@
+document.addEventListener("DOMContentLoaded", function () {
+    // Toggle mobile menu
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+    menuToggle.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+});
+    
+
 document.addEventListener('DOMContentLoaded', function () {
 	document.querySelectorAll(".messages li").forEach(function (msg) {
 		// Auto-hide after 5 seconds

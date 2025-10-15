@@ -1,0 +1,41 @@
+{% extends "skoolbit/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Teachers</h2>
+    <a href="{% url 'skoolbit:teacher_create' %}" class="btn btn-primary mb-3">Add Teacher</a>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Staff ID</th>
+                <th>Department</th>
+                <th>Qualification</th>
+                <th>Subjects</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for teacher in teachers %}
+            <tr>
+                <td>{{ teacher.user.get_full_name }}</td>
+                <td>{{ teacher.staff_id }}</td>
+                <td>{{ teacher.department }}</td>
+                <td>{{ teacher.get_qualification_display }}</td>
+                <td>
+                    {% for subj in teacher.subjects.all %}
+                        <span class="badge bg-info">{{ subj.name }}</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <a href="{% url 'skoolbit:teacher_detail' teacher.pk %}" class="btn btn-sm btn-info">View</a>
+                    <a href="{% url 'skoolbit:teacher_update' teacher.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'skoolbit:teacher_delete' teacher.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No teachers found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

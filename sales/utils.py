@@ -125,7 +125,7 @@ def generate_pdf_receipt(business, document):
         'total_amount': total_amount,  # Use subtotal for receipt total
         'status': 'PAID'
     }
-    html = render_to_string("receipt.html", context)
+    html = render_to_string("base_receipt.html", context)
     pdf = HTML(string=html).write_pdf()
     return pdf
 
@@ -192,7 +192,7 @@ def generate_pdf_document(business, invoice, document_type='INVOICE'):
     if document_type == 'RECEIPT':
         html = render_to_string("receipt_download.html", context)
     else:
-        html = render_to_string("doc_download.html", context)
+        html = render_to_string("base_document.html", context)
 
     # generate a pdf document that fits A4 page
     pdf = HTML(
@@ -236,7 +236,7 @@ def generate_transactions_statement_pdf(business, transactions, period=[]):
         "business": business,
         "transactions": transactions,
     }
-    html = render_to_string("transactions_statement_template.html", context)
+    html = render_to_string("base_reports.html", context)
 
     # Configure PDF options
     pdf = HTML(string=html).write_pdf(

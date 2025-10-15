@@ -127,7 +127,7 @@ def create_sales_doc(request):
             return redirect("quickquote:document_edit", id=document.document_number)
         except ValueError as e:
             if 'Unsupported Document type specified' in str(e):
-                return render(request, '400.html', {
+                return render(request, 'errors/400.html', {
                     'error_message': str(e),
                     'error_type': 'Document Error'
                 }, status=400)
@@ -407,7 +407,7 @@ def document_list(request, document_type):
                 created_by=request.user).order_by('-created_on')
     except ValueError as e:
         if 'Invalid Document type' in str(e):
-            return render(request, '400.html', {
+            return render(request, 'errors/400.html', {
                 'error_message': str(e),
                 'error_type': 'Document Error'
             }, status=400)

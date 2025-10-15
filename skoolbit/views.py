@@ -34,7 +34,7 @@ from .forms import EventForm
 def event_list(request):
     school = get_user_school(request.user)
     events = Event.objects.filter(school=school)
-    return render(request, "events/event_list.html", {"school": school, "events": events})
+    return render(request, "skoolbit/events/event_list.html", {"school": school, "events": events})
 
 @custom_login_required
 def event_create(request):
@@ -50,7 +50,7 @@ def event_create(request):
             return redirect("skoolbit:event_list")
     else:
         form = EventForm(business_profile=get_business_profile(request.user))
-    return render(request, "events/event_form.html", {"form": form, "school": school})
+    return render(request, "skoolbit/events/event_form.html", {"form": form, "school": school})
 
 @custom_login_required
 def event_update(request, pk):
@@ -63,7 +63,7 @@ def event_update(request, pk):
             return redirect("skoolbit:event_list")
     else:
         form = EventForm(instance=event, business_profile=get_business_profile(request.user))
-    return render(request, "events/event_form.html", {"form": form, "event": event})
+    return render(request, "skoolbit/events/event_form.html", {"form": form, "event": event})
 
 @custom_login_required
 def event_delete(request, pk):
@@ -72,14 +72,14 @@ def event_delete(request, pk):
         event.delete()
         messages.success(request, "Event deleted successfully.")
         return redirect("skoolbit:event_list")
-    return render(request, "events/event_confirm_delete.html", {"event": event})
+    return render(request, "skoolbit/events/event_confirm_delete.html", {"event": event})
 
 
 @custom_login_required
 def teacher_list(request):
     school = get_user_school(request.user)
     teachers = Teacher.objects.filter(school=school).select_related('user')
-    return render(request, "teachers/teacher_list.html", {"teachers": teachers})
+    return render(request, "skoolbit/teachers/teacher_list.html", {"teachers": teachers})
 
 @custom_login_required
 def teacher_create(request):
@@ -94,7 +94,7 @@ def teacher_create(request):
             return redirect("skoolbit:teacher_list")
     else:
         form = TeacherCreateForm(business_profile=get_business_profile(request.user))
-    return render(request, "teachers/teacher_form.html", {"form": form})
+    return render(request, "skoolbit/teachers/teacher_form.html", {"form": form})
 
 @custom_login_required
 def teacher_update(request, pk):
@@ -108,7 +108,7 @@ def teacher_update(request, pk):
             return redirect("skoolbit:teacher_list")
     else:
         form = TeacherUpdateForm(instance=teacher, business_profile=get_business_profile(request.user))
-    return render(request, "teachers/teacher_form.html", {"form": form})
+    return render(request, "skoolbit/teachers/teacher_form.html", {"form": form})
 
 def teacher_detail(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
@@ -121,7 +121,7 @@ def teacher_detail(request, pk):
     
     subject_classes = ClassLevel.objects.filter(subject_teachers=tr_user_profile).distinct()
     
-    return render(request, "teachers/teacher_detail.html", {
+    return render(request, "skoolbit/teachers/teacher_detail.html", {
         "teacher": teacher,
         "classes": classes,
         "subjects": subjects,
@@ -136,7 +136,7 @@ def teacher_delete(request, pk):
         teacher.delete()
         messages.success(request, "Teacher deleted successfully!")
         return redirect("skoolbit:teacher_list")
-    return render(request, "teachers/teacher_confirm_delete.html", {"teacher": teacher})
+    return render(request, "skoolbit/teachers/teacher_confirm_delete.html", {"teacher": teacher})
 
 
 def user_list(request):
@@ -146,12 +146,12 @@ def user_list(request):
         messages.error(request, "You do not have permission to access this page.")
         return redirect('console')
     users = User.objects.filter(user_type__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], company=company)
-    return render(request, "users/user_list.html", {"users": users})
+    return render(request, "skoolbit/users/user_list.html", {"users": users})
 
 def user_detail(request, pk):
     company = get_business_profile(request.user)
     user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"], company=company)
-    return render(request, "users/user_detail.html", {"user": user})
+    return render(request, "skoolbit/users/user_detail.html", {"user": user})
 
 def user_create(request):
     if request.method == "POST":
@@ -162,7 +162,7 @@ def user_create(request):
             return redirect("skoolbit:user_list")
     else:
         form = UserForm(business_profile=get_business_profile(request.user))
-    return render(request, "users/user_form.html", {"form": form})
+    return render(request, "skoolbit/users/user_form.html", {"form": form})
 
 def user_update(request, pk):
     user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"])
@@ -174,7 +174,7 @@ def user_update(request, pk):
             return redirect("skoolbit:user_list")
     else:
         form = UserForm(instance=user, business_profile=get_business_profile(request.user))
-    return render(request, "users/user_form.html", {"form": form})
+    return render(request, "skoolbit/users/user_form.html", {"form": form})
 
 def user_delete(request, pk):
     user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
@@ -182,7 +182,7 @@ def user_delete(request, pk):
         user.delete()
         messages.success(request, "User deleted successfully.")
         return redirect("skoolbit:user_list")
-    return render(request, "users/user_confirm_delete.html", {"user": user})
+    return render(request, "skoolbit/users/user_confirm_delete.html", {"user": user})
 
 def student_list(request):
     school = get_user_school(request.user)
@@ -193,20 +193,20 @@ def student_list(request):
         is_tertiary = request.session['is_tertiary']
     if is_tertiary:
         students = Student.objects.filter(class_level__school=school).select_related("user", "class_level", "sponsor")
-        template = "students/student_list.html"
+        template = "skoolbit/students/student_list.html"
     else:
         students = Pupil.objects.filter(class_level__school=school).select_related("class_level", "guardian")
-        template = "pupils/pupil_list.html"
+        template = "skoolbit/pupils/pupil_list.html"
     return render(request, template, {"students": students})
 
 @custom_login_required
 def student_detail(request, pk):
     if request.session.get('is_tertiary'):
         student = get_object_or_404(Student, pk=pk)
-        template = "students/student_detail.html"
+        template = "skoolbit/students/student_detail.html"
     else:
         student = get_object_or_404(Pupil, pk=pk)
-        template = "pupils/pupil_detail.html"
+        template = "skoolbit/pupils/pupil_detail.html"
     return render(request, template, {"student": student})
 
 @custom_login_required
@@ -223,10 +223,10 @@ def student_create(request):
     else:
         if request.session.get('is_tertiary'):
             form = StudentCreateForm(business_profile=get_business_profile(request.user))
-            template = "students/student_form.html"
+            template = "skoolbit/students/student_form.html"
         else:
             form = PupilForm(business_profile=get_business_profile(request.user))
-            template = "pupils/pupil_form.html"
+            template = "skoolbit/pupils/pupil_form.html"
     return render(request, template, {"form": form})
 
 @custom_login_required
@@ -234,10 +234,10 @@ def student_update(request, pk):
     is_tertiary = request.session.get('is_tertiary', None)
     if is_tertiary:
         student = get_object_or_404(Student, pk=pk)
-        template = "students/student_form.html"
+        template = "skoolbit/students/student_form.html"
     elif is_tertiary is False:
         student = get_object_or_404(Pupil, pk=pk)
-        template = "pupils/pupil_form.html"
+        template = "skoolbit/pupils/pupil_form.html"
     if request.method == "POST":
         if is_tertiary:
             form = StudentUpdateForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
@@ -259,10 +259,10 @@ def student_delete(request, pk):
     is_tertiary = request.session.get('is_tertiary', None)
     if is_tertiary:
         student = get_object_or_404(Student, pk=pk)
-        template = "students/student_confirm_delete.html"
+        template = "skoolbit/students/student_confirm_delete.html"
     elif is_tertiary is False:
         student = get_object_or_404(Pupil, pk=pk)
-        template = "pupils/pupil_confirm_delete.html"
+        template = "skoolbit/pupils/pupil_confirm_delete.html"
     if request.method == "POST":
         student.delete()
         messages.success(request, "Student deleted successfully.")
@@ -274,7 +274,7 @@ def student_delete(request, pk):
 def subject_list(request):
     school = get_user_school(request.user)
     subjects = Subject.objects.filter(school=school).select_related("school").prefetch_related("class_levels").all()
-    return render(request, "academics/subject_list.html", {"subjects": subjects})
+    return render(request, "skoolbit/academics/subject_list.html", {"subjects": subjects})
 
 
 @custom_login_required
@@ -289,7 +289,7 @@ def subject_create(request):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm( business_profile=get_business_profile(request.user))
-    return render(request, "academics/subject_form.html", {"form": form, "title": "Create Subject"})
+    return render(request, "skoolbit/academics/subject_form.html", {"form": form, "title": "Create Subject"})
 
 
 @custom_login_required
@@ -305,14 +305,14 @@ def subject_update(request, pk):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm(instance=subject, business_profile=get_business_profile(request.user))
-    return render(request, "academics/subject_form.html", {"form": form, "title": "Edit Subject"})
+    return render(request, "skoolbit/academics/subject_form.html", {"form": form, "title": "Edit Subject"})
 
 
 # --- Fee Views ---
 def fee_list(request):
     school = get_user_school(request.user)
     fees = Fee.objects.filter(term__session__school=school).select_related("term").prefetch_related("class_levels").all()
-    return render(request, "fees/fee_list.html", {"fees": fees})
+    return render(request, "skoolbit/fees/fee_list.html", {"fees": fees})
 
 
 @custom_login_required
@@ -327,7 +327,7 @@ def fee_create(request):
             messages.error(request, "Please fix the errors below.")
     else:
         form = FeeForm( business_profile=get_business_profile(request.user))
-    return render(request, "fees/fee_form.html", {"form": form, "title": "Create Fee"})
+    return render(request, "skoolbit/fees/fee_form.html", {"form": form, "title": "Create Fee"})
 
 
 @custom_login_required
@@ -343,7 +343,7 @@ def fee_update(request, pk):
             messages.error(request, "Please fix the errors below.")
     else:
         form = FeeForm(instance=fee)
-    return render(request, "fees/fee_form.html", {"form": form, "title": "Edit Fee"})
+    return render(request, "skoolbit/fees/fee_form.html", {"form": form, "title": "Edit Fee"})
 
 
 # --- Academic Session Views ---
@@ -352,7 +352,7 @@ def session_list(request):
     school = get_user_school(request.user)
     set_school_session(request, school)
     sessions = AcademicSession.objects.filter(school=school).select_related('school').all()
-    return render(request, "academics/session_list.html", {"sessions": sessions})
+    return render(request, "skoolbit/academics/session_list.html", {"sessions": sessions})
 
 
 @custom_login_required
@@ -367,7 +367,7 @@ def session_create(request):
     else:
         form = AcademicSessionForm(
             business_profile=get_business_profile(request.user))
-    return render(request, "academics/session_form.html", {"form": form, "title": "Create Session"})
+    return render(request, "skoolbit/academics/session_form.html", {"form": form, "title": "Create Session"})
 
 
 @custom_login_required
@@ -383,7 +383,7 @@ def session_update(request, pk):
     else:
         form = AcademicSessionForm(
             instance=session, business_profile=get_business_profile(request.user))
-    return render(request, "academics/session_form.html", {"form": form, "title": "Edit Session"})
+    return render(request, "skoolbit/academics/session_form.html", {"form": form, "title": "Edit Session"})
 
 
 # --- Term Views ---
@@ -392,7 +392,7 @@ def term_list(request):
     school = get_user_school(request.user)
     set_school_session(request, school)
     terms = Term.objects.filter(session__school=school).select_related('session').all()
-    return render(request, "academics/term_list.html", {"terms": terms})
+    return render(request, "skoolbit/academics/term_list.html", {"terms": terms})
 
 @custom_login_required
 def term_create(request):
@@ -405,7 +405,7 @@ def term_create(request):
             return redirect("skoolbit:term_list")
     else:
         form = TermForm(business_profile=get_business_profile(request.user))
-    return render(request, "academics/term_form.html", {"form": form, "title": "Create Term"})
+    return render(request, "skoolbit/academics/term_form.html", {"form": form, "title": "Create Term"})
 
 
 @custom_login_required
@@ -421,7 +421,7 @@ def term_update(request, pk):
     else:
         form = TermForm(
             instance=term, business_profile=get_business_profile(request.user))
-    return render(request, "academics/term_form.html", {"form": form, "title": "Edit Term"})
+    return render(request, "skoolbit/academics/term_form.html", {"form": form, "title": "Edit Term"})
 
 
 # --- Class Level Views ---
@@ -430,7 +430,7 @@ def classlevel_list(request):
     # Select classes that belong to a school
     school = get_user_school(request.user)
     classes = ClassLevel.objects.filter(school=school).select_related('school').all()
-    return render(request, "academics/classlevel_list.html", {"classes": classes})
+    return render(request, "skoolbit/academics/classlevel_list.html", {"classes": classes})
 
 
 def classlevel_create(request):
@@ -444,7 +444,7 @@ def classlevel_create(request):
     else:
         form = ClassLevelForm(
             business_profile=get_business_profile(request.user))
-    return render(request, "academics/classlevel_form.html", {"form": form, "title": "Create Class Level"})
+    return render(request, "skoolbit/academics/classlevel_form.html", {"form": form, "title": "Create Class Level"})
 
 
 def classlevel_update(request, pk):
@@ -459,7 +459,7 @@ def classlevel_update(request, pk):
     else:
         form = ClassLevelForm(
             instance=classlevel, business_profile=get_business_profile(request.user))
-    return render(request, "academics/classlevel_form.html", {"form": form, "title": "Edit Class Level"})
+    return render(request, "skoolbit/academics/classlevel_form.html", {"form": form, "title": "Edit Class Level"})
 
 
 @custom_login_required
@@ -497,14 +497,14 @@ def school_profile_update(request, pk):
     else:
         form = SchoolProfileForm(instance=profile)
 
-    return render(request, "school/school_profile.html", {"form": form, "profile": profile})
+    return render(request, "skoolbit/school/school_profile.html", {"form": form, "profile": profile})
 
 
 def index(request):
     context = {
         "show_feature":True,"year":2025
     }
-    return render(request, 'school/index.html', context)
+    return render(request, 'skoolbit/school/index.html', context)
 
 
 @custom_login_required
@@ -558,4 +558,4 @@ def dashboard(request):
         'school_profile': school_profile,
     }
     # Render the dashboard template with the school profile
-    return render(request, 'school/dashboard.html', context)
+    return render(request, 'skoolbit/school/dashboard.html', context)

@@ -1,0 +1,35 @@
+{% extends "skoolbit/base.html" %}
+{% block content %}
+<h2>Class Levels</h2>
+<a href="{% url 'skoolbit:classlevel_create' %}" class="btn btn-primary">+ New Class</a>
+<table class="table mt-3">
+    <tr>
+        <th>Name</th>
+        <th>School</th>
+        <th>Class Teacher</th>
+        <th>Subject Teachers</th>
+        <th>Description</th>
+        <th>Actions</th>
+    </tr>
+    {% for c in classes %}
+    <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.school.name }}</td>
+        <td>{{ c.class_teacher }}</td>
+        <td>
+            {% for t in c.subject_teachers.all %}
+            <span class="badge bg-info text-dark">{{ t }}</span>
+            {% empty %}
+            -
+            {% endfor %}
+        </td>
+        <td>{{ c.description|default:"-" }}</td>
+        <td><a href="{% url 'skoolbit:classlevel_update' c.pk %}" class="btn btn-sm btn-warning">Edit</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No class levels yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

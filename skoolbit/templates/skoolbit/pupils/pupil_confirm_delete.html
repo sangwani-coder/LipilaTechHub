@@ -1,0 +1,12 @@
+{% extends "skoolbit/base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Delete Student</h2>
+  <p>Are you sure you want to delete <strong>{{ student.get_full_name }}</strong> ({{ student.admission_number }})?</p>
+  <form method="post" action="{% url 'skoolbit:student_delete' student.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'skoolbit:student_list' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

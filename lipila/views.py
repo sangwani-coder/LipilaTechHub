@@ -33,38 +33,20 @@ from .forms import CollectionForm
 
 # ---- Collection POS ----
 def collection_pos(request):
-    if request.user.user_type =='admin':
-        cashier = get_object_or_404(User, pk=request.user.pk)
-    else:
-        messages.info(request, 'Permission Denied! Contact administrator.')
-        return render(request, 'failed.html')
-    from django.utils.dateparse import parse_datetime
-
-    shift_start = request.session.get("shift_start")
-    if shift_start:
-        shift_start = parse_datetime(shift_start)
-
     if request.method == "POST":
         form = CollectionForm(request.POST)
         if form.is_valid():
             collection = form.save(commit=False)
             collection.business = get_business_profile(request.user)
-            collection.transaction_id = f"TXN{cashier.pk}{Collection.objects.count()+1}"  # Simple txn id
             collection.save()
             messages.success(request, "Payment request created successfully!")
             return redirect("lipila:collection_pos")
     else:
         form = CollectionForm()
         
-    collections = cashier.collections.order_by("-created_on")
-    return render(request, "lipila/collection_pos.html", {
-        "form": form,
-        "collections": collections,
-        "cashier": cashier,
-        "shift_start": shift_start,
-        })
+    return render(request, "lipila/collection_pos.html", {"form": form,})
   
-# @custom_login_required
+@custom_login_required
 def dashboard_view(request):
     # Calculate total collections for today
     today = timezone.localtime(timezone.now()).date()
