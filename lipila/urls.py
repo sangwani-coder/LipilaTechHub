@@ -11,9 +11,6 @@ urlpatterns = [
     path('', views.dashboard_view, name='dashboard'),    
     # Collection POS
     path("collections/", views.collection_pos, name="collection_pos"),
-    # Template Views urls
-    path('success/', TemplateView.as_view(template_name='success.html'), name='success'),
-    path('failure/', TemplateView.as_view(template_name='failed.html'), name='fail'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,
