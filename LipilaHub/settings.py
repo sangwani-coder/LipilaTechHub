@@ -51,7 +51,6 @@ INSTALLED_APPS = [
     'patron',
     'hr_hub',
     'sales',
-    'investment',
     'commanddesk',
     'api',
     'lipila',
@@ -233,10 +232,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
-    os.path.join(BASE_DIR, 'investment/static/')
-    ]
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

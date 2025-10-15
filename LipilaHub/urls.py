@@ -16,7 +16,6 @@ urlpatterns = [
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
     path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
     # LBS Apps
-    path('investment/', include(('investment.urls', 'investment'), namespace='investment')),
     path('quickquote/', include(('sales.urls', 'sales'), namespace='quickquote')),
     path('hr-hub/', include(('hr_hub.urls', 'hr_hub'), namespace='hr')),
     path('skoolbit/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),

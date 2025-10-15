@@ -20,7 +20,7 @@ app.config_from_object('django.conf:settings',
 app.autodiscover_tasks()
 
 # Create the Celery app instance
-app = Celery('your_project')
+app = Celery('project_name')
 
 # Configure Celery using settings from Django settings.py
 app.config_from_object('django.conf:settings', namespace='CELERY')
@@ -28,12 +28,4 @@ app.config_from_object('django.conf:settings', namespace='CELERY')
 # Discover and auto-register tasks from all installed apps
 app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
 
-# Set up the periodic tasks
-app.conf.beat_schedule = {
-    'process-payouts-every-2-weeks': {
-        'task': 'investment.tasks.process_biweekly_payouts',
-        'schedule': 1209600.0,  # 14 days in seconds
-        # Alternatively using crontab:
-        # 'schedule': crontab(day_of_week='mon', hour=8, minute=0),
-    },
-}
+# Set up the periodic tasks below

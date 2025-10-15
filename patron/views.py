@@ -17,11 +17,6 @@ def index(request):
 def dashboard(request):
     request.session["last_login"] = now.strftime("%Y-%m-%d %H:%M:%S")
     user = request.user
-    try:
-        if user.investor_profile:
-            return redirect(reverse("investment:investor_dashboard"))
-    except Exception:
-        pass
     business = get_business_profile(request.user)
 
     if business:

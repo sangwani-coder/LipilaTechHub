@@ -78,7 +78,7 @@
   <div class="d-flex align-items-center justify-content-between mb-3">
     <div>
       <h1 class="h4 mb-0">Management Console</h1>
-      <small class="text-muted">Gateway to services: QuickQuote • LBS-HR • LBS-Investments • Lipila</small>
+      <small class="text-muted">Gateway to services: QuickQuote • LBS-HR • Lipila</small>
     </div>
     <button class="btn btn-outline-primary d-lg-none" id="toggleSidebar">
       <i class="bi bi-list"></i> Menu
@@ -148,23 +148,6 @@
             <a href="{% url 'hr:dashboard' %}"><i class="bi bi-gear"></i> Settings</a>
           </div>
         </div>
-
-        <!-- LBS-Investments -->
-        <div class="px-2">
-          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#invMenu" aria-expanded="false">
-            <i class="bi bi-pie-chart"></i> LBS-Investments
-            <i class="bi bi-chevron-down float-end"></i>
-          </button>
-          <div id="invMenu" class="collapse submenu">
-            <a href="{% url 'investment:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-            <a href="{#}"><i class="bi bi-person-lines-fill"></i> Investors</a>
-            <a href="{#}"><i class="bi bi-stack"></i> Portfolios</a>
-            <a href="{#}"><i class="bi bi-handbag"></i> Commitments</a>
-            <a href="{#}"><i class="bi bi-arrow-down-circle"></i> Disbursements</a>
-            <a href="{#}"><i class="bi bi-file-bar-graph"></i> Reports</a>
-            <a href="{#}"><i class="bi bi-gear"></i> Settings</a>
-          </div>
-        </div>
       </aside>
     </div>
 
@@ -192,18 +175,6 @@
               </div>
               <p class="mt-2 mb-3 text-muted">Employees, attendance, leave & payroll—centralized and compliant.</p>
               <a href="{% url 'hr:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-xl-3">
-          <div class="card h-100">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">LBS-Investments</h5>
-                <i class="bi bi-pie-chart"></i>
-              </div>
-              <p class="mt-2 mb-3 text-muted">Manage investors, portfolios, commitments, and disbursements.</p>
-              <a href="{% url 'investment:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
             </div>
           </div>
         </div>

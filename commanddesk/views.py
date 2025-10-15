@@ -155,24 +155,19 @@ def index(request):
     testimonials = Testimonial.objects.filter(is_approved=True)
     # dictionary of ads
     ads = [
-        # {
-        #     "ad_header": "Chafwa",
-        #     "ad_title": "Manage Donations Seamlessly",
-        #     "ad_text": "Simplify donation management with Chafwa. Track, acknowledge, and report donations effortlessly.",
-        #     "ad_link": reverse("features") + "#patron"
-        # },
-        # {
-        #     "ad_header": "LBS-Investment",
-        #     "ad_title": "Grow Your Wealth with LBS-Investment",
-        #     "ad_text": "Manage your investments with ease using LBS-Investment. Track portfolios, analyze performance, and make informed decisions.",
-        #     "ad_link": reverse("features") + "#investment"
-        # },
-        # {
-        #     "ad_header": "LBS-HR",
-        #     "ad_title": "Streamline HR Processes with LBS-HR",
-        #     "ad_text": "Simplify employee management with LBS-HR. From recruitment to payroll, handle all HR tasks in one place.",
-        #     "ad_link": reverse("features") + "#hr"
-        # },
+        {
+            "ad_header": "Patron",
+            "ad_title": "Manage Donations Seamlessly",
+            "ad_text": "Simplify donation management with Patron. Track, acknowledge, and report donations effortlessly.",
+            "ad_link": reverse("features") + "#patron"
+        },
+        
+        {
+            "ad_header": "LBS-HR",
+            "ad_title": "Streamline HR Processes with LBS-HR",
+            "ad_text": "Simplify employee management with LBS-HR. From recruitment to payroll, handle all HR tasks in one place.",
+            "ad_link": reverse("features") + "#hr"
+        },
         {
             "ad_header": "QuickSale",
             "ad_title": "Boost Your Sales with QuickSale",
