@@ -9,7 +9,7 @@ environ.Env.read_env()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = env('SECRET_KEY')
-DEBUG = True
+DEBUG = False
 BASE_URL = env('BASE_URL')
 ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116', '127.0.0.1']
 
@@ -52,7 +52,6 @@ INSTALLED_APPS = [
     'hr_hub',
     'sales',
     'commanddesk',
-    'api',
     'lipila',
     'rest_framework',
     'rest_framework.authtoken',

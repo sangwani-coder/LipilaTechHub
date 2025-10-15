@@ -1,7 +1,8 @@
 from django.test import TestCase
 from unittest.mock import patch
 from unittest import skip
-from api.momo import MtnMomo
+from unittest.mock import patch, MagicMock
+from lipila.momo_services.services import MtnMomo, initialize_mtn_sandbox_and_tokens
 
 class MtnMomoTestCase(TestCase):
 
@@ -9,15 +10,15 @@ class MtnMomoTestCase(TestCase):
         self.reference_id = 'test_ref'
         self.transaction_id = 'test_id'
         self.mtn_momo = MtnMomo()
+        self.mtn_momo.subscription_key = "test_sub_key"
 
-    @patch('api.momo.redis_client.get')
-    @patch('api.momo.make_request')
+    @patch('lipila.momo_services.services.redis_client.get')
+    @patch('lipila.momo_services.services.make_request')
     def test_request_to_pay(self, mock_make_request, mock_redis):
         mock_response = {"status": "pending"}
         mock_make_request.return_value = mock_response
         mock_redis.return_value = 'test_api_token'
         
-        self.mtn_momo.subscription_key = "test_collections_key"
         response = self.mtn_momo.request_to_pay(
             transaction_id=self.transaction_id, amount="100", payer="test_payer")
 
@@ -26,8 +27,8 @@ class MtnMomoTestCase(TestCase):
             'https://sandbox.momodeveloper.mtn.com/collection/v1_0/requesttopay',
             {
                 'X-Reference-Id': self.transaction_id,
-                'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
-                'X-Target-Environment': self.mtn_momo.x_target_environment,
+                'Ocp-Apim-Subscription-Key': 'test_sub_key',
+                'X-Target-Environment': 'sandbox',
                 'Authorization': 'test_api_token',
                 'Content-Type': 'application/json'
             },
@@ -42,15 +43,13 @@ class MtnMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_make_request.return_value)
 
-
-    @patch('api.momo.redis_client.get')
-    @patch('api.momo.make_request')
+    @patch('lipila.momo_services.services.redis_client.get')
+    @patch('lipila.momo_services.services.make_request')
     def test_transfer(self, mock_make_request, mock_redis):
         mock_response = {"status": "pending"}
         mock_make_request.return_value = mock_response
         mock_redis.return_value = 'test_api_token'
         
-        self.mtn_momo.subscription_key = "test_disbuserment_key"
         response = self.mtn_momo.transfer(
             transaction_id=self.transaction_id, amount="100", payee="test_payee")
 
@@ -59,8 +58,8 @@ class MtnMomoTestCase(TestCase):
             'https://sandbox.momodeveloper.mtn.com/disbursement/v1_0/transfer',
             {
                 'X-Reference-Id': self.transaction_id,
-                'Ocp-Apim-Subscription-Key': 'test_disbuserment_key',
-                'X-Target-Environment': self.mtn_momo.x_target_environment,
+                'Ocp-Apim-Subscription-Key': 'test_sub_key',
+                'X-Target-Environment': 'sandbox',
                 'Authorization': 'test_api_token',
                 'Content-Type': 'application/json'
             },
@@ -75,9 +74,8 @@ class MtnMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_make_request.return_value)
 
-    @patch('api.mtn_service.redis_client.get')
-    @patch('api.momo.make_request')
-    @skip("This test is failing")  # Remove this line after fixing the and or test code
+    @patch('lipila.momo_services.services.redis_client.get')
+    @patch('lipila.momo_services.services.make_request')
     def test_get_payment_status(self, mock_make_request, mock_redis):
         mock_response = {"status": "success"}
         mock_make_request.return_value = mock_response
@@ -90,15 +88,15 @@ class MtnMomoTestCase(TestCase):
             'GET',
             f'https://sandbox.momodeveloper.mtn.com/collection/v1_0/requesttopay/{self.transaction_id}',
             {
-                'X-Target-Environment': self.mtn_momo.x_target_environment,
-                'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
+                'X-Target-Environment': 'sandbox',
+                'Ocp-Apim-Subscription-Key': 'test_sub_key',
                 'Authorization': 'test_api_token'
             }
         )
         self.assertEqual(response, mock_response)
 
-    @patch('api.momo.redis_client.get')
-    @patch('api.momo.make_request')
+    @patch('lipila.momo_services.services.redis_client.get')
+    @patch('lipila.momo_services.services.make_request')
     def test_get_account_balance(self, mock_make_request, mock_redis):
         # Set up mock response
         mock_response = {"balance": 5000}
@@ -113,11 +111,33 @@ class MtnMomoTestCase(TestCase):
             'GET',
             'https://sandbox.momodeveloper.mtn.com/disbursement/v1_0/account/balance',
             {
-                'X-Target-Environment': self.mtn_momo.x_target_environment,
-                'Ocp-Apim-Subscription-Key': self.mtn_momo.subscription_key,
+                'X-Target-Environment': 'sandbox',
+                'Ocp-Apim-Subscription-Key': 'test_sub_key',
                 'Authorization': 'test_api_token'
             }
         )
 
         # Assert the response matches the mocked response
         self.assertEqual(response, mock_response)
+
+class TestInitializeMtnSandboxAndTokens(TestCase):
+    @patch("LipilaHub.settings.MTN_COLLECTIONS_KEY", "test_sub_key")
+    @patch("LipilaHub.settings.MTN_DISBURSEMENT_KEY", "test_sub_key")
+    @patch("lipila.momo_services.utils.generate_transaction_id")
+    @patch("lipila.momo_services.services.MtnMomo")
+    def test_initialize_mtn_sandbox_success(self, mock_mtn_momo, mock_generate_transaction_id):
+        """Test successful initialization of MTN sandboxes and tokens."""
+        mock_generate_transaction_id.return_value = "test_transaction_id"
+        mock_instance = MagicMock()
+        mock_mtn_momo.return_value = mock_instance
+        initialize_mtn_sandbox_and_tokens()      
+                
+        # Assert sandbox provisioning and token retrieval were called
+        self.assertTrue(mock_instance.provision_sandbox.called)
+        self.assertTrue(mock_instance.get_access_token.called)
+        
+        # Verify calls for the specific endpoints
+        calls = [mock_instance.get_access_token.call_args_list[0][0][0],  # First endpoint
+                 mock_instance.get_access_token.call_args_list[1][0][0]]  # Second endpoint
+        self.assertIn("collection", calls)
+        self.assertIn("disbursement", calls)

@@ -2,7 +2,6 @@ from django.urls import reverse
 from unittest.mock import patch
 from rest_framework.test import APITestCase
 from rest_framework import status
-from api.views import AirtelTransactionViewSet
 from lipila.models import Collection
 from django.contrib.auth import get_user_model
 User = get_user_model()
@@ -12,7 +11,6 @@ class TestAirtelCollectionRequestViewSet(APITestCase):
         """Set up the test environment."""
         self.payment_url = reverse('api:airtel-transactions-list')
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.view = AirtelTransactionViewSet.as_view({'post': 'create'})
         self.payment_data = {
             'api_user': self.user.pk,
             'wallet_type': 'airtel',
@@ -30,9 +28,9 @@ class TestAirtelCollectionRequestViewSet(APITestCase):
             "payee": "0970000001",
         }
 
-    @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
-    @patch("api.views.AirtelMomo.request_payment")
-    @patch("api.views.AirtelMomo.authorization")
+    @patch("lipila.momo_services.services.generate_transaction_id", return_value="TESTTXN12345")
+    @patch("lipila.momo_services.services.AirtelMomo.request_payment")
+    @patch("lipila.momo_services.services.AirtelMomo.authorization")
     def test_create_payment_request_success(self, mock_auth, mock_payment, mock_generate_transaction_id):
         """Test successful creation of a payment request."""
         mock_auth.authorization.return_value = 'access_token'
@@ -48,9 +46,9 @@ class TestAirtelCollectionRequestViewSet(APITestCase):
         self.assertIn("message", response.data)
         self.assertEqual(response.data['message'], "Payment request initiated successfully")
 
-    @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
-    @patch("api.views.AirtelMomo.disburse")
-    @patch("api.views.AirtelMomo.authorization")
+    @patch("lipila.momo_services.services.generate_transaction_id", return_value="TESTTXN12345")
+    @patch("lipila.momo_services.services.AirtelMomo.disburse")
+    @patch("lipila.momo_services.services.AirtelMomo.authorization")
     def test_create_disbursement_request_success(self, mock_auth, mock_disburse, mock_generate_transaction_id):
         """Test successful creation of a disbursement request."""
         mock_auth.authorization.return_value = 'access_token'
@@ -64,9 +62,9 @@ class TestAirtelCollectionRequestViewSet(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['status'], "pending")
 
-    @patch("api.views.generate_transaction_id", return_value="TESTTXN12345")
-    @patch("api.views.AirtelMomo.get_transaction_status")
-    @patch("api.views.AirtelMomo.authorization")
+    @patch("lipila.momo_services.services.generate_transaction_id", return_value="TESTTXN12345")
+    @patch("lipila.momo_services.services.AirtelMomo.get_transaction_status")
+    @patch("lipila.momo_services.services.AirtelMomo.authorization")
     def test_get_transaction_status(self, mock_auth, mock_retrieve, mock_generate_transaction_id):
         """Test retrieving the status transaction."""
         mock_auth.authorization.return_value = 'access_token'

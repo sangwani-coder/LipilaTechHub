@@ -22,8 +22,8 @@ class MtnDisbursementTests(APITestCase):
             'payee': '0966554433'
         }
 
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.transfer')
+    @patch('lipila.momo_services.services.generate_transaction_id')
+    @patch('lipila.momo_services.services.MtnMomo.transfer')
     def test_create_disbursement_request_success(self, mock_transfer, mock_transaction_id):
         """Test successful creation of a disbursement request with MTN API response."""
         # Mocking MTN API responses
@@ -36,8 +36,8 @@ class MtnDisbursementTests(APITestCase):
         self.assertEqual(Disbursement.objects.get(
             transaction_id='txn456').status, 'pending')
 
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.transfer')
+    @patch('lipila.momo_services.services.generate_transaction_id')
+    @patch('lipila.momo_services.services.MtnMomo.transfer')
     def test_create_disbursement_request_failed(self, mock_transfer, mock_transaction_id):
         """Test badrequest of a disbursement request"""
         # Mocking MTN API responses
@@ -49,7 +49,7 @@ class MtnDisbursementTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         
 
-    @patch('api.views.MtnMomo.get_transaction_status')
+    @patch('lipila.momo_services.services.MtnMomo.get_transaction_status')
     def test_retrieve_disbursement_status_success(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -67,7 +67,7 @@ class MtnDisbursementTests(APITestCase):
         disbursement.refresh_from_db()
         self.assertEqual(disbursement.status, 'successful')
 
-    @patch('api.views.MtnMomo.get_transaction_status')
+    @patch('lipila.momo_services.services.MtnMomo.get_transaction_status')
     def test_retrieve_disbursement_status_failed(self, mock_get_status):
         """Test retrieval of disbursement status."""
         # Create a disbursement transaction for retrieval
@@ -115,8 +115,8 @@ class MtnCollectionTests(APITestCase):
             'payer': '0966554433'
         }
                 
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.request_to_pay')
+    @patch('lipila.momo_services.services.generate_transaction_id')
+    @patch('lipila.momo_services.services.MtnMomo.request_to_pay')
     def test_create_payment_request_success(self, mock_request_to_pay, mock_transaction_id):
         """Test successful creation of a payment request with MTN API response."""
         # Mocking MTN API responses
@@ -129,8 +129,8 @@ class MtnCollectionTests(APITestCase):
         self.assertEqual(Collection.objects.get(
             transaction_id='txn123').status, 'pending')
 
-    @patch('api.views.generate_transaction_id')
-    @patch('api.views.MtnMomo.request_to_pay')
+    @patch('lipila.momo_services.services.generate_transaction_id')
+    @patch('lipila.momo_services.services.MtnMomo.request_to_pay')
     def test_create_payment_request_failed_400(self, mock_request_to_pay, mock_transaction_id):
         """Test failing request."""
         # Mocking MTN API responses
@@ -142,7 +142,7 @@ class MtnCollectionTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
                
 
-    @patch('api.views.MtnMomo.get_payment_status')
+    @patch('lipila.momo_services.services.MtnMomo.get_payment_status')
     def test_retrieve_payment_status_success(self, mock_get_status):
         """Test retrieval of payment status."""
         # Mock MTN API response
@@ -158,7 +158,7 @@ class MtnCollectionTests(APITestCase):
         payment.refresh_from_db()
         self.assertEqual(payment.status, 'successful')
 
-    @patch('api.views.MtnMomo.get_payment_status')
+    @patch('lipila.momo_services.services.MtnMomo.get_payment_status')
     def test_retrieve_payment_status_failed(self, mock_get_status):
         """Test retrieval of payment status."""
         # Create a payment transaction for retrieval

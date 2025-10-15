@@ -6,11 +6,10 @@ from rest_framework.response import Response
 from uuid import uuid4
 import requests
 import json
-
 import random
 import string
 
-
+    
 def generate_reference():
     """Generate a reference number with two uppercase letters and a 6-digit number."""
     prefix = ''.join(random.choices(string.ascii_uppercase, k=2))  # Two uppercase letters

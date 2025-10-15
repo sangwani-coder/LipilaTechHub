@@ -11,7 +11,6 @@ urlpatterns = [
     path('admin/doc/', include('django.contrib.admindocs.urls')),
     path('admin/', admin.site.urls),
     path('', include('commanddesk.urls')),
-    path('api/', include(('api.urls', 'api'), namespace='api')),
     path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
     path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),

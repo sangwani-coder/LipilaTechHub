@@ -15,7 +15,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
 import qrcode
 import io
-from api.utils import generate_reference
+from lipila.momo_services.utils import generate_reference
 from commanddesk.models import Business, Promotion
 from commanddesk.decorators import (
     custom_login_required, business_account_required)

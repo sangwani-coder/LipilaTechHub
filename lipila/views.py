@@ -14,11 +14,10 @@ from django.http import JsonResponse
 from rest_framework import status
 import requests
 import json
-from api.momo import MtnMomo
+from lipila.momo_services.services import MtnMomo
+from lipila.momo_services.utils import generate_reference
 
 cache = settings.REDIS_CLIENT
-
-from api.utils import generate_reference
 from commanddesk.decorators import custom_login_required
 from commanddesk.models import Business
 from .utils import get_business_profile

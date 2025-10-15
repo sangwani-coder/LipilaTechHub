@@ -2,9 +2,9 @@
 import json
 from django.conf import settings
 from rest_framework.response import Response
-from api.utils import make_request
-from api.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
-from api.utils import generate_transaction_id
+from .utils import make_request
+from .utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
+from .utils import generate_transaction_id
 
 redis_client = settings.REDIS_CLIENT
 
@@ -30,14 +30,13 @@ class AirtelMomo:
             'Content-Type': 'application/json',
             'Accept': '*/*',
         }
-
+        print('Defining data')
         data = {
             "client_id": client_id,
             "client_secret": client_secret,
             "grant_type": "client_credentials"
         }
         # Production -- https://openapi.airtel.africa/
-
         url = f'{self.BASE_URL}/auth/oauth2/token/'
         response = make_request('POST', url, headers=headers, payload=data)
 
@@ -402,3 +401,33 @@ class MtnMomo(MTNBase):
             'Authorization': self.get_access_token('disbursement'),
         }
         return make_request('GET', url, headers)
+    
+
+def initialize_mtn_sandbox_and_tokens():
+    """Provision sandbox and initialize API tokens for MTN."""
+    print(f"Initializing MTN sandbox and token.")
+    api_key1 = redis_client.get("api_key_collection")
+    # api_key2 = redis_client.get("api_key_disbursement")
+    cache_key_col = redis_client.get("mtn_access_token_collection")
+    # cache_key_dis = redis_client.get("mtn_access_token_disbursement")
+
+    endpoints = [
+        ("collection", settings.MTN_COLLECTIONS_KEY),
+        ("disbursement", settings.MTN_DISBURSEMENT_KEY),
+    ]
+
+    # Check if tokens are missing or expired
+    if api_key1 is None or cache_key_col is None:
+        for endpoint, subscription_key in endpoints:
+            try:
+                mtn_momo = MtnMomo()
+                mtn_momo.subscription_key = subscription_key
+                mtn_momo.provision_sandbox(endpoint)
+                mtn_momo.get_access_token(endpoint)
+                print(
+                    f"Successfully initialized MTN {endpoint} sandbox and token.")
+            except Exception as e:
+                print(f"Failed to initialize MTN {endpoint} sandbox and token: {str(e)}")
+        return "Successfully initialized mtn sandbox"
+    else:
+        return "Tokens still valid"

@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from api.more_utils import initialize_mtn_sandbox_and_tokens
+from lipila.momo_services.services import initialize_mtn_sandbox_and_tokens
 
 class Command(BaseCommand):
     help = 'Initialize MTN sandbox and tokens'
