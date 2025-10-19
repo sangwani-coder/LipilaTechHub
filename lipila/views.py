@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.db import models
@@ -7,7 +7,6 @@ from django.utils import timezone
 from django.urls import reverse
 
 # Update the views to match new logic
-from django.contrib.auth import logout
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
@@ -86,6 +85,7 @@ def create_transaction():
     Implement in utils. Update doc string afterwards.
     """
     pass
+
 
 def update_transaction_status():
     """
@@ -197,7 +197,6 @@ def check_payment_status(request, reference_id, transaction_type):
         else:
             return JsonResponse({'status': response.data['reason']}, status=response.status_code)
     return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
-
 
 @csrf_exempt
 def mtn_callback(request):
