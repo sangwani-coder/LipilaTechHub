@@ -97,45 +97,5 @@
         <a href="{% url 'get_started' %}"
             class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-full text-lg font-semibold transition">Discover More</a>
     </div>
-    {% if ads %}
-    <div class="card lg-screen" id="ads-container">
-        {% for ad in ads %}
-        <div class="ad-slide" style="{% if not forloop.first %}display:none;{% endif %}">
-            <div class="card-header">{{ad.ad_header}}</div>
-            <div class="card-body">
-                <div class="card-title">{{ad.ad_title}}</div>
-                <p class="card-text">{{ad.ad_text}}</p>
-                <a href="{{ad.ad_link}}"
-                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-lg font-semibold transition">Learn
-                    More</a>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% for ad in ads %}
-    <div class="card sm-screen">
-        <div class="card-header">{{ad.ad_header}}</div>
-        <div class="card-body">
-            <div class="card-title">{{ad.ad_title}}</div>
-            <p class="card-text">{{ad.ad_text}}</p>
-            <a href="{{ad.ad_link}}"
-                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-lg font-semibold transition">Learn
-                More</a>
-        </div>
-    </div>
-    {% endfor %}
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const slides = document.querySelectorAll('#ads-container .ad-slide');
-            let current = 0;
-            setInterval(() => {
-                slides[current].style.display = 'none';
-                current = (current + 1) % slides.length;
-                slides[current].style.display = '';
-            }, 60000); // Change every 60 seconds
-        });
-    </script>
-    {% endif %}
 </div>
 {% endblock %}

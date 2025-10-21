@@ -152,38 +152,9 @@ def index(request):
     """
         
     testimonials = Testimonial.objects.filter(is_approved=True)
-    # dictionary of ads
-    ads = [
-        {
-            "ad_header": "Patron",
-            "ad_title": "Manage Donations Seamlessly",
-            "ad_text": "Simplify donation management with Patron. Track, acknowledge, and report donations effortlessly.",
-            "ad_link": reverse("features") + "#patron"
-        },
-        
-        {
-            "ad_header": "LBS-HR",
-            "ad_title": "Streamline HR Processes with LBS-HR",
-            "ad_text": "Simplify employee management with LBS-HR. From recruitment to payroll, handle all HR tasks in one place.",
-            "ad_link": reverse("features") + "#hr"
-        },
-        {
-            "ad_header": "QuickSale",
-            "ad_title": "Boost Your Sales with QuickSale",
-            "ad_text": "Create Smart Quotes and Invoices, Manage leads, track performance, and close deals faster.",
-            "ad_link": reverse("features") + "#sales"
-        },
-        {
-            "ad_header": "SkoolBit",
-            "ad_title": "Run Your School with SkoolBit",
-            "ad_text": "Manage school operations efficiently with SkoolBit. From admissions to grading, streamline all processes in one platform.",
-            "ad_link": reverse("features") + "#SkoolBit"
-        }
-    ]
     context = {
         "testimonials": testimonials,
         "show_feature": True,
-        "ads": ads,
         "year": 2025,
     }
     return render(request, "index.html", context)
