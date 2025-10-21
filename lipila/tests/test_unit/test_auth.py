@@ -8,7 +8,7 @@ User = get_user_model()
 
 from lipila.models import UserPayLaterAccount
 from commanddesk.models import Business
-from lipila.tokens import business_activation_token
+from accounts_manager.tokens import business_activation_token
 
 
 class AuthManagementViewsTests(TestCase):

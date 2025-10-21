@@ -88,17 +88,6 @@ def console(request):
     min_purchase_amount = 0
     max_purchase_amount = 0
     discount_value = 0
-    if business.discounts.is_active():
-        # Set Discounts (if active)
-        discount_value = business.discounts.value
-        if business.discounts.discount_type == "percentage":
-            customer_discount = business.discounts.value / 100
-        else:
-            customer_discount = (
-                business.discounts.value / business.discounts.max_purchases
-            )
-        min_purchase_amount = business.discounts.min_purchase_amount
-        max_purchase_amount = business.discounts.max_purchase_amount
 
     context = {
         # "transactions": transactions,
@@ -120,7 +109,6 @@ def console(request):
         "customer_discount": customer_discount,
         "min_purchase_amount": min_purchase_amount,
         "max_purchase_amount": max_purchase_amount,
-        "discount_type": business.discounts.discount_type,
         "business": business,
     }
     return render(request, "commanddesk/console.html", context)

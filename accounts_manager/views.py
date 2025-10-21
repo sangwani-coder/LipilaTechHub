@@ -4,29 +4,26 @@ from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, get_user_model
 from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
-from django.shortcuts import render, redirect
 from django.contrib.auth.views import (
     PasswordResetView, 
     PasswordResetDoneView,
     PasswordResetConfirmView,
     PasswordResetCompleteView
 )
-from commanddesk.models import Business
-from commanddesk.decorators import custom_login_required
+from .tokens import business_activation_token
 from .forms import (UserRegistrationForm, BusinessSignupForm,
                     UserEditForm, BusinesseForm)
-from lipila.tokens import business_activation_token
+from commanddesk.models import Business
+from commanddesk.decorators import custom_login_required
 from lipila.utils import get_business_profile
-from django.http import JsonResponse
 from zambia_geo.utils import get_city_choices
-from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
@@ -152,7 +149,6 @@ def register_account_admin(request):
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
-            user.role = 'admin'
             user.save()
             messages.success(request, "Admin account created successfully. Please register your business next.")
             # Automatically log in the user after registration
@@ -200,6 +196,11 @@ def register_business(request):
 
             messages.success(request, "Business account created. Please check your email to activate it.")
             return redirect("console")
+        else:
+            print('Error', form.errors)
+            messages.error(request, form.errors)
+            form = BusinessSignupForm()
+            return render(request, "accounts/register_business.html", {"form": form})
     else:
         form = BusinessSignupForm()
     return render(request, "accounts/register_business.html", {"form": form})
