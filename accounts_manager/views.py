@@ -247,15 +247,20 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            # Determine redirection based on user type
-            try:
-                Business.objects.get(admin=user)
+            # Determine redirection based on user role
+            success_url = ''
+            if user.role == 'admin':
                 success_url = request.build_absolute_uri(reverse("console"))
                 messages.success(request, "Successfully logged in. Welcome to LBS.")
-            except Business.DoesNotExist:
-                success_url = request.build_absolute_uri(
-                    reverse("patron:dashboard")
-                )
+            elif user.role == 'creator' or user.role == 'patron':
+                success_url = request.build_absolute_uri(reverse("patron:dashboard"))
+                messages.success(request, "Successfully logged in. Welcome to LBS Patron.")
+            elif user.role == 'teacher' or user.role == 'student' or user.role == 'guardian':
+                success_url = request.build_absolute_uri(reverse("skoolbit:user_dashboard"))
+                messages.success(request, "Successfully logged in. Welcome to Skoolbit.")
+            elif user.role == 'client':
+                success_url = request.build_absolute_uri(reverse("lipila:dashboard"))
+                messages.success(request, "Successfully logged in. Welcome to Lipila.")
 
             # If request is AJAX, return JSON
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':

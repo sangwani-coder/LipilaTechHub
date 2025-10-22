@@ -46,31 +46,8 @@ def collection_pos(request):
   
 @custom_login_required
 def dashboard_view(request):
-    # Calculate total collections for today
-    today = timezone.localtime(timezone.now()).date()
-    cashier_profile = get_business_profile(request.user)
-    
-    user_collections = Collection.objects.filter(
-        created_on__date=today,
-        status='successful',
-        user=cashier_profile,
-        object_id=request.user.id,
-    )
-    total_collections = user_collections.count()
-    # Aggregate total amount collected today
-    total_amount = user_collections.aggregate(total_amount=models.Sum('amount'))['total_amount'] or 0
-    # Aggregate total amount collected all time
-    all_collections = Collection.objects.filter(
-        user=cashier_profile,
-        status='successful')
-    total_amount_all_time = all_collections.aggregate(
-            total_amount=models.Sum('amount'))['total_amount'] or 0
-    collections = all_collections.order_by("-created_on")[:5]
+        
     context = {
-        "total_collections": total_collections,
-        "total_amount": total_amount,
-        "total_amount_all_time": total_amount_all_time,
-        "collections": collections,
     }
     
     return render(request, "lipila/dashboard.html", context)

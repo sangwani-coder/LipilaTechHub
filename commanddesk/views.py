@@ -29,12 +29,7 @@ def console(request):
         if business.category == 'education':
             return redirect(reverse('skoolbit:dashboard'))
     else:
-        # manage staff users, redirect to admin dashboard
-        if request.user.is_staff:
-            return redirect(reverse("dashboard"))
-        return redirect(
-            reverse("patron:dashboard")
-        )
+        return redirect("accounts:register_business")
 
     # # Get transactions (Collections, Withdrawals)
     # transactions_list = Transaction.objects.filter(
@@ -119,11 +114,7 @@ def dashboard_view(request):
     Renders the admin dashboard
     """
     request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
-    # Get transactions (Collections, Withdrawals)
-    # transactions_list = Transaction.objects.filter(admin=request.user).order_by("-created_on")
-    # paginator = Paginator(transactions_list, 10)
-    page_number = request.GET.get("page")
-    # transactions = paginator.get_page(page_number)
+    
     context = {
         "transactions": '',
     }

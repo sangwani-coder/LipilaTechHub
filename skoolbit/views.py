@@ -1,7 +1,10 @@
 from django import template
 from django.shortcuts import render
-from commanddesk.decorators import custom_login_required, business_account_required
+from commanddesk.decorators import (
+    custom_login_required, business_account_required, school_account_required,
+    teacher_profile_required)
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 from django.contrib import messages
 from lipila.utils import get_business_profile
 import datetime
@@ -509,16 +512,12 @@ def index(request):
 
 @custom_login_required
 @business_account_required
+@school_account_required
 def dashboard(request):
     """Render the school dashboard."""
 
     # Fetch the school profile for the logged-in user
     business_profile = get_business_profile(request.user)
-    if not business_profile:
-        business_profile = request.user.company
-        if not business_profile:
-            messages.error(request, "You do not Permission to access this page.")
-            return redirect('console')
     school_profile = SchoolProfile.objects.filter(
         business=business_profile).first()
 
@@ -559,3 +558,58 @@ def dashboard(request):
     }
     # Render the dashboard template with the school profile
     return render(request, 'skoolbit/school/dashboard.html', context)
+
+
+@custom_login_required
+def user_dashboard(request):
+    """
+    Renders the user dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    context = {
+        "transactions": '',
+    }
+    return render(request, "skoolbit/users/dashboard.html", context)
+
+
+@custom_login_required
+@teacher_profile_required
+def teacher_dashboard(request):
+    """
+    Renders the teacher dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    context = {
+        "transactions": '',
+    }
+    return render(request, "skoolbit/teachers/dashboard.html", context)
+
+
+
+@custom_login_required
+def parent_dashboard(request):
+    """
+    Renders the parent dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    context = {
+        "transactions": '',
+    }
+    return render(request, "skoolbit/parents/dashboard.html", context)
+
+
+
+@custom_login_required
+def student_dashboard(request):
+    """
+    Renders the stuudent dashboard
+    """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    context = {
+        "transactions": '',
+    }
+    return render(request, "skoolbit/students/dashboard.html", context)

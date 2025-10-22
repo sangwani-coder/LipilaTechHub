@@ -52,14 +52,14 @@
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">Logged in User</h5>
-                    <p><strong>Role:</strong> {{ request.user.role|default:"User" }}</p>
+                    <p><strong>Role:</strong> {{ request.user.role|default:"Customer" }}</p>
                     <p><strong>Name:</strong> {{ request.user.get_full_name|default:request.user.email }}</p>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 mb-3">
-            <a href="{% url 'lipila:user_list' %}">
+            <a href="#">
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">Manage Staff Users</h5>

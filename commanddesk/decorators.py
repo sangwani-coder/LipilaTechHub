@@ -6,9 +6,34 @@ from django.urls import reverse
 from .models import Business
 
 
+def teacher_profile_required(view_func):
+    """Decorator to check that user has a teacher profile."""
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'teacher':
+            messages.error(request, "You do not have permission to access this page.")
+            return redirect("skoolbit:user_dashboard")
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 def school_account_required(view_func):
-    """Decorator to check that businesses in education category can access view."""
-    pass
+    """Decorator to check that businesses in education category can access view.
+    and user is administrator of that business
+    """
+    def wrapper(request, *args, **kwargs):
+        try:
+            if request.user.role != 'admin':
+                messages.error(request, "You do not have permission to access this page.")
+                return redirect("skoolbit:user_dashboard")
+            business = Business.objects.get(admin=request.user)
+            if business.category == 'education':
+                return view_func(request, *args, **kwargs)
+            else:
+                messages.error(request, "You do not have permission to access this page.")
+                return redirect("console")
+        except Business.DoesNotExist:
+            messages.error(request, "You must have a business account to access this feature.")
+            return redirect("accounts:register_business")
+    return wrapper
 
 def business_account_required(view_func):
     """Decorator to check that users with business account can access the view."""

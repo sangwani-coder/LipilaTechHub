@@ -141,7 +141,7 @@ class LoginViewTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(
-            password="mypassword", email="login@example.com"
+            password="mypassword", email="login@example.com", role="client"
         )
 
     def test_get_renders_login_form(self):
@@ -149,10 +149,91 @@ class LoginViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("next", response.context)
 
-    def test_valid_login_redirects_to_dashboard(self):
+    def test_valid_client_login_redirects_to_lipila_dashboard(self):
         response = self.client.post(
             reverse("accounts:login"),
             {"username_or_email": "login@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("lipila:dashboard"), last_redirect)
+
+    def test_valid_admin_login_redirects_to_registration(self):
+        User.objects.create_user(
+            password="mypassword", email="admin@example.com", role="admin"
+        )
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "admin@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("accounts:register_business"), last_redirect)
+
+    def test_valid_admin_login_redirects_to_console(self):
+        admin = User.objects.create_user(
+            password="mypassword", email="admin@example.com", role="admin"
+        )
+        Business.objects.create(name="MyBiz", admin=admin, is_active=False)
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "admin@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("console"), last_redirect)
+
+    def test_valid_school_admin_login_redirects_to_skoolbit(self):
+        admin = User.objects.create_user(
+            password="mypassword", email="admin@example.com", role="admin"
+        )
+        Business.objects.create(name="MyBiz", admin=admin, is_active=False, category="education")
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "admin@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("skoolbit:dashboard"), last_redirect)
+
+    def test_valid_teacher_login_redirects_to_skoolbit(self):
+        User.objects.create_user(
+            password="mypassword", email="teacher@example.com", role="teacher"
+        )
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "teacher@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("skoolbit:user_dashboard"), last_redirect)
+
+    def test_valid_creator_login_redirects_to_patron_dashboard(self):
+        User.objects.create_user(
+            password="mypassword", email="creator@example.com", role="creator"
+        )
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "creator@example.com", "password": "mypassword"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        last_redirect = response.redirect_chain[-1][0]
+        self.assertIn(reverse("patron:dashboard"), last_redirect)
+        
+
+    def test_valid_patron_login_redirects_to_patron_dashboard(self):
+        User.objects.create_user(
+            password="mypassword", email="patron@example.com", role="patron"
+        )
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username_or_email": "patron@example.com", "password": "mypassword"},
             follow=True,
         )
         self.assertEqual(response.status_code, 200)
