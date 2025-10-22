@@ -55,7 +55,7 @@ class CustomerCreateForm(forms.ModelForm):
             existing_clients = Customer.objects.values_list(
                 'user_id', flat=True)
             self.fields['user'].queryset = (
-                User.objects.filter(user_type='client',
+                User.objects.filter(role='client',
                                     company=business_profile)
                 .exclude(id__in=existing_clients)
             )
@@ -74,4 +74,4 @@ class CustomerUpdateForm(forms.ModelForm):
 
         if business_profile:
             self.fields['user'].queryset = (
-                User.objects.filter(user_type='client', company=business_profile))
+                User.objects.filter(role='client', company=business_profile))

@@ -27,7 +27,7 @@ class RegisterPatronViewTests(TestCase):
             "email": "john@example.com",
             "password": "Secret123!",
             "confirm_password": "Secret123!",
-            "user_type": "patron",
+            "role": "patron",
         }
         response = self.client.post(reverse("accounts:register_patron"), data, follow=True)
 
@@ -62,14 +62,14 @@ class RegisterAccountAdminViewTests(TestCase):
             "email": "adminjoe@example.com",
             "password": "Admin123!",
             "confirm_password": "Admin123!",
-            "user_type": "admin",
+            "role": "admin",
         }
         response = self.client.post(reverse("accounts:register_account_admin"), data, follow=True)
         self.assertEqual(response.status_code, 200)
 
         user = User.objects.filter(username="adminjoe").first()
         self.assertIsNotNone(user)
-        self.assertEqual(user.user_type, "admin")
+        self.assertEqual(user.role, "admin")
         last_redirect = response.redirect_chain[-1][0]
         self.assertIn(reverse("accounts:register_business"), last_redirect)
 

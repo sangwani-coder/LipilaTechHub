@@ -22,34 +22,33 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["username", "email", 'user_type', "password", "confirm_password"]
+        fields = ["email", 'role', "password", "confirm_password"]
 
     def __init__(self, *args, **kwargs):
-        self.user_type = kwargs.pop('user_type')
+        self.role = kwargs.pop('role')
         super().__init__(*args, **kwargs)
         
-        if self.user_type =='patron':
-            # Limit user_type choices to only patron and creator
-            self.fields['user_type'].choices = [
+        if self.role =='patron':
+            # Limit role choices to only patron and creator
+            self.fields['role'].choices = [
                 ('creator', _('Creator')),
                 ('patron', _('Patron')),
                 ('guest', _('Guest')),
             ]
-        elif self.user_type == 'admin':
-            # Limit user_type choices to only admin
-            self.fields['user_type'].choices = [
+        elif self.role == 'admin':
+            # Limit role choices to only admin
+            self.fields['role'].choices = [
                 ('admin', _('Admin')),
             ]
         else:
             # Default to all user types
-            self.fields['user_type'].choices = User.USER_TYPE_CHOICES
+            self.fields['role'].choices = User.ROLE_CHOICES
         
-        # Set initial value for user_type
-        self.fields['user_type'].initial = self.user_type
+        # Set initial value for role
+        self.fields['role'].initial = self.role
         
         # Customize field labels
-        self.fields['user_type'].label = _('User Role')
-        self.fields['username'].label = _('Username')
+        self.fields['role'].label = _('User Role')
         self.fields['email'].label = _('Email Address')
         
     def clean(self):

@@ -18,7 +18,7 @@ from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
                     SubjectForm)
 from .forms import (
-    UserForm, TeacherCreateForm,
+    SchoolUserForm, TeacherCreateForm,
     TeacherUpdateForm, StudentCreateForm,
     StudentUpdateForm, EventForm)
 from .utils import get_user_school, set_school_session
@@ -145,39 +145,39 @@ def user_list(request):
     if not company:
         messages.error(request, "You do not have permission to access this page.")
         return redirect('console')
-    users = User.objects.filter(user_type__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], company=company)
+    users = User.objects.filter(role__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], company=company)
     return render(request, "skoolbit/users/user_list.html", {"users": users})
 
 def user_detail(request, pk):
     company = get_business_profile(request.user)
-    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"], company=company)
+    user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff", "student"], company=company)
     return render(request, "skoolbit/users/user_detail.html", {"user": user})
 
 def user_create(request):
     if request.method == "POST":
-        form = UserForm(request.POST, request.FILES, business_profile=get_business_profile(request.user))
+        form = SchoolUserForm(request.POST, request.FILES, business_profile=get_business_profile(request.user))
         if form.is_valid():
             form.save()
             messages.success(request, "User created successfully.")
             return redirect("skoolbit:user_list")
     else:
-        form = UserForm(business_profile=get_business_profile(request.user))
+        form = SchoolUserForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/users/user_form.html", {"form": form})
 
 def user_update(request, pk):
-    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff", "student"])
+    user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff", "student"])
     if request.method == "POST":
-        form = UserForm(request.POST, request.FILES, instance=user, business_profile=get_business_profile(request.user))
+        form = SchoolUserForm(request.POST, request.FILES, instance=user, business_profile=get_business_profile(request.user))
         if form.is_valid():
             form.save()
             messages.success(request, "User updated successfully.")
             return redirect("skoolbit:user_list")
     else:
-        form = UserForm(instance=user, business_profile=get_business_profile(request.user))
+        form = SchoolUserForm(instance=user, business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/users/user_form.html", {"form": form})
 
 def user_delete(request, pk):
-    user = get_object_or_404(User, pk=pk, user_type__in=["admin", "teacher", "guardian","sponsor", "staff"])
+    user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff"])
     if request.method == "POST":
         user.delete()
         messages.success(request, "User deleted successfully.")
@@ -466,7 +466,7 @@ def classlevel_update(request, pk):
 @business_account_required
 def school_profile_update(request, pk):
     # Check if user admin
-    if request.user.user_type != 'admin':
+    if request.user.role != 'admin':
         messages.error(
             request, "You do not have permission to access this page.")
         return redirect('skoolbit:dashboard')

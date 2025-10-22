@@ -113,9 +113,9 @@ class ClassLevel(models.Model):
     school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
     description = models.TextField(blank=True, null=True)
     class_teacher = models.ForeignKey(
-        User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'user_type': 'teacher'})
+        User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'role': 'teacher'})
     subject_teachers = models.ManyToManyField(
-        User, blank=True, related_name='class_levels', limit_choices_to={'user_type': 'teacher'})
+        User, blank=True, related_name='class_levels', limit_choices_to={'role': 'teacher'})
 
     def __str__(self):
         return f"{self.name} - {self.school.name}"
@@ -167,13 +167,13 @@ class Student(models.Model):
     can login into the portal.
     """
     user = models.OneToOneField(User, on_delete=models.CASCADE,
-                                primary_key=True, limit_choices_to={'user_type': 'student'})
+                                primary_key=True, limit_choices_to={'role': 'student'})
     admission_number = models.CharField(max_length=50, unique=True)
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField()
     sponsor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name='beneficiaries', limit_choices_to={'user_type': 'sponsor'})
+                                related_name='beneficiaries', limit_choices_to={'role': 'sponsor'})
 
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.admission_number}"
@@ -191,7 +191,7 @@ class Pupil(models.Model):
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField()
     guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,
-                                 blank=True, related_name='wards', limit_choices_to={'user_type': 'guardian'})
+                                 blank=True, related_name='wards', limit_choices_to={'role': 'guardian'})
     address = models.TextField(blank=True, null=True)
     profile_picture = models.ImageField(
         upload_to='profile_pics/', blank=True, null=True)
@@ -216,7 +216,7 @@ class Guardian(models.Model):
     can login into the portal.
     """
     user = models.OneToOneField(User, on_delete=models.CASCADE,
-                                primary_key=True, limit_choices_to={'user_type': 'guardian'})
+                                primary_key=True, limit_choices_to={'role': 'guardian'})
     unique_code = models.CharField(max_length=50, unique=True)
     date_of_addition = models.DateField()
     wards = models.ManyToManyField(Student, related_name='guardian')
@@ -234,7 +234,7 @@ class Teacher(models.Model):
         ('other', 'Other'),
     )
     user = models.OneToOneField(User, on_delete=models.CASCADE,
-                                primary_key=True, limit_choices_to={'user_type': 'teacher'})
+                                primary_key=True, limit_choices_to={'role': 'teacher'})
     school = models.ForeignKey(
         SchoolProfile, on_delete=models.SET_NULL, null=True, blank=True)
     department = models.CharField(max_length=100, blank=True, null=True)

@@ -119,7 +119,7 @@ def business_profile_edit(request):
 
 def register_patron(request):
     if request.method == "POST":
-        form = UserRegistrationForm(request.POST, user_type='patron')
+        form = UserRegistrationForm(request.POST, role='patron')
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
@@ -129,10 +129,10 @@ def register_patron(request):
             return redirect("patron:dashboard")
         else:
             messages.error(request, form.errors)
-            form = UserRegistrationForm(user_type='patron')
+            form = UserRegistrationForm(role='patron')
             return render(request, "accounts/register_patron.html", {"form": form})
     else:
-        form = UserRegistrationForm(user_type='patron')
+        form = UserRegistrationForm(role='patron')
     return render(request, "accounts/register_patron.html", {"form": form})
  
 
@@ -145,7 +145,7 @@ def register_account_admin(request):
         return redirect("accounts:register_business")
 
     if request.method == "POST":
-        form = UserRegistrationForm(request.POST, user_type='admin')
+        form = UserRegistrationForm(request.POST, role='admin')
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data["password"])
@@ -162,10 +162,10 @@ def register_account_admin(request):
             return redirect("accounts:register_business")
         else:
             messages.error(request, form.errors)
-            form = UserRegistrationForm(user_type='admin')
+            form = UserRegistrationForm(role='admin')
             return render(request, "accounts/register_account_admin.html", {"form": form})
     else:
-        form = UserRegistrationForm(user_type='admin')
+        form = UserRegistrationForm(role='admin')
     return render(request, "accounts/register_account_admin.html", {"form": form})
 
 @custom_login_required

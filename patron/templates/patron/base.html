@@ -37,7 +37,7 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'console' %}">LBS HUB</a>
                     </li>
-                    {% if request.user.user_type == 'creator' %}
+                    {% if request.user.role == 'creator' %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="employeesDropdown" role="button"
                             data-bs-toggle="dropdown">

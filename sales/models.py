@@ -120,7 +120,7 @@ class Document(models.Model):
     client = models.ForeignKey(User,
                                  on_delete=models.SET_NULL, null=True,
                                  related_name="documents_issued",
-                                 limit_choices_to={'user_type':'client'})
+                                 limit_choices_to={'role':'client'})
     document_type = models.CharField(
         max_length=20, choices=DocumentType.choices, default=DocumentType.INVOICE
     )
@@ -300,7 +300,7 @@ class Customer(models.Model):
     Model for Customer with basic information.
     """
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='customers')
-    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'user_type': 'client'})
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, limit_choices_to={'role': 'client'})
     created_on = models.DateTimeField(auto_now_add=True)
     updated_on = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL,

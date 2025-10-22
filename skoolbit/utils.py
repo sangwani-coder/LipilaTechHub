@@ -36,7 +36,7 @@ def get_user_school(user):
         None otherwise.
     """
     try:
-        if user.user_type =='admin':
+        if user.role =='admin':
             business_profile = get_business_profile(user)
             return SchoolProfile.objects.get(business=business_profile)
         else:

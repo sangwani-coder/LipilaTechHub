@@ -22,7 +22,7 @@
         <td>{{ u.username }}</td>
         <td>{{ u.get_full_name }}</td>
         <td>{{ u.email }}</td>
-        <td>{{ u.get_user_type_display }}</td>
+        <td>{{ u.get_role_display }}</td>
         <td>{{ u.is_active|yesno:"Yes,No" }}</td>
         <td>
           <a href="{% url 'skoolbit:user_detail' u.pk %}" class="btn btn-sm btn-info">View</a>
