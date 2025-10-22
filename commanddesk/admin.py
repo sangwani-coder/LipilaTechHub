@@ -14,11 +14,11 @@ from skoolbit.models import SchoolProfile
 @admin.register(SchoolProfile)
 class SchoolProfileAdmin(admin.ModelAdmin):
     list_display = [
-            'is_tertiary', 'name', 'type', 'management_type', 'motto',
-            'logo', 'address', 'city', 'country', 'postal_code', 'primary_phone',
-            'secondary_phone', 'email', 'website',
-            'established_date', 'about', 'currency'
-        ]
+        'is_tertiary', 'name', 'type', 'management_type', 'motto',
+        'logo', 'address', 'city', 'country', 'postal_code', 'primary_phone',
+        'secondary_phone', 'email', 'website',
+        'established_date', 'about', 'currency'
+    ]
 
 
 @admin.register(Collection)
@@ -60,11 +60,12 @@ class UserChangeForm(forms.ModelForm):
     """A form for updating users. Includes all the fields on
     the user,
     """
-    password = ReadOnlyPasswordHashField()    
+    password = ReadOnlyPasswordHashField()
 
     class Meta:
         model = User
         fields = ["email", "password", "business", "is_active", "role"]
+
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
@@ -78,8 +79,10 @@ class UserAdmin(BaseUserAdmin):
                     'last_name', 'is_active', 'is_staff', 'business')
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Personal info', {'fields': ('first_name', 'last_name', 'business', 'role')}),
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Personal info', {
+         'fields': ('first_name', 'last_name', 'business', 'role')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff',
+         'is_superuser', 'groups', 'user_permissions')}),
     )
     # Fieldsets for adding a new user
     add_fieldsets = (
@@ -97,7 +100,7 @@ class UserAdmin(BaseUserAdmin):
 class PromotionAdmin(admin.ModelAdmin):
     """
     Admin class for Promotion model.
-    """ 
+    """
     list_display = ('name', 'promo_type', 'start_date',
                     'end_date', 'is_active')
     list_filter = ('promo_type', 'all_businesses', 'valid_days')
@@ -142,7 +145,7 @@ class BillAdmin(admin.ModelAdmin):
         'business', 'bill_number',
         'from_date', 'to_date',
         'reference', 'status'
-        )
+    )
 
 
 @admin.register(Document)
@@ -158,30 +161,49 @@ class DocumentAdmin(admin.ModelAdmin):
     list_filter = ("document_number",)
     search_fields = ("document_number", "name")
 
-                    
+
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
     """
-    Admin class for Business model.
+    Admin class for Business model. Includes actions to
+    mark businesses as verified, premium, active, or deactivate accounts.
     """
     list_display = (
         "name",
+        "admin",
         "unique_id",
         "address",
         "primary_phone",
-        "secondary_phone",
-        "province",
         "district",
         "email_address",
         "category",
-        "admin",
         "is_verified",
         "is_active",
         "is_premium",
-        "mobile_money_provider",
-        'mobile_money_account_name',
-        'mobile_money_number',
     )
+    list_filter = ("is_verified", "is_active", "is_premium", "category")
+    # Grouping related fields together
+    fieldsets = (
+        (None, {
+            'fields': ('name', 'category', 'tax_id_number',
+                       'pacra_registration_number', 'tag_line', 'nickname', 'logo')
+        }),
+        ('Administration', {
+            'fields': ('admin', 'is_verified', 'is_active', 'is_premium')
+        }),
+        ('Contact Information', {
+            'fields': ('address', 'address_2', 'province', 'district',
+                       'primary_phone', 'secondary_phone', 'email_address', 'website')
+        }),
+        ('Financial Information', {
+            'fields': (
+                'bank_name', 'bank_branch', 'bank_account_name',
+                'bank_account_number', 'mobile_money_provider',
+                'mobile_money_account_name', 'mobile_money_number')
+        }),
+
+    )
+
     search_fields = ("name", "admin__username")
 
     def make_verified(self, _request, queryset):
@@ -210,6 +232,7 @@ class BusinessAdmin(admin.ModelAdmin):
 
     actions = [make_verified, make_premium,
                make_active, deactivate_account]
+
 
 admin.site.site_header = "Lipila Business Suite"
 admin.site.site_title = "LBS"
