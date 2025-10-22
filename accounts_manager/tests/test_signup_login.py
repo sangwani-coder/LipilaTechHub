@@ -23,7 +23,6 @@ class RegisterPatronViewTests(TestCase):
 
     def test_post_valid_registration_creates_user_and_redirects(self):
         data = {
-            "username": "johnpatron",
             "email": "john@example.com",
             "password": "Secret123!",
             "confirm_password": "Secret123!",
@@ -32,7 +31,7 @@ class RegisterPatronViewTests(TestCase):
         response = self.client.post(reverse("accounts:register_patron"), data, follow=True)
 
         self.assertEqual(response.status_code, 200)
-        user = User.objects.filter(username="johnpatron").first()
+        user = User.objects.filter(email="john@example.com").first()
         self.assertIsNotNone(user)
         self.assertTrue(user.check_password("Secret123!"))
 
@@ -40,7 +39,7 @@ class RegisterPatronViewTests(TestCase):
         self.assertIn(reverse("patron:dashboard"), last_redirect)
 
     def test_post_invalid_data_shows_error(self):
-        data = {"username": "", "email": "bademail", "password": "x"}
+        data = {"email": "bademail", "password": "x"}
         response = self.client.post(reverse("accounts:register_patron"), data)
         self.assertEqual(response.status_code, 200)
         messages = list(get_messages(response.wsgi_request))
@@ -58,7 +57,6 @@ class RegisterAccountAdminViewTests(TestCase):
 
     def test_post_valid_creates_admin_and_redirects(self):
         data = {
-            "username": "adminjoe",
             "email": "adminjoe@example.com",
             "password": "Admin123!",
             "confirm_password": "Admin123!",
@@ -67,15 +65,15 @@ class RegisterAccountAdminViewTests(TestCase):
         response = self.client.post(reverse("accounts:register_account_admin"), data, follow=True)
         self.assertEqual(response.status_code, 200)
 
-        user = User.objects.filter(username="adminjoe").first()
+        user = User.objects.filter(email="adminjoe@example.com").first()
         self.assertIsNotNone(user)
         self.assertEqual(user.role, "admin")
         last_redirect = response.redirect_chain[-1][0]
         self.assertIn(reverse("accounts:register_business"), last_redirect)
 
     def test_authenticated_user_redirects_to_register_business(self):
-        user = User.objects.create_user(username="x", password="1234")
-        self.client.login(username="x", password="1234")
+        user = User.objects.create_user(email="x@example.com", password="1234")
+        self.client.login(email="x@example.com", password="1234")
         response = self.client.get(reverse("accounts:register_account_admin"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("accounts:register_business"), response.url)
@@ -85,7 +83,7 @@ class RegisterBusinessViewTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(
-            username="bizuser", password="pass123", email="biz@example.com"
+            password="pass123", email="biz@example.com"
         )
 
     def test_get_requires_login(self):
@@ -97,8 +95,8 @@ class RegisterBusinessViewTests(TestCase):
     @patch("accounts_manager.views.get_current_site", return_value=Mock(domain="testserver"))
     @patch("accounts_manager.views.send_mail", return_value=1)
     def test_post_valid_creates_business_and_sends_email(self, mock_send_mail, mock_site):
-        self.client.login(username="bizuser", password="pass123")
-        data = {"name": "BizName", "address": "Somewhere", "category": "other"}
+        self.client.login(username="biz@example.com", password="pass123")
+        data = {"name": "Example Biz", "address": "Somewhere", "category": "other"}
         response = self.client.post(reverse("accounts:register_business"), data, follow=True)
 
         self.assertEqual(response.status_code, 200)
@@ -112,7 +110,7 @@ class RegisterBusinessViewTests(TestCase):
 class ActivateBusinessViewTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.user = User.objects.create_user(username="owner", password="pass")
+        self.user = User.objects.create_user(email="owner@example.com", password="pass")
         self.business = Business.objects.create(name="MyBiz", admin=self.user, is_active=False)
 
     def test_valid_token_activates_business(self):
@@ -143,7 +141,7 @@ class LoginViewTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(
-            username="loginuser", password="mypassword", email="login@example.com"
+            password="mypassword", email="login@example.com"
         )
 
     def test_get_renders_login_form(self):
@@ -154,7 +152,7 @@ class LoginViewTests(TestCase):
     def test_valid_login_redirects_to_dashboard(self):
         response = self.client.post(
             reverse("accounts:login"),
-            {"username_or_email": "loginuser", "password": "mypassword"},
+            {"username_or_email": "login@example.com", "password": "mypassword"},
             follow=True,
         )
         self.assertEqual(response.status_code, 200)
@@ -164,14 +162,14 @@ class LoginViewTests(TestCase):
     def test_invalid_login_shows_error(self):
         response = self.client.post(
             reverse("accounts:login"),
-            {"username_or_email": "nope", "password": "wrongpass"},
+            {"username_or_email": "loginuser", "password": "wrongpass"},
             follow=True,
         )
         messages = list(get_messages(response.wsgi_request))
         self.assertTrue(any("Invalid credentials" in m.message for m in messages))
 
     def test_authenticated_user_redirects_to_console(self):
-        self.client.login(username="loginuser", password="mypassword")
+        self.client.login(email="login@example.com", password="mypassword")
         response = self.client.get(reverse("accounts:login"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("console"), response.url)

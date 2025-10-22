@@ -19,9 +19,8 @@
     <tbody>
     {% for u in users %}
       <tr>
-        <td>{{ u.username }}</td>
+        <td>{{ u.get_short_name }}</td>
         <td>{{ u.get_full_name }}</td>
-        <td>{{ u.email }}</td>
         <td>{{ u.get_role_display }}</td>
         <td>{{ u.is_active|yesno:"Yes,No" }}</td>
         <td>

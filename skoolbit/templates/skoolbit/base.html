@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ request.session.business_name|default:request.user.username}} {% block title %}{% endblock %}</title>
+    <title>{{ request.session.business_name|default:request.user.email}} {% block title %}{% endblock %}</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
@@ -359,7 +359,7 @@
                             {{request.session.school_session|default:"Session Not Set"}})</span>
                         <div class="d-flex align-items-center">
                             <!-- Display logged in user -->
-                            <span class="me-3"><i class="fas fa-user"></i> {{ request.user.username }}</span>
+                            <span class="me-3"><i class="fas fa-user"></i> {{ request.user.get_short_name }}</span>
                             {% if notifications %}
                             <div class="dropdown me-3">
                                 <a href="#" class="dropdown-toggle" id="notificationsDropdown"
@@ -385,7 +385,7 @@
                                     <img src="{% static 'images/logo.jpeg' %}" class="logo-thumbnail" alt="Logo">
 
                                     {% endif %}
-                                    <span>{{ request.session.business_name|default:request.user.username}}</span>
+                                    <span>{{ request.session.business_name|default:request.user.email}}</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item"

@@ -153,7 +153,7 @@ def register_account_admin(request):
             messages.success(request, "Admin account created successfully. Please register your business next.")
             # Automatically log in the user after registration
             user.refresh_from_db()  # Refresh the user instance to get the latest data
-            user = authenticate(username=user.username, password=form.cleaned_data["password"])
+            user = authenticate(username=user.email, password=form.cleaned_data["password"])
             if user is None:
                 messages.error(request, "Authentication failed. Please try again.")
                 return redirect("accounts:register_account_admin")
@@ -185,7 +185,7 @@ def register_business(request):
             current_site = get_current_site(request)
             subject = "Activate Your Business Account"
             message = f"""
-                Hi {business.admin.username},
+                Hi {business.admin.email},
                 Please click or copy and open the link below to activate your business LBS business account:
                 https://lbs.lipila.tech{reverse('accounts:activate_business', args=[
                     urlsafe_base64_encode(force_bytes(business.pk)),

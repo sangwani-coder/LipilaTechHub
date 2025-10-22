@@ -2,7 +2,7 @@
 {% block content %}
 <div class="container mt-4">
   <h2>Delete User</h2>
-  <p>Are you sure you want to delete <strong>{{ user.get_full_name }}</strong> ({{ user.username }})?</p>
+  <p>Are you sure you want to delete <strong>{{ user.get_full_name }}</strong> ({{ user.email }})?</p>
   <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger">Yes, Delete</button>

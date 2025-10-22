@@ -204,7 +204,7 @@ class BusinessAdmin(admin.ModelAdmin):
 
     )
 
-    search_fields = ("name", "admin__username")
+    search_fields = ("name", "admin__email")
 
     def make_verified(self, _request, queryset):
         """
