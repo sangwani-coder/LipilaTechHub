@@ -40,7 +40,7 @@ def get_user_school(user):
             business_profile = get_business_profile(user)
             return SchoolProfile.objects.get(business=business_profile)
         else:
-            business_profile = user.company
+            business_profile = user.business
             return SchoolProfile.objects.get(business=business_profile)
     except SchoolProfile.DoesNotExist:
         return None

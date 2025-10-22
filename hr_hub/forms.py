@@ -38,7 +38,7 @@ class AddPayrollRecordForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         self.payroll_period = kwargs.pop('payroll_period', None)
         super().__init__(*args, **kwargs)
-        company = get_business_profile(self.request.user)
+        business = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'business_entities'):
             
@@ -52,7 +52,7 @@ class AddPayrollRecordForm(forms.ModelForm):
                 
                 # Filter employees to only active employees not already in this payroll period
                 self.fields['employee'].queryset = Employee.objects.filter(
-                    company=company,
+                    business=business,
                     employment_status='ACTIVE'
                 ).exclude(
                     id__in=existing_employee_ids
@@ -60,7 +60,7 @@ class AddPayrollRecordForm(forms.ModelForm):
             else:
                 # If no payroll period is set (shouldn't happen in edit form), just show active employees
                 self.fields['employee'].queryset = Employee.objects.filter(
-                    company=company,
+                    business=business,
                     employment_status='ACTIVE'
                 )
 
@@ -88,7 +88,7 @@ class PayrollRecordEditForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
-        company = get_business_profile(self.request.user)
+        business = get_business_profile(self.request.user)
         
         if self.request and hasattr(self.request.user, 'business_entities'):
             # Get the current payroll period instance from the form instance
@@ -104,7 +104,7 @@ class PayrollRecordEditForm(forms.ModelForm):
                 
                 # Filter employees to only active employees not already in this payroll period
                 self.fields['employee'].queryset = Employee.objects.filter(
-                    company=company,
+                    business=business,
                     employment_status='ACTIVE'
                 ).exclude(
                     id__in=existing_employee_ids
@@ -112,7 +112,7 @@ class PayrollRecordEditForm(forms.ModelForm):
             else:
                 # If no payroll period is set (shouldn't happen in edit form), just show active employees
                 self.fields['employee'].queryset = Employee.objects.filter(
-                    company=company,
+                    business=business,
                     employment_status='ACTIVE'
                 )
         # Set allowances and deduction fields as not required

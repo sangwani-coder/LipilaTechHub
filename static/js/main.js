@@ -24,99 +24,128 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 });
+// ...existing code...
 
 document.addEventListener('DOMContentLoaded', function () {
-	const form = document.querySelector("form")
-	if (form) {
-		form.addEventListener("submit", function (e) {
-			var btn = document.getElementById('submitBtn');
-			var loader = btn.querySelector('.loader');
-			var spinner = btn.querySelector('.spinner-border');
+    const form = document.querySelector("form")
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            // find the button that submitted the form (fallback to #submitBtn)
+            const btn = e.submitter || document.getElementById('submitBtn');
+            if (!btn) return;
 
-			// Hide "Next" text only, not the entire content
-			btn.firstChild.textContent = "Processing... ";
+            // save original state so we can restore later
+            if (!btn.dataset.origHtml) {
+                btn.dataset.origHtml = btn.innerHTML;
+                btn.dataset.origDisabled = String(btn.disabled || false);
+                btn.dataset.origClasses = btn.className || '';
+            }
 
-			loader.style.display = 'inline-block';
-			spinner.classList.remove('hidden');
+            // show processing state
+            try {
+                // Prefer changing visible text without destroying child elements if possible
+                const textNode = btn.querySelector('.btn-text');
+                if (textNode) {
+                    textNode.textContent = 'Processing...';
+                } else {
+                    // fallback: replace innerHTML with a minimal processing UI but preserve loader if present
+                    const loader = btn.querySelector('.loader');
+                    const spinner = btn.querySelector('.spinner-border');
+                    let loaderHtml = '';
+                    if (loader) loaderHtml = loader.outerHTML;
+                    if (spinner) loaderHtml += spinner.outerHTML;
+                    btn.innerHTML = 'Processing... ' + loaderHtml;
+                }
 
-			btn.classList.add('opacity-50', 'cursor-not-allowed');
-			btn.disabled = true;
-		});
-	}
+                // show loader/spinner if present
+                const loaderEl = btn.querySelector('.loader');
+                if (loaderEl) loaderEl.style.display = 'inline-block';
+                const spinnerEl = btn.querySelector('.spinner-border');
+                if (spinnerEl) spinnerEl.classList.remove('hidden');
+
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                btn.disabled = true;
+            } catch (err) {
+                // if anything goes wrong while toggling UI, ensure we don't break submission
+                console.warn('Error setting processing UI', err);
+            }
+        });
+    }
 });
 
-/**
- * Dynamically update the discount amount based on the bill amount, min purchase, and max purchase amount.
- */
-// $(document).ready(function () {
-// 	// Calculate discounted amount
-// 	function calculateDiscount() {
-// 		const amount = parseFloat($('#ussdbillAmount').val());
-// 		const discountType = $('#ussddiscount_type').val();
-// 		const discountValue = parseFloat($('#discount-value').text());
+async function handleSubmit(event, checkPayLater = false) {
+    event.preventDefault(); // Prevent default form submission
 
-// 		let discountedAmount = amount;
-// 		if (discountType === 'percentage') {
-// 			discountedAmount = amount - (amount * (discountValue / 100));
-// 		} else {
-// 			discountedAmount = amount - discountValue;
-// 		}
+    const form = event.target;
+    const formData = new FormData(form);
 
-// 		$('#discount-amount').text('ZMW ' + discountedAmount.toFixed(2));
-// 		$('#ussd-amount').text('ZMW ' + discountedAmount.toFixed(2));
-// 	}
+    // Get the clicked button (or fallback)
+    const submitButton = event.submitter || document.getElementById('submitBtn');
 
-// 	// Generate a random reference number
-// 	function generateReference() {
-// 		const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-// 		let result = 'LIP';
-// 		for (let i = 0; i < 5; i++) {
-// 			result += chars.charAt(Math.floor(Math.random() * chars.length));
-// 		}
-// 		return result;
-// 	}
+    // Helper to restore button UI
+    function restoreButton(btn) {
+        if (!btn) return;
+        try {
+            // restore saved HTML if present
+            if (btn.dataset.origHtml) {
+                btn.innerHTML = btn.dataset.origHtml;
+                btn.disabled = (btn.dataset.origDisabled === 'true');
+                btn.className = btn.dataset.origClasses || '';
+                delete btn.dataset.origHtml;
+                delete btn.dataset.origDisabled;
+                delete btn.dataset.origClasses;
+            } else {
+                // best-effort restore
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.disabled = false;
+                const loader = btn.querySelector('.loader');
+                if (loader) loader.style.display = 'none';
+                const spinner = btn.querySelector('.spinner-border');
+                if (spinner) spinner.classList.add('hidden');
+            }
+        } catch (err) {
+            console.warn('Error restoring button UI', err);
+            // fallback: ensure button is enabled
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    }
 
-// 	// Initialize payment
-// 	$('#initiate-payment').click(function () {
-// 		// Validate inputs
-// 		const mobileNumber = $('#ussdmobile_number').val();
-// 		const amount = $('#ussdbillAmount').val();
+    if (submitButton) {
+        // make sure button is disabled to prevent double submits
+        submitButton.disabled = true;
+    }
 
-// 		if (!mobileNumber.match(/^0(9|7)\d{8}$/)) {
-// 			alert('Please enter a valid mobile number starting with 09 or 07');
-// 			return;
-// 		}
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
+            },
+        });
 
-// 		if (!amount || parseFloat(amount) <= 0) {
-// 			alert('Please enter a valid amount');
-// 			return;
-// 		}
-
-// 		// Generate transaction details
-// 		const transactionId = 'TXN' + Date.now();
-// 		const referenceNumber = generateReference();
-
-// 		// Display transaction details
-// 		$('#transaction-id-display').text(transactionId);
-// 		$('#reference-number-display').text(referenceNumber);
-// 		$('#ussd-reference').text(referenceNumber);
-
-// 		// Set hidden fields
-// 		$('#transaction_id').val(transactionId);
-// 		$('#reference_number').val(referenceNumber);
-
-// 		// Show transaction details and confirm button
-// 		$('#transaction-details').show();
-// 		$('#initiate-payment').hide();
-// 		$('#confirm-payment').show();
-
-// 		// Calculate and display discounted amount
-// 		calculateDiscount();
-// 	});
-
-// 	// Recalculate when amount changes
-// 	$('#ussdbillAmount').on('input', calculateDiscount);
-// });
+        if (response.ok) {
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.success_url;
+                return;
+            } else {
+                window.location.href = data.fail_url;
+                return;
+            }
+        } else {
+            // show a friendly error; don't leave the UI stuck in processing
+            alert('An error occurred while processing your request. Try again later!');
+        }
+    } catch (error) {
+        console.error('Request failed', error);
+        alert('An error occurred. Please try again later.');
+    } finally {
+        // Always restore the button state so UI doesn't remain in "processing"
+        restoreButton(submitButton);
+    }
+}
 
 function addDiscount() {
 	const BillAmount = document.getElementById("billAmount");
@@ -198,55 +227,6 @@ function updateProvider() {
 		providerLogo.style.display = 'none';
 		hiddenProvider.value = 'none';
 		noticeText.style.display = 'none';
-	}
-}
-
-/**
- * Handle form submission for Pay Now
- * @param {*} event
- */
-async function handleSubmit(event, checkPayLater = false) {
-	event.preventDefault(); // Prevent default form submission
-
-	const form = event.target;
-	const formData = new FormData(form);
-
-	// Get the clicked button
-	const submitButton = event.submitter;
-
-	// Check the pay later checkbox if required
-	if (checkPayLater) {
-		const payLaterCheckbox = form.querySelector('#pay_later');
-		if (!payLaterCheckbox || !payLaterCheckbox.checked) {
-			alert('Please agree to the terms by checking the Pay Later Agreement box.');
-			return; // Prevent submission
-		}
-	}
-
-	submitButton.disabled = true;
-
-	try {
-		const response = await fetch(form.action, {
-			method: 'POST',
-			body: formData,
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest', // Indicates AJAX request
-			},
-		});
-		submitButton.disabled = false;
-		if (response.ok) {
-			const data = await response.json();
-			if (data.success) {
-				window.location.href = data.success_url;
-			} else {
-				window.location.href = data.fail_url;
-			}
-		} else {
-			alert('An error occurred while processing your request. Try again later!');
-		}
-	} catch (error) {
-		submitButton.disabled = false;
-		alert('An error occurred. Please try again later.');
 	}
 }
 

@@ -48,12 +48,12 @@ def employee_add_view(request):
     """
     Add and employee
     """
-    company = get_business_profile(request.user)
+    business = get_business_profile(request.user)
     if request.method == 'POST':
         form = EmployeeQuickCreateForm(request.POST)
         if form.is_valid():
             employee = form.save(commit=False)
-            employee.company = company
+            employee.business = business
             employee.save()
             messages.success(request, 'Success: Employee added.')
             return redirect('hr_hub:employee_list')
@@ -100,7 +100,7 @@ def performance_reviews(request):
 
 def create_department(request):
     """
-    Create a company department
+    Create a business department
     """
     if request.method == 'POST':
         form = DepartmentCreateForm(request.POST)
@@ -115,7 +115,7 @@ def create_department(request):
 
 def create_department_from_modal(request):
     """
-    Create a company department from a modal form
+    Create a business department from a modal form
     """
     if request.method == 'POST':
         name = request.POST.get('department_name')

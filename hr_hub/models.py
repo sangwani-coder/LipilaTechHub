@@ -54,7 +54,7 @@ class Employee(models.Model):
         OTHER = 'OTHER', 'Other'
 
     # Basic Information
-    company = models.ForeignKey(Business, on_delete=models.CASCADE,
+    business = models.ForeignKey(Business, on_delete=models.CASCADE,
                                 related_name='employees')
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
@@ -191,7 +191,7 @@ class PayrollPeriod(models.Model):
         ('quarterly', 'Quarterly'),
         ('annually', 'Annually'),
     )
-    company = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='payroll_periods')
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name='payroll_periods')
     start_date = models.DateField()
     end_date = models.DateField()
     pay_date = models.DateField()
@@ -206,15 +206,15 @@ class PayrollPeriod(models.Model):
 
     class Meta:
         ordering = ['-start_date']
-        unique_together = ['company', 'start_date', 'end_date']
+        unique_together = ['business', 'start_date', 'end_date']
         verbose_name = 'Payroll Period'
         verbose_name_plural = 'Payroll Periods'
 
     def __str__(self):
-        return f"{self.start_date} to {self.end_date} ({self.company})"
+        return f"{self.start_date} to {self.end_date} ({self.business})"
     
     def get_payroll_records(self):
-        """Retrieve all payroll records for this period belonging to the company"""
+        """Retrieve all payroll records for this period belonging to the business"""
         return self.payroll_records.select_related('employee').all()
 
     def get_employee_records(self, employee):
@@ -261,19 +261,19 @@ class PayrollPeriod(models.Model):
         return f"{self.get_payroll_type_display()}: {self.start_date.strftime('%b %d, %Y')} - {self.end_date.strftime('%b %d, %Y')}"
 
     @classmethod
-    def get_current_period(cls, company):
-        """Get the current payroll period for a company"""
+    def get_current_period(cls, business):
+        """Get the current payroll period for a business"""
         today = timezone.now().date()
         return cls.objects.filter(
-            company=company,
+            business=business,
             start_date__lte=today,
             end_date__gte=today
         ).first()
 
     @classmethod
-    def get_periods_for_company(cls, company, is_closed=None):
-        """Get all periods for a company with optional closed status filter"""
-        queryset = cls.objects.filter(company=company)
+    def get_periods_for_company(cls, business, is_closed=None):
+        """Get all periods for a business with optional closed status filter"""
+        queryset = cls.objects.filter(business=business)
         if is_closed is not None:
             queryset = queryset.filter(is_closed=is_closed)
         return queryset

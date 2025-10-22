@@ -241,7 +241,7 @@ def login_view(request):
         if user is None:
             try:
                 user_obj = User.objects.get(email=username_or_email)
-                user = authenticate(request, username=user_obj.username, password=password)
+                user = authenticate(request, username=user_obj.email, password=password)
             except User.DoesNotExist:
                 user = None
 

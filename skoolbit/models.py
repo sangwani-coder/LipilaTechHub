@@ -243,7 +243,7 @@ class Teacher(models.Model):
         max_length=20, choices=TEACHER_QUALIFICATION_CHOICES, blank=True, null=True)
     specialization = models.CharField(max_length=100, blank=True, null=True)
     date_of_employment = models.DateField()
-    subjects = models.ManyToManyField(Subject, related_name='teachers')
+    subjects = models.ManyToManyField(Subject, related_name='teachers', blank=True)
 
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.staff_id}"

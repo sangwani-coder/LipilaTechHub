@@ -33,7 +33,7 @@ class EventForm(forms.ModelForm):
         if business_profile:
             self.fields["school"].queryset = self.fields["school"].queryset.filter(business=business_profile)
             self.fields["attendees"].queryset = User.objects.filter(
-                company=business_profile, is_active=True
+                business=business_profile, is_active=True
             )
 
 
@@ -43,11 +43,10 @@ class TeacherCreateForm(forms.ModelForm):
         fields = [
             'user', 'school', 'department', 'staff_id',
             'qualification', 'specialization',
-            'date_of_employment', 'subjects'
+            'date_of_employment'
         ]
         widgets = {
             'date_of_employment': forms.DateInput(attrs={'type': 'date'}),
-            'subjects': forms.CheckboxSelectMultiple(),  # multi-subject selection
         }
 
     def __init__(self, *args, **kwargs):
@@ -60,14 +59,12 @@ class TeacherCreateForm(forms.ModelForm):
                 'user_id', flat=True)
             self.fields['user'].queryset = (
                 User.objects.filter(role='teacher',
-                                    company=business_profile)
+                                    business=business_profile)
                 .exclude(id__in=existing_teachers)
             )
             self.fields['school'].queryset = SchoolProfile.objects.filter(
                 business=business_profile)
-            self.fields['subjects'].queryset = Subject.objects.filter(
-                school__business=business_profile)
-
+            
 
 class TeacherUpdateForm(forms.ModelForm):
     class Meta:
@@ -88,18 +85,73 @@ class TeacherUpdateForm(forms.ModelForm):
 
         if business_profile:
             self.fields['user'].queryset = (
-                User.objects.filter(role='teacher', company=business_profile))
+                User.objects.filter(role='teacher', business=business_profile))
             self.fields['school'].queryset = SchoolProfile.objects.filter(
                 business=business_profile)
             self.fields['subjects'].queryset = Subject.objects.filter(
                 school__business=business_profile)
 
 
-class SchoolUserForm(forms.ModelForm):
+class SchoolUserCreateForm(forms.ModelForm):
+    password1 = forms.CharField(widget=forms.PasswordInput)
+    password2 = forms.CharField(widget=forms.PasswordInput)
     class Meta:
         model = User
         fields = [
             "email",
+            "password1",
+            "password2",
+            "first_name",
+            "last_name",
+            "role",
+            "business",
+            "date_of_birth",
+            "is_active",
+        ]
+        widgets = {
+            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+        }
+        labels = {
+            "role": "Role",
+            "business": "Select School",
+        }
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
+        super().__init__(*args, **kwargs)
+        # Restrict roles to allowed
+        allowed_roles = ["admin", "teacher",
+                         "guardian", "sponsor", "student"]
+        self.fields["role"].choices = [
+            (k, v) for k, v in User.ROLE_CHOICES if k in allowed_roles
+        ]
+        if business_profile:
+            # Filter users by business profile
+            self.fields['business'].queryset = Business.objects.filter(
+                admin=business_profile.admin)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password1 = cleaned_data.get("password1")
+        password2 = cleaned_data.get("password2")
+
+        if password1 != password2:
+            raise forms.ValidationError("Passwords do not match")
+        
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data["password1"])
+        if commit:
+            user.save()
+        return user
+
+
+class SchoolUserEditForm(forms.ModelForm):
+    password1 = forms.CharField(widget=forms.PasswordInput)
+    password2 = forms.CharField(widget=forms.PasswordInput)
+    class Meta:
+        model = User
+        fields = [
             "first_name",
             "last_name",
             "role",
@@ -123,8 +175,8 @@ class SchoolUserForm(forms.ModelForm):
         business_profile = kwargs.pop('business_profile', None)
         super().__init__(*args, **kwargs)
         # Restrict roles to allowed
-        allowed_roles = ["admin", "teacher", "client",
-                         "guardian", "sponsor", "staff", "student"]
+        allowed_roles = ["admin", "teacher",
+                         "guardian", "sponsor", "student"]
         self.fields["role"].choices = [
             (k, v) for k, v in User.ROLE_CHOICES if k in allowed_roles
         ]
@@ -132,7 +184,7 @@ class SchoolUserForm(forms.ModelForm):
             # Filter users by business profile
             self.fields['business'].queryset = Business.objects.filter(
                 admin=business_profile.admin)
-
+    
 
 class StudentCreateForm(forms.ModelForm):
     class Meta:
@@ -151,13 +203,13 @@ class StudentCreateForm(forms.ModelForm):
                 'user_id', flat=True)
             self.fields['user'].queryset = (
                 User.objects.filter(role='student',
-                                    company=business_profile)
+                                    business=business_profile)
                 .exclude(id__in=existing_students)
             )
             self.fields['class_level'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
             self.fields['sponsor'].queryset = User.objects.filter(
-                role='sponsor', company=business_profile)
+                role='sponsor', business=business_profile)
             
 
 class StudentUpdateForm(forms.ModelForm):
@@ -175,12 +227,12 @@ class StudentUpdateForm(forms.ModelForm):
         if business_profile:
             self.fields['user'].queryset = (
                 User.objects.filter(role='student',
-                                    company=business_profile)
+                                    business=business_profile)
             )
             self.fields['class_level'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
             self.fields['sponsor'].queryset = User.objects.filter(
-                role='sponsor', company=business_profile)
+                role='sponsor', business=business_profile)
 
 
 class PupilForm(forms.ModelForm):
@@ -200,7 +252,7 @@ class PupilForm(forms.ModelForm):
             self.fields['class_level'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
             self.fields['guardian'].queryset = User.objects.filter(
-                role='guardian', company=business_profile)
+                role='guardian', business=business_profile)
 
 
 class SubjectForm(forms.ModelForm):

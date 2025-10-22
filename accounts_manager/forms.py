@@ -17,12 +17,21 @@ class UserEditForm(forms.ModelForm):
 
 
 class UserRegistrationForm(forms.ModelForm):
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
-
+    password1 = forms.CharField(label=_("Password"), widget=forms.PasswordInput)
+    password2 = forms.CharField(label=_("Confirm Password"), widget=forms.PasswordInput)
     class Meta:
         model = User
-        fields = ["email", 'role', "password", "confirm_password"]
+        fields = ["email", 'role', "password1", "password2"]
+
+        widgets  = {
+            'password1': forms.PasswordInput(),
+            'password2': forms.PasswordInput(),
+        }
+        
+        labels = {
+            'email': _('Email Address'),
+            'role': _('User Role'),
+        }
 
     def __init__(self, *args, **kwargs):
         self.role = kwargs.pop('role')
@@ -33,7 +42,6 @@ class UserRegistrationForm(forms.ModelForm):
             self.fields['role'].choices = [
                 ('creator', _('Creator')),
                 ('patron', _('Patron')),
-                ('guest', _('Guest')),
             ]
         elif self.role == 'admin':
             # Limit role choices to only admin
@@ -53,10 +61,10 @@ class UserRegistrationForm(forms.ModelForm):
         
     def clean(self):
         cleaned_data = super().clean()
-        password = cleaned_data.get("password")
-        confirm_password = cleaned_data.get("confirm_password")
+        password1 = cleaned_data.get("password1")
+        password2 = cleaned_data.get("password2")
 
-        if password != confirm_password:
+        if password1 != password2:
             raise forms.ValidationError("Passwords do not match")
 
 class BusinesseForm(forms.ModelForm):

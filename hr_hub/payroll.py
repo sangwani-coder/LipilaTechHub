@@ -38,7 +38,7 @@ def create_payroll_period(request):
         form = PayrollPeriodForm(request.POST)
         if form.is_valid():
             payroll_record = form.save(commit=False)
-            payroll_record.company = get_business_profile(request.user)
+            payroll_record.business = get_business_profile(request.user)
             payroll_record.created_by = request.user
             payroll_record.save()
             messages.success(request, f"Payroll # {payroll_record.id} Created")
@@ -126,11 +126,11 @@ class PayrollPeriodSummaryView(LoginRequiredMixin, ListView):
     context_object_name = 'payroll_periods'
 
     def get_queryset(self):
-        """Only show payroll periods belonging to the user's company."""
+        """Only show payroll periods belonging to the user's business."""
         return (
             super()
             .get_queryset()
-            .filter(company=get_business_profile(self.request.user))
+            .filter(business=get_business_profile(self.request.user))
         )
 
     def get_context_data(self, **kwargs):
@@ -152,8 +152,8 @@ class PayrollPeriodDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'payroll_period'
 
     def get_queryset(self):
-        """Only show payroll periods belonging to the user's company"""
-        return super().get_queryset().filter(company=get_business_profile(self.request.user))
+        """Only show payroll periods belonging to the user's business"""
+        return super().get_queryset().filter(business=get_business_profile(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

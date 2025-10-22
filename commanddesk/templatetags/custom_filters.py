@@ -15,3 +15,11 @@ def currency(value):
         return f"{float(value):,.2f}" 
     except (TypeError, ValueError):
         return value
+
+
+@register.filter
+def has_role(user, role_name):
+    """Return True if user is authenticated and has the given role string."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    return getattr(user, "role", "") == str(role_name)
