@@ -6,6 +6,15 @@ from django.urls import reverse
 from .models import Business
 
 
+def admin_role_required(view_func):
+    """Decorator to check that user has an admin role."""
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'admin':
+            messages.error(request, "You do not have permission to access this page.")
+            return redirect("skoolbit:user_dashboard")
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 def teacher_profile_required(view_func):
     """Decorator to check that user has a teacher profile."""
     def wrapper(request, *args, **kwargs):

@@ -9,7 +9,7 @@ User = get_user_model()
 class UserEditForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "email"]
+        fields = ["first_name", "last_name", "email", "role"]
         # make email readonly
         widgets = {
             'email': forms.TextInput(attrs={'readonly': 'readonly'}),
@@ -67,54 +67,6 @@ class UserRegistrationForm(forms.ModelForm):
         if password1 != password2:
             raise forms.ValidationError("Passwords do not match")
 
-class BusinesseForm(forms.ModelForm):
-    class Meta:
-        model = Business
-        fields = [
-            "category",
-            "name",
-            'nickname',
-            'tag_line',
-            "address",
-            "address_2",
-            "primary_phone",
-            "secondary_phone",
-            "province",
-            "district",
-            "email_address",
-            'website',
-            'logo',
-            'tax_id_number',
-            'pacra_registration_number',
-            'bank_name',
-            'bank_branch',
-            'bank_account_name',
-            'bank_account_number',
-            'mobile_money_provider',
-            'mobile_money_account_name',
-            'mobile_money_number',
-        ]
-
-        # helper text for tag_line
-        help_texts = {
-            'tag_line': 'A short description of your business, e.g. "We provide quality products at affordable prices."',
-            'bank_name': 'Name of your bank, e.g. "Zambia National Commercial Bank"',
-            'bank_branch': 'Branch of your bank, e.g. "Lusaka Main Branch"',
-            'bank_account_name': 'Name on the bank account, e.g. "Lipila Enterprises Ltd"',
-            'bank_account_number': 'Your bank account number, e.g. "1234567890"',
-            'mobile_money_provider': 'e.g. "MTN Mobile Money", "Airtel Money", etc.',
-        }
-        # make address a textarea
-        widgets = {
-            'address': forms.Textarea(attrs={'rows': 1}),
-        }
-        labels = {
-            'category': 'Select Business Category',
-            'name': 'Legal Business Name',
-            'address': 'Physical Business Address',
-            'tax_id_number': 'Tax ID Number',
-            'nickname': 'Business Nickname',
-        }
 
 # create basic Business Form for signup
 class BusinessSignupForm(forms.ModelForm):
@@ -157,3 +109,58 @@ class BusinessSignupForm(forms.ModelForm):
                 })
         
         return cleaned_data
+
+    def save(self, commit=True):
+        # Check if business name already exists
+        business_name = self.cleaned_data.get('name')
+        if Business.objects.filter(name__iexact=business_name).exists():
+            raise forms.ValidationError("A business with this name already exists.")
+        return super().save(commit=commit)
+
+class BusinessEditForm(forms.ModelForm):
+    class Meta:
+        model = Business
+        fields = [
+            "category",
+            'nickname',
+            'tag_line',
+            "address",
+            "address_2",
+            "primary_phone",
+            "secondary_phone",
+            "province",
+            "district",
+            "email_address",
+            'website',
+            'logo',
+            'tax_id_number',
+            'pacra_registration_number',
+            'bank_name',
+            'bank_branch',
+            'bank_account_name',
+            'bank_account_number',
+            'mobile_money_provider',
+            'mobile_money_account_name',
+            'mobile_money_number',
+        ]
+
+        # helper text for tag_line
+        help_texts = {
+            'tag_line': 'A short description of your business, e.g. "We provide quality products at affordable prices."',
+            'bank_name': 'Name of your bank, e.g. "Zambia National Commercial Bank"',
+            'bank_branch': 'Branch of your bank, e.g. "Lusaka Main Branch"',
+            'bank_account_name': 'Name on the bank account, e.g. "Lipila Enterprises Ltd"',
+            'bank_account_number': 'Your bank account number, e.g. "1234567890"',
+            'mobile_money_provider': 'e.g. "MTN Mobile Money", "Airtel Money", etc.',
+        }
+        # make address a textarea
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 1}),
+        }
+        labels = {
+            'category': 'Select Business Category',
+            'name': 'Legal Business Name',
+            'address': 'Physical Business Address',
+            'tax_id_number': 'Tax ID Number',
+            'nickname': 'Business Nickname',
+        }

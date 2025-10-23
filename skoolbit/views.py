@@ -1,16 +1,14 @@
-from django import template
-from django.shortcuts import render
-from commanddesk.decorators import (
-    custom_login_required, business_account_required, school_account_required,
-    teacher_profile_required)
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.contrib import messages
-from lipila.utils import get_business_profile
 import datetime
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+from commanddesk.decorators import (
+    custom_login_required, business_account_required, school_account_required,
+    teacher_profile_required, admin_role_required)
+from lipila.utils import get_business_profile
 from .models import (
     SchoolProfile,
     AcademicSession,
@@ -26,19 +24,15 @@ from .forms import (
     StudentUpdateForm, EventForm)
 from .utils import get_user_school, set_school_session
 
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from .models import Event, SchoolProfile
-from .forms import EventForm
-
+# --- Event Views ---
 @custom_login_required
 def event_list(request):
     school = get_user_school(request.user)
     events = Event.objects.filter(school=school)
     return render(request, "skoolbit/events/event_list.html", {"school": school, "events": events})
 
+
+@admin_role_required
 @custom_login_required
 def event_create(request):
     school = get_user_school(request.user)
@@ -55,6 +49,8 @@ def event_create(request):
         form = EventForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/events/event_form.html", {"form": form, "school": school})
 
+
+@admin_role_required
 @custom_login_required
 def event_update(request, pk):
     event = get_object_or_404(Event, pk=pk, school__business=get_business_profile(request.user))
@@ -68,6 +64,8 @@ def event_update(request, pk):
         form = EventForm(instance=event, business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/events/event_form.html", {"form": form, "event": event})
 
+
+@admin_role_required
 @custom_login_required
 def event_delete(request, pk):
     event = get_object_or_404(Event, pk=pk, school__business=get_business_profile(request.user))
@@ -77,13 +75,15 @@ def event_delete(request, pk):
         return redirect("skoolbit:event_list")
     return render(request, "skoolbit/events/event_confirm_delete.html", {"event": event})
 
-
+# Teacher Views
 @custom_login_required
 def teacher_list(request):
     school = get_user_school(request.user)
     teachers = Teacher.objects.filter(school=school).select_related('user')
     return render(request, "skoolbit/teachers/teacher_list.html", {"teachers": teachers})
 
+
+@admin_role_required
 @custom_login_required
 def teacher_create(request):
     if request.method == "POST":
@@ -99,6 +99,8 @@ def teacher_create(request):
         form = TeacherCreateForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/teachers/teacher_form.html", {"form": form})
 
+
+@admin_role_required
 @custom_login_required
 def teacher_update(request, pk):
     school = get_user_school(request.user)
@@ -113,6 +115,8 @@ def teacher_update(request, pk):
         form = TeacherUpdateForm(instance=teacher, business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/teachers/teacher_form.html", {"form": form})
 
+
+@custom_login_required
 def teacher_detail(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
     tr_user_profile = User.objects.filter(pk=teacher.user.pk).first()
@@ -131,6 +135,8 @@ def teacher_detail(request, pk):
         "subject_classes": subject_classes
     })
 
+
+@admin_role_required
 @custom_login_required
 def teacher_delete(request, pk):
     school = get_user_school(request.user)
@@ -141,7 +147,8 @@ def teacher_delete(request, pk):
         return redirect("skoolbit:teacher_list")
     return render(request, "skoolbit/teachers/teacher_confirm_delete.html", {"teacher": teacher})
 
-
+# School User views
+@custom_login_required
 def user_list(request):
     business = get_business_profile(request.user)
     # Check if the user has a business profile
@@ -151,11 +158,16 @@ def user_list(request):
     users = User.objects.filter(role__in=["admin", "teacher", "guardian", "sponsor", "staff", "student"], business=business)
     return render(request, "skoolbit/users/user_list.html", {"users": users})
 
+
+@custom_login_required
 def user_detail(request, pk):
     business = get_business_profile(request.user)
     user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff", "student"], business=business)
     return render(request, "skoolbit/users/user_detail.html", {"user": user})
 
+
+@admin_role_required
+@custom_login_required
 def user_create(request):
     if request.method == "POST":
         form = SchoolUserCreateForm(request.POST, request.FILES, business_profile=get_business_profile(request.user))
@@ -167,6 +179,9 @@ def user_create(request):
         form = SchoolUserCreateForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/users/user_form.html", {"form": form})
 
+
+@admin_role_required
+@custom_login_required
 def user_update(request, pk):
     user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff", "student"])
     if request.method == "POST":
@@ -179,6 +194,9 @@ def user_update(request, pk):
         form = SchoolUserEditForm(instance=user, business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/users/user_form.html", {"form": form})
 
+
+@admin_role_required
+@custom_login_required
 def user_delete(request, pk):
     user = get_object_or_404(User, pk=pk, role__in=["admin", "teacher", "guardian","sponsor", "staff"])
     if request.method == "POST":
@@ -188,6 +206,8 @@ def user_delete(request, pk):
     return render(request, "skoolbit/users/user_confirm_delete.html", {"user": user})
 
 
+# Student Views
+@custom_login_required
 def student_list(request):
     school = get_user_school(request.user)
     try:
@@ -203,6 +223,7 @@ def student_list(request):
         template = "skoolbit/pupils/pupil_list.html"
     return render(request, template, {"students": students})
 
+
 @custom_login_required
 def student_detail(request, pk):
     if request.session.get('is_tertiary'):
@@ -213,6 +234,8 @@ def student_detail(request, pk):
         template = "skoolbit/pupils/pupil_detail.html"
     return render(request, template, {"student": student})
 
+
+@admin_role_required
 @custom_login_required
 def student_create(request):
     if request.method == "POST":
@@ -233,6 +256,8 @@ def student_create(request):
             template = "skoolbit/pupils/pupil_form.html"
     return render(request, template, {"form": form})
 
+
+@admin_role_required
 @custom_login_required
 def student_update(request, pk):
     is_tertiary = request.session.get('is_tertiary', None)
@@ -258,6 +283,8 @@ def student_update(request, pk):
             form = PupilForm(instance=student, business_profile=get_business_profile(request.user))
     return render(request, template, {"form": form})
 
+
+@admin_role_required
 @custom_login_required
 def student_delete(request, pk):
     is_tertiary = request.session.get('is_tertiary', None)
@@ -275,12 +302,14 @@ def student_delete(request, pk):
 
 
 # --- Fee Views ---
+@custom_login_required
 def subject_list(request):
     school = get_user_school(request.user)
     subjects = Subject.objects.filter(school=school).select_related("school").prefetch_related("class_levels").all()
     return render(request, "skoolbit/academics/subject_list.html", {"subjects": subjects})
 
 
+@admin_role_required
 @custom_login_required
 def subject_create(request):
     if request.method == "POST":
@@ -296,6 +325,7 @@ def subject_create(request):
     return render(request, "skoolbit/academics/subject_form.html", {"form": form, "title": "Create Subject"})
 
 
+@admin_role_required
 @custom_login_required
 def subject_update(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
@@ -313,12 +343,14 @@ def subject_update(request, pk):
 
 
 # --- Fee Views ---
+@custom_login_required
 def fee_list(request):
     school = get_user_school(request.user)
     fees = Fee.objects.filter(term__session__school=school).select_related("term").prefetch_related("class_levels").all()
     return render(request, "skoolbit/fees/fee_list.html", {"fees": fees})
 
 
+@admin_role_required
 @custom_login_required
 def fee_create(request):
     if request.method == "POST":
@@ -334,6 +366,7 @@ def fee_create(request):
     return render(request, "skoolbit/fees/fee_form.html", {"form": form, "title": "Create Fee"})
 
 
+@admin_role_required
 @custom_login_required
 def fee_update(request, pk):
     fee = get_object_or_404(Fee, pk=pk)
@@ -359,6 +392,7 @@ def session_list(request):
     return render(request, "skoolbit/academics/session_list.html", {"sessions": sessions})
 
 
+@admin_role_required
 @custom_login_required
 def session_create(request):
     if request.method == "POST":
@@ -374,6 +408,7 @@ def session_create(request):
     return render(request, "skoolbit/academics/session_form.html", {"form": form, "title": "Create Session"})
 
 
+@admin_role_required
 @custom_login_required
 def session_update(request, pk):
     session = get_object_or_404(AcademicSession, pk=pk)
@@ -398,6 +433,8 @@ def term_list(request):
     terms = Term.objects.filter(session__school=school).select_related('session').all()
     return render(request, "skoolbit/academics/term_list.html", {"terms": terms})
 
+
+@admin_role_required
 @custom_login_required
 def term_create(request):
     if request.method == "POST":
@@ -412,6 +449,7 @@ def term_create(request):
     return render(request, "skoolbit/academics/term_form.html", {"form": form, "title": "Create Term"})
 
 
+@admin_role_required
 @custom_login_required
 def term_update(request, pk):
     term = get_object_or_404(Term, pk=pk)
@@ -437,6 +475,8 @@ def classlevel_list(request):
     return render(request, "skoolbit/academics/classlevel_list.html", {"classes": classes})
 
 
+@admin_role_required
+@custom_login_required
 def classlevel_create(request):
     if request.method == "POST":
         form = ClassLevelForm(
@@ -451,6 +491,8 @@ def classlevel_create(request):
     return render(request, "skoolbit/academics/classlevel_form.html", {"form": form, "title": "Create Class Level"})
 
 
+@admin_role_required
+@custom_login_required
 def classlevel_update(request, pk):
     classlevel = get_object_or_404(ClassLevel, pk=pk)
     if request.method == "POST":
@@ -466,28 +508,13 @@ def classlevel_update(request, pk):
     return render(request, "skoolbit/academics/classlevel_form.html", {"form": form, "title": "Edit Class Level"})
 
 
+@admin_role_required
 @custom_login_required
 @business_account_required
 def school_profile_update(request, pk):
-    # Check if user admin
-    if request.user.role != 'admin':
-        messages.error(
-            request, "You do not have permission to access this page.")
-        return redirect('skoolbit:dashboard')
-
+    
     business_profile = get_business_profile(request.user)
-    profile = SchoolProfile.objects.filter(pk=pk).first()
-
-    # Check if the user has permission to edit this school profile
-    if profile.admin != business_profile:
-        messages.error(
-            request, "You do not have permission to edit this school profile.")
-        return redirect('skoolbit:dashboard')
-
-    # Check if the user is trying to update their own profile
-    if request.user != profile.admin.admin:
-        messages.error(request, "You can only update your own school profile.")
-        return redirect('skoolbit:dashboard')
+    profile = SchoolProfile.objects.filter(pk=pk, business=business_profile).first()
 
     # Handle form submission
     if request.method == "POST":
@@ -511,12 +538,11 @@ def index(request):
     return render(request, 'skoolbit/school/index.html', context)
 
 
+@admin_role_required
 @custom_login_required
-@business_account_required
 @school_account_required
 def dashboard(request):
     """Render the school dashboard."""
-
     # Fetch the school profile for the logged-in user
     business_profile = get_business_profile(request.user)
     school_profile = SchoolProfile.objects.filter(

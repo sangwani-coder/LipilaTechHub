@@ -19,7 +19,7 @@ from django.contrib.auth.views import (
 )
 from .tokens import business_activation_token
 from .forms import (UserRegistrationForm, BusinessSignupForm,
-                    UserEditForm, BusinesseForm)
+                    UserEditForm, BusinessEditForm)
 from commanddesk.models import Business
 from commanddesk.decorators import custom_login_required
 from lipila.utils import get_business_profile
@@ -99,7 +99,7 @@ def business_profile_edit(request):
     business = Business.objects.get(admin=user)
    
     if request.method == 'POST':
-        business_form = BusinesseForm(request.POST, request.FILES, instance=business)
+        business_form = BusinessEditForm(request.POST, request.FILES, instance=business)
 
         if business_form.is_valid():
             business_form.save()
@@ -108,7 +108,7 @@ def business_profile_edit(request):
         else:
             messages.error(request, "Please correct the errors below.")
     else:
-        business_form =BusinesseForm(instance=business)
+        business_form =BusinessEditForm(instance=business)
 
     context = {
         'form': business_form,
