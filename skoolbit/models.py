@@ -171,7 +171,7 @@ class Student(models.Model):
     admission_number = models.CharField(max_length=50, unique=True)
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
-    date_of_admission = models.DateField()
+    date_of_admission = models.DateField(null=True, blank=True)
     sponsor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name='beneficiaries', limit_choices_to={'role': 'sponsor'})
 
@@ -189,7 +189,7 @@ class Pupil(models.Model):
     admission_number = models.CharField(max_length=50, unique=True)
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
-    date_of_admission = models.DateField()
+    date_of_admission = models.DateField(blank=True, null=True)
     guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,
                                  blank=True, related_name='wards', limit_choices_to={'role': 'guardian'})
     address = models.TextField(blank=True, null=True)
@@ -210,19 +210,36 @@ class Pupil(models.Model):
         return f'{self.first_name} {self.last_name}'
 
 
-class Guardian(models.Model):
-    """
-    Model representing a gaurdain in the primary education school.
-    can login into the portal.
-    """
-    user = models.OneToOneField(User, on_delete=models.CASCADE,
-                                primary_key=True, limit_choices_to={'role': 'guardian'})
-    unique_code = models.CharField(max_length=50, unique=True)
-    date_of_addition = models.DateField()
-    wards = models.ManyToManyField(Student, related_name='guardian')
+class GuardianProfile(models.Model):
+    """System-wide guardian profile linked to a single User."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True,
+                                limit_choices_to={'role': 'guardian'})
+    # common fields for the guardian (contact details, etc.)
+    unique_code = models.CharField(max_length=50, blank=True, null=True)
+    date_created = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.user.get_full_name()} - {self.unique_code}"
+        return self.user.get_full_name() or self.user.email
+
+
+class GuardianAssignment(models.Model):
+    """
+    Links a GuardianProfile to a Student (and optionally School).
+    Allows the same guardian to be assigned to students across different schools
+    and stores per-assignment metadata.
+    """
+    guardian = models.ForeignKey(GuardianProfile, on_delete=models.CASCADE, related_name='assignments')
+    student = models.ForeignKey('Pupil', on_delete=models.CASCADE, related_name='guardian_assignments')
+    school = models.ForeignKey('SchoolProfile', on_delete=models.CASCADE, null=True, blank=True)
+    relationship = models.CharField(max_length=50, blank=True, null=True)  # e.g., father, mother
+    unique_code = models.CharField(max_length=50, blank=True, null=True)  # if you need per-school codes
+    date_added = models.DateField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('guardian', 'student')
+
+    def __str__(self):
+        return f"{self.guardian} -> {self.student}"
 
 
 class Teacher(models.Model):
@@ -242,7 +259,7 @@ class Teacher(models.Model):
     qualification = models.CharField(
         max_length=20, choices=TEACHER_QUALIFICATION_CHOICES, blank=True, null=True)
     specialization = models.CharField(max_length=100, blank=True, null=True)
-    date_of_employment = models.DateField()
+    date_of_employment = models.DateField(null=True, blank=True)
     subjects = models.ManyToManyField(Subject, related_name='teachers', blank=True)
 
     def __str__(self):

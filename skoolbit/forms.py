@@ -1,17 +1,91 @@
 from django import forms
-from commanddesk.models import Business
-from .models import (
-    SchoolProfile,
-    AcademicSession,
-    Term, ClassLevel, Student, Event,
-    Teacher, Fee, Subject, Pupil)
+from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
+from commanddesk.models import Business
+from .models import ( AcademicSession, Term, ClassLevel, Event,
+    Teacher, Fee, Subject, Pupil)
+from .models import GuardianProfile, GuardianAssignment, Student, SchoolProfile
 
 User = get_user_model()
 
 
-from django import forms
-from .models import Event, User
+class GuardianProfileForm(forms.ModelForm):
+    """
+    Create / edit a system-wide guardian profile.
+    The `user` field is limited to users with role='guardian'.
+    """
+    user = forms.ModelChoiceField(
+        queryset=User.objects.filter(role='guardian'),
+        label="User (existing guardian account)",
+        help_text="Select an existing User with guardian role.",
+        required=True
+    )
+
+    class Meta:
+        model = GuardianProfile
+        fields = ['user', 'unique_code']
+        widgets = {
+            'unique_code': forms.TextInput(attrs={'placeholder': 'Optional code for guardian'}),
+        }
+
+
+class GuardianAssignmentForm(forms.ModelForm):
+    """
+    Assign a GuardianProfile to a Student (and optionally a School).
+    Enforces unique (guardian, student).
+    """
+    guardian = forms.ModelChoiceField(
+        queryset=GuardianProfile.objects.select_related('user').all(),
+        label="Guardian",
+        required=True
+    )
+    student = forms.ModelChoiceField(
+        queryset=Pupil.objects.all(),
+        label="Student / Ward",
+        required=True
+    )
+    school = forms.ModelChoiceField(
+        queryset=SchoolProfile.objects.all(),
+        required=False,
+        help_text="Optional: specify the school for this assignment."
+    )
+    relationship = forms.CharField(
+        max_length=50,
+        required=False,
+        help_text="Relationship to the pupil (e.g. father, mother, aunt)."
+    )
+    unique_code = forms.CharField(
+        max_length=50,
+        required=False,
+        help_text="Optional per-assignment code."
+    )
+
+    class Meta:
+        model = GuardianAssignment
+        fields = ['guardian', 'student', 'school', 'relationship', 'unique_code']
+
+    def __init__(self, *args, **kwargs):
+        school = kwargs.pop('school', None)
+        super().__init__(*args, **kwargs)
+        # limit student choices to that school's students
+        if school is not None:
+            self.fields['student'].queryset = Pupil.objects.filter(class_level__school=school)
+            self.fields['school'].initial = school
+
+    def clean(self):
+        cleaned = super().clean()
+        guardian = cleaned.get('guardian')
+        student = cleaned.get('student')
+
+        if guardian and student:
+            qs = GuardianAssignment.objects.filter(guardian=guardian, student=student)
+            if self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise ValidationError("This guardian is already assigned to the selected student.")
+
+        return cleaned
+
 
 class EventForm(forms.ModelForm):
     class Meta:
@@ -117,7 +191,7 @@ class SchoolUserCreateForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        business_profile = kwargs.pop('business_profile', None)
+        self.business_profile = kwargs.pop('business_profile', None)
         super().__init__(*args, **kwargs)
         # Restrict roles to allowed
         allowed_roles = ["admin", "teacher",
@@ -125,10 +199,10 @@ class SchoolUserCreateForm(forms.ModelForm):
         self.fields["role"].choices = [
             (k, v) for k, v in User.ROLE_CHOICES if k in allowed_roles
         ]
-        if business_profile:
+        if self.business_profile:
             # Filter users by business profile
             self.fields['business'].queryset = Business.objects.filter(
-                admin=business_profile.admin)
+                admin=self.business_profile.admin)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -141,8 +215,15 @@ class SchoolUserCreateForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.set_password(self.cleaned_data["password1"])
+        # Create Teacher profile if role is teacher
+        if self.business_profile:
+            school = SchoolProfile.objects.filter(
+                business=self.business_profile).first()
+            if user.role == "teacher":
+                teacher =  Teacher(user=user, school=school)
         if commit:
             user.save()
+            teacher.save()
         return user
 
 

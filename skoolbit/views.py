@@ -169,14 +169,16 @@ def user_detail(request, pk):
 @admin_role_required
 @custom_login_required
 def user_create(request):
+    business_profile = get_business_profile(request.user)
     if request.method == "POST":
-        form = SchoolUserCreateForm(request.POST, request.FILES, business_profile=get_business_profile(request.user))
+        form = SchoolUserCreateForm(request.POST, request.FILES, business_profile=business_profile)
+        form.business_profile = business_profile
         if form.is_valid():
             form.save()
             messages.success(request, "User created successfully.")
             return redirect("skoolbit:user_list")
     else:
-        form = SchoolUserCreateForm(business_profile=get_business_profile(request.user))
+        form = SchoolUserCreateForm(business_profile=business_profile)
     return render(request, "skoolbit/users/user_form.html", {"form": form})
 
 
