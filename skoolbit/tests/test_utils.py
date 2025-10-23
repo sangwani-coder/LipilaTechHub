@@ -1,7 +1,7 @@
 from unittest.mock import patch
 from types import SimpleNamespace
 from django.contrib.auth import get_user_model
-
+from django.utils import timezone
 from django.test import TestCase
 
 from commanddesk.models import Business
@@ -25,12 +25,14 @@ class UtilsTests(TestCase):
         session = AcademicSession.objects.create(
             school=self.school,
             name="2025/2026",
-            is_current=True
+            is_current=True,
+            start_date=timezone.now(), end_date=timezone.now()
         )
         term = Term.objects.create(
             session=session,
             name="Term 1",
-            is_current=True
+            is_current=True,
+            start_date=timezone.now(), end_date=timezone.now()
         )
 
         request = SimpleNamespace(session={})
@@ -65,7 +67,9 @@ class UtilsTests(TestCase):
 
     def test_get_user_school_for_non_admin_uses_user_business(self):
         # create a different business and school and attach to "user"
-        other_business = Business.objects.create(name="Other Business")
+        admin = User.objects.create_user(
+            email='admin2@example.com', role='admin', password="pass1234")
+        other_business = Business.objects.create(name="Other Business", admin=admin)
         other_school = SchoolProfile.objects.create(
             business=other_business,
             name="Other School",
@@ -77,7 +81,7 @@ class UtilsTests(TestCase):
         self.assertEqual(result, other_school)
 
     def test_get_user_school_returns_none_if_no_school(self):
-        orphan_business = Business.objects.create(name="Orphan Business")
+        orphan_business = Business.objects.create(name="Orphan Business", admin=self.admin)
         user = SimpleNamespace(role='teacher', business=orphan_business)
         result = get_user_school(user)
         self.assertIsNone(result)

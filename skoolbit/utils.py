@@ -25,8 +25,7 @@ def set_school_session(request, school):
         else:
             request.session['school_session'] = None
             request.session['school_term'] = None
-            request.session['is_tertiary'] = None
-                
+                            
 
 def get_user_school(user):
     """
