@@ -37,7 +37,9 @@ def event_list(request):
 def event_create(request):
     school = get_user_school(request.user)
     if request.method == "POST":
+        print('Form posted')
         form = EventForm(request.POST, business_profile=get_business_profile(request.user))
+        print(form)
         if form.is_valid():
             event = form.save(commit=False)
             event.school = school
@@ -45,6 +47,7 @@ def event_create(request):
             form.save_m2m()
             messages.success(request, "Event created successfully.")
             return redirect("skoolbit:event_list")
+        print('Errors', form.errors)
     else:
         form = EventForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/events/event_form.html", {"form": form, "school": school})
@@ -216,7 +219,7 @@ def student_list(request):
         is_tertiary = request.session['is_tertiary']
     except KeyError:
         set_school_session(request, school)
-        is_tertiary = request.session['is_tertiary']
+    is_tertiary = request.session['is_tertiary']
     if is_tertiary:
         students = Student.objects.filter(class_level__school=school).select_related("user", "class_level", "sponsor")
         template = "skoolbit/students/student_list.html"
@@ -228,7 +231,12 @@ def student_list(request):
 
 @custom_login_required
 def student_detail(request, pk):
-    if request.session.get('is_tertiary'):
+    is_tertiary = request.session.get('is_tertiary', None)
+    if is_tertiary is None:
+        school = get_user_school(request.user)
+        set_school_session(request, school)
+    is_tertiary = request.session.get('is_tertiary', None)
+    if is_tertiary:
         student = get_object_or_404(Student, pk=pk)
         template = "skoolbit/students/student_detail.html"
     else:
@@ -561,13 +569,16 @@ def dashboard(request):
         school_profile = SchoolProfile.objects.create(
             business=business_profile, name=business_profile.name)
 
+    naive_dt = datetime.datetime.now()
+    local_tz = timezone.get_current_timezone()
+    aware_dt = timezone.make_aware(naive_dt, local_tz)
     upcoming_events = Event.objects.filter(
-        school=school_profile, end_date__gte=datetime.date.today()).order_by('end_date')[:5]
+        school=school_profile, end_date__gte=aware_dt).order_by('end_date')[:5]
     # set school term and session if its current
     set_school_session(request, school_profile)
 
     # Get todays attendance with status present and late
-    today = datetime.date.today()
+    today = aware_dt.date()
     attendance_today = Attendance.objects.filter(
         date=today, status__in=['present', 'late']).count()
 

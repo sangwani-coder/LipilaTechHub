@@ -262,10 +262,12 @@
                             <div class="quick-action-text">View Reports</div>
                         </div>
                         <div class="col-xl-4 col-lg-4 col-md-2 col-sm-3 col-4 mb-3">
+                                        {% if request.session.school_unique_id %}
                             <a href="{% url 'accounts:business_profile_preview' request.session.unique_id  %}"
                                 class="btn btn-light rounded-circle p-2 mb-2 quick-action-btn">
                                 <i class="fas fa-cog text-secondary"></i>
                             </a>
+                            {% endif %}
                             <div class="quick-action-text">Settings</div>
                         </div>
                     </div>
