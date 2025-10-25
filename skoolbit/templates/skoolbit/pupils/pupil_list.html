@@ -24,10 +24,10 @@
         <td>{{ pupil.class_level.name|default:"-" }}</td>
         <td>{{ pupil.guardian.get_full_name|default:"-" }}</td>
         <td>{{ pupil.date_of_admission }}</td>
+        
         <td>
           <a href="{% url 'skoolbit:student_detail' pupil.pk %}" class="btn btn-sm btn-info">View</a>
           <a href="{% url 'skoolbit:student_update' pupil.pk %}" class="btn btn-sm btn-warning">Edit</a>
-          <a href="{% url 'skoolbit:student_delete' pupil.pk %}" class="btn btn-sm btn-danger">Delete</a>
         </td>
       </tr>
     {% endfor %}

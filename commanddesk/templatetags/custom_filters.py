@@ -23,3 +23,17 @@ def has_role(user, role_name):
     if not user or not getattr(user, "is_authenticated", False):
         return False
     return getattr(user, "role", "") == str(role_name)
+
+@register.filter
+def currency_symbol(value):
+    """
+    Replaces currency code with symbol
+    Example: ZMW -> K, USD -> $
+    """
+    try:
+        if value=='ZMW':
+            return 'K'
+        elif value=='USD':
+            return '$'
+    except (TypeError, ValueError):
+        return value

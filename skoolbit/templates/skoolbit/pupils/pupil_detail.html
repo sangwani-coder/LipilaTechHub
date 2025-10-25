@@ -1,4 +1,5 @@
 {% extends "skoolbit/base.html" %}
+{% load custom_filters %}
 {% block content %}
 <div class="container mt-4">
   <h2>Student Details</h2>
@@ -9,8 +10,36 @@
     <li class="list-group-item"><strong>Guardian:</strong> {{ student.guardian.get_full_name|default:"-" }}</li>
     <li class="list-group-item"><strong>Date of Admission:</strong> {{ student.date_of_admission }}</li>
     <li class="list-group-item"><strong>Date of Birth:</strong> {{ student.date_of_birth }}</li>
+    <li class="list-group-item"><strong>Fees Applicable ({{request.session.school_currency|currency_symbol}} <span id="fee-total" class="text-end fw-bold">0.00</span>) :</strong>
+      {% if fees %}
+        <ul>
+          {% for fee in fees %}
+          <li class="fee-amount" style="display: none;">{{fee.amount}}</li>
+            <li>{{ fee.name }}: {{ fee.amount }} {{ request.session.primary_currency|default:'ZMW' }} ({{ fee.term.name }} Term)</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <em>No fees applicable.</em>
+      {% endif %}
+      </li>
   </ul>
   <a href="{% url 'skoolbit:student_update' student.pk %}" class="btn btn-warning mt-3">Edit</a>
   <a href="{% url 'skoolbit:student_list' %}" class="btn btn-secondary mt-3">Back</a>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amountCells = document.querySelectorAll('.fee-amount');
+    let total = 0;
+
+    amountCells.forEach(cell => {
+        const value = parseFloat(cell.textContent.replace(/,/g, '').trim());
+        if (!isNaN(value)) total += value;
+    });
+
+    const totalCell = document.getElementById('fee-total');
+    if (totalCell) {
+        totalCell.textContent = total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+});
+</script>
 {% endblock %}

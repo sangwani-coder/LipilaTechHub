@@ -238,8 +238,9 @@ def student_detail(request, pk):
         template = "skoolbit/students/student_detail.html"
     else:
         student = get_object_or_404(Pupil, pk=pk)
+        fees = Fee.objects.filter(class_levels=student.class_level).select_related('term').all()
         template = "skoolbit/pupils/pupil_detail.html"
-    return render(request, template, {"student": student})
+    return render(request, template, {"student": student, "fees":fees})
 
 
 @admin_role_required
