@@ -12,6 +12,8 @@ def set_school_session(request, school):
     if school:
         request.session['is_tertiary'] = school.is_tertiary
         request.session['school_profile_id'] = school.id
+        request.session['school_name'] = school.name if school.name else None
+        request.session['school_currency'] = school.currency if school.currency else 'ZMW'
         current_session = AcademicSession.objects.filter(
         school=school, is_current=True).first()
         if current_session:

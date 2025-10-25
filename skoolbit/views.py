@@ -17,7 +17,7 @@ from .models import (
     Attendance, Fee, Subject)
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
-                    SubjectForm)
+                    SubjectForm, FeeAssignForm, FeeEditForm)
 from .forms import (
     SchoolUserCreateForm, SchoolUserEditForm, TeacherCreateForm,
     TeacherUpdateForm, StudentCreateForm,
@@ -37,9 +37,7 @@ def event_list(request):
 def event_create(request):
     school = get_user_school(request.user)
     if request.method == "POST":
-        print('Form posted')
         form = EventForm(request.POST, business_profile=get_business_profile(request.user))
-        print(form)
         if form.is_valid():
             event = form.save(commit=False)
             event.school = school
@@ -47,7 +45,6 @@ def event_create(request):
             form.save_m2m()
             messages.success(request, "Event created successfully.")
             return redirect("skoolbit:event_list")
-        print('Errors', form.errors)
     else:
         form = EventForm(business_profile=get_business_profile(request.user))
     return render(request, "skoolbit/events/event_form.html", {"form": form, "school": school})
@@ -316,7 +313,7 @@ def student_delete(request, pk):
 def subject_list(request):
     school = get_user_school(request.user)
     subjects = Subject.objects.filter(school=school).select_related("school").prefetch_related("class_levels").all()
-    return render(request, "skoolbit/academics/subject_list.html", {"subjects": subjects})
+    return render(request, "skoolbit/subjects/subjects_list.html", {"subjects": subjects})
 
 
 @admin_role_required
@@ -332,7 +329,7 @@ def subject_create(request):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm( business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/subject_form.html", {"form": form, "title": "Create Subject"})
+    return render(request, "skoolbit/subjects/subjects_form.html", {"form": form, "title": "Create Subject"})
 
 
 @admin_role_required
@@ -349,7 +346,7 @@ def subject_update(request, pk):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm(instance=subject, business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/subject_form.html", {"form": form, "title": "Edit Subject"})
+    return render(request, "skoolbit/subjects/subjects_form.html", {"form": form, "title": "Edit Subject"})
 
 
 # --- Fee Views ---
@@ -362,18 +359,64 @@ def fee_list(request):
 
 @admin_role_required
 @custom_login_required
-def fee_create(request):
+def fee_create_unlinked(request):
+    """Create a Fee without linking it to any ClassLevel yet."""
+    business_profile = get_business_profile(request.user)
+
     if request.method == "POST":
-        form = FeeForm(request.POST, business_profile=get_business_profile(request.user))
+        form = FeeForm(request.POST, business_profile=business_profile)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Fee created successfully.")
+            fee = form.save(commit=False)
+            fee.save()  # no class_levels added here
+            messages.success(request, "Fee created successfully (not yet assigned to classes).")
+            return redirect("skoolbit:fee_assign_classes")
+        else:
+            messages.error(request, "Please fix the errors below.")
+    else:
+        has_terms = Term.objects.filter(session__school__business=business_profile).exists()
+        if not has_terms:
+            messages.warning(request, "Please create academic terms before adding fees.")
+            return redirect("skoolbit:term_create")
+        form = FeeForm(business_profile=business_profile)
+        # Optionally hide class_levels field in the form if you want:
+        form.fields.pop("class_levels", None)
+
+    return render(
+        request,
+        "skoolbit/fees/fee_form.html",
+        {"form": form, "title": "Create Fee (Unlinked)"},
+    )
+
+@admin_role_required
+@custom_login_required
+def fee_assign_classes(request):
+    """Assign existing unlinked fees to one or more class levels."""
+    business_profile = get_business_profile(request.user)
+
+    if request.method == "POST":
+        form = FeeAssignForm(request.POST, business_profile=business_profile)
+        if form.is_valid():
+            selected_fees = form.cleaned_data["fees"]
+            selected_classes = form.cleaned_data["class_levels"]
+            count = 0
+            for fee in selected_fees:
+                fee.class_levels.add(*selected_classes)
+                count += 1
+            messages.success(
+                request,
+                f"{count} fee(s) assigned successfully to {selected_classes.count()} class level(s).",
+            )
             return redirect("skoolbit:fee_list")
         else:
             messages.error(request, "Please fix the errors below.")
     else:
-        form = FeeForm( business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/fees/fee_form.html", {"form": form, "title": "Create Fee"})
+        form = FeeAssignForm(business_profile=business_profile)
+
+    return render(
+        request,
+        "skoolbit/fees/fee_assign.html",
+        {"form": form, "title": "Assign Fees to Class Levels"},
+    )
 
 
 @admin_role_required
@@ -381,7 +424,7 @@ def fee_create(request):
 def fee_update(request, pk):
     fee = get_object_or_404(Fee, pk=pk)
     if request.method == "POST":
-        form = FeeForm(request.POST, instance=fee)
+        form = FeeEditForm(request.POST, instance=fee)
         if form.is_valid():
             form.save()
             messages.success(request, "Fee updated successfully.")
@@ -389,7 +432,7 @@ def fee_update(request, pk):
         else:
             messages.error(request, "Please fix the errors below.")
     else:
-        form = FeeForm(instance=fee)
+        form = FeeEditForm(instance=fee)
     return render(request, "skoolbit/fees/fee_form.html", {"form": form, "title": "Edit Fee"})
 
 
@@ -399,7 +442,7 @@ def session_list(request):
     school = get_user_school(request.user)
     set_school_session(request, school)
     sessions = AcademicSession.objects.filter(school=school).select_related('school').all()
-    return render(request, "skoolbit/academics/session_list.html", {"sessions": sessions})
+    return render(request, "skoolbit/sessions/session_list.html", {"sessions": sessions})
 
 
 @admin_role_required
@@ -415,7 +458,7 @@ def session_create(request):
     else:
         form = AcademicSessionForm(
             business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/session_form.html", {"form": form, "title": "Create Session"})
+    return render(request, "skoolbit/sessions/session_form.html", {"form": form, "title": "Create Session"})
 
 
 @admin_role_required
@@ -432,7 +475,7 @@ def session_update(request, pk):
     else:
         form = AcademicSessionForm(
             instance=session, business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/session_form.html", {"form": form, "title": "Edit Session"})
+    return render(request, "skoolbit/sessions/session_form.html", {"form": form, "title": "Edit Session"})
 
 
 # --- Term Views ---
@@ -441,7 +484,7 @@ def term_list(request):
     school = get_user_school(request.user)
     set_school_session(request, school)
     terms = Term.objects.filter(session__school=school).select_related('session').all()
-    return render(request, "skoolbit/academics/term_list.html", {"terms": terms})
+    return render(request, "skoolbit/sessions/term_list.html", {"terms": terms})
 
 
 @admin_role_required
@@ -455,8 +498,15 @@ def term_create(request):
             messages.success(request, "Term created successfully.")
             return redirect("skoolbit:term_list")
     else:
+        # Check if there any sessions created
+        has_sessions = AcademicSession.objects.filter(
+            school__business=get_business_profile(request.user)
+        ).exists()
+        if not has_sessions:
+            messages.warning(request, "Please create academic sessions before adding terms.")
+            return redirect("skoolbit:session_create")
         form = TermForm(business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/term_form.html", {"form": form, "title": "Create Term"})
+    return render(request, "skoolbit/sessions/term_form.html", {"form": form, "title": "Create Term"})
 
 
 @admin_role_required
@@ -473,7 +523,7 @@ def term_update(request, pk):
     else:
         form = TermForm(
             instance=term, business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/academics/term_form.html", {"form": form, "title": "Edit Term"})
+    return render(request, "skoolbit/sessions/term_form.html", {"form": form, "title": "Edit Term"})
 
 
 # --- Class Level Views ---
@@ -482,8 +532,44 @@ def classlevel_list(request):
     # Select classes that belong to a school
     school = get_user_school(request.user)
     classes = ClassLevel.objects.filter(school=school).select_related('school').all()
+    
     return render(request, "skoolbit/academics/classlevel_list.html", {"classes": classes})
 
+
+@custom_login_required
+def classlevel_fees(request, pk):
+    classlevel = get_object_or_404(ClassLevel, pk=pk)
+    fees = Fee.objects.filter(class_levels=classlevel).select_related('term').all()
+    return render(request, "skoolbit/academics/classlevel_fees.html", {"classlevel": classlevel, "fees": fees})
+
+@custom_login_required
+def classlevel_add_fee(request, pk):
+    classlevel = get_object_or_404(ClassLevel, pk=pk)
+    business_profile = get_business_profile(request.user)
+
+    if request.method == "POST":
+        form = FeeForm(request.POST, business_profile=business_profile, single_class=True)
+        if form.is_valid():
+            existing_fee = form.cleaned_data.get("existing_fee")
+            if existing_fee:
+                # Just link the selected fee
+                existing_fee.class_levels.add(classlevel)
+                messages.success(request, f"Fee '{existing_fee.name}' linked to {classlevel.name}.")
+            else:
+                # Create a new fee
+                fee = form.save(commit=False)
+                fee.save()
+                fee.class_levels.add(classlevel)
+                messages.success(request, f"New fee '{fee.name}' added to {classlevel.name}.")
+            return redirect("skoolbit:classlevel_fees", pk=classlevel.pk)
+    else:
+        form = FeeForm(business_profile=business_profile, single_class=True)
+
+    return render(
+        request,
+        "skoolbit/fees/fee_form2.html",
+        {"form": form, "title": f"Add Fee to {classlevel.name}", "classlevel": classlevel},
+    )
 
 @admin_role_required
 @custom_login_required
@@ -532,7 +618,7 @@ def school_profile_update(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, "School profile updated successfully.")
-            return redirect("skoolbit:school_profile_update", pk=profile.pk)
+            return redirect("skoolbit:dashboard")
         else:
             messages.error(request, "Please correct the errors in form.")
     else:

@@ -199,7 +199,7 @@
                                     <img src="{% static 'images/logo.jpeg' %}" class="logo-thumbnail" alt="Logo">
 
                                     {% endif %}
-                                    <span>{{ request.user.business}}</span>
+                                    <span>{{ request.session.school_name|default:request.user.role}}</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     {% if request.user.role == 'admin' %}

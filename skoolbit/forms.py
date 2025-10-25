@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
+from django.db.models import Count
 from commanddesk.models import Business
 from .models import ( AcademicSession, Term, ClassLevel, Event,
     Teacher, Fee, Subject, Pupil)
@@ -363,9 +364,16 @@ class SubjectForm(forms.ModelForm):
 
 
 class FeeForm(forms.ModelForm):
+    existing_fee = forms.ModelChoiceField(
+        queryset=Fee.objects.none(),  # populated dynamically
+        required=False,
+        label="Select an existing fee (optional)",
+        help_text="Choose an already created fee to link, or leave blank to create a new one.",
+    )
+
     class Meta:
         model = Fee
-        fields = ['name', 'amount', 'class_levels', 'term', 'description']
+        fields = ['existing_fee', 'name', 'amount', 'class_levels', 'term', 'description']
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
         }
@@ -380,13 +388,77 @@ class FeeForm(forms.ModelForm):
     # Override init method to only select class levels and terms belonging to the business profile
     def __init__(self, *args, **kwargs):
         business_profile = kwargs.pop('business_profile', None)
+        single_class = kwargs.pop('single_class', False)
+        super().__init__(*args, **kwargs)
+        if business_profile:
+            # Fees belonging to same school but not linked to any class level
+            self.fields['existing_fee'].queryset = Fee.objects.filter(
+                class_levels__school__business=business_profile,
+                class_levels__isnull=True
+            ).distinct()
+            self.fields['class_levels'].queryset = ClassLevel.objects.filter(
+                school__business=business_profile)
+            self.fields['term'].queryset = Term.objects.filter(
+                session__school__business=business_profile)
+            
+    # If class is already known, hide/remove the field
+        if single_class and 'class_levels' in self.fields:
+            self.fields.pop('class_levels')
+
+        if not single_class and 'existing_fee' in self.fields:
+            self.fields.pop('existing_fee')
+
+        if not single_class and 'class_levels' in self.fields:
+            self.fields.pop('class_levels')
+
+class FeeAssignForm(forms.Form):
+    fees = forms.ModelMultipleChoiceField(
+        queryset=Fee.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+        label="Select Fees to Assign",
+    )
+    class_levels = forms.ModelMultipleChoiceField(
+        queryset=ClassLevel.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+        label="Select Class Levels",
+    )
+
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop("business_profile", None)
+        super().__init__(*args, **kwargs)
+        if business_profile:
+            self.fields["fees"].queryset = (
+                Fee.objects.filter(term__session__school__business=business_profile)
+                .annotate(num_classes=Count("class_levels"))
+                .filter(num_classes=0)
+            )
+            self.fields["class_levels"].queryset = ClassLevel.objects.filter(
+                school__business=business_profile
+            )
+
+class FeeEditForm(forms.ModelForm):
+    """
+    Update a Fee, class_level removal/addition included
+    """
+    class Meta:
+        model = Fee
+        fields = ['name', 'amount', 'class_levels', 'term', 'description']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+            'class_levels': forms.CheckboxSelectMultiple(),  # multiple classes selection
+        }
+    # Override init method to only select class levels and terms belonging to the business profile
+    def __init__(self, *args, **kwargs):
+        business_profile = kwargs.pop('business_profile', None)
         super().__init__(*args, **kwargs)
         if business_profile:
             self.fields['class_levels'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
             self.fields['term'].queryset = Term.objects.filter(
                 session__school__business=business_profile)
-
+            
 
 class AcademicSessionForm(forms.ModelForm):
     start_date = forms.DateField(

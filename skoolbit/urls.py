@@ -36,7 +36,10 @@ urlpatterns = [
     path("subjects/<int:pk>/edit/", views.subject_update, name="subject_update"),
     # Fee
     path("fees/", views.fee_list, name="fee_list"),
-    path("fees/create/", views.fee_create, name="fee_create"),
+    path("fees/create/", views.fee_create_unlinked, name="fee_create_unlinked"),
+    path("fees/assign/", views.fee_assign_classes, name="fee_assign_classes"),
+
+    path("fees/add/<int:pk>/single", views.classlevel_add_fee, name="fee_create"),
     path("fees/<int:pk>/edit/", views.fee_update, name="fee_update"),
      # Academic Sessions
     path("sessions/", views.session_list, name="session_list"),
@@ -52,6 +55,7 @@ urlpatterns = [
     path("classlevels/", views.classlevel_list, name="classlevel_list"),
     path("classlevels/create/", views.classlevel_create, name="classlevel_create"),
     path("classlevels/<int:pk>/edit/", views.classlevel_update, name="classlevel_update"),
+    path("classlevels/<int:pk>/fees/", views.classlevel_fees, name="classlevel_fees"),
     # School Profile
     path('school/<int:pk>/edit/', views.school_profile_update, name="school_profile_update"),
     path('', views.index, name='index'),
