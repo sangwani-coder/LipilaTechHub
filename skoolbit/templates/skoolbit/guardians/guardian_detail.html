@@ -1,0 +1,30 @@
+{% extends "skoolbit/base.html" %}
+{% block title %} Guardian details - SkoolBit {% endblock title %}
+{% block content %}
+<div class="container py-4">
+  <div class="card shadow rounded-3 p-4">
+    <h2 class="mb-3">{{ guardian.guardian.user.get_full_name }}</h2>
+    <p><strong>System Code:</strong> {{ guardian.guardian.unique_code |default:'-' }}</p>
+    <p><strong>School Code:</strong> {{ guardian.unique_code |default:'-' }}</p>
+    <p><strong>Phone 1:</strong> {{ guardian.guardian.user.primary_phone|default:'-' }}</p>
+    <p><strong>Phone 2:</strong> {{ guardian.guardian.user.secondary_phone|default:'-' }}</p>
+    <p><strong>Email:</strong> {{ guardian.guardian.user.email|default:'-' }}</p>
+    <p><strong>Relation/Status:</strong> {{ guardian.relationship }}</p>
+    <p><strong>Date of Employment:</strong> {{ guardian.date_added}}</p>
+    <hr>
+
+    <h4>Wards</h4>
+    {% if pupils %}
+      <ul>
+        {% for ward in pupils %}
+          <li>{{ ward.get_full_name }} - {{ward.class_level}} - <a href="{% url 'skoolbit:student_detail' ward.pk %}" class="btn btn-sm btn-outline-primary mt-2">View</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No wards assigned.</p>
+    {% endif %}
+
+    <a href="{% url 'skoolbit:guardian_list' %}" class="btn btn-secondary mt-3">Back to Guardians</a>
+  </div>
+</div>
+{% endblock %}

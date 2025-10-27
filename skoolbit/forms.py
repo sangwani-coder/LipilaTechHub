@@ -58,9 +58,16 @@ class GuardianAssignmentForm(forms.ModelForm):
     unique_code = forms.CharField(
         max_length=50,
         required=False,
-        help_text="Optional per-assignment code."
+        help_text="Auto created code.",
     )
+    widgets = {
+            'unique_code': forms.TextInput(attrs={'readonly': 'readonly'}),
+        }
 
+    labels = {
+        "guardian": "User Profile"
+    }
+    
     class Meta:
         model = GuardianAssignment
         fields = ['guardian', 'student', 'school', 'relationship', 'unique_code']
@@ -116,7 +123,7 @@ class TeacherCreateForm(forms.ModelForm):
     class Meta:
         model = Teacher
         fields = [
-            'user', 'school', 'department', 'staff_id',
+            'user', 'school', 'department',
             'qualification', 'specialization',
             'date_of_employment'
         ]
@@ -152,6 +159,7 @@ class TeacherUpdateForm(forms.ModelForm):
         widgets = {
             'date_of_employment': forms.DateInput(attrs={'type': 'date'}),
             'subjects': forms.CheckboxSelectMultiple(),  # multi-subject selection
+            'staff_id': forms.TextInput(attrs={'readonly': 'readonly'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -216,21 +224,23 @@ class SchoolUserCreateForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.set_password(self.cleaned_data["password1"])
-        # Create Teacher profile if role is teacher
+        # Create profile based role
         if self.business_profile:
             school = SchoolProfile.objects.filter(
                 business=self.business_profile).first()
             if user.role == "teacher":
                 teacher =  Teacher(user=user, school=school)
+                teacher.save()
+            elif user.role == "guardian":
+                guardian = GuardianProfile(user=user)
+                guardian.save()
         if commit:
+            user.business = self.business_profile
             user.save()
-            teacher.save()
         return user
 
 
 class SchoolUserEditForm(forms.ModelForm):
-    password1 = forms.CharField(widget=forms.PasswordInput)
-    password2 = forms.CharField(widget=forms.PasswordInput)
     class Meta:
         model = User
         fields = [
@@ -247,6 +257,7 @@ class SchoolUserEditForm(forms.ModelForm):
         ]
         widgets = {
             "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+            'address': forms.Textarea(attrs={'rows': 2}),
         }
         labels = {
             "role": "Role",
@@ -320,21 +331,42 @@ class StudentUpdateForm(forms.ModelForm):
 class PupilForm(forms.ModelForm):
     class Meta:
         model = Pupil
-        fields = ["first_name", 'last_name', "admission_number", "class_level", "date_of_admission", "guardian",
-                  'address', 'profile_picture', 'date_of_birth', 'is_active']
+        fields = ["first_name", 'last_name', "admission_number", "class_level",
+                  "date_of_admission", "guardian", 'address','gender',
+                  'profile_picture', 'date_of_birth', 'is_active']
         widgets = {
             "date_of_admission": forms.DateInput(attrs={"type": "date"}),
             "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+            "address": forms.Textarea(attrs={"rows": 2}),
+            'admission_number': forms.TextInput(attrs={'readonly': 'readonly'}),
         }
 
     def __init__(self, *args, **kwargs):
         business_profile = kwargs.pop('business_profile', None)
+        self.school_profile = kwargs.pop('school_profile', None)
         super().__init__(*args, **kwargs)
         if business_profile:
             self.fields['class_level'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
             self.fields['guardian'].queryset = User.objects.filter(
                 role='guardian', business=business_profile)
+
+    def save(self, commit=True):
+        # Override save to create linked guardian assignment
+        pupil = super().save(commit=commit)
+        guardian = self.cleaned_data.get('guardian')
+        if guardian:
+            g_profile = GuardianProfile(user=guardian)
+            g_profile.save()
+            ga, created = GuardianAssignment.objects.get_or_create(
+                guardian=g_profile,
+                student=pupil,
+                school=self.school_profile
+            )
+        if commit:
+            pupil.save()
+        return pupil
+
 
 
 class SubjectForm(forms.ModelForm):
@@ -411,6 +443,7 @@ class FeeForm(forms.ModelForm):
         if not single_class and 'class_levels' in self.fields:
             self.fields.pop('class_levels')
 
+
 class FeeAssignForm(forms.Form):
     fees = forms.ModelMultipleChoiceField(
         queryset=Fee.objects.none(),
@@ -437,6 +470,7 @@ class FeeAssignForm(forms.Form):
             self.fields["class_levels"].queryset = ClassLevel.objects.filter(
                 school__business=business_profile
             )
+
 
 class FeeEditForm(forms.ModelForm):
     """
@@ -521,7 +555,7 @@ class TermForm(forms.ModelForm):
 class ClassLevelForm(forms.ModelForm):
     class Meta:
         model = ClassLevel
-        fields = ['name', 'school', 'description',
+        fields = ['name', 'school', 'capacity', 'description',
                   'class_teacher', 'subject_teachers']
 
         # Add placeholders for better UX
@@ -530,6 +564,7 @@ class ClassLevelForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Brief description of the class level'}),
             'class_teacher': forms.Select(attrs={'class': 'form-control'}),
             'subject_teachers': forms.CheckboxSelectMultiple(),  # multiple teachers selection
+            'capacity': forms.NumberInput(attrs={'placeholder': 'Maximum number of students'}),
         }
 
     # Override init method to only select schools belonging to the business profile

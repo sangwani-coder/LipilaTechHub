@@ -1,0 +1,42 @@
+{% extends "skoolbit/base.html" %}
+{% block title %} Guardians - SkoolBit {% endblock title %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Guardians</h2>
+    <a href="{% url 'skoolbit:guardian_create' %}" class="btn btn-primary mb-3">Add Guardian</a>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>School Code</th>
+                <th>System Code</th>
+                <th>Primary Phone</th>
+                <th>Email</th>
+                <th>Relationship</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for guardian in guardians %}
+            <tr>
+                <td>{{ guardian.guardian.user.get_full_name }}</td>
+                <td>{{ guardian.unique_code|default:'-' }}</td>
+                <td>{{ guardian.guardian.unique_code|default:'-' }}</td>
+                <td>{{ guardian.guardian.user.primary_phone|default:'-' }}</td>
+                <td>{{ guardian.guardian.user.email }}</td>
+                <td>{{ guardian.relationship }}</td>
+                <td>
+                    <a href="{% url 'skoolbit:guardian_detail' guardian.pk %}" class="btn btn-sm btn-info">View</a>
+                    <a href="{% url 'skoolbit:guardian_update' guardian.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'skoolbit:guardian_delete' guardian.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No guardians found.</td></tr>
+            <a href="{% url 'skoolbit:student_list' %}" class="btn btn-primary mb-3">Assign Guadians</a>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,3 +1,4 @@
+import random
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import get_user_model
@@ -85,9 +86,9 @@ class AcademicSession(models.Model):
 
 class Term(models.Model):
     TERM_CHOICES = (
-        ('first', 'First Term'),
-        ('second', 'Second Term'),
-        ('third', 'Third Term'),
+        ('first', 'Term 1'),
+        ('second', 'Term 2'),
+        ('third', 'Term 3'),
     )
 
     name = models.CharField(max_length=10, choices=TERM_CHOICES)
@@ -111,6 +112,7 @@ class Term(models.Model):
 class ClassLevel(models.Model):
     name = models.CharField(max_length=100)  # e.g., Primary 1, JSS1, etc.
     school = models.ForeignKey(SchoolProfile, on_delete=models.CASCADE)
+    capacity = models.PositiveIntegerField(default=40)
     description = models.TextField(blank=True, null=True)
     class_teacher = models.ForeignKey(
         User, on_delete=models.SET_NULL, blank=True, null=True, limit_choices_to={'role': 'teacher'})
@@ -118,7 +120,7 @@ class ClassLevel(models.Model):
         User, blank=True, related_name='class_levels', limit_choices_to={'role': 'teacher'})
 
     def __str__(self):
-        return f"{self.name} - {self.school.name}"
+        return f"{self.name}"
 
 
 class Fee(models.Model):
@@ -172,6 +174,10 @@ class Student(models.Model):
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField(null=True, blank=True)
+    gender = models.CharField(max_length=10, choices=(
+        ('male', 'Male'),
+        ('female', 'Female'),
+    ), blank=True, null=True)
     sponsor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name='beneficiaries', limit_choices_to={'role': 'sponsor'})
 
@@ -186,13 +192,17 @@ class Pupil(models.Model):
     """
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
-    admission_number = models.CharField(max_length=50, unique=True)
+    admission_number = models.CharField(max_length=50, unique=True, help_text="Auto Created on saves")
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField(blank=True, null=True)
     guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,
                                  blank=True, related_name='wards', limit_choices_to={'role': 'guardian'})
     address = models.TextField(blank=True, null=True)
+    gender = models.CharField(max_length=10, choices=(
+        ('male', 'Male'),
+        ('female', 'Female'),
+    ), blank=True, null=True)
     profile_picture = models.ImageField(
         upload_to='profile_pics/', blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
@@ -208,6 +218,15 @@ class Pupil(models.Model):
     @property
     def get_full_name(self):
         return f'{self.first_name} {self.last_name}'
+    
+    def generate_admission_number(self):
+        """
+        Generates a unique admission number.
+        """
+        while True:
+            admission_number = f"{random.randint(100000, 999999)}"
+            if not self.model.objects.filter(admission_number=admission_number).exists():
+                return admission_number
 
 
 class GuardianProfile(models.Model):
@@ -216,10 +235,24 @@ class GuardianProfile(models.Model):
                                 limit_choices_to={'role': 'guardian'})
     # common fields for the guardian (contact details, etc.)
     unique_code = models.CharField(max_length=50, blank=True, null=True)
-    date_created = models.DateTimeField(auto_now_add=True)
+    date_created = models.DateTimeField(auto_now_add=True, blank=True, null=True)
 
     def __str__(self):
         return self.user.get_full_name() or self.user.email
+    
+    def generate_unique_code(self):
+        """
+        Generates a unique code for the guardian specific to a school.
+        """
+        while True:
+            unique_code = f"{random.randint(100000, 999999)}"
+            if not GuardianProfile.objects.filter(unique_code=unique_code).exists():
+                return unique_code
+            
+    def save(self, *args, **kwargs):
+        if not self.unique_code:
+            self.unique_code = self.generate_unique_code()
+        super().save(*args, **kwargs)
 
 
 class GuardianAssignment(models.Model):
@@ -232,7 +265,7 @@ class GuardianAssignment(models.Model):
     student = models.ForeignKey('Pupil', on_delete=models.CASCADE, related_name='guardian_assignments')
     school = models.ForeignKey('SchoolProfile', on_delete=models.CASCADE, null=True, blank=True)
     relationship = models.CharField(max_length=50, blank=True, null=True)  # e.g., father, mother
-    unique_code = models.CharField(max_length=50, blank=True, null=True)  # if you need per-school codes
+    unique_code = models.CharField(max_length=50, blank=True, null=True)  # per-school codes
     date_added = models.DateField(auto_now_add=True)
 
     class Meta:
@@ -241,6 +274,19 @@ class GuardianAssignment(models.Model):
     def __str__(self):
         return f"{self.guardian} -> {self.student}"
 
+    def generate_unique_code(self):
+        """
+        Generates a unique code for the guardian specific to a school.
+        """
+        while True:
+            unique_code = f"{random.randint(100000, 999999)}"
+            if not GuardianAssignment.objects.filter(unique_code=unique_code).exists():
+                return unique_code
+            
+    def save(self, *args, **kwargs):
+        if not self.unique_code:
+            self.unique_code = self.generate_unique_code()
+        super().save(*args, **kwargs)
 
 class Teacher(models.Model):
     TEACHER_QUALIFICATION_CHOICES = (
@@ -264,6 +310,15 @@ class Teacher(models.Model):
 
     def __str__(self):
         return f"{self.user.get_full_name()} - {self.staff_id}"
+    
+    def generate_staff_code(self):
+        """
+        Generates a unique code for the guardian specific to a school.
+        """
+        while True:
+            staff_id= f"{random.randint(100000, 999999)}"
+            if not self.model.objects.filter(staff_id=staff_id).exists():
+                return staff_id
 
 
 class Attendance(models.Model):

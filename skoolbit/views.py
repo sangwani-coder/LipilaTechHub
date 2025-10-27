@@ -11,13 +11,14 @@ from commanddesk.decorators import (
 from lipila.utils import get_business_profile
 from .models import (
     SchoolProfile,
-    AcademicSession,
+    AcademicSession, GuardianProfile, GuardianAssignment,
     Term, ClassLevel, Pupil, Event,
     Student, Teacher, SchoolProfile,
     Attendance, Fee, Subject)
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
                     SubjectForm, FeeAssignForm, FeeEditForm)
+from .forms import GuardianAssignmentForm, GuardianProfileForm
 from .forms import (
     SchoolUserCreateForm, SchoolUserEditForm, TeacherCreateForm,
     TeacherUpdateForm, StudentCreateForm,
@@ -279,7 +280,10 @@ def student_update(request, pk):
         if is_tertiary:
             form = StudentUpdateForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
         else:
-            form = PupilForm(request.POST, instance=student, business_profile=get_business_profile(request.user))
+            form = PupilForm(request.POST, instance=student,
+                             business_profile=get_business_profile(request.user),
+                             school_profile=get_user_school(request.user)
+                             )
         if form.is_valid():
             form.save()
             messages.success(request, "Student updated successfully.")
@@ -314,7 +318,7 @@ def student_delete(request, pk):
 def subject_list(request):
     school = get_user_school(request.user)
     subjects = Subject.objects.filter(school=school).select_related("school").prefetch_related("class_levels").all()
-    return render(request, "skoolbit/subjects/subjects_list.html", {"subjects": subjects})
+    return render(request, "skoolbit/subjects/subject_list.html", {"subjects": subjects})
 
 
 @admin_role_required
@@ -330,7 +334,7 @@ def subject_create(request):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm( business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/subjects/subjects_form.html", {"form": form, "title": "Create Subject"})
+    return render(request, "skoolbit/subjects/subject_form.html", {"form": form, "title": "Create Subject"})
 
 
 @admin_role_required
@@ -347,7 +351,7 @@ def subject_update(request, pk):
             messages.error(request, "Please fix the errors below.")
     else:
         form = SubjectForm(instance=subject, business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/subjects/subjects_form.html", {"form": form, "title": "Edit Subject"})
+    return render(request, "skoolbit/subjects/subject_form.html", {"form": form, "title": "Edit Subject"})
 
 
 # --- Fee Views ---
@@ -533,8 +537,40 @@ def classlevel_list(request):
     # Select classes that belong to a school
     school = get_user_school(request.user)
     classes = ClassLevel.objects.filter(school=school).select_related('school').all()
+        
     
-    return render(request, "skoolbit/academics/classlevel_list.html", {"classes": classes})
+    return render(request, "skoolbit/academics/classlevel_list.html",
+                  { "classes": classes})
+
+@custom_login_required
+def classlevel_detail(request, pk):
+    classlevel = get_object_or_404(ClassLevel, pk=pk)
+    if request.session['is_tertiary']:
+        students = Student.objects.filter(class_level=classlevel).all()
+    else:
+        students = Pupil.objects.filter(class_level=classlevel).all()
+    subjects = Subject.objects.filter(class_levels=classlevel).all()
+    fees = Fee.objects.filter(class_levels=classlevel).select_related('term').all()
+    return render(request, "skoolbit/academics/classlevel_detail.html", {
+        "classlevel": classlevel,
+        "students": students,
+        "subjects": subjects,
+        "fees": fees,
+    })
+
+@custom_login_required
+def classlevel_students(request, pk):
+    classlevel = get_object_or_404(ClassLevel, pk=pk)
+    if request.session['is_tertiary']:
+        students = Student.objects.filter(class_level=classlevel).all()
+    else:
+        students = Pupil.objects.filter(class_level=classlevel).all()
+    
+    return render(request, "skoolbit/academics/classlevel_students.html", {
+        "classlevel": classlevel,
+        "students": students,
+        "total_students": students.count(),
+    })
 
 
 @custom_login_required
@@ -740,3 +776,65 @@ def student_dashboard(request):
         "transactions": '',
     }
     return render(request, "skoolbit/students/dashboard.html", context)
+
+
+@admin_role_required
+@custom_login_required
+def guardian_list(request):
+    school = get_user_school(request.user)
+    guardians = GuardianAssignment.objects.filter(school=school).select_related('guardian').prefetch_related('student').all()
+    return render(request, "skoolbit/guardians/guardian_list.html", {"guardians": guardians})
+
+
+@admin_role_required
+@custom_login_required
+def guardian_detail(request, pk):
+    guardian = get_object_or_404(GuardianAssignment, pk=pk, school=get_user_school(request.user))
+    pupils = guardian.guardian.user.wards.all()
+    return render(request, "skoolbit/guardians/guardian_detail.html", {"guardian": guardian, "pupils": pupils})
+
+
+@admin_role_required
+@custom_login_required
+def guardian_delete(request, pk):
+    school = get_user_school(request.user)
+    guardian = get_object_or_404(GuardianProfile, pk=pk)
+    guardian_assg = get_object_or_404(GuardianAssignment, guardian=guardian, school=school)
+    if request.method == "POST":
+        guardian_assg.delete()
+        messages.success(request, "Guardian deleted successfully!")
+        return redirect("skoolbit:guardian_list")
+    return render(request, "skoolbit/guardians/guardian_confirm_delete.html", {"guardian": guardian_assg})
+
+
+@admin_role_required
+@custom_login_required
+def guardian_create(request):
+    if request.method == "POST":
+        form = GuardianAssignmentForm(request.POST, business_profile=get_business_profile(request.user))
+        if form.is_valid():
+            guardian = form.save(commit=False)
+            guardian.school = get_user_school(request.user)
+            guardian.save()
+            form.save_m2m()  # save subjects
+            messages.success(request, "Guardian added successfully!")
+            return redirect("skoolbit:guardian_list")
+    else:
+        form = GuardianAssignmentForm(business_profile=get_business_profile(request.user))
+    return render(request, "skoolbit/guardians/guardian_form.html", {"form": form})
+
+@admin_role_required
+@custom_login_required
+def guardian_update(request, pk):
+    school = get_user_school(request.user)
+    guardian = get_object_or_404(GuardianAssignment, pk=pk, school=school)
+    # guardian = GuardianAssignment(guardian=g_profile, school=school)
+    if request.method == "POST":
+        form = GuardianAssignmentForm(request.POST, instance=guardian, school=get_user_school(request.user))
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Guardian updated successfully!")
+            return redirect("skoolbit:guardian_list")
+    else:
+        form = GuardianAssignmentForm(instance=guardian, school=get_user_school(request.user))
+    return render(request, "skoolbit/guardians/guardian_form.html", {"form": form})

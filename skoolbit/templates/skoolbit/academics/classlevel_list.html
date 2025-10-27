@@ -1,21 +1,21 @@
 {% extends "skoolbit/base.html" %}
+{% block title %} Classes - SkoolBit {% endblock title %}
 {% block content %}
 <h2>Class Levels</h2>
 <a href="{% url 'skoolbit:classlevel_create' %}" class="btn btn-primary">+ New Class</a>
 <table class="table mt-3">
     <tr>
         <th>Name</th>
-        <th>School</th>
+        <th>Capacity</th>
         <th>Class Teacher</th>
         <th>Subject Teachers</th>
-        <th>Description</th>
         <th>Actions</th>
     </tr>
     {% for c in classes %}
     <tr>
         <td>{{ c.name }}</td>
-        <td>{{ c.school.name }}</td>
-        <td>{{ c.class_teacher }}</td>
+        <td>{{ c.capacity }}</td>
+        <td>{{ c.class_teacher|default:'-' }}</td>
         <td>
             {% for t in c.subject_teachers.all %}
             <span class="badge bg-info text-dark">{{ t }}</span>
@@ -23,10 +23,8 @@
             -
             {% endfor %}
         </td>
-        <td>{{ c.description|default:"-" }}</td>
         <td>
-            <a href="{% url 'skoolbit:classlevel_update' c.pk %}" class="btn btn-sm btn-warning">Edit</a>
-            <a href="{% url 'skoolbit:classlevel_fees' c.pk %}" class="btn btn-sm btn-outline-primary">Fees</a>
+            <a href="{% url 'skoolbit:classlevel_detail' c.pk %}" class="btn btn-sm btn-info">View</a>
         </td>
     </tr>
     {% empty %}
