@@ -8,6 +8,57 @@ from .models import (
 from lipila.utils import get_business_profile
 
 
+def guardian_add_pupil(guardian_user, pupil_unique_code):
+    """
+    Allows a guardian to attach themselves to a pupil using a code shared by the school.
+    Args:
+        guardian_user (User): THe guardian user instance.
+        pupils_unique_code (str): Unique (admission_number) code of the pupil.
+    
+    Returns:
+        GuardianAssignment instance and a boolean indicating if it was created.
+    """
+    from .models import GuardianProfile, GuardianAssignment, Pupil
+
+    guardian_profile = GuardianProfile.objects.get(user=guardian_user)
+    pupil = Pupil.objects.get(unique_code=pupil_unique_code)
+
+    assignment, created = GuardianAssignment.objects.get_or_create(
+        guardian=guardian_profile,
+        student=pupil,
+        school=pupil.school,
+    )
+    return assignment, created
+
+
+def assign_guardian_to_school(unique_code, pupil, school, relationship=None):
+    """
+    Links an existing GuardianProfile (by unique_code) to a Pupil in the given School.
+    Creates GuardianAssignment if not already exists.
+    Args:
+        unique_code (str): Unique code of the guardian.
+        pupil (Pupil): Pupil instance to assign the guardian to.
+        school (SchoolProfile): SchoolProfile instance.
+        relationship (str, optional): Relationship description. Defaults to None.
+    
+        Returns:
+        GuardianAssignment instance and a boolean indicating if it was created.
+    """
+    try:
+        guardian_profile = GuardianProfile.objects.get(unique_code=unique_code)
+    except GuardianProfile.DoesNotExist:
+        raise ValueError("Invalid guardian code")
+
+    assignment, created = GuardianAssignment.objects.get_or_create(
+        guardian=guardian_profile,
+        student=pupil,
+        school=school,
+        defaults={'relationship': relationship},
+    )
+
+    return assignment, created
+
+
 def set_school_session(request, school):
     """
     Set the current school session in the request.
@@ -55,7 +106,7 @@ def get_user_school(user):
 
 def get_all_user_schools(user):
     """
-    Fetch all schools associated with a user.
+    Fetch all schools associated with a guardian user.
     Returns:
         SchoolProfile instances if exists,
         None otherwise.
@@ -65,7 +116,7 @@ def get_all_user_schools(user):
             guardian_profile =  get_object_or_404(GuardianProfile, user=user)
             guardian = get_object_or_404(GuardianAssignment, guardian=guardian_profile,
                                     school=get_user_school(user))
-            schools = SchoolProfile.objects.filter(business__school__guardian=guardian)
+            schools = SchoolProfile.objects.filter(guardianassignment__guardian=guardian.guardian)
             return schools
         except Http404:
             return None

@@ -32,10 +32,10 @@ urlpatterns = [
     path("students/<int:pk>/delete/", views.student_delete, name="student_delete"),
     # Guardians
     path("guardians/", views.guardian_list, name="guardian_list"),
-    path("guardians/add/", views.guardian_create, name="guardian_create"),
+    path("guardians/add/", views.add_guardian, name="guardian_create"),
     path("guardians/<int:pk>/", views.guardian_detail, name="guardian_detail"),
-    path("guardians/<int:pk>/edit/", views.guardian_update, name="guardian_update"),
     path("guardians/<int:pk>/delete/", views.guardian_delete, name="guardian_delete"),
+    path("assign-guardian-to-pupil/<int:pk>", views.assign_guardian_to_pupil, name="assign_guardian_to_pupil"),
     # Subjects
     path("subjects/", views.subject_list, name="subject_list"),
     path("subjects/create/", views.subject_create, name="subject_create"),

@@ -11,6 +11,10 @@
             
         </button>
         <a href="{% url 'skoolbit:guardian_list' %}" class="btn btn-secondary">Cancel</a>
+        <!-- If update mode, add link to assign students -->
+        {% if form.instance.pk %}
+            <a href="{% url 'skoolbit:student_create' %}" class="btn btn-info">Assign Students</a>
+        {% endif %}
     </form>
 </div>
 {% endblock %}

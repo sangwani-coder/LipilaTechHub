@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.http import Http404
 from django.utils import timezone
 from django.contrib import messages
@@ -19,7 +20,7 @@ from .models import (
 from .forms import (SchoolProfileForm, AcademicSessionForm,
                     TermForm, ClassLevelForm, FeeForm, PupilForm,
                     SubjectForm, FeeAssignForm, FeeEditForm)
-from .forms import GuardianAssignmentForm, GuardianProfileForm
+from .forms import GuardianAssignmentForm, GuardianUserForm
 from .forms import (
     SchoolUserCreateForm, SchoolUserEditForm, TeacherCreateForm,
     TeacherUpdateForm, StudentCreateForm,
@@ -245,8 +246,8 @@ def student_detail(request, pk):
     return render(request, template, {"student": student, "fees":fees})
 
 
-@admin_role_required
 @custom_login_required
+@admin_role_required
 def student_create(request):
     if request.method == "POST":
         if request.session.get('is_tertiary'):
@@ -254,9 +255,15 @@ def student_create(request):
         else:
             form = PupilForm(request.POST, business_profile=get_business_profile(request.user))
         if form.is_valid():
-            form.save()
-            messages.success(request, "Student added successfully.")
-            return redirect("skoolbit:student_list")
+            pupil = form.save(commit=False)
+            pupil.save()
+            guardian_code = form.cleaned_data.get("guardian_code")
+            if guardian_code:
+                from .utils import assign_guardian_to_school
+                assign_guardian_to_school(guardian_code, pupil, get_user_school(request.user))
+
+            messages.success(request, "Pupil added successfully.")
+            return redirect("skoolbit:assign_guardian_to_pupil", pupil.id)
     else:
         if request.session.get('is_tertiary'):
             form = StudentCreateForm(business_profile=get_business_profile(request.user))
@@ -751,6 +758,9 @@ def guardian_dashboard(request):
     """
     Renders the parent dashboard
     """
+    schools = get_all_user_schools(request.user)
+    if schools.count() > 1:
+        return redirect("skoolbit:guardian_dashboard_system_wide")
     school =  get_user_school(request.user)
     set_school_session(request, school)
     
@@ -793,6 +803,18 @@ def guardian_dashboard_system_wide(request):
     return render(request, "skoolbit/guardians/system_dashboard.html", context)
 
 @custom_login_required
+def guardian_switch_school(request, school_pk):
+    schools = get_all_user_schools(request.user)
+    school = schools.filter(pk=school_pk).first()
+    if not school:
+        messages.error(request, "You do not have permission to access the selected school.")
+        return redirect("skoolbit:guardian_dashboard_system_wide")
+    request.session['school_pk'] = school.pk
+    set_school_session(request, school)
+    messages.success(request, f"Switched to {school.name} successfully.")
+    return redirect("skoolbit:guardian_dashboard")
+
+@custom_login_required
 def student_dashboard(request):
     """
     Renders the stuudent dashboard
@@ -816,7 +838,8 @@ def guardian_list(request):
 @custom_login_required
 def guardian_detail(request, pk):
     guardian = get_object_or_404(GuardianAssignment, pk=pk, school=get_user_school(request.user))
-    pupils = guardian.guardian.user.wards.all()
+    # pupils = guardian.guardian.user.wards.all()
+    pupils = ''
     return render(request, "skoolbit/guardians/guardian_detail.html", {"guardian": guardian, "pupils": pupils})
 
 
@@ -833,34 +856,48 @@ def guardian_delete(request, pk):
     return render(request, "skoolbit/guardians/guardian_confirm_delete.html", {"guardian": guardian_assg})
 
 
-@admin_role_required
+# Guardian management
+# views.py — when school admin creates guardian manually
 @custom_login_required
-def guardian_create(request):
+def add_guardian(request):
+    school = get_user_school(request.user)
     if request.method == "POST":
-        form = GuardianAssignmentForm(request.POST, business_profile=get_business_profile(request.user))
+        form = GuardianUserForm(request.POST)
         if form.is_valid():
-            guardian = form.save(commit=False)
-            guardian.school = get_user_school(request.user)
-            guardian.save()
-            form.save_m2m()  # save subjects
-            messages.success(request, "Guardian added successfully!")
+            user = form.save(commit=False)
+            user.role = "guardian"
+            # Attach school context for the signal
+            user._school_context = school.id
+            user.save()  # triggers the signal
+            messages.success(request, "Guardian created and assigned to this school.")
             return redirect("skoolbit:guardian_list")
     else:
-        form = GuardianAssignmentForm(business_profile=get_business_profile(request.user))
-    return render(request, "skoolbit/guardians/guardian_form.html", {"form": form})
+        form = GuardianUserForm()
+    return render(request, "skoolbit/guardians/add_guardian.html", {"form": form})
 
-@admin_role_required
+
 @custom_login_required
-def guardian_update(request, pk):
-    school = get_user_school(request.user)
-    guardian = get_object_or_404(GuardianAssignment, pk=pk, school=school)
-    # guardian = GuardianAssignment(guardian=g_profile, school=school)
+def assign_guardian_to_pupil(request, pupil_id):
+    pupil = get_object_or_404(Pupil, id=pupil_id)
+    school = pupil.school  # we already know which school the pupil belongs to
+
     if request.method == "POST":
-        form = GuardianAssignmentForm(request.POST, instance=guardian, school=get_user_school(request.user))
+        form = GuardianAssignmentForm(request.POST, pupil=pupil, school=school)
         if form.is_valid():
             form.save()
-            messages.success(request, "Guardian updated successfully!")
-            return redirect("skoolbit:guardian_list")
+            messages.success(request, "Guardian successfully assigned to pupil.")
+            return redirect("skoolbit:pupil_detail", pk=pupil.id)
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
-        form = GuardianAssignmentForm(instance=guardian, school=get_user_school(request.user))
-    return render(request, "skoolbit/guardians/guardian_form.html", {"form": form})
+        form = GuardianAssignmentForm(pupil=pupil, school=school)
+
+    return render(
+        request,
+        "skoolbit/guardians/assign_guardian.html",
+        {
+            "form": form,
+            "pupil": pupil,
+            "title": f"Assign Guardian to {pupil.full_name}",
+        },
+    )

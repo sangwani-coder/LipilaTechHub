@@ -9,7 +9,7 @@ from skoolbit.models import (
     AcademicSession
 )
 from skoolbit.forms import (
-    GuardianProfileForm, GuardianAssignmentForm, EventForm,
+    GuardianAssignmentForm, EventForm,
     TeacherCreateForm, SchoolUserCreateForm,
     SubjectForm, FeeForm, AcademicSessionForm,
     TermForm
@@ -34,24 +34,6 @@ class BaseFormTestCase(TestCase):
             email="guardian@example.com", password="pass1234",
             role="guardian", business=self.business
         )
-
-
-# -------------------------------
-# GuardianProfileForm
-# -------------------------------
-class GuardianProfileFormTest(BaseFormTestCase):
-    def test_valid_guardian_profile_form(self):
-        form = GuardianProfileForm(data={
-            "user": self.guardian_user.id,
-            "unique_code": "G123"
-        })
-        self.assertTrue(form.is_valid())
-
-    def test_user_queryset_filters_guardians_only(self):
-        form = GuardianProfileForm()
-        self.assertIn(self.guardian_user, form.fields["user"].queryset)
-        self.assertNotIn(self.teacher_user, form.fields["user"].queryset)
-
 
 # -------------------------------
 # GuardianAssignmentForm

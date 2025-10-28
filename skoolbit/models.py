@@ -196,8 +196,8 @@ class Pupil(models.Model):
     class_level = models.ForeignKey(
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField(blank=True, null=True)
-    guardian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,
-                                 blank=True, related_name='wards', limit_choices_to={'role': 'guardian'})
+    guardian = models.ForeignKey("GuardianAssignment", on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name='wards_new')
     address = models.TextField(blank=True, null=True)
     gender = models.CharField(max_length=10, choices=(
         ('male', 'Male'),
@@ -224,9 +224,15 @@ class Pupil(models.Model):
         Generates a unique admission number.
         """
         while True:
-            admission_number = f"{random.randint(100000, 999999)}"
-            if not self.model.objects.filter(admission_number=admission_number).exists():
+            admission_number = f"P{random.randint(100000, 999999)}"
+            if not Pupil.objects.filter(admission_number=admission_number).exists():
                 return admission_number
+    
+    def save(self, *args, **kwargs):
+        if not self.admission_number:
+            self.admission_number = self.generate_admission_number()
+        super().save(*args, **kwargs)
+      
 
 
 class GuardianProfile(models.Model):
@@ -262,7 +268,7 @@ class GuardianAssignment(models.Model):
     and stores per-assignment metadata.
     """
     guardian = models.ForeignKey(GuardianProfile, on_delete=models.CASCADE, related_name='assignments')
-    student = models.ForeignKey('Pupil', on_delete=models.CASCADE, related_name='guardian_assignments')
+    student = models.ForeignKey('Pupil', on_delete=models.CASCADE, related_name='guardian_assignments', null=True, blank=True)
     school = models.ForeignKey('SchoolProfile', on_delete=models.CASCADE, null=True, blank=True)
     relationship = models.CharField(max_length=50, blank=True, null=True)  # e.g., father, mother
     unique_code = models.CharField(max_length=50, blank=True, null=True)  # per-school codes
@@ -274,20 +280,7 @@ class GuardianAssignment(models.Model):
     def __str__(self):
         return f"{self.guardian} -> {self.student}"
 
-    def generate_unique_code(self):
-        """
-        Generates a unique code for the guardian specific to a school.
-        """
-        while True:
-            unique_code = f"{random.randint(100000, 999999)}"
-            if not GuardianAssignment.objects.filter(unique_code=unique_code).exists():
-                return unique_code
-            
-    def save(self, *args, **kwargs):
-        if not self.unique_code:
-            self.unique_code = self.generate_unique_code()
-        super().save(*args, **kwargs)
-
+    
 class Teacher(models.Model):
     TEACHER_QUALIFICATION_CHOICES = (
         ('diploma', 'Diploma'),

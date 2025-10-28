@@ -8,7 +8,16 @@ from lipila.models import Collection
 from .models import Business, Testimonial, Promotion
 from sales.models import Document, DocumentItem, PartnerBill
 from accounts_manager.models import User
-from skoolbit.models import SchoolProfile
+from skoolbit.models import SchoolProfile, Pupil
+
+
+@admin.register(Pupil)
+class PupilAdmin(admin.ModelAdmin):
+    list_display = ('first_name', 'last_name', 'admission_number',
+                    'class_level', 'date_of_admission', 'guardian', 'is_active')
+    list_filter = ('class_level', 'is_active')
+    search_fields = ('first_name', 'last_name', 'admission_number', 'guardian__guardian__user__email')
+    ordering = ('admission_number',)
 
 
 @admin.register(SchoolProfile)
