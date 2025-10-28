@@ -256,7 +256,7 @@ def login_view(request):
                 success_url = request.build_absolute_uri(reverse("patron:dashboard"))
                 messages.success(request, "Successfully logged in. Welcome to LBS Patron.")
             elif user.role == 'teacher' or user.role == 'student' or user.role == 'guardian':
-                success_url = request.build_absolute_uri(reverse("skoolbit:user_dashboard"))
+                success_url = request.build_absolute_uri(reverse("skoolbit:role_selection"))
                 messages.success(request, "Successfully logged in. Welcome to Skoolbit.")
             elif user.role == 'client':
                 success_url = request.build_absolute_uri(reverse("lipila:dashboard"))

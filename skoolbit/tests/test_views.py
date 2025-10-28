@@ -419,7 +419,7 @@ class SkoolbitViewTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn('school_profile', response.context)
 
-    def test_user_dashboard(self):
+    def test_role_selection(self):
         response = self._create_authenticated_request(self.admin_user, url='/skoolbit/select-role/')
         
         self.assertEqual(response.status_code, 200)
@@ -431,7 +431,7 @@ class SkoolbitViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('last_login', self.client.session)
 
-    def test_parent_dashboard(self):
+    def test_guardian_dashboard(self):
         response = self._create_authenticated_request(self.admin_user, url='/skoolbit/parent/')
                 
         self.assertEqual(response.status_code, 200)

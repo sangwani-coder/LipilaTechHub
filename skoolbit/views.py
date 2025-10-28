@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import Http404
 from django.utils import timezone
 from django.contrib import messages
 import datetime
@@ -23,7 +24,7 @@ from .forms import (
     SchoolUserCreateForm, SchoolUserEditForm, TeacherCreateForm,
     TeacherUpdateForm, StudentCreateForm,
     StudentUpdateForm, EventForm)
-from .utils import get_user_school, set_school_session
+from .utils import get_user_school, set_school_session, get_all_user_schools
 
 # --- Event Views ---
 @custom_login_required
@@ -724,16 +725,9 @@ def dashboard(request):
 
 
 @custom_login_required
-def user_dashboard(request):
-    """
-    Renders the user dashboard
-    """
-    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+def role_selection(request):
     
-    context = {
-        "transactions": '',
-    }
-    return render(request, "skoolbit/users/dashboard.html", context)
+    return render(request, "skoolbit/users/role_selection.html")
 
 
 @custom_login_required
@@ -742,36 +736,68 @@ def teacher_dashboard(request):
     """
     Renders the teacher dashboard
     """
-    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
-    
+    school =  get_user_school(request.user)
+    set_school_session(request, school)
     context = {
-        "transactions": '',
+        "classes": '',
+        "subjects":'',
     }
     return render(request, "skoolbit/teachers/dashboard.html", context)
 
 
 
 @custom_login_required
-def parent_dashboard(request):
+def guardian_dashboard(request):
+    """
+    Renders the parent dashboard
+    """
+    school =  get_user_school(request.user)
+    set_school_session(request, school)
+    
+    try:
+        guardian_profile =  get_object_or_404(GuardianProfile, user=request.user)
+        guardian = get_object_or_404(GuardianAssignment, guardian=guardian_profile,
+                                 school=get_user_school(request.user))
+    except Http404:
+        messages.info(request, 'You have no permissions to access this page.')
+        return redirect("skoolbit:role_selection")
+    pupils = guardian.guardian.user.wards.all()
+    
+    context = {
+        "pupils": pupils,
+    }
+    return render(request, "skoolbit/guardians/dashboard.html", context)
+
+
+@custom_login_required
+def guardian_dashboard_system_wide(request):
     """
     Renders the parent dashboard
     """
     request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     
+    try:
+        guardian_profile =  get_object_or_404(GuardianProfile, user=request.user)
+        guardian = get_object_or_404(GuardianAssignment, guardian=guardian_profile,
+                                 school=get_user_school(request.user))
+    except Http404:
+        messages.info(request, 'You have no permissions to access this page.')
+        return redirect("skoolbit:role_selection")
+    schools = get_all_user_schools(request.user)
+    pupils = guardian.guardian.user.wards.all()
+    
     context = {
-        "transactions": '',
+        "pupils": pupils,
+        "schools": schools,
     }
-    return render(request, "skoolbit/parents/dashboard.html", context)
-
-
+    return render(request, "skoolbit/guardians/system_dashboard.html", context)
 
 @custom_login_required
 def student_dashboard(request):
     """
     Renders the stuudent dashboard
     """
-    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
-    
+        
     context = {
         "transactions": '',
     }

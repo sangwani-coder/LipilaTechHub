@@ -10,19 +10,22 @@ def admin_role_required(view_func):
     """Decorator to check that user has an admin role."""
     def wrapper(request, *args, **kwargs):
         if request.user.role != 'admin':
-            messages.error(request, "You do not have permission to access this page.")
-            return redirect("skoolbit:user_dashboard")
+            messages.info(request, "You do not have permission to access this page.")
+            return redirect("skoolbit:role_selection")
         return view_func(request, *args, **kwargs)
     return wrapper
+
 
 def teacher_profile_required(view_func):
     """Decorator to check that user has a teacher profile."""
     def wrapper(request, *args, **kwargs):
-        if request.user.role != 'teacher':
-            messages.error(request, "You do not have permission to access this page.")
-            return redirect("skoolbit:user_dashboard")
+        allowed_roles = ['teacher', 'admin']
+        if request.user.role not in allowed_roles:
+            messages.info(request, "You do not have permission to access this page.")
+            return redirect("skoolbit:role_selection")
         return view_func(request, *args, **kwargs)
     return wrapper
+
 
 def school_account_required(view_func):
     """Decorator to check that businesses in education category can access view.
@@ -31,16 +34,16 @@ def school_account_required(view_func):
     def wrapper(request, *args, **kwargs):
         try:
             if request.user.role != 'admin':
-                messages.error(request, "You do not have permission to access this page.")
-                return redirect("skoolbit:user_dashboard")
+                messages.info(request, "You do not have permission to access this page.")
+                return redirect("skoolbit:role_selection")
             business = Business.objects.get(admin=request.user)
             if business.category == 'education':
                 return view_func(request, *args, **kwargs)
             else:
-                messages.error(request, "You do not have permission to access this page.")
+                messages.info(request, "You do not have permission to access this page.")
                 return redirect("console")
         except Business.DoesNotExist:
-            messages.error(request, "You must have a business account to access this feature.")
+            messages.info(request, "You must have a business account to access this feature.")
             return redirect("accounts:register_business")
     return wrapper
 
@@ -51,7 +54,7 @@ def business_account_required(view_func):
             Business.objects.get(admin=request.user)
             return view_func(request, *args, **kwargs)
         except Business.DoesNotExist:
-            messages.error(request, "You must have a business account to access this feature.")
+            messages.info(request, "You must have a business account to access this feature.")
             return redirect("accounts:register_business")
     return wrapper
 
@@ -76,9 +79,9 @@ def premium_account_required(view_func):
             if business.is_premium:
                 return view_func(request, *args, **kwargs)
             else:
-                messages.error(request, "This feature is only available to premium users.")
+                messages.info(request, "This feature is only available to premium users.")
                 return redirect("console")
         else:
-            messages.error(request, "You must have a business account to access this feature.")
+            messages.info(request, "You must have a business account to access this feature.")
             return redirect("accounts:register_business")
     return wrapper

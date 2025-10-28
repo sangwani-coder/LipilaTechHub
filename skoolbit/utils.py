@@ -1,4 +1,10 @@
-from .models import SchoolProfile, AcademicSession, Term
+from django.shortcuts import get_object_or_404
+from django.http import Http404
+from django.utils import timezone
+
+from .models import (
+    SchoolProfile, AcademicSession, Term, 
+    GuardianAssignment, GuardianProfile)
 from lipila.utils import get_business_profile
 
 
@@ -9,6 +15,7 @@ def set_school_session(request, school):
         request: HttpRequest object.
         school: SchoolProfile instance.
     """
+    request.session["last_login"] = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     if school:
         request.session['is_tertiary'] = school.is_tertiary
         request.session['school_profile_id'] = school.id
@@ -31,7 +38,7 @@ def set_school_session(request, school):
 
 def get_user_school(user):
     """
-    Fetch the school associated with a user.
+    Fetch a single school associated with a user.
     Returns:
         SchoolProfile instance if it exists,
         None otherwise.
@@ -45,3 +52,21 @@ def get_user_school(user):
             return SchoolProfile.objects.get(business=business_profile)
     except SchoolProfile.DoesNotExist:
         return None
+
+def get_all_user_schools(user):
+    """
+    Fetch all schools associated with a user.
+    Returns:
+        SchoolProfile instances if exists,
+        None otherwise.
+    """
+    if user.role =='guardian':
+        try:
+            guardian_profile =  get_object_or_404(GuardianProfile, user=user)
+            guardian = get_object_or_404(GuardianAssignment, guardian=guardian_profile,
+                                    school=get_user_school(user))
+            schools = SchoolProfile.objects.filter(business__school__guardian=guardian)
+            return schools
+        except Http404:
+            return None
+    return None

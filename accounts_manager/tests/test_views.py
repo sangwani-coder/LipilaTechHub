@@ -211,7 +211,7 @@ class LoginViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         last_redirect = response.redirect_chain[-1][0]
-        self.assertIn(reverse("skoolbit:user_dashboard"), last_redirect)
+        self.assertIn(reverse("skoolbit:role_selection"), last_redirect)
 
     def test_valid_creator_login_redirects_to_patron_dashboard(self):
         User.objects.create_user(

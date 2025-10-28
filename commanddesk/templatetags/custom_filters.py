@@ -1,6 +1,17 @@
+from typing import Type
 from django import template
 
 register = template.Library()
+
+@register.filter
+def capitalize(value):
+    """
+    Capitalizes the first letter of a text
+    """
+    try:
+        return value.capitalize()
+    except (TypeError, ValueError):
+        return value
 
 @register.filter
 def currency(value):

@@ -68,10 +68,11 @@ urlpatterns = [
     path('school/<int:pk>/edit/', views.school_profile_update, name="school_profile_update"),
     path('', views.index, name='index'),
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('select-role/', views.user_dashboard, name='user_dashboard'),
+    path('select-role/', views.role_selection, name='role_selection'),
     path('teacher/', views.teacher_dashboard, name='teacher_dashboard'),
     path('student/', views.student_dashboard, name='student_dashboard'),
-    path('parent/', views.parent_dashboard, name='parent_dashboard'),
+    path('guardian/', views.guardian_dashboard, name='guardian_dashboard'),
+    path('guardian/skoolbit', views.guardian_dashboard_system_wide, name='guardian_system_dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

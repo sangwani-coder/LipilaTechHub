@@ -1,6 +1,6 @@
 {% extends "skoolbit/base.html" %}
 {% load crispy_forms_tags %}
-
+{% block title %} Guardian Update/Create {% endblock title%}
 {% block content %}
 <div class="container mt-4">
     <h2>{{ form.instance.pk|yesno:"Update Guardian,Add Guardian" }}</h2>

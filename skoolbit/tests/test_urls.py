@@ -19,10 +19,10 @@ class SkoolbitURLsTest(SimpleTestCase):
             ("classlevel_list", {}),
             ("index", {}),
             ("dashboard", {}),
-            ("user_dashboard", {}),
+            ("role_selection", {}),
             ("teacher_dashboard", {}),
             ("student_dashboard", {}),
-            ("parent_dashboard", {}),
+            ("guardian_dashboard", {}),
         ]
 
         for name, kwargs in routes:
