@@ -7,7 +7,7 @@
 
 {% block content %}
     <h1>Create a Disbursement (MTN) </h1>
-    <form method="post" action="{% url 'api:mtn-transactions-list' %}?transaction=disbursement">
+    <form method="post">
         {% csrf_token %}
         <label for="wallet_type">Wallet Type:</label>
         <input type="text" id="wallet_type" name="wallet_type" required><br>

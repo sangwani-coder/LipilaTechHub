@@ -9,7 +9,7 @@ User = get_user_model()
 
 class MtnDisbursementTests(APITestCase):
     def setUp(self):
-        self.payment_url = reverse('api:mtn-transactions-list')
+        self.payment_url = reverse('lipila:mtn-transactions-list')
         self.api_user = User.objects.create_user(
             username="test_user", email="test@io.com")
        
@@ -103,7 +103,7 @@ class MtnDisbursementTests(APITestCase):
 
 class MtnCollectionTests(APITestCase):
     def setUp(self):
-        self.payment_url = reverse('api:mtn-transactions-list')
+        self.payment_url = reverse('lipila:mtn-transactions-list')
         self.api_user = User.objects.create_user(
             username="test_user", email="test@io.com")
         self.valid_payment_data = {

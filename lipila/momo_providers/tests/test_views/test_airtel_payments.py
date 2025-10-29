@@ -9,7 +9,7 @@ User = get_user_model()
 class TestAirtelCollectionRequestViewSet(APITestCase):
     def setUp(self):
         """Set up the test environment."""
-        self.payment_url = reverse('api:airtel-transactions-list')
+        self.payment_url = reverse('lipila:airtel-transactions-list')
         self.user = User.objects.create_user(username="testuser", password="password")
         self.payment_data = {
             'api_user': self.user.pk,
