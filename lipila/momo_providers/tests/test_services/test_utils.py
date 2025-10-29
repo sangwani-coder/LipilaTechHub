@@ -3,7 +3,7 @@ from unittest.mock import patch, Mock
 from requests.exceptions import HTTPError
 from uuid import UUID
 import base64
-from lipila.momo_services import utils
+from lipila.momo_providers import utils
 from django.contrib.auth import get_user_model
 User = get_user_model()
 

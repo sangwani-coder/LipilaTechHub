@@ -1,9 +1,9 @@
 """Defines classes and methods that interact with the airtel momo api"""
 from django.conf import settings
 from rest_framework.response import Response
-from momo_providers.utils import make_request
-from momo_providers.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
-from momo_providers.utils import generate_transaction_id
+from lipila.momo_providers.utils import make_request
+from lipila.momo_providers.utils import basic_auth, is_payment_details_valid, is_deposit_details_valid
+from lipila.momo_providers.utils import generate_transaction_id
 
 redis_client = settings.REDIS_CLIENT
 

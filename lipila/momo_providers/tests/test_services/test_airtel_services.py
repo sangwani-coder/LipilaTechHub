@@ -1,11 +1,11 @@
 from django.test import TestCase
 from unittest.mock import patch
-from lipila.momo_services.services import AirtelMomo
+from lipila.momo_providers.services.airtel import AirtelMomo
 
 
 class AirtelMomoTestCase(TestCase):
 
-    @patch('lipila.momo_services.services.make_request')
+    @patch('lipila.momo_providers.services.make_request')
     def test_authorization(self, mock_make_request):
         mock_response = {
             'access_token': 'test_token',
@@ -27,7 +27,7 @@ class AirtelMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_response)
 
-    @patch('lipila.momo_services.services.make_request')
+    @patch('lipila.momo_providers.services.make_request')
     def test_disburse(self, mock_make_request):
         mock_response = {"status": "success"}
         mock_make_request.return_value = mock_response
@@ -61,7 +61,7 @@ class AirtelMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_response)
 
-    @patch('lipila.momo_services.services.make_request')
+    @patch('lipila.momo_providers.services.make_request')
     def test_get_balance(self, mock_make_request):
         mock_response = {"balance": 1000}
         mock_make_request.return_value = mock_response
