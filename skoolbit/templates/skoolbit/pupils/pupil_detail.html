@@ -53,9 +53,10 @@
         </div>
         <div class="card-body">
           {% if student.guardian %}
-            <a href="{% url 'skoolbit:user_detail' student.guardian.pk %}" class="btn btn-sm btn-outline-primary mt-2">View Guardian</a>
+            <a href="{% url 'skoolbit:guardian_detail' student.guardian.pk %}" class="btn btn-sm btn-outline-primary mt-2">View Guardian</a>
           {% else %}
             <p class="mb-2"><em>No guardian assigned.</em></p>
+            <a href="{% url 'skoolbit:assign_guardian_to_pupil' student.pk %}" class="btn btn-sm btn-outline-primary mt-2">Assign Guardian</a>
           {% endif %}
         </div>
       </div>

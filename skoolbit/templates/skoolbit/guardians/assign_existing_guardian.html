@@ -1,0 +1,45 @@
+{% extends "skoolbit/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ title }}</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="mb-3">
+                    {{ form.guardian_code.label_tag }}
+                    {{ form.guardian_code }}
+                    <small class="text-muted">{{ form.guardian_code.help_text }}</small>
+                    {% for error in form.guardian_code.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.pupil.label_tag }}
+                    {{ form.pupil }}
+                    {% for error in form.pupil.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.relationship.label_tag }}
+                    {{ form.relationship }}
+                    {% for error in form.relationship.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-success">Assign Guardian</button>
+                <a href="{% url 'skoolbit:guardian_list' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

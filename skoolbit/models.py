@@ -197,7 +197,7 @@ class Pupil(models.Model):
         ClassLevel, on_delete=models.SET_NULL, null=True, blank=True)
     date_of_admission = models.DateField(blank=True, null=True)
     guardian = models.ForeignKey("GuardianAssignment", on_delete=models.SET_NULL, null=True, blank=True,
-                                     related_name='wards_new')
+                                     related_name='wards')
     address = models.TextField(blank=True, null=True)
     gender = models.CharField(max_length=10, choices=(
         ('male', 'Male'),
@@ -278,9 +278,23 @@ class GuardianAssignment(models.Model):
         unique_together = ('guardian', 'student')
 
     def __str__(self):
-        return f"{self.guardian} -> {self.student}"
+        return f"{self.guardian}"
 
+    def generate_admission_number(self):
+        """
+        Generates a unique admission number.
+        """
+        while True:
+            admission_number = f"P{random.randint(100000, 999999)}"
+            if not Pupil.objects.filter(admission_number=admission_number).exists():
+                return admission_number
     
+    def save(self, *args, **kwargs):
+        if not self.unique_code:
+            self.unique_code = f"{self.id}-{self.generate_admission_number()}"
+        super().save(*args, **kwargs)
+
+
 class Teacher(models.Model):
     TEACHER_QUALIFICATION_CHOICES = (
         ('diploma', 'Diploma'),

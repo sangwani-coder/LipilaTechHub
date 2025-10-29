@@ -5,19 +5,19 @@
 <div class="container py-4">
     <div class="card shadow-sm border-0">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Assign Guardian to {{ pupil.full_name }}</h5>
+            <h5 class="mb-0">Assign Guardian to {{ pupil.get_full_name }}</h5>
         </div>
         <div class="card-body">
             <form method="post" novalidate>
                 {% csrf_token %}
                 {{ form.non_field_errors }}
                 <div class="mb-3">
-                    {{ form.guardian_code.label_tag }}
-                    {{ form.guardian_code }}
-                    {% if form.guardian_code.errors %}
-                        <div class="text-danger small">{{ form.guardian_code.errors }}</div>
+                    {{ form.guardian.label_tag }}
+                    {{ form.guardian }}
+                    {% if form.guardian.errors %}
+                        <div class="text-danger small">{{ form.guardian.errors }}</div>
                     {% endif %}
-                    <small class="text-muted">{{ form.guardian_code.help_text }}</small>
+                    <small class="text-muted">{{ form.guardian.help_text }}</small>
                 </div>
                 <div class="mb-3">
                     {{ form.relationship.label_tag }}
@@ -27,7 +27,7 @@
                     {% endif %}
                 </div>
                 <button type="submit" class="btn btn-success">Assign Guardian</button>
-                <a href="{% url 'skoolbit:pupil_detail' pupil.id %}" class="btn btn-secondary">Cancel</a>
+                <a href="{% url 'skoolbit:student_detail' pupil.id %}" class="btn btn-secondary">Cancel</a>
             </form>
         </div>
     </div>

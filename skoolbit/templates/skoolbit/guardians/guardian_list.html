@@ -5,6 +5,7 @@
 <div class="container mt-4">
     <h2>Guardians</h2>
     <a href="{% url 'skoolbit:guardian_create' %}" class="btn btn-primary mb-3">Add Guardian</a>
+    <a href="{% url 'skoolbit:assign_existing_guardian' %}" class="btn btn-primary mb-3">Search  Guardian</a>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -13,7 +14,6 @@
                 <th>System Code</th>
                 <th>Primary Phone</th>
                 <th>Email</th>
-                <th>Relationship</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -25,10 +25,11 @@
                 <td>{{ guardian.guardian.unique_code|default:'-' }}</td>
                 <td>{{ guardian.guardian.user.primary_phone|default:'-' }}</td>
                 <td>{{ guardian.guardian.user.email }}</td>
-                <td>{{ guardian.relationship }}</td>
                 <td>
                     <a href="{% url 'skoolbit:guardian_detail' guardian.pk %}" class="btn btn-sm btn-info">View</a>
-                    <a href="{% url 'skoolbit:guardian_delete' guardian.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    {% if guardian.student %}
+                    <a href="{% url 'skoolbit:guardian_delete' guardian.guardian.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    {% endif %}
                 </td>
             </tr>
         {% empty %}

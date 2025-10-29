@@ -35,10 +35,3 @@ def create_guardian_profile_and_assignment(sender, instance, created, **kwargs):
                 school=school,
                 student=pupil,  # can be None if not assigned to a specific pupil yet
             )
-
-
-@receiver(post_save, sender=GuardianAssignment)
-def generate_school_unique_code(sender, instance, created, **kwargs):
-    if created and not instance.unique_code:
-        instance.unique_code = f"{instance.school.id}-{instance.guardian.unique_code}"
-        instance.save(update_fields=["unique_code"])

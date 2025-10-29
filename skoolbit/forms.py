@@ -9,6 +9,71 @@ from .models import GuardianProfile, GuardianAssignment, Student, SchoolProfile
 
 User = get_user_model()
 
+
+# forms.py
+from django import forms
+from django.core.exceptions import ValidationError
+from .models import GuardianProfile, GuardianAssignment, Pupil
+
+class GuardianAssignForm(forms.Form):
+    guardian_code = forms.CharField(
+        max_length=50,
+        label="Guardian Code",
+        help_text="Enter the unique code of an existing guardian",
+        widget=forms.TextInput(attrs={"placeholder": "e.g. 123456", "class": "form-control"}),
+    )
+    pupil = forms.ModelChoiceField(
+        queryset=Pupil.objects.none(),
+        required=False,
+        label="Optional: Select Pupil",
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+    relationship = forms.CharField(
+        max_length=50,
+        required=False,
+        label="Relationship (optional)",
+        widget=forms.TextInput(attrs={"placeholder": "Father, Mother, etc.", "class": "form-control"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.school = kwargs.pop("school")
+        super().__init__(*args, **kwargs)
+        # Limit pupil choices to current school
+        self.fields["pupil"].queryset = Pupil.objects.filter(class_level__school=self.school)
+
+    def clean_guardian_code(self):
+        code = self.cleaned_data["guardian_code"].strip()
+        try:
+            self.guardian_profile = GuardianProfile.objects.get(unique_code=code)
+        except GuardianProfile.DoesNotExist:
+            raise ValidationError("No guardian found with this code.")
+        return code
+
+    def clean(self):
+        cleaned_data = super().clean()
+        pupil = cleaned_data.get("pupil")
+
+        exists = GuardianAssignment.objects.filter(
+            guardian=self.guardian_profile,
+            school=self.school,
+            student=pupil,
+        ).exists()
+        if exists:
+            raise ValidationError("This guardian is already assigned to this school/pupil.")
+        return cleaned_data
+
+    def save(self):
+        pupil = self.cleaned_data.get("pupil")
+        relationship = self.cleaned_data.get("relationship")
+        assignment, created = GuardianAssignment.objects.get_or_create(
+            guardian=self.guardian_profile,
+            school=self.school,
+            student=pupil,
+            defaults={"relationship": relationship},
+        )
+        return assignment
+
+
 class GuardianUserForm(forms.ModelForm):
     """
     Form for school admins to create new guardian users.
@@ -53,53 +118,25 @@ class GuardianUserForm(forms.ModelForm):
             user.save()
         return user
 
-class GuardianAssignmentForm(forms.Form):
-    guardian_code = forms.CharField(
-        max_length=50,
-        label="Guardian Code",
-        help_text="Enter the guardian’s unique code (shared by the guardian)",
-        widget=forms.TextInput(attrs={"placeholder": "e.g. 123456", "class": "form-control"}),
-    )
-    relationship = forms.CharField(
-        max_length=50,
-        required=False,
-        label="Relationship (optional)",
-        widget=forms.TextInput(attrs={"placeholder": "e.g. Father, Mother", "class": "form-control"}),
-    )
+class GuardianAssignmentForm(forms.ModelForm):
+    class Meta:
+        model = GuardianAssignment
+        fields = ['guardian', 'relationship']
+        widgets = {
+            'relationship': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Father, Mother'}),
+            'guardian': forms.Select(attrs={'class': 'form-control'}),
+        }
 
     def __init__(self, *args, **kwargs):
         self.pupil = kwargs.pop("pupil", None)
         self.school = kwargs.pop("school", None)
         super().__init__(*args, **kwargs)
-
-    def clean_guardian_code(self):
-        code = self.cleaned_data["guardian_code"].strip()
-        try:
-            guardian = GuardianProfile.objects.get(unique_code=code)
-        except GuardianProfile.DoesNotExist:
-            raise ValidationError("No guardian found with this code.")
-        self.guardian = guardian
-        return code
-
-    def clean(self):
-        cleaned_data = super().clean()
-        if hasattr(self, "guardian") and self.pupil and self.school:
-            exists = GuardianAssignment.objects.filter(
-                guardian=self.guardian, student=self.pupil, school=self.school
-            ).exists()
-            if exists:
-                raise ValidationError("This guardian is already assigned to the pupil.")
-        return cleaned_data
-
-    def save(self):
-        relationship = self.cleaned_data.get("relationship")
-        assignment, created = GuardianAssignment.objects.get_or_create(
-            guardian=self.guardian,
-            student=self.pupil,
-            school=self.school,
-            defaults={"relationship": relationship},
+        self.fields['guardian'].queryset = GuardianProfile.objects.filter(
+            assignments__school=self.school
         )
-        return assignment
+        self.fields["guardian"].label_from_instance = (
+                lambda obj: f"{obj.user.get_full_name()} ({obj.unique_code})"
+            )
 
 
 class EventForm(forms.ModelForm):
@@ -336,7 +373,7 @@ class PupilForm(forms.ModelForm):
     class Meta:
         model = Pupil
         fields = ["first_name", 'last_name', "class_level",
-                  "date_of_admission", "guardian", 'address','gender',
+                  "date_of_admission", 'address','gender',
                   'profile_picture', 'date_of_birth', 'is_active']
         widgets = {
             "date_of_admission": forms.DateInput(attrs={"type": "date"}),
@@ -351,26 +388,7 @@ class PupilForm(forms.ModelForm):
         if business_profile:
             self.fields['class_level'].queryset = ClassLevel.objects.filter(
                 school__business=business_profile)
-            self.fields['guardian'].queryset = GuardianAssignment.objects.filter(
-                school=self.school_profile)
-
-    def save(self, commit=True):
-        # Override save to create linked guardian assignment
-        pupil = super().save(commit=commit)
-        guardian = self.cleaned_data.get('guardian')
-        if guardian:
-            g_profile = GuardianProfile(user=guardian)
-            g_profile.save()
-            ga, created = GuardianAssignment.objects.get_or_create(
-                guardian=g_profile,
-                student=pupil,
-                school=self.school_profile
-            )
-        if commit:
-            pupil.save()
-        return pupil
-
-
+                
 
 class SubjectForm(forms.ModelForm):
     class Meta:

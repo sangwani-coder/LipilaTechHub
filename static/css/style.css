@@ -1363,3 +1363,7 @@ tr:hover {
  .message:last-child {
      border-bottom: none;
  }
+
+ .text-danger{
+     background-color: #dd6b20;
+ }
