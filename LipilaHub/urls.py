@@ -14,9 +14,8 @@ urlpatterns = [
     path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
     path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
-    # LBS Apps
+    # LBS Endpoints
     path('quickquote/', include(('sales.urls', 'sales'), namespace='quickquote')),
-    path('hr-hub/', include(('hr_hub.urls', 'hr_hub'), namespace='hr')),
     path('skoolbit/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),
     path('patron/', include(('patron.urls', 'patron'), namespace='patron')),
     path('favicon.ico', lambda request: redirect('static/images/favicon.ico', permanent=True)),

@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     'accounts_manager',
     'skoolbit',
     'patron',
-    'hr_hub',
     'sales',
     'commanddesk',
     'lipila',
