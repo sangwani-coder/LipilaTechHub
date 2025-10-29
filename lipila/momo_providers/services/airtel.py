@@ -1,7 +1,7 @@
 """Defines classes and methods that interact with the airtel momo api"""
 import json
 from django.conf import settings
-from momo_providers.utils import make_request
+from lipila.momo_providers.utils import make_request
 
 
 redis_client = settings.REDIS_CLIENT

@@ -2,7 +2,7 @@ from django.test import TestCase
 from unittest.mock import patch
 from unittest import skip
 from unittest.mock import patch, MagicMock
-from lipila.momo_providers.services import MtnMomo, initialize_mtn_sandbox_and_tokens
+from lipila.momo_providers.services.mtn import MtnMomo, initialize_mtn_sandbox_and_tokens
 
 class MtnMomoTestCase(TestCase):
 
@@ -12,8 +12,8 @@ class MtnMomoTestCase(TestCase):
         self.mtn_momo = MtnMomo()
         self.mtn_momo.subscription_key = "test_sub_key"
 
-    @patch('lipila.momo_providers.services.redis_client.get')
-    @patch('lipila.momo_providers.services.make_request')
+    @patch('lipila.momo_providers.services.mtn.redis_client.get')
+    @patch('lipila.momo_providers.services.mtn.make_request')
     def test_request_to_pay(self, mock_make_request, mock_redis):
         mock_response = {"status": "pending"}
         mock_make_request.return_value = mock_response
@@ -43,8 +43,8 @@ class MtnMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_make_request.return_value)
 
-    @patch('lipila.momo_providers.services.redis_client.get')
-    @patch('lipila.momo_providers.services.make_request')
+    @patch('lipila.momo_providers.services.mtn.redis_client.get')
+    @patch('lipila.momo_providers.services.mtn.make_request')
     def test_transfer(self, mock_make_request, mock_redis):
         mock_response = {"status": "pending"}
         mock_make_request.return_value = mock_response
@@ -74,8 +74,8 @@ class MtnMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_make_request.return_value)
 
-    @patch('lipila.momo_providers.services.redis_client.get')
-    @patch('lipila.momo_providers.services.make_request')
+    @patch('lipila.momo_providers.services.mtn.redis_client.get')
+    @patch('lipila.momo_providers.services.mtn.make_request')
     def test_get_payment_status(self, mock_make_request, mock_redis):
         mock_response = {"status": "success"}
         mock_make_request.return_value = mock_response
@@ -95,8 +95,8 @@ class MtnMomoTestCase(TestCase):
         )
         self.assertEqual(response, mock_response)
 
-    @patch('lipila.momo_providers.services.redis_client.get')
-    @patch('lipila.momo_providers.services.make_request')
+    @patch('lipila.momo_providers.services.mtn.redis_client.get')
+    @patch('lipila.momo_providers.services.mtn.make_request')
     def test_get_account_balance(self, mock_make_request, mock_redis):
         # Set up mock response
         mock_response = {"balance": 5000}
@@ -124,7 +124,7 @@ class TestInitializeMtnSandboxAndTokens(TestCase):
     @patch("LipilaHub.settings.MTN_COLLECTIONS_KEY", "test_sub_key")
     @patch("LipilaHub.settings.MTN_DISBURSEMENT_KEY", "test_sub_key")
     @patch("lipila.momo_providers.utils.generate_transaction_id")
-    @patch("lipila.momo_providers.services.MtnMomo")
+    @patch("lipila.momo_providers.services.mtn.MtnMomo")
     def test_initialize_mtn_sandbox_success(self, mock_mtn_momo, mock_generate_transaction_id):
         """Test successful initialization of MTN sandboxes and tokens."""
         mock_generate_transaction_id.return_value = "test_transaction_id"
