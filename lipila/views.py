@@ -1,31 +1,24 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.conf import settings
-from django.db import models
 from django.contrib import messages
 from django.utils import timezone
-from django.urls import reverse
 
 # Update the views to match new logic
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from rest_framework import status
-import requests
 import json
-from lipila.momo_services.services import MtnMomo
-from lipila.momo_services.utils import generate_reference
 
 cache = settings.REDIS_CLIENT
 from commanddesk.decorators import custom_login_required
-from commanddesk.models import Business
-from .utils import get_business_profile
+from .utils import get_business_profile, update_transaction_status
 User = get_user_model()
 now = timezone.localtime(timezone.now())
 
 # Define your API endpoints
 STATUS_URL = settings.LIPILA_STATUS_CALLBACK
-from .models import Collection, Disbursement
 from .forms import CollectionForm
 
 
@@ -43,7 +36,8 @@ def collection_pos(request):
         form = CollectionForm()
         
     return render(request, "lipila/collection_pos.html", {"form": form,})
-  
+
+
 @custom_login_required
 def dashboard_view(request):
         
@@ -53,137 +47,19 @@ def dashboard_view(request):
     return render(request, "lipila/dashboard.html", context)
 
 
-'''
-Fix the views to match new models
-'''
-
-def create_transaction():
+@csrf_exempt
+def api_callback_view(request):
     """
-    Implement in utils. Update doc string afterwards.
-    """
-    pass
-
-
-def update_transaction_status():
-    """
-    Implement in utils. Update doc string afterwards.
-    """
-    pass
-
-@custom_login_required
-def mtn_disbursement_view(request):
-    """
-    This view handles the disbursement of funds to MTN mobile money wallets.
+    Callback view to handle asynchronous updates from 3rd Party APIS
     """
     if request.method == "POST":
-        # Get data from the form submission
-        mobile_number = request.POST.get("payee")
-        provider = "mtn"
-        amount = request.POST.get("amount")
-        description = request.POST.get("description")
-        user_reference_id = generate_reference()
-
-        # Get the payee of the store
         try:
-            # get payee User instance
-            business = Business.objects.get(primary_phone=mobile_number).admin
-        except Business.DoesNotExist:
-            messages.error(request, "Payee not found.")
-            return render(request, "failed.html")
-
-        # Determine the endpoint to call
-        api_url = settings.LIPILA_MTN_ENDPOINT if provider == "mtn" \
-            else settings.LIPILA_AIRTEL_ENDPOINT
-
-        transaction_id = generate_reference()
-        transaction = create_transaction(
-            business.admin,
-            business,
-            amount,
-            mobile_number,
-            provider,
-            transaction_id,
-            payer=request.user,
-            description="Pay out",
-            transaction_type="disbursement",
-        )
-
-        # Make the POST request to the API endpoint
-        response = requests.post(
-            api_url + "?transaction=disbursement",
-            json={
-                "payer": mobile_number,
-                "amount": str(amount),
-                "reference": description,
-                "wallet_type": provider,
-                "user_reference_id": user_reference_id,
-                "api_user": request.user.id,
-            }, timeout=20
-        )
-
-        success_url = reverse("lipila:success")
-        fail_url = reverse("lipila:fail")
-
-        # Check if the API response was successful
-        if response.status_code == 201:
-            transaction.status = "pending"
-            transaction.save()
-            messages.success(request,
-                             f"Payment to  {business} Sent Successfully.")
-            # Check the payment status
-
-            payment_status_response = requests.get(
-                f"{STATUS_URL}/{transaction.reference}/", timeout=10
-            )
-
-            status_update = payment_status_response.json().get("message")
-            update_transaction_status(transaction.reference, status_update)
-            return JsonResponse(
-                {"success": True, "success_url": success_url}, status=200
-            )
-        else:
-            messages.error(request, "Payment failed! Try again later.")
-            transaction.status = "failed"
-            transaction.save()
-            return JsonResponse({"success": False, "fail_url": fail_url}, status=200)
-
-
-mtn_client = MtnMomo()
-@csrf_exempt
-def check_payment_status(request, reference_id, transaction_type):
-    """Endpoint to manually check the status of a payment transaction."""
-    if request.method == "GET":
-        if transaction_type == "disbursement":
-            try:
-                transaction_id = Disbursement.objects.get(user_reference_id=reference_id).transaction_id
-            except Disbursement.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-            response = mtn_client.get_transaction_status(transaction_id, 'transfer')
-        elif transaction_type == "payment":
-            try:
-                transaction_id = Collection.objects.get(user_reference_id=reference_id).transaction_id
-            except Collection.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-            response = mtn_client.get_payment_status(transaction_id)
-        else:
-            return JsonResponse({'status': 'error', "message": "Invalid Parameter."}, status=status.HTTP_400_BAD_REQUEST)
-        if response.status_code == 200:
-            status_update = response.json().get("status")
-            response_data, response_status = update_transaction_status(transaction_id, status_update)
-            return JsonResponse(response_data, status=response_status)
-        else:
-            return JsonResponse({'status': response.data['reason']}, status=response.status_code)
-    return JsonResponse({'status': 'error', "message": "Method not allowed."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
-
-@csrf_exempt
-def mtn_callback(request):
-    """Callback view to handle asynchronous updates from MTN MoMo API."""
-    if request.method == "POST":
-        try:
-            # Parse the JSON payload
+            # Parse the MTN API JSON payload
             data = json.loads(request.body)
             transaction_id = data.get("financialCollectionId")
             status_update = data.get("status")
+
+            # Implement for Airtel, Zamtel, Pawapay
 
             # Update the transaction status
             response_data, response_status = update_transaction_status(transaction_id, status_update)

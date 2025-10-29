@@ -10,6 +10,19 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
+def create_transaction():
+    """
+    Implement in utils. Update doc string afterwards.
+    """
+    pass
+
+
+def update_transaction_status():
+    """
+    Implement in utils. Update doc string afterwards.
+    """
+    pass
+
 def get_wallet_balance(business):
     """
     Retrieves the wallet balance for a given business.
@@ -20,30 +33,6 @@ def get_wallet_balance(business):
     total_withdrawals = Withdrawal.objects.filter(
         business=business).aggregate(total=Sum('amount'))['total'] or 0
     return total_collections - total_withdrawals
-
-
-# def get_total_costs(business):
-#     """
-#     Retrieves the total costs of all transactions dynamically.
-#     """
-#     transactions = Transaction.objects.filter(business=business)
-
-#     total_collection_fees = sum(tx.calculate_collection_fee()
-#                                 for tx in transactions)
-#     total_disbursement_fees = sum(
-#         tx.calculate_disbursement_fee() for tx in transactions)
-#     total_platform_fees = sum(tx.calculate_platform_fee()
-#                               for tx in transactions)
-#     total_transfer_fees = sum(tx.calculate_transfer_fee()
-#                               for tx in transactions)
-
-#     return {
-#         "total_collection_fees": total_collection_fees,
-#         "total_disbursement_fees": total_disbursement_fees,
-#         "total_platform_fees": total_platform_fees,
-#         "total_transfer_fees": total_transfer_fees,
-#         "total_cost": total_collection_fees + total_disbursement_fees + total_platform_fees + total_transfer_fees
-#     }
 
 
 def get_bill_to_object(bill_to_id):
