@@ -122,7 +122,7 @@ def register_patron(request):
         form = UserRegistrationForm(request.POST, role='patron')
         if form.is_valid():
             user = form.save(commit=False)
-            user.set_password(form.cleaned_data["password"])
+            user.set_password(form.cleaned_data["password1"])
             user.save()
             login(request, user)
             messages.success(request, "Account created successfully.")
@@ -148,12 +148,12 @@ def register_account_admin(request):
         form = UserRegistrationForm(request.POST, role='admin')
         if form.is_valid():
             user = form.save(commit=False)
-            user.set_password(form.cleaned_data["password"])
+            user.set_password(form.cleaned_data["password1"])
             user.save()
             messages.success(request, "Admin account created successfully. Please register your business next.")
             # Automatically log in the user after registration
             user.refresh_from_db()  # Refresh the user instance to get the latest data
-            user = authenticate(username=user.email, password=form.cleaned_data["password"])
+            user = authenticate(username=user.email, password=form.cleaned_data["password1"])
             if user is None:
                 messages.error(request, "Authentication failed. Please try again.")
                 return redirect("accounts:register_account_admin")
@@ -161,6 +161,7 @@ def register_account_admin(request):
             login(request, user)
             return redirect("accounts:register_business")
         else:
+            print(form.errors)
             messages.error(request, form.errors)
             form = UserRegistrationForm(role='admin')
             return render(request, "accounts/register_account_admin.html", {"form": form})

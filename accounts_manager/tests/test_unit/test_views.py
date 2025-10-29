@@ -24,8 +24,8 @@ class RegisterPatronViewTests(TestCase):
     def test_post_valid_registration_creates_user_and_redirects(self):
         data = {
             "email": "john@example.com",
-            "password": "Secret123!",
-            "confirm_password": "Secret123!",
+            "password1": "Secret123!",
+            "password2": "Secret123!",
             "role": "patron",
         }
         response = self.client.post(reverse("accounts:register_patron"), data, follow=True)
@@ -58,8 +58,8 @@ class RegisterAccountAdminViewTests(TestCase):
     def test_post_valid_creates_admin_and_redirects(self):
         data = {
             "email": "adminjoe@example.com",
-            "password": "Admin123!",
-            "confirm_password": "Admin123!",
+            "password1": "Admin123!",
+            "password2": "Admin123!",
             "role": "admin",
         }
         response = self.client.post(reverse("accounts:register_account_admin"), data, follow=True)

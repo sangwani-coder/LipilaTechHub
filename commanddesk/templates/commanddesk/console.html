@@ -129,24 +129,6 @@
             <a href="{#}"><i class="bi bi-gear"></i> Settings</a>
           </div>
         </div>
-
-        <!-- LBS-HR -->
-        <div class="menu-heading">Operations</div>
-        <div class="px-2">
-          <button class="menu-item" data-bs-toggle="collapse" data-bs-target="#hrMenu" aria-expanded="false">
-            <i class="bi bi-people-fill"></i> LBS-HR
-            <i class="bi bi-chevron-down float-end"></i>
-          </button>
-          <div id="hrMenu" class="collapse submenu">
-            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-            <a href="{% url 'hr:employee_list' %}"><i class="bi bi-person-badge"></i> Employees</a>
-            <a href="{% url 'hr:performance_reviews' %}"><i class="bi bi-clock-history"></i> Attendance</a>
-            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-calendar2-check"></i> Leave</a>
-            <a href="{% url 'hr:payroll_period_summary' %}"><i class="bi bi-cash-coin"></i> Payroll</a>
-            <a href="{% url 'hr:recruitment' %}"><i class="bi bi-briefcase"></i> Recruitment</a>
-            <a href="{% url 'hr:dashboard' %}"><i class="bi bi-gear"></i> Settings</a>
-          </div>
-        </div>
       </aside>
     </div>
 
@@ -162,18 +144,6 @@
               </div>
               <p class="mt-2 mb-3 text-muted">Create instant quotes, manage products & customers, and track conversions.</p>
               <a href="{% url 'quickquote:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-xl-3">
-          <div class="card h-100">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">LBS-HR</h5>
-                <i class="bi bi-people-fill"></i>
-              </div>
-              <p class="mt-2 mb-3 text-muted">Employees, attendance, leave & payroll—centralized and compliant.</p>
-              <a href="{% url 'hr:dashboard' %}" class="btn btn-primary btn-sm">Open</a>
             </div>
           </div>
         </div>
@@ -201,9 +171,6 @@
             </a>
             <a class="btn btn-outline-secondary btn-sm" href="{% url 'quickquote:customer_create' %}">
               <i class="bi bi-person-plus"></i> Add Customer
-            </a>
-            <a class="btn btn-outline-secondary btn-sm" href="{% url 'hr:employee_add' %}">
-              <i class="bi bi-person-plus"></i> Add Employee
             </a>
             <a class="btn btn-outline-secondary btn-sm" href="{#}">
               <i class="bi bi-handbag"></i> New Commitment
