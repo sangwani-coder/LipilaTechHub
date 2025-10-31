@@ -1,6 +1,5 @@
 from django.test import TestCase
 from unittest.mock import patch
-from unittest import skip
 from unittest.mock import patch, MagicMock
 from lipila.momo_providers.services.mtn import MtnMomo, initialize_mtn_sandbox_and_tokens
 
