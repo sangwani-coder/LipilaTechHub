@@ -7,7 +7,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from rest_framework import status
 import json
-from django.http import JsonResponse
 from lipila.momo_providers.services.mtn import MtnMomo
 from commanddesk.decorators import custom_login_required
 from lipila.utils import update_transaction_status

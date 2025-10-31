@@ -73,7 +73,7 @@ urlpatterns = [
     path('teacher/', views.teacher_dashboard, name='teacher_dashboard'),
     path('student/', views.student_dashboard, name='student_dashboard'),
     path('guardian/', views.guardian_dashboard, name='guardian_dashboard'),
-    path('guardian/skoolbit', views.guardian_dashboard_system_wide, name='guardian_system_dashboard'),
+    path('guardian/', views.guardian_dashboard_system_wide, name='guardian_system_dashboard'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL,

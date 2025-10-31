@@ -16,7 +16,7 @@ urlpatterns = [
     path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
     # LBS Endpoints
     path('quickquote/', include(('sales.urls', 'sales'), namespace='quickquote')),
-    path('skoolbit/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),
+    path('School64/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),
     path('patron/', include(('patron.urls', 'patron'), namespace='patron')),
     path('favicon.ico', lambda request: redirect('static/images/favicon.ico', permanent=True)),
 ]

@@ -731,6 +731,7 @@ def dashboard(request):
     total_students = Student.objects.filter(
         class_level__school=school_profile).count()
     total_teachers = Teacher.objects.filter(school=school_profile).count()
+    events = Event.objects.filter(school=school_profile)
     request.session['primary_currency'] = school_profile.currency
     context = {
         'attendance_today': attendance_today,
@@ -739,6 +740,7 @@ def dashboard(request):
         'total_teachers': total_teachers,
         'upcoming_events': upcoming_events,
         'school_profile': school_profile,
+        'events': events,
     }
     # Render the dashboard template with the school profile
     return render(request, 'skoolbit/school/dashboard.html', context)
