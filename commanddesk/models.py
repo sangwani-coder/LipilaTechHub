@@ -16,10 +16,32 @@ class Customer(models.Model):
     status = models.CharField(max_length=20, default='lead')
 
 class Application(models.Model):
-    # Assuming ApplicationFormData contains these fields
-    applicant_name = models.CharField(max_length=255) 
-    status = models.CharField(max_length=20, default='pending')
+    # Mapping to 'fullName'
+    full_name = models.CharField(max_length=255)
+    email = models.EmailField()
+    # Mapping to 'roleId' (The specific job they applied for)
+    role_id = models.CharField(max_length=100)
+    
+    # Optional fields (blank=True, null=True)
+    portfolio_url = models.URLField(max_length=500, blank=True, null=True)
+    github_url = models.URLField(max_length=500, blank=True, null=True)
+    cover_letter = models.TextField(blank=True, null=True)
+    
+    
+    status = models.CharField(
+        max_length=20, 
+        default='pending',
+        choices=[
+            ('pending', 'Pending'),
+            ('reviewed', 'Reviewed'),
+            ('accepted', 'Accepted'),
+            ('rejected', 'Rejected')
+        ]
+    )
     date_submitted = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.full_name} - {self.role_id}"
 
 class ContactMessage(models.Model):
     name = models.CharField(max_length=255)

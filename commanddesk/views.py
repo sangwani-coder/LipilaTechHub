@@ -1,10 +1,59 @@
 from rest_framework import viewsets
 from .models import Employee, Customer, Application, ContactMessage
 from .serializers import *
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
+from django.contrib.auth.models import User
+from rest_framework import viewsets, status
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_current_user(request):
+    # This assumes your Employee model has a one-to-one relationship with User
+    try:
+        employee = request.user.employee 
+        serializer = EmployeeSerializer(employee)
+    except Exception: 
+        return Response({'message': "NOT_FOUND"}, status=404)
+    return Response(serializer.data)
+
 
 class EmployeeViewSet(viewsets.ModelViewSet):
     queryset = Employee.objects.all()
     serializer_class = EmployeeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        # 1. Extract data from the React request
+        email = request.data.get('email')
+        role = request.data.get('role')
+        system_role = request.data.get('system_role')
+        # Use email as username for the auth system
+        password = "TemporaryPassword123!" 
+
+        try:
+            # 2. Create the Auth User first
+            user = User.objects.create_user(
+                username=email, 
+                email=email, 
+                password=password
+            )
+
+            # 3. Create the Employee profile linked to that User
+            employee = Employee.objects.create(
+                user=user,
+                role=role,
+                system_role=system_role
+            )
+
+            serializer = EmployeeSerializer(employee)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 class CustomerViewSet(viewsets.ModelViewSet):
     queryset = Customer.objects.all()
@@ -13,7 +62,46 @@ class CustomerViewSet(viewsets.ModelViewSet):
 class ApplicationViewSet(viewsets.ModelViewSet):
     queryset = Application.objects.all()
     serializer_class = ApplicationSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_throttles(self):
+        if self.action == 'create':
+            return [AnonRateThrottle()]
+        return []
+
+    def get_permissions(self):
+        """
+        Instantiates and returns the list of permissions that this view requires.
+        """
+        if self.action == 'create':
+            # Allow anyone (even unauthenticated users) to submit an application
+            permission_classes = [AllowAny]
+        else:
+            # Require a valid JWT token for list, retrieve, update, and delete
+            permission_classes = [IsAuthenticated]
+        
+        return [permission() for permission in permission_classes]
 
 class MessageViewSet(viewsets.ModelViewSet):
     queryset = ContactMessage.objects.all()
     serializer_class = MessageSerializer
+    permission_classes = [IsAuthenticated]
+
+
+    def get_throttles(self):
+        if self.action == 'create':
+            return [AnonRateThrottle()]
+        return []
+
+    def get_permissions(self):
+        """
+        Instantiates and returns the list of permissions that this view requires.
+        """
+        if self.action == 'create':
+            # Allow anyone (even unauthenticated users) to submit an application
+            permission_classes = [AllowAny]
+        else:
+            # Require a valid JWT token for list, retrieve, update, and delete
+            permission_classes = [IsAuthenticated]
+        
+        return [permission() for permission in permission_classes]

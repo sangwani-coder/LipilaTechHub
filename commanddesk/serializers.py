@@ -13,9 +13,20 @@ class CustomerSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class ApplicationSerializer(serializers.ModelSerializer):
+    fullName = serializers.CharField(source='full_name')
+    roleId = serializers.CharField(source='role_id')
+    portfolioUrl = serializers.URLField(source='portfolio_url', required=False, allow_blank=True)
+    githubUrl = serializers.URLField(source='github_url', required=False, allow_blank=True)
+    coverLetter = serializers.CharField(source='cover_letter', required=False, allow_blank=True)
+    dateSubmitted = serializers.CharField(source='date_submitted', required=False, allow_blank=True)
+
     class Meta:
         model = Application
-        fields = '__all__'
+        fields = [
+            'id', 'fullName', 'email', 'roleId', 
+            'portfolioUrl', 'githubUrl', 'coverLetter', 
+            'status', 'dateSubmitted'
+        ]
 
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:

@@ -1,38 +1,33 @@
 import os
 from pathlib import Path
-import redis
-import environ
+# import redis
 
-env = environ.Env()
-environ.Env.read_env()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = env('SECRET_KEY')
+SECRET_KEY = "django-insecure-b1sjuds^0ajc$u(90jvfa@y7$vag^5i6)*zxv6(b-uy6*^r*=^"
 DEBUG = True
-BASE_URL = env('BASE_URL')
+BASE_URL = os.getenv('BASE_URL')
 ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116', '127.0.0.1']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173", # Vite default port
+    "http://localhost:3000", # Vite default port
+]
 
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
-TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
-TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
+TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 
 INSTALLED_APPS = [
-    'widget_tweaks',
-    'accounts',
-    'sales',
     'commanddesk',
-    'lipila',
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
-    'crispy_forms',
-    'crispy_bootstrap5',
-    
+        
     'django.contrib.sites',
     'django.contrib.flatpages',
     'django.contrib.admindocs',
@@ -54,35 +49,44 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    # 'csp.middleware.CSPMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 ]
 
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
+from datetime import timedelta
+
+# 1. Add to REST_FRAMEWORK config
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
-    # 'DEFAULT_PERMISSION_CLASSES': (
-    #     'rest_framework.permissions.IsAdminUser',
-    # ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '3/day',  # Limit anonymous users to 5 applications per day
+    }
+}
+
+# 2. JWT Settings
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 SITE_ID = 1
 
 # Email Configuration
-EMAIL_BACKEND = env('EMAIL_BACKEND')
-EMAIL_HOST = env('EMAIL_HOST')
-EMAIL_PORT = env('EMAIL_PORT')
-EMAIL_USE_TLS = env('EMAIL_USE_TLS')
-EMAIL_HOST_USER = env('EMAIL_ID')
-EMAIL_HOST_PASSWORD = env('EMAIL_PW')
+EMAIL_BACKEND =  os.getenv('EMAIL_BACKEND')
+EMAIL_HOST =  os.getenv('EMAIL_HOST')
+EMAIL_PORT =  os.getenv('EMAIL_PORT')
+EMAIL_USE_TLS =  os.getenv('EMAIL_USE_TLS')
+EMAIL_HOST_USER =  os.getenv('EMAIL_ID')
+EMAIL_HOST_PASSWORD =  os.getenv('EMAIL_PW')
 
-DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
+DEFAULT_FROM_EMAIL =  os.getenv('DEFAULT_FROM_EMAIL')
 
-ADMIN_USER_NAME=env("ADMIN_USER_NAME", default="Adminuser")
-ADMIN_USER_EMAIL=env("ADMIN_USER_EMAIL", default=None)
+ADMIN_USER_NAME= os.getenv("ADMIN_USER_NAME", default="Adminuser")
+ADMIN_USER_EMAIL= os.getenv("ADMIN_USER_EMAIL", default=None)
 
 # Admins and Managers
 # https://docs.djangoproject.com/en/5.1/ref/settings/#admins
@@ -110,7 +114,6 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'commanddesk.context_processors.features_list'
             ],
         },
     },
@@ -118,57 +121,45 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 
-AUTH_USER_MODEL = 'accounts.User'
+# AUTH_USER_MODEL = 'accounts.User'
 # Database configuration
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-if env('DB') == "sqlite3":
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-elif env('DB') == 'postgres':
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql_psycopg2',
-            'NAME': env("DB_NAME"),
-            'USER': env("DB_USER"),
-            'PASSWORD': env("DB_PASSWORD"),
-            'HOST': env("DB_HOST"),
-            'PORT': env("DB_PORT"),
-            'DISABLE_SERVER_SIDE_CURSORS': True,
-        }
-    }
 
-
-# Redis Configuration
-# https://docs.djangoproject.com/en/5.1/topics/cache/#redis
-REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
-REDIS_PORT = os.getenv('REDIS_PORT', '6379')
-REDIS_DB = os.getenv('REDIS_DB', '0')
-REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
-
-REDIS_CLIENT = redis.Redis(
-    host=REDIS_HOST,
-    port=REDIS_PORT,
-    db=REDIS_DB,
-    password=REDIS_PASSWORD,
-    decode_responses=True
-)
-
-# Cache configuration
-# https://docs.djangoproject.com/en/5.1/topics/cache/
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        }
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# # Redis Configuration
+# # https://docs.djangoproject.com/en/5.1/topics/cache/#redis
+# REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+# REDIS_PORT = os.getenv('REDIS_PORT', '6379')
+# REDIS_DB = os.getenv('REDIS_DB', '0')
+# REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
+
+# REDIS_CLIENT = redis.Redis(
+#     host=REDIS_HOST,
+#     port=REDIS_PORT,
+#     db=REDIS_DB,
+#     password=REDIS_PASSWORD,
+#     decode_responses=True
+# )
+
+# # Cache configuration
+# # https://docs.djangoproject.com/en/5.1/topics/cache/
+# CACHES = {
+#     "default": {
+#         "BACKEND": "django.core.cache.backends.redis.RedisCache",
+#         "LOCATION": f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/",
+#         "OPTIONS": {
+#             "CLIENT_CLASS": "django_redis.client.DefaultClient",
+#         }
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -205,8 +196,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
@@ -226,9 +215,9 @@ LOGOUT_URL="login"
 SITE_NAME = "Lipila Business Suite"
 
 # Celery Configuration
-CELERY_BROKER_URL = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
-CELERY_RESULT_BACKEND = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
-CELERY_TIMEZONE = 'Africa/Lusaka'
+# CELERY_BROKER_URL = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
+# CELERY_RESULT_BACKEND = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"
+# CELERY_ACCEPT_CONTENT = ['json']
+# CELERY_TASK_SERIALIZER = 'json'
+# CELERY_RESULT_SERIALIZER = 'json'
+# CELERY_TIMEZONE = 'Africa/Lusaka'
