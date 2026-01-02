@@ -20,7 +20,7 @@ app.config_from_object('django.conf:settings',
 app.autodiscover_tasks()
 
 # Create the Celery app instance
-app = Celery('project_name')
+app = Celery('LipilaHub')
 
 # Configure Celery using settings from Django settings.py
 app.config_from_object('django.conf:settings', namespace='CELERY')

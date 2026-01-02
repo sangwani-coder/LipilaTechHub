@@ -7,7 +7,7 @@ from django.contrib.messages import get_messages
 from unittest.mock import patch, Mock
 
 from commanddesk.models import Business
-from accounts_manager.tokens import business_activation_token
+from accounts.tokens import business_activation_token
 
 User = get_user_model()
 
@@ -92,8 +92,8 @@ class RegisterBusinessViewTests(TestCase):
         # should redirect (custom_login_required)
         self.assertIn(response.status_code, (302, 403))
 
-    @patch("accounts_manager.views.get_current_site", return_value=Mock(domain="testserver"))
-    @patch("accounts_manager.views.send_mail", return_value=1)
+    @patch("accounts.views.get_current_site", return_value=Mock(domain="testserver"))
+    @patch("accounts.views.send_mail", return_value=1)
     def test_post_valid_creates_business_and_sends_email(self, mock_send_mail, mock_site):
         self.client.login(username="biz@example.com", password="pass123")
         data = {"name": "Example Biz", "address": "Somewhere", "category": "other"}

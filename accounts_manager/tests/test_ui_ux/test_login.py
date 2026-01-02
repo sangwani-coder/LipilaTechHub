@@ -23,7 +23,7 @@ class LoginTest(FunctionalTest):
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
         password_field = self.BROWSER.find_element(By.NAME, "password")
-        login_button = self.wait_for(element_id="login-btn")
+        login_button = self.wait_for(element_id="loginBtn")
 
         # Enter login details
         username_field.send_keys("testuser")
@@ -48,7 +48,7 @@ class LoginTest(FunctionalTest):
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
         password_field = self.BROWSER.find_element(By.NAME, "password")
-        login_button = self.wait_for(element_id="login-btn")
+        login_button = self.wait_for(element_id="loginBtn")
 
         # Enter login details
         username_field.send_keys("email@example.com")
@@ -71,7 +71,7 @@ class LoginTest(FunctionalTest):
         # Find input fields and login button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
         password_field = self.BROWSER.find_element(By.NAME, "password")
-        login_button = self.wait_for(element_id="login-btn")
+        login_button = self.wait_for(element_id="loginBtn")
 
         # Enter invalid credentials
         username_field.send_keys("wronguser")
@@ -93,7 +93,7 @@ class LoginTest(FunctionalTest):
         # Find input fields and submit button
         username_field = self.BROWSER.find_element(By.NAME, "username_or_email")
         password_field = self.BROWSER.find_element(By.NAME, "password")
-        login_button = self.wait_for(element_id="login-btn")
+        login_button = self.wait_for(element_id="loginBtn")
 
         # Enter login details
         username_field.send_keys("testbusiness")

@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 
 from commanddesk.models import Business
-from accounts_manager.forms import (
+from accounts.forms import (
     UserEditForm,
     UserRegistrationForm,
     BusinessSignupForm,
@@ -66,7 +66,7 @@ class BusinessFormsTests(TestCase):
 
     def test_business_signup_invalid_district_choice(self):
         # patch get_city_choices to return a limited set
-        with patch("accounts_manager.forms.get_city_choices", return_value=[("Lusaka", "Lusaka")]):
+        with patch("accounts.forms.get_city_choices", return_value=[("Lusaka", "Lusaka")]):
             form = BusinessSignupForm(
                 data={
                     "category": "retail",
@@ -81,7 +81,7 @@ class BusinessFormsTests(TestCase):
 
     def test_business_signup_save_raises_if_name_exists(self):
         Business.objects.create(name="Existing Business", category="retail", admin=self.admin)
-        with patch("accounts_manager.forms.get_city_choices", return_value=[]):
+        with patch("accounts.forms.get_city_choices", return_value=[]):
             form = BusinessSignupForm(
                 data={
                     "category": "retail",

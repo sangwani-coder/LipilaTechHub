@@ -11,12 +11,8 @@ urlpatterns = [
     path('admin/doc/', include('django.contrib.admindocs.urls')),
     path('admin/', admin.site.urls),
     path('', include('commanddesk.urls')),
-    path('lipila/', include(('lipila.urls', 'lipila'), namespace='lipila')),
     path('help/', views.flatpage, {'url': '/help/'}, name='help'),
-    path('accounts/', include(('accounts_manager.urls', 'accounts_manager'), namespace='accounts')),
+    path('accounts/', include(('accounts.urls', 'accounts'), namespace='accounts')),
     # LBS Endpoints
-    path('quickquote/', include(('sales.urls', 'sales'), namespace='quickquote')),
-    path('School64/', include(('skoolbit.urls', 'skoolbit'), namespace='skoolbit')),
-    path('patron/', include(('patron.urls', 'patron'), namespace='patron')),
     path('favicon.ico', lambda request: redirect('static/images/favicon.ico', permanent=True)),
 ]

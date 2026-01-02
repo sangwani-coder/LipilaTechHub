@@ -17,38 +17,13 @@ CSRF_TRUSTED_ORIGINS = [
     'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
 
-# 3rd party API Configurations
-
-# Airtel API
-AIRTEL_CLIENT_ID = env("AIRTEL_CLIENT_ID")
-AIRTEL_CLIENT_SECRET_KEY = env("AIRTEL_CLIENT_SECRET_KEY")
-CALLBACK_URL_AIRTEL = env("CALLBACK_URL_AIRTEL")
-
-# MTN API
-MTN_TARGET_ENV = env("MTN_TARGET_ENV")
-MTN_COLLECTIONS_KEY = env("MTN_COLLECTIONS_KEY")
-MTN_DISBURSEMENT_KEY = env("MTN_DISBURSEMENT_KEY")
-MTN_BASE_URL = env("MTN_BASE_URL")
-MTN_API_USER = env("MTN_API_USER_DEV")
-MTN_API_KEY = env("MTN_API_KEY_DEV")
-
-# Lipila API
-LIPILA_MTN_ENDPOINT = env('LIPILA_MTN_ENDPOINT')
-LIPILA_AIRTEL_ENDPOINT = env('LIPILA_AIRTEL_ENDPOINT')
-
-CALLBACK_HOST = env("CALLBACK_HOST")
-LIPILA_STATUS_CALLBACK = env("LIPILA_STATUS_CALLBACK")
-
-
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
 TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN')
 
 INSTALLED_APPS = [
     'widget_tweaks',
-    'accounts_manager',
-    'skoolbit',
-    'patron',
+    'accounts',
     'sales',
     'commanddesk',
     'lipila',
@@ -143,7 +118,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 
-AUTH_USER_MODEL = 'accounts_manager.User'
+AUTH_USER_MODEL = 'accounts.User'
 # Database configuration
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 

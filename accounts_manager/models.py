@@ -43,19 +43,6 @@ class MyUserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    ROLE_CHOICES = (
-        ('admin', 'Administrator'),
-        ('teacher', 'Teacher'),
-        ('student', 'Student'),
-        ('guardian', 'Guardian'),
-        ('sponsor', 'Sponsor'),
-        ('staff', 'Staff'),
-        ('client', 'Client / Customer'),
-        ('creator', 'Creator'),
-        ('patron', 'Patron'),
-        ('supplier', 'Supplier'),
-    )
-
     email = models.EmailField("email address", max_length=255, unique=True)
     first_name = models.CharField(max_length=150, blank=True)
     last_name = models.CharField(max_length=150, blank=True)
@@ -65,14 +52,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     address = models.TextField(blank=True, null=True)
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
-
-    business = models.ForeignKey(
-        'commanddesk.Business',
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name='users'
-    )
 
     date_joined = models.DateTimeField(default=timezone.now)
 
