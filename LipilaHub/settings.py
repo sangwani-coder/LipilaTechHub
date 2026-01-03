@@ -102,7 +102,7 @@ SIMPLE_JWT = {
 # Admins and Managers
 # https://docs.djangoproject.com/en/5.1/ref/settings/#admins
 MANAGERS=[]
-ADMINS=[()]
+ADMINS=[]
 
 if all([ADMIN_USER_NAME, ADMIN_USER_EMAIL]):
     ADMINS +=[
