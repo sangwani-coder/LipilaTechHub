@@ -40,7 +40,8 @@ ADMIN_USER_NAME= env("ADMIN_USER_NAME", default="Adminuser")
 ADMIN_USER_EMAIL= env("ADMIN_USER_EMAIL", default=None)
 ADMIN_USER_PASSWORD= env("ADMIN_USER_PASSWORD", default=None)
 
-ALLOWED_HOSTS = ["localhost", 'pythonanywhere.com']
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS", default=["localhost", '127.0.0.1'])
 
 
 CORS_ALLOWED_ORIGINS = [
