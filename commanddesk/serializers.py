@@ -29,7 +29,7 @@ class CustomerSerializer(serializers.ModelSerializer):
 
 class ApplicationSerializer(serializers.ModelSerializer):
     fullName = serializers.CharField(source='full_name')
-    roleId = serializers.CharField(source='job_position.pk')
+    roleId = serializers.CharField(source='job_position.pk', read_only=True)
     portfolioUrl = serializers.URLField(source='portfolio_url', required=False, allow_blank=True)
     githubUrl = serializers.URLField(source='github_url', required=False, allow_blank=True)
     jobTitle = serializers.CharField(source='job_position.title', read_only=True)
