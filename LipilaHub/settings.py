@@ -1,3 +1,4 @@
+import environ
 import os
 from pathlib import Path
 from datetime import timedelta
@@ -6,8 +7,39 @@ from datetime import timedelta
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-b1sjuds^0ajc$u(90jvfa@y7$vag^5i6)*zxv6(b-uy6*^r*=^"
-DEBUG = False
+# Initialize environ
+env = environ.Env(
+    # set casting, default value
+    DEBUG=(bool, True)
+)
+
+# Read the .env file
+environ.Env.read_env(BASE_DIR / '.env')
+
+# ==============SET ENV VARS ==================
+
+# Security settings
+SECRET_KEY = env('SECRET_KEY')
+DEBUG = env('DEBUG')
+
+# Twillio API
+SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
+TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID', default=None)
+TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN', default=None)
+
+# Email Configuration
+EMAIL_BACKEND =  env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST =  env('EMAIL_HOST', default=None)
+EMAIL_PORT =  env('EMAIL_PORT', default=None)
+EMAIL_USE_TLS =  env('EMAIL_USE_TLS', default='587')
+EMAIL_HOST_USER =  env('EMAIL_ID', default=None)
+EMAIL_HOST_PASSWORD =  env('EMAIL_PW', default=None)
+DEFAULT_FROM_EMAIL =  env('DEFAULT_FROM_EMAIL', default=None)
+
+ADMIN_USER_NAME= env("ADMIN_USER_NAME", default="Adminuser")
+ADMIN_USER_EMAIL= env("ADMIN_USER_EMAIL", default=None)
+ADMIN_USER_PASSWORD= env("ADMIN_USER_PASSWORD", default=None)
+
 ALLOWED_HOSTS = ["localhost", 'pythonanywhere.com']
 
 
@@ -17,9 +49,6 @@ CORS_ALLOWED_ORIGINS = [
     "https://lipila-tech.github.io",
 ]
 
-SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
-TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
-TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 
 INSTALLED_APPS = [
     'commanddesk',
@@ -37,6 +66,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 ]
+
+SITE_ID = 1
 
 MIDDLEWARE = [
     'django.contrib.flatpages.middleware.FlatpageFallbackMiddleware',
@@ -67,20 +98,6 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
-
-# Email Configuration
-EMAIL_BACKEND =  os.getenv('EMAIL_BACKEND')
-EMAIL_HOST =  os.getenv('EMAIL_HOST')
-EMAIL_PORT =  os.getenv('EMAIL_PORT')
-EMAIL_USE_TLS =  os.getenv('EMAIL_USE_TLS')
-EMAIL_HOST_USER =  os.getenv('EMAIL_ID')
-EMAIL_HOST_PASSWORD =  os.getenv('EMAIL_PW')
-
-DEFAULT_FROM_EMAIL =  os.getenv('DEFAULT_FROM_EMAIL')
-
-ADMIN_USER_NAME= os.getenv("ADMIN_USER_NAME", default="Adminuser")
-ADMIN_USER_EMAIL= os.getenv("ADMIN_USER_EMAIL", default=None)
-ADMIN_USER_PASSWORD= os.getenv("ADMIN_USER_PASSWORD", default=None)
 
 # Admins and Managers
 # https://docs.djangoproject.com/en/5.1/ref/settings/#admins
@@ -121,15 +138,15 @@ WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 
 if not DEBUG:
     DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv('DB_NAME'),
-        "USER": os.getenv('DB_USER'),
-        "PASSWORD": os.getenv('DB_PASSWORD'),
-        "HOST": os.getenv('DB_HOST', 'lipilaapi.mysql.pythonanywhere-services.com'),
-        "PORT": os.getenv('DB_USER', 3306),
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": env('DB_NAME'),
+            "USER": env('DB_USER'),
+            "PASSWORD": env('DB_PASSWORD'),
+            "HOST": env('DB_HOST'),
+            "PORT": env('DB_USER', default=3306),
+        }
     }
-}
 else:
     DATABASES = {
         'default': {
@@ -141,10 +158,10 @@ else:
 
 # # Redis Configuration
 # # https://docs.djangoproject.com/en/5.1/topics/cache/#redis
-# REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
-# REDIS_PORT = os.getenv('REDIS_PORT', '6379')
-# REDIS_DB = os.getenv('REDIS_DB', '0')
-# REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
+# REDIS_HOST = env('REDIS_HOST', 'localhost')
+# REDIS_PORT = env('REDIS_PORT', '6379')
+# REDIS_DB = env('REDIS_DB', '0')
+# REDIS_PASSWORD = env('REDIS_PASSWORD', default=None)
 
 # REDIS_CLIENT = redis.Redis(
 #     host=REDIS_HOST,
