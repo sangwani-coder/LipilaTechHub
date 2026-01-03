@@ -144,7 +144,7 @@ if not DEBUG:
             "USER": env('DB_USER'),
             "PASSWORD": env('DB_PASSWORD'),
             "HOST": env('DB_HOST'),
-            "PORT": env('DB_USER', default=3306),
+            "PORT": env('DB_PORT', default=3306),
         }
     }
 else:
