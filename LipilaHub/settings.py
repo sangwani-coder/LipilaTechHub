@@ -1,21 +1,21 @@
 import os
 from pathlib import Path
+from datetime import timedelta
 # import redis
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "django-insecure-b1sjuds^0ajc$u(90jvfa@y7$vag^5i6)*zxv6(b-uy6*^r*=^"
-DEBUG = True
-BASE_URL = os.getenv('BASE_URL')
-ALLOWED_HOSTS = ["localhost", ".lipila.tech", "54.175.44.65", '192.168.0.116', '127.0.0.1']
+DEBUG = False
+ALLOWED_HOSTS = ["localhost", 'pythonanywhere.com']
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://lbs.lipila.tech',  "http://localhost", "http://lbs.lipila.tech"]
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173", # Vite default port
     "http://localhost:3000", # Vite default port
+    "https://lipila-tech.github.io",
+    "https://lipila-tech.github.io/corporate-webapp"
 ]
 
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
@@ -52,10 +52,6 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
 ]
 
-CRISPY_TEMPLATE_PACK = 'bootstrap5'
-
-from datetime import timedelta
-
 # 1. Add to REST_FRAMEWORK config
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
@@ -73,8 +69,6 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-SITE_ID = 1
-
 # Email Configuration
 EMAIL_BACKEND =  os.getenv('EMAIL_BACKEND')
 EMAIL_HOST =  os.getenv('EMAIL_HOST')
@@ -91,7 +85,7 @@ ADMIN_USER_EMAIL= os.getenv("ADMIN_USER_EMAIL", default=None)
 # Admins and Managers
 # https://docs.djangoproject.com/en/5.1/ref/settings/#admins
 MANAGERS=[]
-ADMINS=[]
+ADMINS=[()]
 
 if all([ADMIN_USER_NAME, ADMIN_USER_EMAIL]):
     ADMINS +=[
@@ -125,13 +119,24 @@ WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 # Database configuration
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if not DEBUG:
+    DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.myql",
+        "NAME": "mydatabase",
+        "USER": "mydatabaseuser",
+        "PASSWORD": "mypassword",
+        "HOST": "127.0.0.1",
+        "PORT": "5432",
     }
 }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # # Redis Configuration
@@ -212,7 +217,7 @@ LOGIN_URL = 'accounts:login'
 
 LOGOUT_URL="login"
 
-SITE_NAME = "Lipila Business Suite"
+SITE_NAME = "L-Tech Corporate API"
 
 # Celery Configuration
 # CELERY_BROKER_URL = f"redis://:{REDIS_PASSWORD}@127.0.0.1:{REDIS_PORT}/0"

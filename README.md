@@ -2,8 +2,8 @@
 
 ## Endpoints
 
-|------|------|------|
 | Action | Method | Endpoint |
+|------|------|------|
 | Login (Get Token) | POST |/api/token|
 | Refresh Token | POST | /api/token/refresh|
 | List Applications | GET | /api/applications|
