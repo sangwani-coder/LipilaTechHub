@@ -81,6 +81,7 @@ DEFAULT_FROM_EMAIL =  os.getenv('DEFAULT_FROM_EMAIL')
 
 ADMIN_USER_NAME= os.getenv("ADMIN_USER_NAME", default="Adminuser")
 ADMIN_USER_EMAIL= os.getenv("ADMIN_USER_EMAIL", default=None)
+ADMIN_USER_PASSWORD= os.getenv("ADMIN_USER_PASSWORD", default=None)
 
 # Admins and Managers
 # https://docs.djangoproject.com/en/5.1/ref/settings/#admins
