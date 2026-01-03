@@ -122,7 +122,7 @@ WSGI_APPLICATION = 'LipilaHub.wsgi.application'
 if not DEBUG:
     DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.myql",
+        "ENGINE": "django.db.backends.mysql",
         "NAME": "mydatabase",
         "USER": "mydatabaseuser",
         "PASSWORD": "mypassword",
