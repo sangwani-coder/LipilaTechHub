@@ -126,7 +126,7 @@ if not DEBUG:
         "NAME": os.getenv('DB_NAME'),
         "USER": os.getenv('DB_USER'),
         "PASSWORD": os.getenv('DB_PASSWORD'),
-        "HOST": os.getenv('DB_HOST'),
+        "HOST": os.getenv('DB_HOST', 'lipilaapi.mysql.pythonanywhere-services.com'),
         "PORT": os.getenv('DB_USER', 3306),
     }
 }
