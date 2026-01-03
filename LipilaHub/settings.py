@@ -15,7 +15,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173", # Vite default port
     "http://localhost:3000", # Vite default port
     "https://lipila-tech.github.io",
-    "https://lipila-tech.github.io/corporate-webapp"
 ]
 
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'
