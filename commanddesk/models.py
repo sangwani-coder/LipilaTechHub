@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+
 class Employee(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=100) # Job Title
@@ -14,6 +15,28 @@ class Customer(models.Model):
     company = models.CharField(max_length=255)
     email = models.EmailField()
     status = models.CharField(max_length=20, default='lead')
+
+
+class JobPosition(models.Model):
+    title = models.CharField(max_length=255)
+    department = models.CharField(max_length=100)
+    location = models.CharField(max_length=255)
+    job_type = models.CharField(max_length=100) # 'type' is a reserved keyword in Python
+    commitment = models.CharField(max_length=100)
+    start_date = models.CharField(max_length=100)
+    compensation = models.CharField(max_length=100)
+    
+    # Store lists as JSON
+    technologies = models.JSONField(default=list, blank=True, null=True)
+    requirements = models.JSONField(default=list)
+    responsibilities = models.JSONField(default=list)
+    
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    closing_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
 
 class Application(models.Model):
     # Mapping to 'fullName'

@@ -1,0 +1,39 @@
+[
+  {
+    "model": "commanddesk.jobposition",
+    "pk": 1,
+    "fields": {
+      "title": "Software Developer",
+      "department": "Engineering",
+      "location": "Hybrid (Remote + Kitwe)",
+      "job_type": "Part-time (Paid)",
+      "commitment": "8–18 hours per week",
+      "start_date": "January 2026",
+      "compensation": "K50 – K150 per hour",
+      "technologies": ["Python/Django", "React/React Native", "PostgreSQL"],
+      "requirements": ["Ability to commit 6–8 hrs/week", "Willingness to learn"],
+      "responsibilities": ["Support ongoing SaaS projects", "Maintain Git"],
+      "created_at": "2025-03-25T14:30:00+05:30",
+      "closing_at": "2025-03-25T14:30:00+05:30"
+    }
+  },
+  {
+    "model": "commanddesk.jobposition",
+    "pk": 2,
+    "fields": {
+      "title": "Digital Marketing Assistant",
+      "department": "Marketing",
+      "location": "Hybrid (Occasional field work)",
+      "job_type": "Part-time (Paid)",
+      "commitment": "6–8 hours per week",
+      "start_date": "January 2026",
+      "compensation": "K50 – K150 per hour",
+      "technologies": ["Google Sheets", "Meta Ads", "Canva"],
+      "requirements": ["Strong communication skills", "Digital literacy"],
+      "responsibilities": ["Schedule social media", "Collect feedback"],
+      "created_at": "2025-03-25T14:30:00+05:30",
+      "closing_at": "2025-03-25T14:30:00+05:30"
+      
+    }
+  }
+]

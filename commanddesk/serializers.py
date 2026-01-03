@@ -1,5 +1,20 @@
 from rest_framework import serializers
-from .models import Employee, Customer, Application, ContactMessage
+from .models import Employee, Customer, Application, ContactMessage, JobPosition
+
+
+class JobPositionSerializer(serializers.ModelSerializer):
+    # Mapping camelCase frontend names to snake_case backend names
+    type = serializers.CharField(source='job_type')
+    startDate = serializers.CharField(source='start_date')
+    closingDate = serializers.CharField(source='closing_at')
+
+    class Meta:
+        model = JobPosition
+        fields = [
+            'id', 'title', 'department', 'location', 'type', 
+            'commitment', 'startDate', 'compensation', 'closingDate',
+            'technologies', 'requirements', 'responsibilities'
+        ]
 
 class EmployeeSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(source='user.email', read_only=True)

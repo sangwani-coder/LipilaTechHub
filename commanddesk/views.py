@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from .models import Employee, Customer, Application, ContactMessage
+from .models import Employee, Customer, Application, ContactMessage, JobPosition
 from .serializers import *
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -7,6 +7,29 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from django.contrib.auth.models import User
 from rest_framework import viewsets, status
+
+
+class JobPositionViewSet(viewsets.ModelViewSet):
+    serializer_class = JobPositionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Admins see all jobs in the dashboard
+        if self.request.user.is_authenticated:
+            return JobPosition.objects.all().order_by('-created_at')
+        
+        # The public website only sees active jobs
+        return JobPosition.objects.filter(is_active=True).order_by('-created_at')
+
+    def get_permissions(self):
+        # Public can view (list/retrieve), but only admins can create/edit/delete
+        if self.action in ['list', 'retrieve']:
+            permission_classes = [AllowAny]
+        else:
+            # Require a valid JWT token for list, retrieve, update, and delete
+            permission_classes = [IsAuthenticated]
+        
+        return [permission() for permission in permission_classes]
 
 
 @api_view(['GET'])
