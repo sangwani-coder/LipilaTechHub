@@ -43,8 +43,11 @@ class Application(models.Model):
     full_name = models.CharField(max_length=255)
     email = models.EmailField()
     # Mapping to 'roleId' (The specific job they applied for)
-    role_id = models.CharField(max_length=100)
-    
+    job_position = models.ForeignKey(
+        'JobPosition', 
+        on_delete=models.CASCADE, 
+        related_name='applications'
+    )
     # Optional fields (blank=True, null=True)
     portfolio_url = models.URLField(max_length=500, blank=True, null=True)
     github_url = models.URLField(max_length=500, blank=True, null=True)
@@ -64,7 +67,7 @@ class Application(models.Model):
     date_submitted = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.full_name} - {self.role_id}"
+        return f"{self.full_name} - {self.job_position}"
 
 class ContactMessage(models.Model):
     name = models.CharField(max_length=255)

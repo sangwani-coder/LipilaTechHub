@@ -32,6 +32,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     roleId = serializers.CharField(source='role_id')
     portfolioUrl = serializers.URLField(source='portfolio_url', required=False, allow_blank=True)
     githubUrl = serializers.URLField(source='github_url', required=False, allow_blank=True)
+    jobTitle = serializers.CharField(source='job_position.title', read_only=True)
     coverLetter = serializers.CharField(source='cover_letter', required=False, allow_blank=True)
     dateSubmitted = serializers.CharField(source='date_submitted', required=False, allow_blank=True)
 
@@ -40,7 +41,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'fullName', 'email', 'roleId', 
             'portfolioUrl', 'githubUrl', 'coverLetter', 
-            'status', 'dateSubmitted'
+            'status', 'dateSubmitted', 'jobTitle'
         ]
 
 class MessageSerializer(serializers.ModelSerializer):

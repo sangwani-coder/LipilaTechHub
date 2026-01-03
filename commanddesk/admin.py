@@ -30,3 +30,7 @@ class JobPositionAdmin(admin.ModelAdmin):
     
     # Search box
     search_fields = ('title', 'department')
+
+    def application_count(self, obj):
+        return obj.applications.count()
+    application_count.short_description = 'Applicants'
