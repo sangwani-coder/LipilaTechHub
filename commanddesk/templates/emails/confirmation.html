@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Received</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #f8fafc; padding-bottom: 40px; }
+        .main { background-color: #ffffff; margin: 0 auto; width: 100%; max-width: 600px; border-spacing: 0; color: #1e293b; border-radius: 16px; overflow: hidden; margin-top: 40px; }
+        .header { background-color: #4f46e5; padding: 40px; text-align: center; color: #ffffff; }
+        .content { padding: 40px; line-height: 1.6; font-size: 16px; }
+        .footer { padding: 20px; text-align: center; font-size: 12px; color: #64748b; }
+        .button { background-color: #4f46e5; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 20px; }
+        .badge { background-color: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <table class="main">
+            <tr>
+                <td class="header">
+                    <h1 style="margin: 0; font-size: 24px;">Lipila Careers</h1>
+                </td>
+            </tr>
+            <tr>
+                <td class="content">
+                    <p>Hi <strong>{{ name }}</strong>,</p>
+                    <p>Thank you for applying to join the Lipila team! We've successfully received your application for the position of:</p>
+                    <div style="margin: 20px 0;">
+                        <span class="badge">{{ job_title }}</span>
+                    </div>
+                    <p>Our team is currently reviewing applications. We value the time you took to share your experience with us and will reach out via this email address if your profile matches our current needs.</p>
+                    <p>In the meantime, feel free to explore our platform or follow our journey.</p>
+                    <a href="https://lipila-tech.github.io/corporate-webapp/" class="button">Visit Our Website</a>
+                    <p style="margin-top: 40px; font-size: 14px; color: #94a3b8;">Best regards,<br>The Lipila Hiring Team</p>
+                </td>
+            </tr>
+        </table>
+        <div class="footer">
+            <p>&copy; 2026 L-Tech. All rights reserved.<br>Kitwe, Zambia</p>
+        </div>
+    </div>
+</body>
+</html>
