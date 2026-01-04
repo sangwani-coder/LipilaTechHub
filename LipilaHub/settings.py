@@ -21,6 +21,7 @@ environ.Env.read_env(BASE_DIR / '.env')
 # Security settings
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
+GEMINI_API_KEY = env('GEMINI_API_KEY', default=None)
 
 # Twillio API
 SMS_BACKEND = 'sms.backends.twilio.SmsBackend'

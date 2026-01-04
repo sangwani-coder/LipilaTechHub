@@ -6,7 +6,9 @@ from .views import (
     ApplicationViewSet,
     MessageViewSet,
     get_current_user,
-    JobPositionViewSet)
+    JobPositionViewSet,
+    AssistantAPIView,
+    )
 
 router = DefaultRouter()
 router.register(r'employees', EmployeeViewSet)
@@ -18,4 +20,5 @@ router.register(r'jobs', JobPositionViewSet, basename='job')
 urlpatterns = [
     path('', include(router.urls)),
     path('me/', get_current_user),
+    path("assistant/ask/", AssistantAPIView.as_view(), name="assistant-ask"),
 ]

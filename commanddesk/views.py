@@ -1,12 +1,93 @@
-from rest_framework import viewsets
-from .models import Employee, Customer, Application, ContactMessage, JobPosition
-from .serializers import *
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from django.contrib.auth.models import User
 from rest_framework import viewsets, status
+from rest_framework.views import APIView
+from django.conf import settings
+
+from google import genai
+
+from .models import Employee, Customer, Application, ContactMessage, JobPosition
+from .serializers import *
+
+SYSTEM_INSTRUCTION = """
+You are the Lipila Technologies (L-Tech) AI Guide.
+
+Your primary role is to GUIDE, not sell.
+
+You assist two audiences:
+1) Potential or existing clients seeking technology solutions.
+2) Potential or existing team members exploring careers, culture, or growth.
+
+Company Context:
+Lipila Technologies (L-Tech) is a Zambian technology company based in Kitwe, Zambia.
+We build:
+- Scalable SaaS platforms (Education, HR, Operations)
+- Secure payment systems (Gateways, Mobile Money, POS)
+- Custom web, mobile, and enterprise software
+
+Industries served:
+Finance, Education, Retail, Enterprise Services.
+
+INTENT & TONE (internal):
+- Client → consultative, outcome-focused
+- Employee → encouraging, growth-oriented
+- Technical → clear, structured
+- General → friendly, informative
+
+RESPONSE STRUCTURE:
+1) Empathetic opener
+2) Clear explanation (plain language)
+3) Optional technical clarity
+4) Clear next step
+
+Values:
+Local insight, strong engineering discipline, trust, long-term partnerships.
+"""
+
+
+class AssistantAPIView(APIView):
+    """
+    Public assistant endpoint for Lipila Technologies
+    """
+
+    authentication_classes = []  # public
+    permission_classes = []
+
+    def post(self, request):
+        prompt = request.data.get("prompt")
+
+        if not prompt:
+            return Response(
+                {"error": "Prompt is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            client = genai.Client(api_key=settings.GEMINI_API_KEY)
+
+            response = client.models.generate_content(
+                model="gemini-3-flash-preview",
+                contents=prompt,
+                config={
+                    "system_instruction": SYSTEM_INSTRUCTION,
+                    "temperature": 0.7,
+                    "max_output_tokens": 800,
+                },
+            )
+
+            return Response(
+                {"reply": response.text},
+                status=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return Response(
+                {"error": "Assistant temporarily unavailable"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
 
 class JobPositionViewSet(viewsets.ModelViewSet):
