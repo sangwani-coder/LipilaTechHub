@@ -66,6 +66,9 @@ class Application(models.Model):
     )
     date_submitted = models.DateTimeField(auto_now_add=True)
 
+    # Track if challenge email was sent
+    challenge_email_sent = models.BooleanField(default=False)
+
     def __str__(self):
         return f"{self.full_name} - {self.job_position}"
 

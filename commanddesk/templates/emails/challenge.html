@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take the Next Step: Challenge Invitation</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #f8fafc; padding-bottom: 40px; }
+        .main { background-color: #ffffff; margin: 0 auto; width: 100%; max-width: 600px; border-spacing: 0; color: #1e293b; border-radius: 16px; overflow: hidden; margin-top: 40px; }
+        .header { background-color: #4f46e5; padding: 40px; text-align: center; color: #ffffff; }
+        .content { padding: 40px; line-height: 1.6; font-size: 16px; }
+        .footer { padding: 20px; text-align: center; font-size: 12px; color: #64748b; }
+        .button { background-color: #4f46e5; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 20px; }
+        .badge { background-color: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .section { margin: 24px 0; }
+        .url-box { background: #f1f5f9; padding: 12px; border-radius: 8px; word-break: break-all; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <table class="main">
+            <tr>
+                <td class="header">
+                    <h1 style="margin: 0; font-size: 24px;">Lipila Careers Challenge</h1>
+                </td>
+            </tr>
+            <tr>
+                <td class="content">
+                    <p>Hi <strong>{{ name }}</strong>,</p>
+                    <p>Congratulations! You have been shortlisted for the next stage of our recruitment process for the position of:</p>
+                    <div style="margin: 20px 0;">
+                        <span class="badge">{{ job_title }}</span>
+                    </div>
+                    <div class="section">
+                        <p><strong>Next Steps:</strong></p>
+                        <ol>
+                            <li>Review the assignment details using the link below.</li>
+                            <li>Complete the challenge as described.</li>
+                            <li>Submit your solution using the provided submission form.</li>
+                        </ol>
+                    </div>
+                    <div class="section">
+                        <div><strong>Assignment Details:</strong></div>
+                        <div class="url-box"><a href="{{ google_assignment_details }}">View Assignment</a></div>
+                        <div><strong>Submission Form:</strong></div>
+                        <div class="url-box"><a href="{{ submission_form }}">Submit Solution</a></div>
+                    </div>
+                    <p>If you have any questions, feel free to reply to this email.</p>
+                    <a href="https://lipila-tech.github.io/corporate-webapp/" class="button">Visit Our Website</a>
+                    <p style="margin-top: 40px; font-size: 14px; color: #94a3b8;">Best regards,<br>The Lipila Hiring Team</p>
+                </td>
+            </tr>
+        </table>
+        <div class="footer">
+            <p>&copy; 2026 L-Tech. All rights reserved.<br>Kitwe, Zambia</p>
+        </div>
+    </div>
+</body>
+</html>
