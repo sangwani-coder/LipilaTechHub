@@ -4,7 +4,7 @@ from .models import Employee, Customer, Application, ContactMessage, JobPosition
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.conf import settings
-
+from django.contrib import messages
 
 # Basic registration
 admin.site.register(Customer)
@@ -13,24 +13,29 @@ admin.site.register(ContactMessage)
 # Custom admin action for Application
 @admin.action(description="Send challenge email to selected applicants")
 def send_challenge_email(modeladmin, request, queryset):
-    for application in queryset:
-        if application.challenge_email_sent:
+    for app in queryset:
+        if app.challenge_email_sent:
+            messages.info(request, f"Challenge email already sent to {app.full_name} ({app.email})")
             continue  # Skip if already sent
+        if app.status == "pending":
+            messages.warning(request, f"Application {app.full_name} ({app.email}) is NOT verified.")
+            continue # Skip is application is not reviewed
         context = {
-            'name': application.full_name,
-            'job_title': application.job_position.title,
-            'submission_form': getattr(application, 'submission_form_url', 'https://example.com/submission'),
-            'google_assignment_details': getattr(application, 'assignment_details_url', 'https://example.com/assignment'),
+            'name': app.full_name,
+            'job_title': app.job_position.title,
+            'submission_form': getattr(app.job_position, 'submission_form_url', 'Not available'),
+            'google_assignment_details': getattr(app.job_position, 'assignment_details_url', 'Not available'),
         }
-        subject = f"Next Steps: Challenge for {application.job_position.title}"
+        subject = f"Next Steps: Challenge for {app.job_position.title}"
         from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@lipila.com')
-        to_email = [application.email]
+        to_email = [app.email]
         html_content = render_to_string('emails/challenge.html', context)
         msg = EmailMultiAlternatives(subject, html_content, from_email, to_email)
         msg.attach_alternative(html_content, "text/html")
         msg.send()
-        application.challenge_email_sent = True
-        application.save(update_fields=["challenge_email_sent"])
+        app.challenge_email_sent = True
+        app.save(update_fields=["challenge_email_sent"])
+        messages.success(request, f"Challenge email sent to {app.full_name} ({app.email})")
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):

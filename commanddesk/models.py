@@ -34,6 +34,9 @@ class JobPosition(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     closing_at = models.DateTimeField(auto_now_add=True)
+    # Add urls for application submission and assignment details
+    submission_form_url = models.URLField(max_length=500, blank=True, null=True)
+    assignment_details_url = models.URLField(max_length=500, blank=True, null=True)
 
     def __str__(self):
         return self.title
@@ -52,8 +55,6 @@ class Application(models.Model):
     portfolio_url = models.URLField(max_length=500, blank=True, null=True)
     github_url = models.URLField(max_length=500, blank=True, null=True)
     cover_letter = models.TextField(blank=True, null=True)
-    
-    
     status = models.CharField(
         max_length=20, 
         default='pending',
@@ -68,6 +69,10 @@ class Application(models.Model):
 
     # Track if challenge email was sent
     challenge_email_sent = models.BooleanField(default=False)
+    challenge_sent_at = models.DateTimeField(blank=True, null=True)
+    challenge_submitted = models.BooleanField(default=False)
+    interview_date = models.DateTimeField(blank=True, null=True)
+    interview_notes = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.full_name} - {self.job_position}"
