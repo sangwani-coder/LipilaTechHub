@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from .models import Employee, Customer, Application, ContactMessage, JobPosition
 from django.core.mail import EmailMultiAlternatives
@@ -10,63 +9,93 @@ from django.contrib import messages
 admin.site.register(Customer)
 admin.site.register(ContactMessage)
 
+
 # Custom admin action for Application
 @admin.action(description="Send challenge email to selected applicants")
 def send_challenge_email(modeladmin, request, queryset):
     for app in queryset:
         if app.challenge_email_sent:
-            messages.info(request, f"Challenge email already sent to {app.full_name} ({app.email})")
+            messages.info(
+                request,
+                f"Challenge email already sent to {app.full_name} ({app.email})",
+            )
             continue  # Skip if already sent
         if app.status == "pending":
-            messages.warning(request, f"Application {app.full_name} ({app.email}) is NOT verified.")
-            continue # Skip is application is not reviewed
+            messages.warning(
+                request, f"Application {app.full_name} ({app.email}) is NOT verified."
+            )
+            continue  # Skip is application is not reviewed
         context = {
-            'name': app.full_name,
-            'job_title': app.job_position.title,
-            'submission_form': getattr(app.job_position, 'submission_form_url', 'Not available'),
-            'google_assignment_details': getattr(app.job_position, 'assignment_details_url', 'Not available'),
+            "name": app.full_name,
+            "job_title": app.job_position.title,
+            "submission_form": getattr(
+                app.job_position, "submission_form_url", "Not available"
+            ),
+            "google_assignment_details": getattr(
+                app.job_position, "assignment_details_url", "Not available"
+            ),
         }
         subject = f"Next Steps: Challenge for {app.job_position.title}"
-        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@lipila.com')
+        from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@lipila.com")
         to_email = [app.email]
-        html_content = render_to_string('emails/challenge.html', context)
+        html_content = render_to_string("emails/challenge.html", context)
         msg = EmailMultiAlternatives(subject, html_content, from_email, to_email)
         msg.attach_alternative(html_content, "text/html")
         msg.send()
         app.challenge_email_sent = True
         app.save(update_fields=["challenge_email_sent"])
-        messages.success(request, f"Challenge email sent to {app.full_name} ({app.email})")
+        messages.success(
+            request, f"Challenge email sent to {app.full_name} ({app.email})"
+        )
+
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
-    list_display = ("full_name", "email", "job_position", "status", "date_submitted", "challenge_email_sent")
+    list_display = (
+        "full_name",
+        "email",
+        "job_position",
+        "status",
+        "date_submitted",
+        "challenge_email_sent",
+    )
     actions = [send_challenge_email]
+
 
 # Custom registration for Employee to show more info in the list view
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
-    list_display = ('get_email', 'role', 'system_role', 'date_added')
-    search_fields = ('user__email', 'role')
+    list_display = ("get_email", "role", "system_role", "date_added")
+    search_fields = ("user__email", "role")
 
     def get_email(self, obj):
         return obj.user.email
-    get_email.short_description = 'Email'
+
+    get_email.short_description = "Email"
 
 
 @admin.register(JobPosition)
 class JobPositionAdmin(admin.ModelAdmin):
     # Columns shown in the list
-    list_display = ('title', 'department', 'job_type', 'is_active', 'created_at', 'closing_at')
-    
+    list_display = (
+        "title",
+        "department",
+        "job_type",
+        "is_active",
+        "created_at",
+        "closing_at",
+    )
+
     # This creates the "toggle" effect in the list view
-    list_editable = ('is_active',)
-    
+    list_editable = ("is_active",)
+
     # Sidebar filters
-    list_filter = ('is_active', 'department', 'job_type')
-    
+    list_filter = ("is_active", "department", "job_type")
+
     # Search box
-    search_fields = ('title', 'department')
+    search_fields = ("title", "department")
 
     def application_count(self, obj):
         return obj.applications.count()
-    application_count.short_description = 'Applicants'
+
+    application_count.short_description = "Applicants"

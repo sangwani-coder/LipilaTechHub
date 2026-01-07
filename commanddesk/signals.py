@@ -14,13 +14,14 @@ superuser_pass = settings.ADMIN_USER_PASSWORD
 @receiver(post_save, sender=Application)
 def handle_new_application(sender, instance, created, **kwargs):
     if created:
-        # This is we would call a Celery task: 
+        # This is we would call a Celery task:
         # send_application_confirmation.delay(instance.id)
         # For now, we call it directly:
         try:
             send_application_confirmation(instance)
         except Exception as e:
             print(f"Email failed: {e}")
+
 
 @receiver(post_migrate)
 def create_superuser(sender, **kwargs):
