@@ -83,7 +83,8 @@ class JobPositionAdmin(admin.ModelAdmin):
         "job_type",
         "is_active",
         "created_at",
-        "closing_at",
+        " assignment_details_url",
+        "submission_form_url",
     )
 
     # This creates the "toggle" effect in the list view
