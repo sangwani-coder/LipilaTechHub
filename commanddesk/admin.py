@@ -83,7 +83,7 @@ class JobPositionAdmin(admin.ModelAdmin):
         "job_type",
         "is_active",
         "created_at",
-        " assignment_details_url",
+        "assignment_details_url",
         "submission_form_url",
     )
 
