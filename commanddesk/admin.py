@@ -2,6 +2,7 @@ from django.contrib import admin
 from .models import Employee, Customer, Application, ContactMessage, JobPosition
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+from django.utils.html import format_html
 from django.conf import settings
 from django.contrib import messages
 
@@ -83,8 +84,8 @@ class JobPositionAdmin(admin.ModelAdmin):
         "job_type",
         "is_active",
         "created_at",
-        "assignment_details_url",
-        "submission_form_url",
+        "assignment_link",
+        "submission_form_link",
     )
 
     # This creates the "toggle" effect in the list view
@@ -100,3 +101,17 @@ class JobPositionAdmin(admin.ModelAdmin):
         return obj.applications.count()
 
     application_count.short_description = "Applicants"
+
+    @admin.display(description="Assignment Link")
+    def assignment_link(self, obj):
+        if obj.assignment_details_url:
+            # Use format_html for security (prevents XSS)
+            return format_html("<a href='{url}' target='_blank'>Assignment Link</a>", url=obj.assignment_details_url)
+        return "N/A"
+
+    @admin.display(description="Submission Form Link")
+    def submission_form_link(self, obj):
+        if obj.submission_form_url:
+            # Use format_html for security (prevents XSS)
+            return format_html("<a href='{url}' target='_blank'>Submission Link</a>", url=obj.submission_form_url)
+        return "N/A"
