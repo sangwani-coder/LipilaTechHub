@@ -6,9 +6,18 @@ from django.utils.html import format_html
 from django.conf import settings
 from django.contrib import messages
 
-# Basic registration
-admin.site.register(Customer)
-admin.site.register(ContactMessage)
+@admin.register(Customer)
+class CustomerAdmin(admin.ModelAdmin):
+    list_display = ("name", "company", "email", "status")
+    list_filter = ("status",)
+    search_fields = ("name", "company", "email")
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ("name", "email", "status", "date_sent")
+    list_filter = ("status", "date_sent")
+    search_fields = ("name", "email", "message")
 
 
 # Custom admin action for Application
