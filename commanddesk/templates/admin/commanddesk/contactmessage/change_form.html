@@ -1,0 +1,10 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+    {% if original %}
+        <li>
+            <a href="{% url 'admin:commanddesk_contactmessage_reply' original.pk %}">Reply</a>
+        </li>
+    {% endif %}
+{% endblock %}

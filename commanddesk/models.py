@@ -93,6 +93,10 @@ class Application(models.Model):
 class ContactMessage(models.Model):
     name = models.CharField(max_length=255)
     email = models.EmailField()
+    subject = models.CharField(max_length=255, blank=True, default="")
     message = models.TextField()
     status = models.CharField(max_length=20, default="new")
     date_sent = models.DateTimeField(auto_now_add=True)
+
+    def get_reply_subject(self):
+        return self.subject.strip() or "Re: Your message to Lipila Technologies"

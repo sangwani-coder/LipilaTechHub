@@ -1,10 +1,18 @@
 from django.contrib import admin
-from .models import Employee, Customer, Application, ContactMessage, JobPosition
-from django.core.mail import EmailMultiAlternatives
-from django.template.loader import render_to_string
-from django.utils.html import format_html
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.core.mail import EmailMultiAlternatives
+from django.http import Http404
+from django.shortcuts import redirect
+from django.template.loader import render_to_string
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
+from django.utils.html import format_html
+from urllib.parse import quote, urlencode
+
+from .forms import ContactMessageReplyForm
+from .models import Employee, Customer, Application, ContactMessage, JobPosition
 
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
@@ -15,9 +23,99 @@ class CustomerAdmin(admin.ModelAdmin):
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ("name", "email", "status", "date_sent")
+    change_form_template = "admin/commanddesk/contactmessage/change_form.html"
+    reply_template = "admin/commanddesk/contactmessage/reply.html"
+
+    list_display = ("name", "email", "subject", "status", "date_sent")
     list_filter = ("status", "date_sent")
-    search_fields = ("name", "email", "message")
+    search_fields = ("name", "email", "subject", "message")
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                "<path:object_id>/reply/",
+                self.admin_site.admin_view(self.reply_view),
+                name="commanddesk_contactmessage_reply",
+            )
+        ]
+        return custom_urls + super().get_urls()
+
+    def reply_view(self, request, object_id):
+        contact_message = self.get_object(request, object_id)
+        if contact_message is None:
+            raise Http404("Contact message not found.")
+        if not self.has_change_permission(request, contact_message):
+            raise PermissionDenied
+
+        mailto_url = None
+        if request.method == "POST":
+            form = ContactMessageReplyForm(request.POST)
+            if form.is_valid():
+                recipient = form.cleaned_data["recipient"]
+                subject = form.cleaned_data["subject"]
+                body = form.cleaned_data["body"]
+                if request.POST.get("action") == "mailto":
+                    mailto_url = self._mailto_url(recipient, subject, body)
+                else:
+                    if self._send_reply(contact_message, recipient, subject, body):
+                        self.message_user(request, "Reply sent successfully.")
+                        return redirect(
+                            reverse(
+                                "admin:commanddesk_contactmessage_change",
+                                args=[contact_message.pk],
+                            )
+                        )
+                    form.add_error(
+                        None, "The email backend could not send the reply."
+                    )
+        else:
+            form = ContactMessageReplyForm(
+                initial={
+                    "recipient": contact_message.email,
+                    "subject": contact_message.get_reply_subject(),
+                }
+            )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "original": contact_message,
+            "title": f"Reply to {contact_message.name}",
+            "form": form,
+            "mailto_url": mailto_url,
+        }
+        return TemplateResponse(request, self.reply_template, context)
+
+    @staticmethod
+    def _mailto_url(recipient, subject, body):
+        query = urlencode(
+            {"subject": subject, "body": body},
+            quote_via=quote,
+            safe="",
+        )
+        return f"mailto:{quote(recipient, safe='@')}?{query}"
+
+    @staticmethod
+    def _send_reply(contact_message, recipient, subject, body):
+        html_message = render_to_string(
+            "emails/contact_message_reply.html",
+            {
+                "recipient_name": contact_message.name,
+                "reply_body": body,
+            },
+        )
+        plain_message = (
+            f"Hello {contact_message.name},\n\n{body}\n\n"
+            "Best regards,\nThe Lipila Technologies Team"
+        )
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_message,
+            from_email=settings.DEFAULT_FROM_EMAIL or "no-reply@lipila.com",
+            to=[recipient],
+        )
+        email.attach_alternative(html_message, "text/html")
+        return email.send(fail_silently=False) == 1
 
 
 # Custom admin action for Application

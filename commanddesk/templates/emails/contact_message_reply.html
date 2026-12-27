@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reply from Lipila Technologies</title>
+    <style>
+        body { margin: 0; padding: 24px; background: #f8fafc; color: #1e293b; font-family: Arial, sans-serif; }
+        .wrapper { width: 100%; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; }
+        .header { padding: 28px; background: #4f46e5; color: #ffffff; text-align: center; }
+        .content { padding: 32px; line-height: 1.6; font-size: 16px; }
+        .footer { padding: 20px; color: #64748b; text-align: center; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <table class="wrapper" role="presentation">
+        <tr>
+            <td class="header">
+                <h1 style="margin: 0; font-size: 22px;">Lipila Technologies</h1>
+            </td>
+        </tr>
+        <tr>
+            <td class="content">
+                <p>Hello {{ recipient_name }},</p>
+                <p>{{ reply_body|linebreaksbr }}</p>
+                <p>Best regards,<br>The Lipila Technologies Team</p>
+            </td>
+        </tr>
+        <tr>
+            <td class="footer">Kitwe, Zambia</td>
+        </tr>
+    </table>
+</body>
+</html>
