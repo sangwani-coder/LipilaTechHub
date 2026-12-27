@@ -95,12 +95,10 @@ class JobPositionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        # Admins see all jobs in the dashboard
-        if self.request.user.is_authenticated:
-            return JobPosition.objects.all().order_by("-created_at")
-
-        # The public website only sees active jobs
-        return JobPosition.objects.filter(is_active=True).order_by("-created_at")
+        queryset = JobPosition.objects.all()
+        if self.action == "list" or not self.request.user.is_authenticated:
+            queryset = queryset.filter(is_active=True)
+        return queryset.order_by("-created_at")
 
     def get_permissions(self):
         # Public can view (list/retrieve), but only admins can create/edit/delete
