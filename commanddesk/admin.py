@@ -75,8 +75,26 @@ class EmployeeAdmin(admin.ModelAdmin):
     get_email.short_description = "Email"
 
 
+@admin.action(description="Activate selected job positions")
+def activate_job_positions(modeladmin, request, queryset):
+    selected_count = queryset.count()
+    for job_position in queryset:
+        job_position.activate()
+    modeladmin.message_user(request, f"Activated {selected_count} job position(s).")
+
+
+@admin.action(description="Deactivate selected job positions")
+def deactivate_job_positions(modeladmin, request, queryset):
+    selected_count = queryset.count()
+    for job_position in queryset:
+        job_position.deactivate()
+    modeladmin.message_user(request, f"Deactivated {selected_count} job position(s).")
+
+
 @admin.register(JobPosition)
 class JobPositionAdmin(admin.ModelAdmin):
+    actions = [activate_job_positions, deactivate_job_positions]
+
     # Columns shown in the list
     list_display = (
         "title",

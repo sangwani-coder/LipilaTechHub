@@ -1,6 +1,7 @@
 .vscode/
 __pycache__/
 .env
+venv
 db.sqlite3
 migrations/
 # Elastic Beanstalk Files

@@ -43,6 +43,14 @@ class JobPosition(models.Model):
     submission_form_url = models.URLField(max_length=500, blank=True, null=True)
     assignment_details_url = models.URLField(max_length=500, blank=True, null=True)
 
+    def activate(self):
+        self.is_active = True
+        self.save(update_fields=["is_active"])
+
+    def deactivate(self):
+        self.is_active = False
+        self.save(update_fields=["is_active"])
+
     def __str__(self):
         return self.title
 
